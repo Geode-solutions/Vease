@@ -138,7 +138,49 @@ describe("callControllerApi()", () => {
       errorPrefix: "Error loading file",
     });
 
-    expect(result).toStrictEqual(errResult("Error loading file: Failed to fetch"));
+    expect(result).toStrictEqual(
+      errResult(
+        "Error loading file: lost the connection to Vease (Failed to fetch). " +
+          "The request may still complete in Vease: check the current state before retrying",
+      ),
+    );
+  });
+
+  test("keeps the cause of a dropped request and the caller's advice", async () => {
+    const timeout = Object.assign(new Error("Headers Timeout Error"), {
+      code: "UND_ERR_HEADERS_TIMEOUT",
+    });
+    fetchMock.mockRejectedValue(new TypeError("fetch failed", { cause: timeout }));
+
+    const result = await callControllerApi("/api/controller/data/load", {
+      errorPrefix: "Error loading file",
+      afterLostConnection: "read vease://data first",
+    });
+
+    expect(result).toStrictEqual(
+      errResult(
+        "Error loading file: lost the connection to Vease (fetch failed: Headers Timeout Error). " +
+          "The request may still complete in Vease: read vease://data first",
+      ),
+    );
+  });
+
+  test("says nothing was done when Vease could not be reached", async () => {
+    const refused = Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:3000"), {
+      code: "ECONNREFUSED",
+    });
+    fetchMock.mockRejectedValue(new TypeError("fetch failed", { cause: refused }));
+
+    const result = await callControllerApi("/api/controller/view/reset", {
+      errorPrefix: "Error setting view",
+    });
+
+    expect(result).toStrictEqual(
+      errResult(
+        "Error setting view: could not reach Vease " +
+          "(fetch failed: connect ECONNREFUSED 127.0.0.1:3000); open Vease, then retry",
+      ),
+    );
   });
 
   test("falls back to a generic message when the thrown value has none", async () => {
@@ -148,7 +190,12 @@ describe("callControllerApi()", () => {
       errorPrefix: "Error loading file",
     });
 
-    expect(result).toStrictEqual(errResult("Error loading file: Unknown error"));
+    expect(result).toStrictEqual(
+      errResult(
+        "Error loading file: lost the connection to Vease (Unknown error). " +
+          "The request may still complete in Vease: check the current state before retrying",
+      ),
+    );
   });
 
   test("extracts a message from a thrown error object with a message field", async () => {
@@ -158,7 +205,12 @@ describe("callControllerApi()", () => {
       errorPrefix: "Error loading file",
     });
 
-    expect(result).toStrictEqual(errResult("Error loading file: socket hang up"));
+    expect(result).toStrictEqual(
+      errResult(
+        "Error loading file: lost the connection to Vease (socket hang up). " +
+          "The request may still complete in Vease: check the current state before retrying",
+      ),
+    );
   });
 });
 

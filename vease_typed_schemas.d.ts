@@ -48,7 +48,7 @@ export interface ControllerDataLoadedItem {
   geode_object_type: string;
   id: string;
   name: string;
-  [property: string]: any;
+  viewer_object_type?: string;
 }
 
 export interface ControllerDataListParams {}
@@ -916,6 +916,22 @@ export interface ControllerViewFocusResponse {
   statusCode: number;
 }
 
+export interface ControllerViewCameraParams {
+  azimuth?: number;
+  elevation?: number;
+  focalPoint?: number[];
+  position?: number[];
+  roll?: number;
+  viewAngle?: number;
+  viewUp?: number[];
+  zoom?: number;
+}
+
+export interface ControllerViewCameraResponse {
+  response: any;
+  statusCode: number;
+}
+
 export interface ControllerViewerStateParams {}
 
 export interface ControllerViewerStateResponse {
@@ -1339,6 +1355,8 @@ export interface Schemas {
           TypedSchema<ControllerViewOrientParams, ControllerViewOrientResponse>;
         readonly focus: (typeof json)["api"]["controller"]["view"]["focus"] &
           TypedSchema<ControllerViewFocusParams, ControllerViewFocusResponse>;
+        readonly camera: (typeof json)["api"]["controller"]["view"]["camera"] &
+          TypedSchema<ControllerViewCameraParams, ControllerViewCameraResponse>;
       };
       readonly viewer: {
         readonly state: (typeof json)["api"]["controller"]["viewer"]["state"] &

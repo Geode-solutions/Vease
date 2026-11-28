@@ -1,3 +1,4 @@
+// oxlint-disable max-lines
 import { LONG_COMMAND_TIMEOUT_MS, dispatchCommand } from "@vease_server/utils/command_bus";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { buildMultipartBody, createMockEvent } from "@vease_tests/utils/server_utils";
@@ -84,6 +85,26 @@ describe("the POST /api/controller/data/load endpoint", () => {
     expect(uploadFile).toHaveBeenCalledWith(expect.objectContaining({ filename: "model.msh" }));
     expect(saveViewableFile).toHaveBeenCalledWith("model.msh", "BRep");
     expect(result).toStrictEqual({ statusCode: 200, response: { data: [ITEM] } });
+  });
+
+  test("answers only what identifies each loaded data, not the whole saved object", async () => {
+    vi.mocked(saveViewableFile).mockResolvedValue({
+      data: [
+        {
+          ...ITEM,
+          viewer_object_type: "model",
+          binary_light_viewable: "base64-geometry",
+          mesh_components: [{ geode_id: "s1", type: "Surface" }],
+        },
+      ],
+    });
+
+    const result = await handler(eventWithFile("model.msh"));
+
+    expect(result).toStrictEqual({
+      statusCode: 200,
+      response: { data: [{ ...ITEM, viewer_object_type: "model" }] },
+    });
   });
 
   test("saves the file once per geode object type of a multi-content file", async () => {

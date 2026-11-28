@@ -17,8 +17,9 @@ async function readViewer(uri: URL): Promise<ReadResourceResult> {
 export default defineMcpResource({
   name: "vease-viewer",
   description:
-    "The Vease viewer state: the current z scaling, the saved camera positions (ID and name) " +
-    "and the available camera orientations.",
+    "The Vease viewer state: the current camera (position, focalPoint, viewUp, viewAngle, " +
+    "distance; absent until the viewer showed something), the current z scaling, the saved " +
+    "camera positions (ID and name) and the available camera orientations.",
   uri: "vease://viewer",
   metadata: { mimeType: "application/json" },
   handler: readViewer,

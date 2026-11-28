@@ -59,6 +59,16 @@ function savedData(response: unknown): SavedData {
   throw createError({ statusCode: BAD_GATEWAY, statusMessage: "The back returned no data id" });
 }
 
+// The back answers with the whole saved object, geometry and components included.
+// A script only needs what identifies the data.
+function loadedItem(item: ControllerDataLoadedItem): ControllerDataLoadedItem {
+  const { id, name, geode_object_type, viewer_object_type } = item;
+  if (viewer_object_type === undefined) {
+    return { id, name, geode_object_type };
+  }
+  return { id, name, geode_object_type, viewer_object_type };
+}
+
 // A file may hold several contents: it is saved once per geode object type, one after the other
 async function saveAllTypes(
   filename: string,
@@ -69,7 +79,7 @@ async function saveAllTypes(
     consola.info(`Saving file as ${geodeObjectType}...`);
     // oxlint-disable-next-line no-await-in-loop
     const saved = savedData(await saveViewableFile(filename, geodeObjectType));
-    data.push(...saved.data);
+    data.push(...saved.data.map((item) => loadedItem(item)));
   }
   return data;
 }

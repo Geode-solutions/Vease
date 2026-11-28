@@ -4,6 +4,7 @@ import {
   COMMAND_TIMEOUT_MS,
   type ControllerCommand,
   LONG_COMMAND_TIMEOUT_MS,
+  SUBSCRIBER_WAIT_MS,
   dispatchCommand,
   resetCommandBus,
   resolveReply,
@@ -26,6 +27,16 @@ function pushedCommand(push: PushMock, call = 0): ControllerCommand {
   const command: unknown = JSON.parse(message ?? "{}");
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the bus pushes the JSON of a ControllerCommand
   return command as ControllerCommand;
+}
+
+// Handles the rejection at once, so that fake timers can run before it is checked
+async function rejectionOf(promise: Promise<unknown>): Promise<unknown> {
+  try {
+    await promise;
+  } catch (error) {
+    return error;
+  }
+  throw new Error("The promise resolved");
 }
 
 function pushedRequestId(push: PushMock): string {
@@ -68,10 +79,26 @@ describe("command bus", () => {
     await expect(promise).rejects.toThrow("attribute not found");
   });
 
-  test("throws a 503 when no browser is subscribed", async () => {
-    const promise = dispatchCommand("set-style", {});
-    await expect(promise).rejects.toMatchObject({ statusCode: SERVICE_UNAVAILABLE });
-    await expect(promise).rejects.toThrow("Vease is not ready");
+  test("throws a 503 when no browser subscribes in time", async () => {
+    const outcome = rejectionOf(dispatchCommand("set-style", {}));
+
+    await vi.advanceTimersByTimeAsync(SUBSCRIBER_WAIT_MS);
+
+    const error = await outcome;
+    expect(error).toMatchObject({ statusCode: SERVICE_UNAVAILABLE });
+    expect(error).toHaveProperty("message", expect.stringContaining("Vease is not ready"));
+  });
+
+  test("waits for a browser that subscribes while Vease opens", async () => {
+    const promise = dispatchCommand("set-style", { a: 1 });
+    await vi.advanceTimersByTimeAsync(SUBSCRIBER_WAIT_MS / 2);
+    const push = createSink();
+    subscribeCommands({ push });
+    await vi.advanceTimersByTimeAsync(0);
+
+    resolveReply({ requestId: pushedRequestId(push), ok: true, result: "done" });
+
+    await expect(promise).resolves.toBe("done");
   });
 
   test("times out", async () => {
@@ -180,9 +207,10 @@ describe("command bus", () => {
     unsubscribeB();
     unsubscribeA();
 
-    await expect(dispatchCommand("set-style", {})).rejects.toMatchObject({
-      statusCode: SERVICE_UNAVAILABLE,
-    });
+    const outcome = rejectionOf(dispatchCommand("set-style", {}));
+    await vi.advanceTimersByTimeAsync(SUBSCRIBER_WAIT_MS);
+
+    await expect(outcome).resolves.toMatchObject({ statusCode: SERVICE_UNAVAILABLE });
   });
 
   test("ignores late and unknown replies", async () => {

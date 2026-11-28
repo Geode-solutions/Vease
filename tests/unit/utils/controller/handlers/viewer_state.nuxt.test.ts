@@ -51,4 +51,25 @@ describe("the viewer-state controller handler", () => {
       orientations: ["xplus", "xminus", "yplus", "yminus", "zplus", "zminus"],
     });
   });
+
+  test("reports the current camera once the viewer has one", async () => {
+    /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking a partial store */
+    vi.mocked(getHybridViewerStore).mockReturnValue({
+      zScale: Z_SCALING,
+      camera_options: CAMERA_OPTIONS,
+    } as unknown as ReturnType<typeof getHybridViewerStore>);
+    /* oxlint-enable no-unsafe-type-assertion */
+
+    const state = await controllerHandlers["viewer-state"]?.({});
+
+    expect(state).toMatchObject({
+      camera: {
+        position: [0, 0, 1],
+        focalPoint: [0, 0, 0],
+        viewUp: [0, 0, 1],
+        viewAngle: 30,
+        distance: 1,
+      },
+    });
+  });
 });

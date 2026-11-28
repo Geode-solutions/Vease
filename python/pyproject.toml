@@ -8,6 +8,7 @@ version = "0.0.0"
 dynamic = ["dependencies"]
 authors = [{ name = "Geode-solutions", email = "team-web@geode-solutions.com" }]
 description = "Python scripting client for Vease app scripting"
+readme = "README.md"
 requires-python = ">=3.12, <3.15"
 classifiers = [
   "Programming Language :: Python :: 3",
@@ -15,13 +16,22 @@ classifiers = [
   "Operating System :: OS Independent",
 ]
 
+[project.scripts]
+vease-scripting = "vease_scripting.__main__:main"
+
 [project.urls]
 "Homepage" = "https://github.com/Geode-solutions/Vease"
 "Bug Tracker" = "https://github.com/Geode-solutions/Vease/issues"
 
+
+[project.optional-dependencies]
+test = ["pytest"]
 
 [tool.setuptools.dynamic]
 dependencies = { file = ["requirements.txt"] }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+vease_scripting = ["py.typed"]

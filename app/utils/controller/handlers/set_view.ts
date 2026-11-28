@@ -5,6 +5,7 @@ import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useDataStore } from "@ogw_front/stores/data";
 
 // Local imports
+import { type CameraMove, moveCamera, settleCamera } from "@vease/utils/controller/camera";
 import {
   type CameraPositionRecord,
   listCameraPositions,
@@ -73,29 +74,39 @@ async function restore({ positionId }: { positionId: number }): Promise<Applied>
   return { positionId, name: position.name };
 }
 
+async function camera(params: CameraMove): Promise<Applied> {
+  return { camera: await moveCamera(params) };
+}
+
 async function scene(params: SceneSettings): Promise<Applied> {
   const { zScaling, backgroundColor, axes, grid } = params;
   const applied = await applyScene({ zScaling, backgroundColor, axes, grid });
   return applied;
 }
 
-// Every view command renders once its change is applied
+// Every view command renders once its change is applied.
+// A camera move first waits until the remote viewer has the final camera, ready for a screenshot.
 function viewCommand(
   action: (params: never) => Applied | Promise<Applied>,
+  { movesCamera = false } = {},
 ): (params: unknown) => Promise<Applied> {
   return async (params) => {
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema of the action
     const applied = await action(params as never);
+    if (movesCamera) {
+      await settleCamera();
+    }
     await getHybridViewerStore().remoteRender();
     return applied;
   };
 }
 
-const resetView = viewCommand(reset);
-const focusView = viewCommand(focus);
-const orientView = viewCommand(orient);
+const resetView = viewCommand(reset, { movesCamera: true });
+const focusView = viewCommand(focus, { movesCamera: true });
+const orientView = viewCommand(orient, { movesCamera: true });
 const saveView = viewCommand(save);
-const restoreView = viewCommand(restore);
+const restoreView = viewCommand(restore, { movesCamera: true });
+const cameraView = viewCommand(camera);
 const setScene = viewCommand(scene);
 
-export { focusView, orientView, resetView, restoreView, saveView, setScene };
+export { cameraView, focusView, orientView, resetView, restoreView, saveView, setScene };

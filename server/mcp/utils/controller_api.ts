@@ -6,6 +6,8 @@ interface CallControllerApiOptions {
   headers?: HeadersInit;
   body?: BodyInit;
   errorPrefix: string;
+  // What the model should do when the connection drops before the answer
+  afterLostConnection?: string;
 }
 
 // oxlint-disable-next-line eslint/id-length
@@ -36,9 +38,50 @@ function extractErrorMessage(value: unknown): string | undefined {
   return undefined;
 }
 
+// Codes of a request that never reached Vease: nothing was done
+const UNREACHED_CODES = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"]);
+const CHECK_BEFORE_RETRY = "check the current state before retrying";
+
+function errorCause(error: unknown): unknown {
+  if (typeof error === "object" && error !== null && "cause" in error) {
+    return error.cause;
+  }
+  return undefined;
+}
+
+function errorCode(error: unknown): string | undefined {
+  if (typeof error === "object" && error !== null && "code" in error) {
+    return String(error.code);
+  }
+  return undefined;
+}
+
+// Node's fetch throws "fetch failed" and keeps the reason, e.g. a timeout, in the cause
+function networkFailure(error: unknown, errorPrefix: string, afterLostConnection: string): string {
+  const cause = errorCause(error);
+  const reasons = [extractErrorMessage(error), extractErrorMessage(cause)].filter(
+    (reason) => reason !== undefined,
+  );
+  const detail = reasons.join(": ") || "Unknown error";
+  const code = errorCode(cause) ?? errorCode(error);
+  if (code !== undefined && UNREACHED_CODES.has(code)) {
+    return `${errorPrefix}: could not reach Vease (${detail}); open Vease, then retry`;
+  }
+  return (
+    `${errorPrefix}: lost the connection to Vease (${detail}). ` +
+    `The request may still complete in Vease: ${afterLostConnection}`
+  );
+}
+
 async function callControllerApi(
   path: string,
-  { method = "POST", headers, body, errorPrefix }: CallControllerApiOptions,
+  {
+    method = "POST",
+    headers,
+    body,
+    errorPrefix,
+    afterLostConnection = CHECK_BEFORE_RETRY,
+  }: CallControllerApiOptions,
 ): Promise<CallControllerApiResult> {
   try {
     const appBaseUrl = getAppBaseUrl();
@@ -56,9 +99,8 @@ async function callControllerApi(
     // oxlint-disable-next-line eslint/id-length
     return { ok: true, payload };
   } catch (error) {
-    const message = extractErrorMessage(error) ?? "Unknown error";
     // oxlint-disable-next-line eslint/id-length
-    return { ok: false, message: `${errorPrefix}: ${message}` };
+    return { ok: false, message: networkFailure(error, errorPrefix, afterLostConnection) };
   }
 }
 
