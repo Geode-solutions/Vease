@@ -1,6 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
   "asar": true,
+  "afterPack": "./node_scripts/linux_no_sandbox.js",
   "directories": {
     "output": "release/${version}"
   },

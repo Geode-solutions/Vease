@@ -98,7 +98,8 @@ class VeaseProcess:
         self.log_path = Path(log_path)
         args = [executable]
         if sys.platform.startswith("linux"):
-            # Neither the AppImage nor the release zip installs chrome-sandbox setuid root
+            # Releases up to 3.2.0 start sandboxed even when chrome-sandbox is not setuid root,
+            # which aborts where user namespaces are restricted; later ones decide in a wrapper
             args.append("--no-sandbox")
         logger.info("Running %s, logging to %s", executable, self.log_path)
         kwargs: dict[str, Any] = {}
