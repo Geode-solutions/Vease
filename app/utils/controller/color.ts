@@ -24,7 +24,7 @@ function hexByte(value: number): string {
 // "#rrggbb", with "aa" appended only for a color that is not opaque
 function rgbaToHex({ red, green, blue, alpha }: ColorRGBA): string {
   const rgb = `#${hexByte(red)}${hexByte(green)}${hexByte(blue)}`;
-  if (alpha === undefined || alpha >= 1) {
+  if (alpha >= 1) {
     return rgb;
   }
   return `${rgb}${hexByte(alpha * BYTE_MAX)}`;

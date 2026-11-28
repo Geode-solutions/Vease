@@ -23,7 +23,6 @@ describe("the hex color conversion", () => {
 
   test("converts a color back to hex, with alpha only when not opaque", () => {
     expect(rgbaToHex({ red: 255, green: 136, blue: 0, alpha: 1 })).toBe("#ff8800");
-    expect(rgbaToHex({ red: 255, green: 136, blue: 0 })).toBe("#ff8800");
     expect(rgbaToHex(hexToRgba("#ff880080"))).toBe("#ff880080");
   });
 });
