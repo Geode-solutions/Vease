@@ -16,8 +16,8 @@ import {
   modelAttributeSources,
 } from "@vease/utils/controller/attributes";
 import { isImage, isMesh } from "@ogw_front/utils/viewer_object_type";
-import { ControllerError } from "@vease/utils/controller/errors";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
+import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeIdentified } from "@ogw_front/types/identifiers";
 import type { GeodeImageType } from "@geode/opengeodeweb-microservice/data_types";
