@@ -37,7 +37,10 @@ def executable_names() -> list[str]:
 
 
 def find_vease(folder: str | os.PathLike[str] | None = None) -> str:
-    """The Vease executable in folder, or on PATH when no folder is given."""
+    """The Vease executable in folder; without folder, on PATH, else the newest installed one.
+
+    `python -m vease install` installs one in ~/.vease/app.
+    """
     if folder is not None:
         folder_path = Path(folder)
         if not folder_path.is_dir():
@@ -53,9 +56,15 @@ def find_vease(folder: str | os.PathLike[str] | None = None) -> str:
         executable = shutil.which(name)
         if executable is not None:
             return executable
+    # Imported here: the installer itself relies on executable_names()
+    from .installer import apps_dir, installed_vease
+
+    installation = installed_vease()
+    if installation is not None:
+        return str(installation.executable)
     raise FileNotFoundError(
-        f"No Vease executable ({', '.join(executable_names())}) on PATH: "
-        "install Vease or give its folder"
+        f"No Vease executable ({', '.join(executable_names())}) on PATH nor in {apps_dir()}: "
+        "run `python -m vease install`, or give the folder of an installed Vease"
     )
 
 
@@ -88,7 +97,8 @@ class VeaseProcess:
             log_path = log_name
         self.log_path = Path(log_path)
         args = [executable]
-        if executable.endswith(".AppImage"):
+        if sys.platform.startswith("linux"):
+            # Neither the AppImage nor the release zip installs chrome-sandbox setuid root
             args.append("--no-sandbox")
         logger.info("Running %s, logging to %s", executable, self.log_path)
         kwargs: dict[str, Any] = {}

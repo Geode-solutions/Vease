@@ -5,9 +5,9 @@ from typing import Any
 import pytest
 import requests
 
-from vease_scripting import VeaseScripting
-from vease_scripting import client as client_module
-from vease_scripting.client import VeaseClient, VeaseError, error_message
+from vease import Vease
+from vease import client as client_module
+from vease.client import VeaseClient, VeaseError, error_message
 
 
 class Response:
@@ -153,24 +153,20 @@ def test_wait_stops_when_the_process_exits(no_sleep: None):
         client.wait_until_ready(timeout=60, is_alive=lambda: False)
 
 
-@pytest.mark.parametrize(
-    ("args", "kwargs"),
-    [
-        (("/opt/vease",), {}),
-        (("http://127.0.0.1:3000",), {"folder": "/opt/vease"}),
-    ],
-)
-def test_scripting_rejects_an_ambiguous_target(
-    args: tuple[str, ...], kwargs: dict[str, Any]
-):
-    with pytest.raises(ValueError):
-        VeaseScripting(*args, **kwargs)
+def test_connect_rejects_a_folder():
+    with pytest.raises(ValueError, match="Vease.launch"):
+        Vease.connect("/opt/vease")
 
 
-def test_scripting_connects_without_owning_vease(monkeypatch: pytest.MonkeyPatch):
+def test_connect_without_a_started_vease():
+    with pytest.raises(ConnectionError, match="python -m vease start"):
+        Vease.connect()
+
+
+def test_connect_does_not_own_vease(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(VeaseClient, "wait_until_ready", lambda self, *args: None)
 
-    with VeaseScripting("http://127.0.0.1:3000") as vease:
+    with Vease.connect("http://127.0.0.1:3000") as vease:
         assert vease.process is None
         assert vease.url == "http://127.0.0.1:3000"
         assert vease.mcp_url == "http://127.0.0.1:3000/mcp"

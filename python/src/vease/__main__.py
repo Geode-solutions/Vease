@@ -1,10 +1,11 @@
-"""Start, check or stop a Vease that scripts attach to.
+"""Install Vease, and start, check or stop a Vease that scripts connect to.
 
-    python -m vease_scripting start [--folder FOLDER]   # prints the URLs to reach it
-    python -m vease_scripting status
-    python -m vease_scripting stop
+    python -m vease install [--version 3.2.0]   # into ~/.vease/app/<version>
+    python -m vease start [--folder FOLDER] [--install]   # prints the URLs to reach it
+    python -m vease status
+    python -m vease stop
 
-While it runs, VeaseScripting() attaches to it instead of starting another Vease.
+While it runs, Vease.connect() connects to it.
 """
 
 from __future__ import annotations
@@ -16,7 +17,8 @@ import sys
 from collections.abc import Sequence
 
 from .client import DEFAULT_READY_TIMEOUT, VeaseClient
-from .launcher import DEFAULT_START_TIMEOUT, VeaseProcess, stop_vease
+from .installer import install as install_vease
+from .launcher import DEFAULT_START_TIMEOUT, VeaseProcess, find_vease, stop_vease
 from .session import (
     Session,
     clear_session,
@@ -43,12 +45,48 @@ def _print(state: str, session: Session | None = None) -> None:
     )
 
 
-def start(folder: str | None, start_timeout: float, ready_timeout: float) -> int:
-    """Start Vease and record it, or report the one already running."""
+def _print_progress(done: int, total: int) -> None:
+    if total:
+        print(f"\rDownloading Vease: {100 * done // total}%", end="", file=sys.stderr)
+        if done >= total:
+            print(file=sys.stderr)
+
+
+def install(version: str | None, force: bool) -> int:
+    """Install a Vease release, the latest by default, and report where."""
+    installation = install_vease(version, force=force, progress=_print_progress)
+    print(
+        json.dumps(
+            {
+                "state": "installed",
+                "version": installation.version,
+                "executable": str(installation.executable),
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+def start(
+    folder: str | None,
+    start_timeout: float,
+    ready_timeout: float,
+    install: bool = False,
+) -> int:
+    """Start Vease and record it, or report the one already running.
+
+    install: install the latest release first when no Vease is found.
+    """
     session = running_session()
     if session is not None:
         _print("already running", session)
         return 0
+    if install and folder is None:
+        try:
+            find_vease()
+        except FileNotFoundError:
+            install_vease(progress=_print_progress)
     process = VeaseProcess(folder, start_timeout=start_timeout)
     client = VeaseClient(process.url)
     try:
@@ -93,8 +131,8 @@ def stop() -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     """Command line entry point: start, status or stop."""
     parser = argparse.ArgumentParser(
-        prog="python -m vease_scripting",
-        description=f"Manage the Vease that scripts attach to (recorded in {session_path()}).",
+        prog="python -m vease",
+        description=f"Install Vease; manage the Vease scripts connect to ({session_path()}).",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     start_parser = commands.add_parser(
@@ -104,6 +142,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--folder", help="folder of the Vease executable (default: found on PATH)"
     )
     start_parser.add_argument(
+        "--install",
+        action="store_true",
+        help="install the latest release first if no Vease is found",
+    )
+    start_parser.add_argument(
         "--start-timeout", type=float, default=DEFAULT_START_TIMEOUT, help="seconds"
     )
     start_parser.add_argument(
@@ -111,15 +154,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     commands.add_parser("status", help="report the running Vease; exit code 1 if none")
     commands.add_parser("stop", help="close the running Vease")
+    install_parser = commands.add_parser(
+        "install", help="download a Vease release from GitHub into ~/.vease/app"
+    )
+    install_parser.add_argument(
+        "--version", help="release to install, e.g. 3.2.0 (default: the latest)"
+    )
+    install_parser.add_argument(
+        "--force", action="store_true", help="reinstall even if already installed"
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING)
     try:
+        if args.command == "install":
+            return install(args.version, args.force)
         if args.command == "start":
-            return start(args.folder, args.start_timeout, args.ready_timeout)
+            return start(
+                args.folder, args.start_timeout, args.ready_timeout, args.install
+            )
         if args.command == "status":
             return status()
         return stop()
-    except (OSError, RuntimeError, TimeoutError) as error:
+    except (OSError, RuntimeError, TimeoutError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 

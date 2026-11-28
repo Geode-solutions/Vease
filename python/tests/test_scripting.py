@@ -6,15 +6,15 @@ from typing import Any
 
 import pytest
 
-from vease_scripting.client import VeaseClient
-from vease_scripting.resources import body
-from vease_scripting.resources.data import DataResource
-from vease_scripting.resources.export import ExportResource
-from vease_scripting.resources.filter import FilterResource
-from vease_scripting.resources.horizon_stack import HorizonStackResource
-from vease_scripting.resources.style import StyleResource
-from vease_scripting.resources.view import ViewResource
-from vease_scripting.resources.viewer import ViewerResource
+from vease.client import VeaseClient
+from vease.resources import body
+from vease.resources.data import DataResource
+from vease.resources.export import ExportResource
+from vease.resources.filter import FilterResource
+from vease.resources.horizon_stack import HorizonStackResource
+from vease.resources.style import StyleResource
+from vease.resources.view import ViewResource
+from vease.resources.viewer import ViewerResource
 
 DATA_ID = "0123456789abcdef0123456789abcdef"
 OTHER_ID = "fedcba9876543210fedcba9876543210"

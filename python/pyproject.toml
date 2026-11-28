@@ -3,11 +3,11 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vease_scripting"
+name = "vease"
 version = "0.0.0"
 dynamic = ["dependencies"]
 authors = [{ name = "Geode-solutions", email = "team-web@geode-solutions.com" }]
-description = "Python scripting client for Vease app scripting"
+description = "Drive the Vease app from Python: install, launch, load, style, snapshot"
 readme = "README.md"
 requires-python = ">=3.12, <3.15"
 classifiers = [
@@ -15,9 +15,6 @@ classifiers = [
   "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
 ]
-
-[project.scripts]
-vease-scripting = "vease_scripting.__main__:main"
 
 [project.urls]
 "Homepage" = "https://github.com/Geode-solutions/Vease"
@@ -34,4 +31,4 @@ dependencies = { file = ["requirements.txt"] }
 where = ["src"]
 
 [tool.setuptools.package-data]
-vease_scripting = ["py.typed"]
+vease = ["py.typed"]

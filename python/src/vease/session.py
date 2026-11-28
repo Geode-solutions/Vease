@@ -1,4 +1,4 @@
-"""The Vease started by `python -m vease_scripting start`, recorded so that scripts attach to it."""
+"""The Vease started by `python -m vease start`, recorded so that scripts connect to it."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from .client import MCP_ROUTE, VeaseClient
+from .installer import vease_home
 
 SESSION_ENV = "VEASE_SESSION_FILE"
 
@@ -17,7 +18,7 @@ def session_path() -> Path:
     override = os.environ.get(SESSION_ENV)
     if override:
         return Path(override)
-    return Path.home() / ".vease" / "session.json"
+    return vease_home() / "session.json"
 
 
 @dataclass(frozen=True)

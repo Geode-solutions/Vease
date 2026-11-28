@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from vease_scripting import launcher
-from vease_scripting.launcher import VeaseProcess, find_vease, listening_url
+from vease import launcher
+from vease.launcher import VeaseProcess, find_vease, listening_url
 
 posix_only = pytest.mark.skipif(
     sys.platform == "win32", reason="fake Vease is a shell script"

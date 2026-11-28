@@ -4,12 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from vease_scripting.session import SESSION_ENV
+from vease.installer import HOME_ENV
+from vease.session import SESSION_ENV
 
 
 @pytest.fixture(autouse=True)
 def session_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Every test records its Vease in its own file, never in the user's ~/.vease."""
+    """Every test records its Vease and installs it in its own folder, never in ~/.vease."""
+    monkeypatch.setenv(HOME_ENV, str(tmp_path / "vease_home"))
     path = tmp_path / "session.json"
     monkeypatch.setenv(SESSION_ENV, str(path))
     return path

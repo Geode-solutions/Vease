@@ -2,7 +2,7 @@ const HEX_RADIX = 16;
 const BYTE_MAX = 255;
 const CHANNEL_LENGTH = 2;
 // Stepping the hue by the golden ratio keeps any number of consecutive colors far apart.
-// Python gives the same colors (python/src/vease_scripting/resources/style.py): keep both in sync.
+// Python gives the same colors (python/src/vease/resources/style.py): keep both in sync.
 const GOLDEN_RATIO_CONJUGATE = 0.618034;
 const SATURATION = 0.65;
 const LIGHTNESS = 0.55;

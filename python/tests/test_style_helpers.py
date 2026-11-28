@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
-import vease_scripting
-from vease_scripting.client import VeaseError
-from vease_scripting.resources.style import StyleResource, distinct_hex_colors
+import vease
+from vease.client import VeaseError
+from vease.resources.style import StyleResource, distinct_hex_colors
 
 MESH = "mesh000000000000000000000000000a"
 OTHER_MESH = "mesh000000000000000000000000000b"
@@ -217,7 +217,7 @@ def test_distinct_hex_colors_match_the_mcp_ones():
 
 def test_every_public_module_class_and_function_has_a_docstring():
     """help() and the source are how a reader, human or LLM, learns this API."""
-    package = Path(vease_scripting.__file__).parent
+    package = Path(vease.__file__).parent
     missing = []
     for path in sorted(package.rglob("*.py")):
         tree = ast.parse(path.read_text())

@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 
-import vease_scripting as scripting_module
-from vease_scripting import VeaseScripting, launcher
-from vease_scripting.__main__ import main
-from vease_scripting.client import VeaseClient
-from vease_scripting.session import Session, read_session, write_session
+import vease as scripting_module
+from vease import Vease, launcher
+from vease.__main__ import main
+from vease.client import VeaseClient
+from vease.session import Session, read_session, write_session
 
 posix_only = pytest.mark.skipif(
     sys.platform == "win32", reason="fake Vease is a script run by its shebang"
@@ -66,7 +66,7 @@ def run(capsys: pytest.CaptureFixture[str], *args: str) -> tuple[int, dict[str, 
 
 
 @posix_only
-def test_start_attach_stop(vease_folder: Path, capsys: pytest.CaptureFixture[str]):
+def test_start_connect_stop(vease_folder: Path, capsys: pytest.CaptureFixture[str]):
     code, started = run(capsys, "start", "--folder", str(vease_folder))
     assert (code, started["state"]) == (0, "started")
     assert started["mcp_url"] == started["url"] + "/mcp"
@@ -77,7 +77,7 @@ def test_start_attach_stop(vease_folder: Path, capsys: pytest.CaptureFixture[str
     try:
         assert run(capsys, "status") == (0, {**started, "state": "running"})
         assert run(capsys, "start") == (0, {**started, "state": "already running"})
-        with VeaseScripting() as vease:
+        with Vease.connect() as vease:
             assert vease.process is None
             assert vease.url == started["url"]
     finally:
@@ -118,12 +118,18 @@ def test_start_reports_a_missing_executable(
     assert "No Vease executable" in capsys.readouterr().err
 
 
-def test_scripting_attaches_unless_told_otherwise(
-    session_file: Path, monkeypatch: pytest.MonkeyPatch
-):
+def test_connect_uses_the_started_vease(monkeypatch: pytest.MonkeyPatch):
     session = Session("http://127.0.0.1:4321", 1, "vease.log")
     monkeypatch.setattr(scripting_module, "running_session", lambda: session)
     monkeypatch.setattr(VeaseClient, "wait_until_ready", lambda self, *args: None)
+
+    assert Vease.connect().url == session.url
+
+
+def test_launch_installs_only_when_asked_and_no_vease_is_found(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    installs: list[Any] = []
 
     class Started(Exception):
         pass
@@ -131,10 +137,21 @@ def test_scripting_attaches_unless_told_otherwise(
     def refuse(*args: Any) -> None:
         raise Started
 
-    monkeypatch.setattr(scripting_module, "VeaseProcess", refuse)
+    def missing(*args: Any) -> str:
+        raise FileNotFoundError
 
-    assert VeaseScripting().url == session.url
+    monkeypatch.setattr(scripting_module, "VeaseProcess", refuse)
+    monkeypatch.setattr(scripting_module, "find_vease", missing)
+    monkeypatch.setattr(
+        scripting_module, "install_vease", lambda *args, **kwargs: installs.append(1)
+    )
+
     with pytest.raises(Started):
-        VeaseScripting(attach=False)
+        Vease.launch()
+    assert installs == []
     with pytest.raises(Started):
-        VeaseScripting(folder="/opt/vease")
+        Vease.launch(install=True)
+    assert installs == [1]
+    with pytest.raises(Started):
+        Vease.launch("/opt/vease", install=True)
+    assert installs == [1]

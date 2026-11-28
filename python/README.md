@@ -1,49 +1,65 @@
-# vease_scripting
+# vease
 
-Drive the [Vease](https://github.com/Geode-solutions/Vease) app from Python: load data, style it,
-move the camera, apply filters and export screenshots or projects.
+Drive the [Vease](https://github.com/Geode-solutions/Vease) app from Python: install it, launch
+it, load data, style it, move the camera, apply filters and export screenshots or projects.
 
 ```bash
 pip install ./python
 ```
 
-## Start Vease or connect to a running one
+## Install Vease
 
-```python
-from vease_scripting import VeaseScripting
-
-# Starts the Vease executable found on PATH, and closes it at the end of the block
-with VeaseScripting() as vease:
-    ...
-
-# Or from its install folder (vease.exe, vease or vease_linux.AppImage)
-with VeaseScripting(folder="/opt/vease") as vease:
-    ...
-
-# Or connect to a Vease already running: close() leaves it open
-vease = VeaseScripting(url="http://127.0.0.1:3000")
+```bash
+python -m vease install                   # latest release, into ~/.vease/app/<version>
+python -m vease install --version 3.2.0
 ```
 
-A started Vease logs to a temporary file: `vease.process.log_path`.
-`vease.mcp_url` is its MCP endpoint, for agents that drive Vease through tools.
+It downloads the portable zip of the GitHub release for Linux or Windows, checks it against the
+sha256 digest GitHub publishes, and extracts it. `$VEASE_HOME` replaces `~/.vease`;
+`$GITHUB_TOKEN`, if set, lifts GitHub's limit on anonymous API calls.
+
+## Launch Vease or connect to a running one
+
+```python
+from vease import Vease
+
+# Starts Vease, and closes it at the end of the block
+with Vease.launch() as vease:
+    ...
+
+# From its install folder (vease.exe, vease or vease_linux.AppImage)
+with Vease.launch("/opt/vease") as vease:
+    ...
+
+# Installs the latest release first if no Vease is found
+with Vease.launch(install=True) as vease:
+    ...
+
+# Connect to a running Vease: close() leaves it open
+vease = Vease.connect("http://127.0.0.1:3000")
+```
+
+`Vease.launch()` without a folder runs the Vease on `PATH`, else the newest one
+`python -m vease install` installed. A started Vease logs to a temporary file:
+`vease.process.log_path`. `vease.mcp_url` is its MCP endpoint, for agents that drive Vease
+through tools.
 
 ## Keep one Vease open across scripts
 
 ```bash
-python -m vease_scripting start [--folder /opt/vease]   # or: vease-scripting start
-python -m vease_scripting status                        # exit code 1 when none runs
-python -m vease_scripting stop
+python -m vease start [--folder /opt/vease] [--install]
+python -m vease status                        # exit code 1 when none runs
+python -m vease stop
 ```
 
 Each command prints JSON: `state`, and while Vease runs its `url`, `mcp_url`, `pid` and
 `log_path`. `start` records them in `~/.vease/session.json` (or `$VEASE_SESSION_FILE`), and
-`VeaseScripting()` without arguments then attaches to that Vease instead of starting one; its
-`close()` leaves it open. `VeaseScripting(attach=False)` always starts a new Vease.
+`Vease.connect()` without arguments then connects to that Vease; its `close()` leaves it open.
 
 ## Example
 
 ```python
-with VeaseScripting() as vease:
+with Vease.launch() as vease:
     loaded = vease.data.load("model.og_brep")["data"]
     model_id = loaded[0]["id"]
 

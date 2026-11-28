@@ -10,7 +10,7 @@ import {
 } from "@vease_server/mcp/utils/style_plan_common";
 
 // Without target, an attribute is searched from the highest-dimension target down.
-// Same order as python/src/vease_scripting/resources/style.py: keep both in sync.
+// Same order as python/src/vease/resources/style.py: keep both in sync.
 const TARGET_PRIORITY = [
   "polyhedra",
   "cells",
