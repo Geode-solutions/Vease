@@ -68,6 +68,7 @@ describe("the CreateTools component", () => {
 
     const card = wrapper.find(`[data-testid="createToolCard-${TOOL_ID_ONE}"]`);
     await card.trigger("click");
+
     expect(wrapper.find(".tool-component-stub").exists()).toBe(true);
 
     const backBtn = wrapper.find(".back-btn button");

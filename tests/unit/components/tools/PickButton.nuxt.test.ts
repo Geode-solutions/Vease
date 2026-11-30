@@ -38,6 +38,7 @@ describe("the PickButton component", () => {
     await button.trigger("click");
 
     const emitted = wrapper.emitted("click");
+
     expect(emitted).toBeDefined();
     expect(emitted?.[FIRST_CALL_INDEX]).toStrictEqual([]);
   });

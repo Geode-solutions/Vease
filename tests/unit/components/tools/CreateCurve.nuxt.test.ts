@@ -60,7 +60,9 @@ describe("the CreateCurve component", () => {
     const wrapper: VueWrapper = mountWithPlugins(CreateCurve);
 
     expect(wrapper.text()).toContain("Create Curve");
+
     const pointRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(pointRows).toHaveLength(INITIAL_CURVE_POINTS);
     expect(wrapper.find('[data-testid="closedCurveCheckbox"]').exists()).toBe(true);
   });
@@ -72,12 +74,14 @@ describe("the CreateCurve component", () => {
     await addButton.trigger("click");
 
     const pointRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(pointRows).toHaveLength(ADDED_CURVE_POINTS);
 
     const removeButtons = wrapper.findAll(".point-row button");
     await removeButtons[FIRST_INDEX]?.trigger("click");
 
     const remainingRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(remainingRows).toHaveLength(INITIAL_CURVE_POINTS);
   });
 

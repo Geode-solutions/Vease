@@ -67,6 +67,7 @@ describe("data manager header component", () => {
     await customTabButton?.trigger("click");
 
     const emitted = wrapper.emitted("update:activeTab");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual(["custom-tab"]);
@@ -130,6 +131,7 @@ describe("data manager header component", () => {
     await input.setValue("test search");
 
     const emitted = wrapper.emitted("update:searchValue");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual(["test search"]);
@@ -144,6 +146,7 @@ describe("data manager header component", () => {
     // Exposed member has to be re-typed from the component's own definition here.
     // oxlint-disable-next-line no-unsafe-type-assertion -- see comment above; there's no clean fix without changing the shared mountWithPlugins helper
     const exposed = wrapper.vm as unknown as { focusSearch: () => void };
+
     expect(exposed.focusSearch).toBeTypeOf("function");
     expect(() => {
       exposed.focusSearch();

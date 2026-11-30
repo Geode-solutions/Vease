@@ -229,6 +229,7 @@ describe("the POST /api/controller/data/load endpoint", () => {
     vi.mocked(saveViewableFile).mockRejectedValueOnce(new Error("disk full"));
 
     const event = eventWithFile("model.msh");
+
     await expect(handler(event)).resolves.toStrictEqual({
       code: INTERNAL_SERVER_ERROR,
       name: "Internal Server Error",

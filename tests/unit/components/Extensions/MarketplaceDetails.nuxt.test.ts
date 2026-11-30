@@ -137,6 +137,7 @@ describe("the MarketplaceDetails component", () => {
     });
 
     const button = wrapper.findComponent(VBtn);
+
     expect(wrapper.text()).toContain("Already installed");
     expect(button.props("disabled")).toBe(true);
   });

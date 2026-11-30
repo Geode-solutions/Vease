@@ -43,6 +43,7 @@ const edgesWidth = 5;
 const modifiedEdgesWidth = 2;
 
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 // Exported project files are shared between the serial tests below
@@ -96,6 +97,7 @@ test("assign a crs to the model", async ({ window }) => {
   await confirmAssign(window);
   await navigateToViewerPage(window);
   await moveMouseOutOfTheWay(window);
+
   await expect(window.getByTestId("projectCrs")).toContainText("EPSG:2154");
 });
 
@@ -107,9 +109,11 @@ test("export project", async ({ window, electronApp }, testInfo) => {
 // Each import runs in a freshly relaunched app, so what is displayed afterwards comes from the project file
 test("import exported project", async ({ restartApp }) => {
   test.setTimeout(beforeAllTimeout);
+
   const window = await restartApp();
   await importProject(window, exportedProjectPath);
   await moveMouseOutOfTheWay(window);
+
   await expect(window.getByTestId("projectCrs")).toContainText("EPSG:2154");
 });
 
@@ -131,6 +135,7 @@ test("export modified project", async ({ app, electronApp }, testInfo) => {
 
 test("import modified project", async ({ restartApp }) => {
   test.setTimeout(beforeAllTimeout);
+
   const window = await restartApp();
   await importProject(window, modifiedProjectPath);
   await moveMouseOutOfTheWay(window);

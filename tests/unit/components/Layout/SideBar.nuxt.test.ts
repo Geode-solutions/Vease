@@ -75,14 +75,17 @@ describe("sidebar component", () => {
 
     const viewerBtn = sideBar.findComponent("[data-testid='viewerNavButton']");
     await viewerBtn.trigger("click");
+
     expect(navigateTo).toHaveBeenCalledWith("/");
 
     const dataManagerBtn = sideBar.findComponent("[data-testid='dataManagerNavButton']");
     await dataManagerBtn.trigger("click");
+
     expect(navigateTo).toHaveBeenCalledWith("/data_manager");
 
     const extensionsBtn = sideBar.findComponent("[data-testid='extensionsNavButton']");
     await extensionsBtn.trigger("click");
+
     expect(navigateTo).toHaveBeenCalledWith("/extensions");
   });
 
@@ -93,8 +96,11 @@ describe("sidebar component", () => {
 
     const buttons = wrapper.findAll("button");
     const chatBtn = buttons[CHAT_BUTTON_INDEX];
+
     expect(chatBtn).toBeDefined();
+
     await chatBtn?.trigger("click");
+
     expect(spySetShowChatPiP).toHaveBeenCalledWith(true);
   });
 
@@ -103,9 +109,11 @@ describe("sidebar component", () => {
     const userInterfaceStore = useUserInterfaceStore();
 
     await wrapper.find("[data-testid='activityNavButton']").trigger("click");
+
     expect(userInterfaceStore.showActivityPiP).toBe(true);
 
     await wrapper.find("[data-testid='activityNavButton']").trigger("click");
+
     expect(userInterfaceStore.showActivityPiP).toBe(false);
   });
 
@@ -114,7 +122,9 @@ describe("sidebar component", () => {
     const activityStore = useActivityStore();
 
     const hiddenBadge = wrapper.find("[data-testid='activityNavButtonBadge'] .v-badge__badge");
+
     expect(hiddenBadge.isVisible()).toBe(false);
+
     activityStore.log({
       source: "back",
       kind: "http",
@@ -125,6 +135,7 @@ describe("sidebar component", () => {
     await wrapper.vm.$nextTick();
 
     const badge = wrapper.find("[data-testid='activityNavButtonBadge'] .v-badge__badge");
+
     expect(badge.isVisible()).toBe(true);
     expect(badge.text()).toBe("1");
   });

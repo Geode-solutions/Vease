@@ -72,6 +72,7 @@ describe("resizablepip component", () => {
     });
 
     const pipElement = getResizablePipElement();
+
     expect(pipElement).toBeDefined();
     expect(pipElement.style.width).toBe(`${DEFAULT_TEST_WIDTH}px`);
     expect(pipElement.style.height).toBe(`${DEFAULT_TEST_HEIGHT}px`);
@@ -93,6 +94,7 @@ describe("resizablepip component", () => {
     });
 
     const pipElement = getResizablePipElement();
+
     expect(pipElement.style.width).toBe(`${CUSTOM_TEST_WIDTH}px`);
     expect(pipElement.style.height).toBe(`${CUSTOM_TEST_HEIGHT}px`);
     expect(pipElement.style.zIndex).toBe(`${CUSTOM_TEST_Z_INDEX}`);
@@ -113,6 +115,7 @@ describe("resizablepip component", () => {
 
     const resizeZones = document.querySelectorAll(".resizable-pip > div.position-absolute");
     const rightResizeZone = resizeZones[RIGHT_RESIZE_ZONE_INDEX];
+
     expect(rightResizeZone).toBeDefined();
 
     const pointerDownEvent = new Event("pointerdown", { bubbles: true });
@@ -127,6 +130,7 @@ describe("resizablepip component", () => {
     document.dispatchEvent(pointerUpEvent);
 
     const pipElement = getResizablePipElement();
+
     expect(pipElement.style.width).not.toBe("");
   });
 });

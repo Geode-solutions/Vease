@@ -97,6 +97,7 @@ describe("the ChatPiP component", () => {
     const wrapper = mountWithPlugins(ChatPiP);
 
     const sendBtn = wrapper.find("form button");
+
     expect(sendBtn.attributes("disabled")).toBeDefined();
   });
 
@@ -140,6 +141,7 @@ describe("the ChatPiP component", () => {
     const wrapper = mountWithPlugins(ChatPiP);
 
     expect(wrapper.find('[data-testid="chatError"]').text()).toContain(errorMessageText);
+
     await findButton(wrapper, "Retry").trigger("click");
 
     expect(chatPipMocks.clearError).toHaveBeenCalledWith();

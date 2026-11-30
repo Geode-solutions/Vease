@@ -133,6 +133,7 @@ describe("the POST /api/llm/chat endpoint", () => {
     vi.mocked(getChatModel).mockRejectedValue(new Error("model unavailable"));
 
     const event = eventWithBody({ messages: [] });
+
     await expect(handler(event)).resolves.toStrictEqual({
       code: INTERNAL_SERVER_ERROR,
       name: "Internal Server Error",

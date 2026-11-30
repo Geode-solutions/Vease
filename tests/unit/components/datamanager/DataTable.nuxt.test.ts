@@ -62,6 +62,7 @@ describe("data table component", () => {
     await visibilityButton.trigger("click");
 
     const emitted = wrapper.emitted("toggle-visibility");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([mockItem1]);
@@ -76,6 +77,7 @@ describe("data table component", () => {
     await focusButton.trigger("click");
 
     const emitted = wrapper.emitted("focus-camera");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([mockItem1]);
@@ -90,6 +92,7 @@ describe("data table component", () => {
     await isolateButton.trigger("click");
 
     const emitted = wrapper.emitted("isolate");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([mockItem1]);
@@ -104,6 +107,7 @@ describe("data table component", () => {
     await renameButton.trigger("click");
 
     const emitted = wrapper.emitted("rename");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([mockItem1]);
@@ -115,11 +119,14 @@ describe("data table component", () => {
     });
 
     const crsCell = wrapper.find('[data-testid="crsCell"]');
+
     // A real button: reachable with the keyboard
     expect(crsCell.element.tagName).toBe("BUTTON");
+
     await crsCell.trigger("click");
 
     const emitted = wrapper.emitted("crs");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     // The id is enough to open the crs dialog
@@ -138,6 +145,7 @@ describe("data table component", () => {
       },
     });
     const cells = wrapper.findAll('[data-testid="crsCell"]');
+
     expect(cells[FIRST_EVENT_INDEX]?.text()).toContain("EPSG:2154");
     expect(cells[SECOND_INDEX]?.text()).toBe("None");
     expect(wrapper.find('[data-testid="crsDataButton"]').exists()).toBe(false);
@@ -179,6 +187,7 @@ describe("data table component", () => {
     await deleteButton.trigger("click");
 
     const emitted = wrapper.emitted("delete");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([mockItem1]);
@@ -193,6 +202,7 @@ describe("data table component", () => {
     await headerVisibilityButton.trigger("click");
 
     const emitted = wrapper.emitted("toggle-visibility-selected");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([]);
@@ -212,6 +222,7 @@ describe("data table component", () => {
     await deleteAllButton.trigger("click");
 
     const emitted = wrapper.emitted("delete-selected");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([]);

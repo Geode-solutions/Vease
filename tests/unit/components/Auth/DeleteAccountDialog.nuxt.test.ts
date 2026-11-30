@@ -59,6 +59,7 @@ describe("delete account dialog component", () => {
     });
 
     const submitBtn = document.body.querySelector("button[type='submit']");
+
     expect(submitBtn).toBeDefined();
     expect(submitBtn?.hasAttribute("disabled")).toBe(true);
   });

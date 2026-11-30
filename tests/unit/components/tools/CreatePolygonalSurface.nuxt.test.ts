@@ -67,7 +67,9 @@ describe("the CreatePolygonalSurface component", () => {
 
     expect(wrapper.text()).toContain("Create Surface");
     expect(wrapper.text()).toContain("Pick at least 3 points to create a surface.");
+
     const pointRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(pointRows).toHaveLength(INITIAL_SURFACE_POINTS);
   });
 
@@ -78,12 +80,14 @@ describe("the CreatePolygonalSurface component", () => {
     await addButton.trigger("click");
 
     const pointRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(pointRows).toHaveLength(ADDED_SURFACE_POINTS);
 
     const removeButtons = wrapper.findAll(".point-row button");
     await removeButtons[FIRST_INDEX]?.trigger("click");
 
     const remainingRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(remainingRows).toHaveLength(INITIAL_SURFACE_POINTS);
   });
 

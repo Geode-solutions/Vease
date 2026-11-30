@@ -87,6 +87,7 @@ describe("formatRelativeTime()", () => {
 
   test("falls back to a localized date once diffMonths reaches 12", () => {
     const longAgo = ago(YEAR_PLUS_DAYS * DAY_MS);
+
     expect(formatRelativeTime(longAgo)).toBe(longAgo.toLocaleDateString());
   });
 });

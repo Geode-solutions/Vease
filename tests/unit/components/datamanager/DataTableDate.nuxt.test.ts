@@ -38,12 +38,14 @@ describe("data table date", () => {
   test("a recent data shows how long ago it was imported", () => {
     const minutesAgo = new Date(Date.now() - MINUTES_AGO * MILLISECONDS_IN_MINUTE);
     const daysAgo = new Date(Date.now() - DAYS_AGO * MILLISECONDS_IN_DAY);
+
     expect(dateCellText(minutesAgo)).toBe(`${MINUTES_AGO}m ago`);
     expect(dateCellText(daysAgo)).toBe(`${DAYS_AGO}d ago`);
   });
 
   test("an older data shows its date", () => {
     const createdAt = new Date(Date.now() - OLD_DAYS_AGO * MILLISECONDS_IN_DAY);
+
     expect(dateCellText(createdAt)).toBe(createdAt.toLocaleDateString());
   });
 });

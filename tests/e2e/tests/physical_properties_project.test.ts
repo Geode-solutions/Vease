@@ -29,6 +29,7 @@ const dataName = "test_ph";
 const blockId = "00000000-4335-411d-8000-000079b34fe5";
 
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 // The exported project file is shared between the serial tests below
@@ -46,6 +47,7 @@ test("color the block by its porosity from the physical properties tree", async 
   await openPhysicalPropertiesTree(window, brepGeodeObjectType, dataName);
   await expandPhysicalProperties(window, ["porosity"]);
   await togglePhysicalPropertyColoring(window, "porosity");
+
   await expect(getPhysicalValue(window, blockId)).toHaveText("0.1 – 0.3");
 });
 
@@ -58,9 +60,11 @@ test("export project", async ({ window, electronApp }, testInfo) => {
 // Coloring come from the project file, the physical properties are read again from the back
 test("import exported project", async ({ restartApp }) => {
   test.setTimeout(beforeAllTimeout);
+
   const window = await restartApp();
   await importProject(window, exportedProjectPath);
   await moveMouseOutOfTheWay(window);
+
   await expect(getPhysicalPropertiesObjectTree(window)).toBeVisible();
   await expect(getPhysicalValue(window, blockId)).toHaveText("0.1 – 0.3");
   await expect(

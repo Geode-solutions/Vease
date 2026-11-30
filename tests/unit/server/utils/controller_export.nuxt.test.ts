@@ -69,6 +69,7 @@ describe("exportToFile()", () => {
     const token = actual.expectUpload(filePath);
     vi.mocked(expectUpload).mockReturnValue(token);
     vi.mocked(dispatchCommand).mockRejectedValue(new Error("Vease did not answer in time"));
+
     expect(hasUpload(token)).toBe(true);
 
     await expect(exportToFile(filePath, REPORT_FORMATS, "export-report", {})).rejects.toThrow(

@@ -35,6 +35,7 @@ describe("the ImportFile component", () => {
     });
     await wrapper.find('[data-testid="finalizeImportButton"]').trigger("click");
     await flushPromises();
+
     expect(importWorkflow).toHaveBeenCalledWith([
       { filename: SAMPLE_FILENAME, geode_object_type: GEODE_TYPE },
     ]);
