@@ -39,12 +39,14 @@ describe("desktop settings (electron main process)", () => {
 
   test("saves the settings and reads them at next launch", () => {
     writeAppSettings(userDataPath, { colorTheme: "dark" });
+
     expect(readAppSettings(userDataPath)).toStrictEqual({ colorTheme: "dark" });
   });
 
   test("merges a change into the saved settings", () => {
     fs.mkdirSync(userDataPath);
     fs.writeFileSync(settingsFile, JSON.stringify({ colorTheme: "dark" }));
+
     expect(writeAppSettings(userDataPath, {})).toStrictEqual({
       colorTheme: "dark",
     });
@@ -56,6 +58,7 @@ describe("desktop settings (electron main process)", () => {
   test("ignores a corrupted settings file", () => {
     fs.mkdirSync(userDataPath);
     fs.writeFileSync(settingsFile, "{not json");
+
     expect(readAppSettings(userDataPath)).toStrictEqual({});
   });
 
@@ -70,6 +73,7 @@ describe("desktop settings (electron main process)", () => {
 
   test("leaves no temporary file after a save", () => {
     writeAppSettings(userDataPath, { colorTheme: "dark" });
+
     expect(fs.readdirSync(userDataPath)).toStrictEqual([SETTINGS_FILE]);
   });
 
@@ -77,17 +81,21 @@ describe("desktop settings (electron main process)", () => {
   test("saves through a temporary file of its own instance", () => {
     const writeSpy = vi.spyOn(fs, "writeFileSync");
     writeAppSettings(userDataPath, { colorTheme: "dark" });
+
     expect(writeSpy).toHaveBeenCalledWith(
       path.join(userDataPath, `${SETTINGS_FILE}.${process.pid}.tmp`),
       expect.any(String),
     );
+
     writeSpy.mockRestore();
+
     expect(readAppSettings(userDataPath)).toStrictEqual({ colorTheme: "dark" });
   });
 
   test("saves the crs favorites next to the color theme", () => {
     writeAppSettings(userDataPath, { colorTheme: "dark" });
     writeAppSettings(userDataPath, { crsFavorites: [LAMBERT] });
+
     expect(readAppSettings(userDataPath)).toStrictEqual({
       colorTheme: "dark",
       crsFavorites: [LAMBERT],

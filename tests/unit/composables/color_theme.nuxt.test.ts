@@ -26,11 +26,13 @@ describe("color theme", () => {
 
     toggleColorTheme();
     await nextTick();
+
     expect(isDark.value).toBe(true);
     expect(localStorage.getItem(STORAGE_KEY)).toBe(JSON.stringify(DARK_THEME_NAME));
 
     toggleColorTheme();
     await nextTick();
+
     expect(isDark.value).toBe(false);
     expect(localStorage.getItem(STORAGE_KEY)).toBe(JSON.stringify(LIGHT_THEME_NAME));
   });
@@ -40,6 +42,7 @@ describe("color theme", () => {
     const { applyStoredColorTheme, isDark } = mountColorTheme();
 
     applyStoredColorTheme();
+
     expect(isDark.value).toBe(true);
   });
 
@@ -48,7 +51,9 @@ describe("color theme", () => {
     const root = document.documentElement;
 
     toggleColorTheme();
+
     expect(root.classList.contains(SWITCHING_CLASS)).toBe(true);
+
     await vi.waitFor(() => {
       expect(root.classList.contains(SWITCHING_CLASS)).toBe(false);
     });
@@ -59,6 +64,7 @@ describe("color theme", () => {
     const { applyStoredColorTheme, isDark } = mountColorTheme();
 
     applyStoredColorTheme();
+
     expect(isDark.value).toBe(false);
   });
 });
@@ -83,9 +89,12 @@ describe("color theme on desktop", () => {
     const { applyStoredColorTheme, isDark, toggleColorTheme } = mountColorTheme();
 
     applyStoredColorTheme();
+
     expect(isDark.value).toBe(true);
+
     toggleColorTheme();
     await nextTick();
+
     expect(writeSettings).toHaveBeenCalledWith({ colorTheme: LIGHT_THEME_NAME });
     // The browser storage of the desktop app is cleared on every launch: not used
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
@@ -101,6 +110,7 @@ describe("color theme on desktop", () => {
     const { applyStoredColorTheme, isDark } = mountColorTheme();
 
     applyStoredColorTheme();
+
     expect(isDark.value).toBe(false);
   });
 });

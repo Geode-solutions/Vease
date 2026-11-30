@@ -24,6 +24,7 @@ describe("the UI store", () => {
   describe("state & setters", () => {
     test("initial state", () => {
       const userInterfaceStore = useUserInterfaceStore();
+
       expect(userInterfaceStore.showDropZone).toBe(false);
       expect(userInterfaceStore.showStepper).toBe(false);
       expect(userInterfaceStore.showCreateTools).toBe(false);
@@ -34,18 +35,22 @@ describe("the UI store", () => {
     test("setters update overlay visibility", () => {
       const userInterfaceStore = useUserInterfaceStore();
       userInterfaceStore.setShowDropZone(true);
+
       expect(userInterfaceStore.showDropZone).toBe(true);
 
       userInterfaceStore.setShowStepper(true);
+
       expect(userInterfaceStore.showStepper).toBe(true);
       expect(userInterfaceStore.anyOverlayOpen).toBe(true);
 
       userInterfaceStore.setShowStepper(false);
       userInterfaceStore.setShowCreateTools(true);
+
       expect(userInterfaceStore.anyOverlayOpen).toBe(true);
 
       userInterfaceStore.setShowCreateTools(false);
       userInterfaceStore.setShowExtensions(true);
+
       expect(userInterfaceStore.anyOverlayOpen).toBe(true);
     });
 
@@ -56,6 +61,7 @@ describe("the UI store", () => {
       userInterfaceStore.setShowExtensions(true);
       useCrsStore().openCrsAlign(ITEM);
       userInterfaceStore.closeAllDrawers();
+
       expect(userInterfaceStore.anyOverlayOpen).toBe(false);
       expect(useCrsStore().showCrsAlign).toBe(false);
     });
@@ -64,9 +70,11 @@ describe("the UI store", () => {
       const userInterfaceStore = useUserInterfaceStore();
       const mockFile = new File(["dummy content"], "test.txt", { type: "text/plain" });
       userInterfaceStore.setDroppedFiles([mockFile]);
+
       expect(userInterfaceStore.droppedFiles).toHaveLength(1);
 
       userInterfaceStore.toggleDrawer();
+
       expect(userInterfaceStore.droppedFiles).toHaveLength(0);
       expect(userInterfaceStore.showStepper).toBe(true);
     });
@@ -78,10 +86,12 @@ describe("the UI store", () => {
       const toolDef = { id: "testTool", component: {} };
 
       userInterfaceStore.registerToolComponent(toolDef, "ext/path");
+
       expect(userInterfaceStore.toolsDefinitions).toHaveLength(1);
       expect(userInterfaceStore.toolsDefinitions[0]?.id).toBe("testTool");
 
       userInterfaceStore.unregisterTool("testTool");
+
       expect(userInterfaceStore.toolsDefinitions).toHaveLength(0);
     });
 
@@ -91,6 +101,7 @@ describe("the UI store", () => {
         { id: "legacyTool", component: {}, iconType: "mdi", iconSource: "ph-cube" },
         "ext/legacy",
       );
+
       expect(userInterfaceStore.toolsDefinitions[0]?.iconType).toBe("icon");
       expect(userInterfaceStore.toolsDefinitions[0]?.iconSource).toBe("ph-cube");
     });
@@ -106,6 +117,7 @@ describe("the UI store", () => {
         component: {},
         icon: "mdi-tag-outline",
       });
+
       expect(userInterfaceStore.toolsDefinitions[0]?.iconSource).toBe("ph-puzzle-piece");
       expect(userInterfaceStore.dataManagerTabs[0]?.icon).toBe("ph-puzzle-piece");
     });
@@ -117,7 +129,9 @@ describe("the UI store", () => {
       userInterfaceStore.registerToolComponent({ id: "tool3", component: {} }, "ext/a");
 
       expect(userInterfaceStore.toolsDefinitions).toHaveLength(3);
+
       userInterfaceStore.unregisterToolsByExtension("ext/a");
+
       expect(userInterfaceStore.toolsDefinitions).toHaveLength(1);
       expect(userInterfaceStore.toolsDefinitions[0]?.id).toBe("tool2");
     });
@@ -127,6 +141,7 @@ describe("the UI store", () => {
       const tabDef = { id: "tab1", component: {} };
 
       userInterfaceStore.registerDataManagerTab(tabDef);
+
       expect(userInterfaceStore.dataManagerTabs).toHaveLength(1);
       expect(userInterfaceStore.dataManagerTabs[0]?.id).toBe("tab1");
     });

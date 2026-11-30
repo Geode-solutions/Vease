@@ -43,6 +43,7 @@ describe("server_events plugin", () => {
     backStore.connect();
 
     expect(setBackBaseUrl).toHaveBeenCalledWith(useAppStore().base_url, backStore.base_url);
+
     await vi.waitFor(() => {
       expect(connectToEventSource).toHaveBeenCalledWith();
     });

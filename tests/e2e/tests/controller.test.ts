@@ -72,9 +72,12 @@ async function expectOk<Body>(
   response: Awaited<ReturnType<Page["request"]["get"]>>,
 ): Promise<ControllerResponse<Body>> {
   expect(response.status()).toBe(HTTP_OK);
+
   // oxlint-disable-next-line typescript/no-unsafe-assignment
   const body: ControllerResponse<Body> = await response.json();
+
   expect(body.statusCode).toBe(HTTP_OK);
+
   return body;
 }
 
@@ -90,6 +93,7 @@ function findPolygonAttribute(attributes: AttributeSummary[]): AttributeSummary 
 
 test("controller drives the app", async ({ window }) => {
   const baseUrl = await appServerBaseUrl(window);
+
   // A 503 means the browser has not subscribed to the command stream yet
   await expect
     .poll(
@@ -112,12 +116,15 @@ test("controller drives the app", async ({ window }) => {
   });
   // One entry per object of the file: this one holds a single surface
   const loaded = await expectOk<{ data: DataSummary[] }>(load);
+
   expect(loaded.response.data).toHaveLength(1);
+
   const [{ id: dataId }] = loaded.response.data;
 
   const list = await expectOk<{ data: DataSummary[] }>(
     await window.request.get(controllerUrl(baseUrl, "data/list")),
   );
+
   expect(list.response.data).toHaveLength(1);
   expect(list.response.data[0]?.id).toBe(dataId);
 

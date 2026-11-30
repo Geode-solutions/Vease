@@ -62,6 +62,7 @@ describe("the POST /api/llm/run endpoint", () => {
     vi.mocked(runLlamaServer).mockRejectedValue(new Error("model download failed"));
 
     const event = eventWithBody({});
+
     await expect(handler(event)).resolves.toStrictEqual({
       code: INTERNAL_SERVER_ERROR,
       name: "Internal Server Error",

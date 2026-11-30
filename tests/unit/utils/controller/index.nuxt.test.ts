@@ -107,6 +107,7 @@ describe("controller client", () => {
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledWith(expect.anything());
     });
+
     expect(replyMock).toHaveBeenCalledWith({
       requestId: "r1",
       // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
@@ -122,6 +123,7 @@ describe("controller client", () => {
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledWith(expect.anything());
     });
+
     expect(replyMock).toHaveBeenCalledWith({
       requestId: "r1",
       // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
@@ -140,6 +142,7 @@ describe("controller client", () => {
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledWith(expect.anything());
     });
+
     expect(replyMock).toHaveBeenCalledWith({
       requestId: "r1",
       // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
@@ -155,6 +158,7 @@ describe("controller client", () => {
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledWith(expect.anything());
     });
+
     expect(handler).not.toHaveBeenCalled();
     expect(replyMock).toHaveBeenCalledWith({
       requestId: "r1",
@@ -174,6 +178,7 @@ describe("controller client", () => {
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledWith(expect.anything());
     });
+
     expect(handler).toHaveBeenCalledWith({}, { deadline: BROWSER_NOW + COMMAND_TIMEOUT_MS });
   });
 
@@ -182,6 +187,7 @@ describe("controller client", () => {
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledWith(expect.anything());
     });
+
     expect(replyMock).toHaveBeenCalledWith({
       requestId: "r1",
       // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
@@ -201,12 +207,14 @@ describe("controller client", () => {
     await vi.waitFor(() => {
       expect(handlerA).toHaveBeenCalledWith({}, expect.anything());
     });
+
     expect(handlerB).not.toHaveBeenCalled();
 
     releaseHeldHandler();
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledTimes(2);
     });
+
     expect(replyMock.mock.calls.map(([reply]) => reply)).toStrictEqual([
       // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
       { requestId: "r1", ok: true, result: "a" },
@@ -226,6 +234,7 @@ describe("controller client", () => {
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledWith(expect.anything());
     });
+
     expect(replyMock).toHaveBeenCalledWith({
       requestId: "r2",
       // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
@@ -244,6 +253,7 @@ describe("controller client", () => {
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledWith(expect.anything());
     });
+
     expect(replyMock).toHaveBeenCalledWith({
       requestId: "r1",
       // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
@@ -262,12 +272,14 @@ describe("controller client", () => {
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledWith(expect.anything());
     });
+
     expect(replyMock).toHaveBeenCalledWith({
       requestId: "r2",
       // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
       ok: true,
       result: "b",
     });
+
     errorSpy.mockRestore();
   });
 
@@ -276,8 +288,10 @@ describe("controller client", () => {
     (rawData) => {
       const errorSpy = vi.spyOn(consola, "error").mockImplementation(noop);
       handleCommandMessage(rawData);
+
       expect(errorSpy.mock.calls[0]?.[1]).toBe(rawData);
       expect(replyMock).not.toHaveBeenCalled();
+
       errorSpy.mockRestore();
     },
   );
@@ -310,9 +324,12 @@ describe("controller client", () => {
         latest().fail(FakeEventSource.CLOSED);
         // oxlint-disable-next-line eslint/no-await-in-loop -- each retry is scheduled after the previous failure
         await vi.advanceTimersByTimeAsync(delay - 1);
+
         expect(FakeEventSource.instances).toHaveLength(attempt + 1);
+
         // oxlint-disable-next-line eslint/no-await-in-loop -- each retry is scheduled after the previous failure
         await vi.advanceTimersByTimeAsync(1);
+
         expect(FakeEventSource.instances).toHaveLength(attempt + 2);
       }
     });

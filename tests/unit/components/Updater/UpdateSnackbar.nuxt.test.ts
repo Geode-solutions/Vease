@@ -24,6 +24,7 @@ describe("the UpdateSnackbar component", () => {
   test("is hidden when no update is in progress", async () => {
     mountSnackbar();
     await flushPromises();
+
     expect(document.querySelector("[data-testid='updateProgress']")).toBeNull();
     expect(document.querySelector("[data-testid='updateRestartButton']")).toBeNull();
   });
@@ -40,6 +41,7 @@ describe("the UpdateSnackbar component", () => {
       bytesPerSecond: 0,
     };
     await flushPromises();
+
     expect(document.querySelector("[data-testid='updateProgress']")).not.toBeNull();
     expect(document.body.textContent).toContain("Downloading Vease v1.53.4… 50%");
     expect(document.body.textContent).toContain("50.0 / 100.0 MB");
@@ -52,8 +54,11 @@ describe("the UpdateSnackbar component", () => {
     updaterStore.status = { state: "downloaded", version: "1.53.4" };
     await flushPromises();
     const button = document.querySelector<HTMLElement>("[data-testid='updateRestartButton']");
+
     expect(button).not.toBeNull();
+
     button?.click();
+
     expect(restartSpy).toHaveBeenCalledWith();
   });
 
@@ -62,6 +67,7 @@ describe("the UpdateSnackbar component", () => {
     mountSnackbar();
     updaterStore.status = { state: "error", message: "fetch failed" };
     await flushPromises();
+
     expect(document.querySelector("[data-testid='updateCloseButton']")).toBeNull();
   });
 
@@ -71,6 +77,7 @@ describe("the UpdateSnackbar component", () => {
     updaterStore.notifyErrors = true;
     updaterStore.status = { state: "error", message: "fetch failed" };
     await flushPromises();
+
     expect(document.querySelector("[data-testid='updateCloseButton']")).not.toBeNull();
     expect(document.body.textContent).toContain("Update failed: fetch failed");
   });

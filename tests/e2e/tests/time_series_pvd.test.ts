@@ -36,6 +36,7 @@ const timeSeriesName = "pressure";
 const lastTimeStep = 2;
 
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 test("load brep", async ({ window }) => {
@@ -54,8 +55,10 @@ test("import pvd file alone", async ({ window }) => {
 test("import pvd select target model", async ({ window }) => {
   // Both breps are compatible targets: the time series must go to the one it was generated from
   const targets = window.getByTestId("timeSeriesTarget");
+
   await expect(targets).toHaveCount(2);
   await expect(targets.filter({ hasText: defaultDataName })).toHaveCount(1);
+
   await selectTimeSeriesTarget(window, modelDataName);
 });
 
@@ -69,6 +72,7 @@ test("import pvd apply on the existing model", async ({ window }) => {
   await expandMainObjectTree(window);
   // Applied on the selected model: no new data, the other brep is untouched
   const mainObjectTree = getMainObjectTree(window);
+
   await expect(mainObjectTree.getByText(modelDataName, { exact: true })).toHaveCount(1);
   await expect(mainObjectTree.getByText(defaultDataName, { exact: true })).toHaveCount(1);
 });

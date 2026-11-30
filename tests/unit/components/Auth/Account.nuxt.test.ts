@@ -67,7 +67,9 @@ describe("account component", () => {
     });
 
     const logoutBtn = wrapper.findAll("button").find((btn) => btn.text().includes("Logout"));
+
     expect(logoutBtn).toBeDefined();
+
     await logoutBtn?.trigger("click");
 
     // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
@@ -80,7 +82,9 @@ describe("account component", () => {
     });
 
     const backBtn = wrapper.findAll("button").find((btn) => btn.text().includes("Back to Viewer"));
+
     expect(backBtn).toBeDefined();
+
     await backBtn?.trigger("click");
 
     expect(navigateTo).toHaveBeenCalledWith("/");
@@ -94,10 +98,13 @@ describe("account component", () => {
     const deleteBtn = wrapper
       .findAll("button")
       .find((btn) => btn.text().includes("Delete my account"));
+
     expect(deleteBtn).toBeDefined();
+
     await deleteBtn?.trigger("click");
 
     const dialogStub = wrapper.findComponent({ name: "AuthDeleteAccountDialogStub" });
+
     expect(dialogStub.exists()).toBe(true);
     expect(dialogStub.props("modelValue")).toBe(true);
   });

@@ -142,6 +142,7 @@ describe("set-style MCP tool", () => {
 
   test("validates the opacity between 0 and 1", () => {
     const schema = z.object(tool.inputSchema);
+
     expect(
       [0, HALF, 1, undefined].map(
         (opacity) => schema.safeParse({ ids: [IMAGE_ID], opacity }).success,

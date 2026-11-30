@@ -54,6 +54,7 @@ describe("the useAuth composable", () => {
 
   test("throws error if Firebase auth is not initialized", () => {
     vi.mocked(useFirebaseAuth).mockReturnValue(parseNull());
+
     expect(() => useAuth()).toThrow("Firebase auth is not initialized");
   });
 
@@ -83,6 +84,7 @@ describe("the useAuth composable", () => {
       vi.spyOn(apiStore, "request").mockRejectedValue(new Error("User not found"));
 
       const auth = useAuth();
+
       await expect(auth.resetPassword("nonexistent@example.com")).rejects.toThrow("User not found");
     });
 
@@ -91,6 +93,7 @@ describe("the useAuth composable", () => {
       vi.spyOn(apiStore, "request").mockRejectedValue("network down");
 
       const auth = useAuth();
+
       await expect(auth.resetPassword("nonexistent@example.com")).rejects.toThrow(
         "Failed to send password reset email.",
       );
@@ -155,6 +158,7 @@ describe("the useAuth composable", () => {
       mockUserRef.value = undefined;
 
       const auth = useAuth();
+
       await expect(auth.deleteAccount("password")).rejects.toThrow("No user logged in");
     });
   });

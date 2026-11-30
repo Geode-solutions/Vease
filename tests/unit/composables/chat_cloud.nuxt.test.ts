@@ -73,6 +73,7 @@ describe("the useVeaseChat composable with a logged in user", () => {
       const entitlementSchema = expect.objectContaining({
         $id: ENTITLEMENT_SCHEMA_ID,
       }) as Parameters<ApiRequest>[0]["schema"];
+
       /* oxlint-enable no-unsafe-type-assertion */
       expect(apiSpy).toHaveBeenCalledWith({
         schema: entitlementSchema,
@@ -127,6 +128,7 @@ describe("the useVeaseChat composable with a logged in user", () => {
       await flushPromises();
 
       await setProvider(CHAT_PROVIDER.GATEWAY);
+
       expect(providerSwitches.value).toStrictEqual([]);
 
       chatState.chatMessages.value = [
@@ -192,13 +194,19 @@ describe("the useVeaseChat composable with a logged in user", () => {
       await flushPromises();
 
       await setProvider(CHAT_PROVIDER.GATEWAY);
+
       expect(provider.value).toBe(CHAT_PROVIDER.GATEWAY);
+
       await setProvider(CHAT_PROVIDER.LLAMA);
+
       expect(provider.value).toBe(CHAT_PROVIDER.LLAMA);
+
       await setProvider(CHAT_PROVIDER.GATEWAY);
+
       expect(provider.value).toBe(CHAT_PROVIDER.GATEWAY);
 
       const keyRequests = apiSpy.mock.calls.filter(([{ schema }]) => schema.$id === KEY_SCHEMA_ID);
+
       expect(keyRequests).toHaveLength(1);
     });
 

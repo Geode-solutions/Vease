@@ -59,6 +59,7 @@ describe("useAuthPage composable", () => {
       expect(authPage.successMessage.value).toBe("");
 
       authPage.toggleMode();
+
       expect(authPage.isLogin.value).toBe(true);
     });
   });
