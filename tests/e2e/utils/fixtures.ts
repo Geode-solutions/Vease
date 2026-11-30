@@ -36,6 +36,22 @@ interface TestFixtures {
   noFrameworkWarnings: undefined;
 }
 
+// Each suite starts from the default settings, as a fresh browser context does: the desktop app keeps them in the
+// Settings.json of its userData folder (one per worker), which the next suites of the worker would read
+async function closeWithoutSettings(
+  electronApp: ElectronApplication | undefined,
+  cleanup: () => Promise<void>,
+): Promise<void> {
+  // A crashed app cannot answer: it is still closed
+  const userDataPath = await electronApp
+    ?.evaluate(({ app }) => app.getPath("userData"))
+    .catch(() => undefined);
+  await cleanup();
+  if (userDataPath !== undefined) {
+    fs.rmSync(path.join(userDataPath, "settings.json"), { force: true });
+  }
+}
+
 const test = appTest.extend<TestFixtures, WorkerFixtures>({
   mode: ["DEFAULT", { option: true, scope: "worker" }],
 
@@ -59,6 +75,9 @@ const test = appTest.extend<TestFixtures, WorkerFixtures>({
       );
       process.env.XDG_CONFIG_HOME = configPath;
       process.env.APPDATA = configPath;
+      // Windows resolves userData from the user profile, not from APPDATA: without its own folder, the workers would
+      // Share one settings.json and see the settings (CRS history...) of the suites running on the other workers
+      process.env.VEASE_E2E_USER_DATA = path.join(configPath, "userData");
       // Launched on demand instead of using the browser fixture, which would start (and require installing) a browser in DESKTOP mode too
       async function launchBrowser(): Promise<Browser> {
         const browser = await playwright[browserName].launch({
@@ -75,7 +94,7 @@ const test = appTest.extend<TestFixtures, WorkerFixtures>({
           window,
           cleanup: async (): Promise<void> => {
             desktopApp.electronApp = undefined;
-            await cleanup();
+            await closeWithoutSettings(electronApp, cleanup);
           },
         };
       });
