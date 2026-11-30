@@ -99,7 +99,9 @@ describe("form component", () => {
     const toggleBtn = wrapper
       .findAll("button")
       .find((btn) => btn.text().includes("Create an account"));
+
     expect(toggleBtn).toBeDefined();
+
     await toggleBtn?.trigger("click");
 
     // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
@@ -114,7 +116,9 @@ describe("form component", () => {
     const forgotBtn = wrapper
       .findAll("button")
       .find((btn) => btn.text().includes("Forgot your password?"));
+
     expect(forgotBtn).toBeDefined();
+
     await forgotBtn?.trigger("click");
 
     expect(showForgotPasswordRef.value).toBe(true);

@@ -14,6 +14,7 @@ import { pointSetGeodeObjectType } from "#ogw_e2e/constants.js";
 import { test } from "@vease_tests/utils/fixtures";
 
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 test("load a point set", async ({ window }) => {
@@ -26,6 +27,7 @@ test("load a point set", async ({ window }) => {
 // The data manager page mounts the shared crs dialog of OpenGeodeWeb-Front
 test("the crs cell opens the shared crs dialog", async ({ window }) => {
   await openCrsByButton(window, pointSetGeodeObjectType);
+
   await expect(window.getByTestId("crsCurrentValue")).toBeVisible();
 });
 
@@ -43,5 +45,6 @@ test("the crs column shows the assigned crs", async ({ window }) => {
 test("georeference from the data manager opens the panel in the viewer", async ({ window }) => {
   await openCrsByButton(window, pointSetGeodeObjectType);
   await startAlignment(window);
+
   await expect(window.getByTestId("crsAlignPanel")).toBeVisible();
 });

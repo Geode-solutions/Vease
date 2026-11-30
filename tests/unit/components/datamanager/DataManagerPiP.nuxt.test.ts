@@ -61,6 +61,7 @@ describe("data manager pip component", () => {
     const wrapper = mountWithPlugins(DataManagerPiP);
 
     const contentComponent = wrapper.findComponent({ name: "DataManagerContent" });
+
     expect(contentComponent.props("compact")).toBe(true);
   });
 
@@ -84,7 +85,9 @@ describe("data manager pip component", () => {
     userInterfaceStore.setShowDataManagerPiP(true);
 
     const [, closeButton] = wrapper.findAll(".v-btn");
+
     expect(closeButton).toBeDefined();
+
     await closeButton?.trigger("click");
 
     expect(userInterfaceStore.showDataManagerPiP).toBe(false);

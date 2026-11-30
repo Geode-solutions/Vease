@@ -46,6 +46,7 @@ describe("useCreateObjectTool composable", () => {
       const { result } = mountTool(() =>
         useCreateObjectTool({ namePrefix: "Curve", minPoints: 2, schema }),
       );
+
       expect(result.points.value).toHaveLength(2);
       expect(result.points.value.every((point) => point.x === "")).toBe(true);
       expect(result.name.value).toBe("Curve");
@@ -56,6 +57,7 @@ describe("useCreateObjectTool composable", () => {
         useCreateObjectTool({ namePrefix: "Curve", minPoints: 2, schema }),
       );
       result.addPoint();
+
       expect(result.points.value).toHaveLength(3);
     });
 
@@ -65,6 +67,7 @@ describe("useCreateObjectTool composable", () => {
       );
       result.addPoint();
       result.removePoint(0);
+
       expect(result.points.value).toHaveLength(2);
     });
 
@@ -73,6 +76,7 @@ describe("useCreateObjectTool composable", () => {
         useCreateObjectTool({ namePrefix: "Curve", minPoints: 2, schema }),
       );
       result.removePoint(0);
+
       expect(result.points.value).toHaveLength(2);
     });
   });
@@ -83,10 +87,12 @@ describe("useCreateObjectTool composable", () => {
         useCreateObjectTool({ namePrefix: "Curve", minPoints: 2, schema }),
       );
       result.points.value[0] = { x: 1, y: 2, z: 3 };
+
       expect(result.validPointCount.value).toBe(1);
       expect(result.hasValidPoints.value).toBe(false);
 
       result.points.value[1] = { x: 4, y: 5, z: 6 };
+
       expect(result.validPointCount.value).toBe(2);
       expect(result.hasValidPoints.value).toBe(true);
     });
@@ -101,10 +107,12 @@ describe("useCreateObjectTool composable", () => {
       const toggleSpy = vi.spyOn(viewerStore, "toggle_picking_mode");
 
       result.togglePickMode();
+
       expect(result.pickingActive.value).toBe(true);
       expect(toggleSpy).toHaveBeenCalledWith(true);
 
       result.togglePickMode();
+
       expect(result.pickingActive.value).toBe(false);
       expect(toggleSpy).toHaveBeenCalledWith(false);
     });

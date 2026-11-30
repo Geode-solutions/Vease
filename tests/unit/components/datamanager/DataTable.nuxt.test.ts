@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
-import type { DataItem } from "@vease/types/data_item";
+import type { DataItem } from "@ogw_front/stores/data";
 import DataTable from "@vease/components/datamanager/DataTable.vue";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -36,9 +36,7 @@ describe("data table component", () => {
 
   test("renders items in data table", () => {
     const wrapper = mountWithPlugins(DataTable, {
-      props: {
-        items: [mockItem1, mockItem2],
-      },
+      props: { items: [mockItem1, mockItem2], search: "", compact: false },
     });
 
     expect(wrapper.text()).toContain("Mesh Model");
@@ -49,9 +47,7 @@ describe("data table component", () => {
 
   test("renders empty state message when no items provided", () => {
     const wrapper = mountWithPlugins(DataTable, {
-      props: {
-        items: [],
-      },
+      props: { items: [], search: "", compact: false },
     });
 
     expect(wrapper.text()).toContain("No data available");
@@ -59,15 +55,14 @@ describe("data table component", () => {
 
   test("emits toggle-visibility event on item visibility button click", async () => {
     const wrapper = mountWithPlugins(DataTable, {
-      props: {
-        items: [mockItem1],
-      },
+      props: { items: [mockItem1], search: "", compact: false },
     });
 
     const visibilityButton = wrapper.find('[data-testid="dataVisibilityButton"]');
     await visibilityButton.trigger("click");
 
     const emitted = wrapper.emitted("toggle-visibility");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([mockItem1]);
@@ -75,15 +70,14 @@ describe("data table component", () => {
 
   test("emits focus-camera event on focus camera button click", async () => {
     const wrapper = mountWithPlugins(DataTable, {
-      props: {
-        items: [mockItem1],
-      },
+      props: { items: [mockItem1], search: "", compact: false },
     });
 
     const focusButton = wrapper.find('[data-testid="focusDataButton"]');
     await focusButton.trigger("click");
 
     const emitted = wrapper.emitted("focus-camera");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([mockItem1]);
@@ -91,15 +85,14 @@ describe("data table component", () => {
 
   test("emits isolate event on isolate item button click", async () => {
     const wrapper = mountWithPlugins(DataTable, {
-      props: {
-        items: [mockItem1],
-      },
+      props: { items: [mockItem1], search: "", compact: false },
     });
 
     const isolateButton = wrapper.find('[data-testid="isolateDataButton"]');
     await isolateButton.trigger("click");
 
     const emitted = wrapper.emitted("isolate");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([mockItem1]);
@@ -107,15 +100,14 @@ describe("data table component", () => {
 
   test("emits rename event on rename button click and double click on name", async () => {
     const wrapper = mountWithPlugins(DataTable, {
-      props: {
-        items: [mockItem1],
-      },
+      props: { items: [mockItem1], search: "", compact: false },
     });
 
     const renameButton = wrapper.find('[data-testid="renameDataButton"]');
     await renameButton.trigger("click");
 
     const emitted = wrapper.emitted("rename");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([mockItem1]);
@@ -123,17 +115,18 @@ describe("data table component", () => {
 
   test("emits crs event on crs cell click", async () => {
     const wrapper = mountWithPlugins(DataTable, {
-      props: {
-        items: [mockItem1],
-      },
+      props: { items: [mockItem1], search: "", compact: false },
     });
 
     const crsCell = wrapper.find('[data-testid="crsCell"]');
+
     // A real button: reachable with the keyboard
     expect(crsCell.element.tagName).toBe("BUTTON");
+
     await crsCell.trigger("click");
 
     const emitted = wrapper.emitted("crs");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     // The id is enough to open the crs dialog
@@ -147,9 +140,12 @@ describe("data table component", () => {
           { ...mockItem1, crs: { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" } },
           mockItem2,
         ],
+        search: "",
+        compact: false,
       },
     });
     const cells = wrapper.findAll('[data-testid="crsCell"]');
+
     expect(cells[FIRST_EVENT_INDEX]?.text()).toContain("EPSG:2154");
     expect(cells[SECOND_INDEX]?.text()).toBe("None");
     expect(wrapper.find('[data-testid="crsDataButton"]').exists()).toBe(false);
@@ -160,6 +156,7 @@ describe("data table component", () => {
       props: {
         items: [mockItem1],
         compact: true,
+        search: "",
       },
     });
 
@@ -174,6 +171,7 @@ describe("data table component", () => {
           { ...mockItem1, crs: { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" } },
         ],
         compact: true,
+        search: "",
       },
     });
 
@@ -182,15 +180,14 @@ describe("data table component", () => {
 
   test("emits delete event on row delete button click", async () => {
     const wrapper = mountWithPlugins(DataTable, {
-      props: {
-        items: [mockItem1],
-      },
+      props: { items: [mockItem1], search: "", compact: false },
     });
 
     const deleteButton = wrapper.find('[data-testid="deleteDataButton"]');
     await deleteButton.trigger("click");
 
     const emitted = wrapper.emitted("delete");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([mockItem1]);
@@ -198,15 +195,14 @@ describe("data table component", () => {
 
   test("emits toggle-visibility-selected on header visibility button click", async () => {
     const wrapper = mountWithPlugins(DataTable, {
-      props: {
-        items: [mockItem1],
-      },
+      props: { items: [mockItem1], search: "", compact: false },
     });
 
     const headerVisibilityButton = wrapper.find('[data-testid="toggleVisibilityHeaderButton"]');
     await headerVisibilityButton.trigger("click");
 
     const emitted = wrapper.emitted("toggle-visibility-selected");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([]);
@@ -217,6 +213,8 @@ describe("data table component", () => {
       props: {
         items: [mockItem1],
         selectedIds: [mockItem1],
+        search: "",
+        compact: false,
       },
     });
 
@@ -224,6 +222,7 @@ describe("data table component", () => {
     await deleteAllButton.trigger("click");
 
     const emitted = wrapper.emitted("delete-selected");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([]);

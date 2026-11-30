@@ -28,6 +28,7 @@ describe("the FileInput component", () => {
     });
 
     const fileInputComponent = wrapper.findComponent(VFileInput);
+
     expect(fileInputComponent.exists()).toBe(true);
     expect(wrapper.text()).toContain(FILE_LABEL);
   });

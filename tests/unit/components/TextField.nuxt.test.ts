@@ -26,6 +26,7 @@ describe("the TextField component", () => {
     });
 
     const textField = wrapper.findComponent(VTextField);
+
     expect(textField.exists()).toBe(true);
     expect(textField.props("label")).toBe(INPUT_LABEL);
     expect(textField.props("counter")).toBe(MAX_COUNTER);

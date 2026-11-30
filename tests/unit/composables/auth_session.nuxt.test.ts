@@ -83,6 +83,7 @@ describe("the useAuth composable login and logout", () => {
       } as unknown as UserCredential);
 
       const auth = useAuth();
+
       await expect(auth.login("unverified@example.com", "password123")).rejects.toThrow(
         "Please verify your email address before logging in.",
       );
@@ -120,6 +121,7 @@ describe("the useAuth composable login and logout", () => {
     test("signs out Firebase user", async () => {
       const auth = useAuth();
       await auth.logout();
+
       // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
       expect(signOut).toHaveBeenCalledOnce();
     });

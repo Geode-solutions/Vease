@@ -13,6 +13,7 @@ import { test } from "@vease_tests/utils/fixtures";
 
 // A user opening Vease twice: a second desktop app, or a second browser tab on the same app
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 let closeSecondApp: (() => Promise<void>) | undefined = undefined;
@@ -55,6 +56,7 @@ async function expectOnlyGeodeObjectType(
 ): Promise<void> {
   await expandMainObjectTree(window);
   const treeRows = window.getByTestId("mainObjectTree").getByTestId("treeRowWrapper");
+
   await expect(treeRows.filter({ hasText: shownType }).first()).toBeVisible();
   await expect(treeRows.filter({ hasText: hiddenType })).toHaveCount(0);
 }
@@ -68,6 +70,7 @@ test.afterAll(async () => {
 
 test("first instance loads a mesh", async ({ window }) => {
   await loadVeaseTestDatas(window, ["test.og_tsf3d"]);
+
   await expect(window.getByTestId("mainObjectTree")).toBeVisible();
 });
 
