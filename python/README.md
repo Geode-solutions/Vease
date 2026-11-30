@@ -4,19 +4,38 @@ Drive the [Vease](https://github.com/Geode-solutions/Vease) app from Python: ins
 it, load data, style it, move the camera, apply filters and export screenshots or projects.
 
 ```bash
-pip install ./python
+pip install vease
 ```
 
 ## Install Vease
 
 ```bash
-python -m vease install                   # latest release, into ~/.vease/app/<version>
+python -m vease install                   # the release this package drives, into ~/.vease/app/<version>
+python -m vease install --latest
 python -m vease install --version 3.2.0
 ```
 
 It downloads the portable zip of the GitHub release for Linux or Windows, checks it against the
-sha256 digest GitHub publishes, and extracts it. `$VEASE_HOME` replaces `~/.vease`;
-`$GITHUB_TOKEN`, if set, lifts GitHub's limit on anonymous API calls.
+sha256 digest GitHub publishes, extracts it, and removes the other installed versions
+(`--keep-others` keeps them). `$VEASE_HOME` replaces `~/.vease`; `$GITHUB_TOKEN`, if set, lifts
+GitHub's limit on anonymous API calls.
+
+## Versions
+
+The `vease` package X.Y.Z drives Vease X.Y.Z, released from the same commit: only that pair is
+tested together, and only the latest release is supported. The portable zip never updates
+itself, so update both together:
+
+```bash
+pip install -U vease
+python -m vease install
+```
+
+`Vease.launch()` and `Vease.connect()` check the Vease they reach and raise
+`VersionMismatchError` for another version, saying which side to update
+(`check_version=False` skips the check). They also log a warning when a newer release is out,
+asking GitHub at most once a day; `$VEASE_NO_UPDATE_CHECK` turns that off. A package or a
+Vease built from a checkout (version 0.0.0) is never checked.
 
 ## Launch Vease or connect to a running one
 
@@ -31,7 +50,7 @@ with Vease.launch() as vease:
 with Vease.launch("/opt/vease") as vease:
     ...
 
-# Installs the latest release first if no Vease is found
+# Installs the release this package drives first, if needed
 with Vease.launch(install=True) as vease:
     ...
 
@@ -39,15 +58,15 @@ with Vease.launch(install=True) as vease:
 vease = Vease.connect("http://127.0.0.1:3000")
 ```
 
-`Vease.launch()` without a folder runs the Vease on `PATH`, else the newest one
-`python -m vease install` installed. A started Vease logs to a temporary file:
+`Vease.launch()` without a folder runs the installed Vease this package drives, else the one on
+`PATH`, else the newest installed one. A started Vease logs to a temporary file:
 `vease.process.log_path`. `vease.mcp_url` is its MCP endpoint, for agents that drive Vease
 through tools.
 
 ## Keep one Vease open across scripts
 
 ```bash
-python -m vease start [--folder /opt/vease] [--install]
+python -m vease start [--folder /opt/vease] [--install] [--skip-version-check]
 python -m vease status                        # exit code 1 when none runs
 python -m vease stop
 ```
@@ -123,6 +142,6 @@ and what it returns. When Vease refuses a request, it raises `VeaseError`, with
 ## Tests
 
 ```bash
-pip install "./python[test]"
+pip install "./python[test]"   # from a Vease checkout
 pytest python/tests
 ```

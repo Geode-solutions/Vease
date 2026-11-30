@@ -1,9 +1,11 @@
 """Download a Vease release from GitHub and install it where Vease.launch() finds it.
 
-    python -m vease install [--version 3.2.0]
+    python -m vease install [--version 3.2.0 | --latest]
 
-Each version goes to its own folder, ~/.vease/app/<version> (or $VEASE_HOME/app/<version>),
-from the portable zip of the release, checked against the sha256 digest GitHub gives.
+By default, the release this package was published with (see vease.version). It goes to
+~/.vease/app/<version> (or $VEASE_HOME/app/<version>), from the portable zip of the release,
+checked against the sha256 digest GitHub gives; the other installed versions are removed.
+The portable zip never updates itself: update this package, then install again.
 """
 
 from __future__ import annotations
@@ -11,7 +13,6 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
-import re
 import shutil
 import stat
 import sys
@@ -24,6 +25,7 @@ from typing import Any
 import requests
 
 from .launcher import executable_names
+from .version import is_development, matching_vease_version, version_key
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +35,6 @@ TOKEN_ENV = "GITHUB_TOKEN"
 API_TIMEOUT = 30.0
 DOWNLOAD_TIMEOUT = 60.0
 CHUNK_SIZE = 1 << 20
-VERSION_PATTERN = re.compile(r"^(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?$")
 
 Progress = Callable[[int, int], None]
 
@@ -68,22 +69,6 @@ class Installation:
     executable: Path
 
 
-def _version_key(version: str) -> tuple[Any, ...]:
-    # 3.2.0 after 3.2.0-rc.10 after 3.2.0-rc.9; unparsable names first
-    match = VERSION_PATTERN.match(version)
-    if match is None:
-        return ((), 0, ())
-    release = tuple(int(part) for part in match.group(1).split("."))
-    pre = match.group(2)
-    if pre is None:
-        return (release, 1, ())
-    parts = tuple(
-        (0, int(part), "") if part.isdigit() else (1, 0, part)
-        for part in pre.split(".")
-    )
-    return (release, 0, parts)
-
-
 def find_executable(folder: Path) -> Path | None:
     """The Vease executable at the top of an installed (extracted) release folder."""
     if not folder.is_dir():
@@ -109,12 +94,16 @@ def installed_versions() -> list[Installation]:
         executable = find_executable(folder)
         if executable is not None:
             installations.append(Installation(folder.name, executable))
-    return sorted(installations, key=lambda item: _version_key(item.version))
+    return sorted(installations, key=lambda item: version_key(item.version))
 
 
 def installed_vease() -> Installation | None:
-    """The newest installed Vease version, or None."""
+    """The installed Vease this package drives, else the newest installed one, or None."""
     installations = installed_versions()
+    wanted = matching_vease_version()
+    for installation in installations:
+        if installation.version == wanted:
+            return installation
     return installations[-1] if installations else None
 
 
@@ -126,14 +115,16 @@ def _github_headers() -> dict[str, str]:
     return headers
 
 
-def find_release(version: str | None = None) -> dict[str, Any]:
+def find_release(
+    version: str | None = None, *, timeout: float = API_TIMEOUT
+) -> dict[str, Any]:
     """GitHub description of a Vease release: the latest one when version is None."""
     url = (
         f"{RELEASES_API}/latest"
         if version is None
         else f"{RELEASES_API}/tags/v{version.removeprefix('v')}"
     )
-    response = requests.get(url, headers=_github_headers(), timeout=API_TIMEOUT)
+    response = requests.get(url, headers=_github_headers(), timeout=timeout)
     if response.status_code == 404:
         raise ValueError(f"No Vease release {version or 'published'} on GitHub")
     response.raise_for_status()
@@ -178,26 +169,67 @@ def _extract(archive: Path, destination: Path) -> None:
                 path.chmod(mode & 0o777)
 
 
+def _remove_others(kept: str) -> None:
+    for installation in installed_versions():
+        if installation.version == kept:
+            continue
+        folder = apps_dir() / installation.version
+        try:
+            shutil.rmtree(folder)
+            logger.info("Removed Vease %s from %s", installation.version, folder)
+        except OSError as error:
+            # A Vease still running from it, on Windows: removed on a later install
+            logger.warning("Could not remove %s: %s", folder, error)
+
+
 def install(
     version: str | None = None,
     *,
+    latest: bool = False,
     force: bool = False,
+    keep_others: bool = False,
     progress: Progress | None = None,
 ) -> Installation:
-    """Install a Vease release (the latest when version is None) and return it.
+    """Install a Vease release and return it.
 
-    Does nothing when that version is already installed, unless force. progress, if given,
-    is called with (bytes downloaded, total bytes) while downloading. Set $GITHUB_TOKEN to
-    lift GitHub's rate limit on anonymous API calls.
+    version: by default the release this package drives (the latest one for a package
+    installed from a checkout); latest=True takes the latest release instead. Does not
+    download a version already installed, unless force. Removes the other installed
+    versions, unless keep_others. progress, if given, is called with (bytes downloaded,
+    total bytes) while downloading. Set $GITHUB_TOKEN to lift GitHub's rate limit on
+    anonymous API calls.
     """
-    release = find_release(version)
+    if version is None and not latest:
+        matching = matching_vease_version()
+        version = None if is_development(matching) else matching
+    # A known version already installed needs no GitHub call
+    installation = None if force else _installed(version)
+    if installation is None:
+        release = find_release(version)
+        installation = None if force else _installed(str(release["tag_name"]))
+        if installation is None:
+            installation = _download_release(release, progress)
+    else:
+        logger.info("Vease %s is already installed", installation.version)
+    if not keep_others:
+        _remove_others(installation.version)
+    return installation
+
+
+def _installed(version: str | None) -> Installation | None:
+    if version is None:
+        return None
+    version = version.removeprefix("v")
+    executable = find_executable(apps_dir() / version)
+    return None if executable is None else Installation(version, executable)
+
+
+def _download_release(
+    release: dict[str, Any], progress: Progress | None
+) -> Installation:
     tag = str(release["tag_name"])
     version = tag.removeprefix("v")
     target = apps_dir() / version
-    existing = find_executable(target)
-    if existing is not None and not force:
-        logger.info("Vease %s is already installed in %s", version, target)
-        return Installation(version, existing)
     name = asset_name()
     asset = next((a for a in release.get("assets", []) if a["name"] == name), None)
     if asset is None:

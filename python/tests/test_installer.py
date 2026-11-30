@@ -27,21 +27,31 @@ posix_only = pytest.mark.skipif(sys.platform == "win32", reason="Unix permission
 
 
 class FakeGitHub:
-    """Serves the releases API and one release archive, counting the downloads."""
+    """Serves the releases API and the release archives, counting the calls."""
 
     def __init__(self, archive: bytes, digest: str | None = None):
         self.archive = archive
         self.digest = digest or "sha256:" + hashlib.sha256(archive).hexdigest()
+        # Oldest first: the last one is the latest
+        self.versions = ["3.2.0"]
+        self.api_calls = 0
         self.downloads = 0
         fake = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
             def do_GET(self) -> None:
+                tags = {f"/releases/tags/v{v}": v for v in fake.versions}
                 if self.path == "/download/archive.zip":
                     fake.downloads += 1
                     self._send(fake.archive, "application/zip")
-                elif self.path in ("/releases/latest", "/releases/tags/v3.2.0"):
-                    self._send(json.dumps(fake.release()).encode(), "application/json")
+                elif self.path == "/releases/latest":
+                    fake.api_calls += 1
+                    release = fake.release(fake.versions[-1])
+                    self._send(json.dumps(release).encode(), "application/json")
+                elif self.path in tags:
+                    fake.api_calls += 1
+                    release = fake.release(tags[self.path])
+                    self._send(json.dumps(release).encode(), "application/json")
                 else:
                     self.send_response(404)
                     self.end_headers()
@@ -60,9 +70,9 @@ class FakeGitHub:
         self.url = f"http://127.0.0.1:{self.server.server_port}"
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
-    def release(self) -> dict[str, Any]:
+    def release(self, version: str) -> dict[str, Any]:
         return {
-            "tag_name": "v3.2.0",
+            "tag_name": f"v{version}",
             "assets": [
                 {
                     "name": asset_name(),
@@ -138,16 +148,69 @@ def test_install_reports_an_unknown_version(github: FakeGitHub):
         install("9.9.9")
 
 
-def test_launch_finds_the_newest_installed_version(monkeypatch: pytest.MonkeyPatch):
+def fake_installs(*versions: str) -> str:
     name = launcher.executable_names()[0]
-    for version in ["3.1.9", "3.2.0", "3.2.0-rc.10", "3.2.0-rc.9", ".3.3.0.staging"]:
+    for version in versions:
         folder = apps_dir() / version
         folder.mkdir(parents=True)
         (folder / name).write_text("")
+    return name
+
+
+def test_launch_finds_the_newest_installed_version(monkeypatch: pytest.MonkeyPatch):
+    name = fake_installs(
+        "3.1.9", "3.2.0", "3.2.0-rc.10", "3.2.0-rc.9", ".3.3.0.staging"
+    )
     monkeypatch.setattr(launcher.shutil, "which", lambda name: None)
 
     assert installed_vease() == Installation("3.2.0", apps_dir() / "3.2.0" / name)
     assert launcher.find_vease() == str(apps_dir() / "3.2.0" / name)
+
+
+def test_launch_prefers_the_installed_version_this_package_drives(
+    monkeypatch: pytest.MonkeyPatch, released: Any
+):
+    released("3.2.0rc9")
+    name = fake_installs("3.2.0", "3.2.0-rc.9")
+    monkeypatch.setattr(launcher.shutil, "which", lambda name: "/usr/bin/vease")
+
+    assert installed_vease() == Installation(
+        "3.2.0-rc.9", apps_dir() / "3.2.0-rc.9" / name
+    )
+    assert launcher.find_vease() == str(apps_dir() / "3.2.0-rc.9" / name)
+
+    released("3.3.0")
+    # Not installed: the one on PATH, else the newest installed
+    assert launcher.find_vease() == "/usr/bin/vease"
+    monkeypatch.setattr(launcher.shutil, "which", lambda name: None)
+    assert launcher.find_vease() == str(apps_dir() / "3.2.0" / name)
+
+
+def test_install_takes_the_release_this_package_drives(
+    github: FakeGitHub, released: Any
+):
+    github.versions = ["3.1.0", "3.2.0"]
+    released("3.1.0")
+
+    assert install().version == "3.1.0"
+    assert install(latest=True).version == "3.2.0"
+    # The other versions go, unless kept
+    assert [path.name for path in apps_dir().iterdir()] == ["3.2.0"]
+    install("3.1.0", keep_others=True)
+    assert sorted(path.name for path in apps_dir().iterdir()) == ["3.1.0", "3.2.0"]
+
+
+def test_install_of_an_installed_version_calls_no_github(
+    github: FakeGitHub, released: Any
+):
+    released("3.2.0")
+    install()
+    calls = github.api_calls
+
+    install()
+    install("v3.2.0")
+
+    assert (github.api_calls, github.downloads) == (calls, 1)
 
 
 def test_find_vease_says_how_to_install(monkeypatch: pytest.MonkeyPatch):
@@ -155,6 +218,17 @@ def test_find_vease_says_how_to_install(monkeypatch: pytest.MonkeyPatch):
 
     with pytest.raises(FileNotFoundError, match="python -m vease install"):
         launcher.find_vease()
+
+
+def test_cli_install_latest(
+    github: FakeGitHub, released: Any, capsys: pytest.CaptureFixture[str]
+):
+    github.versions = ["3.1.0", "3.2.0"]
+    released("3.1.0")
+
+    assert main(["install", "--latest"]) == 0
+
+    assert json.loads(capsys.readouterr().out)["version"] == "3.2.0"
 
 
 def test_cli_install(github: FakeGitHub, capsys: pytest.CaptureFixture[str]):

@@ -1,6 +1,6 @@
 """Install Vease, and start, check or stop a Vease that scripts connect to.
 
-    python -m vease install [--version 3.2.0]   # into ~/.vease/app/<version>
+    python -m vease install [--version 3.2.0 | --latest]   # into ~/.vease/app/<version>
     python -m vease start [--folder FOLDER] [--install]   # prints the URLs to reach it
     python -m vease status
     python -m vease stop
@@ -16,9 +16,10 @@ import logging
 import sys
 from collections.abc import Sequence
 
-from .client import DEFAULT_READY_TIMEOUT, VeaseClient
+from . import Vease
+from .client import DEFAULT_READY_TIMEOUT
 from .installer import install as install_vease
-from .launcher import DEFAULT_START_TIMEOUT, VeaseProcess, find_vease, stop_vease
+from .launcher import DEFAULT_START_TIMEOUT, stop_vease
 from .session import (
     Session,
     clear_session,
@@ -52,9 +53,17 @@ def _print_progress(done: int, total: int) -> None:
             print(file=sys.stderr)
 
 
-def install(version: str | None, force: bool) -> int:
-    """Install a Vease release, the latest by default, and report where."""
-    installation = install_vease(version, force=force, progress=_print_progress)
+def install(
+    version: str | None, force: bool, latest: bool = False, keep_others: bool = False
+) -> int:
+    """Install a Vease release, the one this package drives by default, and report where."""
+    installation = install_vease(
+        version,
+        latest=latest,
+        force=force,
+        keep_others=keep_others,
+        progress=_print_progress,
+    )
     print(
         json.dumps(
             {
@@ -73,29 +82,28 @@ def start(
     start_timeout: float,
     ready_timeout: float,
     install: bool = False,
+    check_version: bool = True,
 ) -> int:
     """Start Vease and record it, or report the one already running.
 
-    install: install the latest release first when no Vease is found.
+    install: install the Vease release this package drives first, if needed.
+    check_version: fail when the started Vease is not that release.
     """
     session = running_session()
     if session is not None:
         _print("already running", session)
         return 0
-    if install and folder is None:
-        try:
-            find_vease()
-        except FileNotFoundError:
-            install_vease(progress=_print_progress)
-    process = VeaseProcess(folder, start_timeout=start_timeout)
-    client = VeaseClient(process.url)
-    try:
-        client.wait_until_ready(ready_timeout, process.is_alive)
-    except BaseException:
-        process.stop()
-        raise
-    finally:
-        client.close()
+    vease = Vease.launch(
+        folder,
+        install=install,
+        start_timeout=start_timeout,
+        ready_timeout=ready_timeout,
+        check_version=check_version,
+    )
+    # Only the connection closes: Vease keeps running for later scripts
+    vease.client.close()
+    process = vease.process
+    assert process is not None
     session = Session(
         url=process.url, pid=process.process.pid, log_path=str(process.log_path)
     )
@@ -144,7 +152,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     start_parser.add_argument(
         "--install",
         action="store_true",
-        help="install the latest release first if no Vease is found",
+        help="install the Vease release this package drives first, if needed",
+    )
+    start_parser.add_argument(
+        "--skip-version-check",
+        action="store_true",
+        help="start a Vease other than the release this package drives",
     )
     start_parser.add_argument(
         "--start-timeout", type=float, default=DEFAULT_START_TIMEOUT, help="seconds"
@@ -157,20 +170,34 @@ def main(argv: Sequence[str] | None = None) -> int:
     install_parser = commands.add_parser(
         "install", help="download a Vease release from GitHub into ~/.vease/app"
     )
-    install_parser.add_argument(
-        "--version", help="release to install, e.g. 3.2.0 (default: the latest)"
+    release = install_parser.add_mutually_exclusive_group()
+    release.add_argument(
+        "--version",
+        help="release to install, e.g. 3.2.0 (default: the one this package drives)",
+    )
+    release.add_argument(
+        "--latest", action="store_true", help="install the latest release"
     )
     install_parser.add_argument(
         "--force", action="store_true", help="reinstall even if already installed"
+    )
+    install_parser.add_argument(
+        "--keep-others",
+        action="store_true",
+        help="keep the other installed versions (removed by default)",
     )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING)
     try:
         if args.command == "install":
-            return install(args.version, args.force)
+            return install(args.version, args.force, args.latest, args.keep_others)
         if args.command == "start":
             return start(
-                args.folder, args.start_timeout, args.ready_timeout, args.install
+                args.folder,
+                args.start_timeout,
+                args.ready_timeout,
+                args.install,
+                not args.skip_version_check,
             )
         if args.command == "status":
             return status()

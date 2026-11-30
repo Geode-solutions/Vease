@@ -228,6 +228,17 @@ export interface ControllerHorizonStackCreateResponse {
   statusCode: number;
 }
 
+export interface ControllerVersionParams {}
+
+export interface ControllerVersionResponse {
+  response: ControllerVersionResponseResponse;
+  statusCode: number;
+}
+
+export interface ControllerVersionResponseResponse {
+  version: string;
+}
+
 export interface ControllerColormapsParams {}
 
 export interface ControllerColormapsResponse {
@@ -1037,6 +1048,8 @@ export interface Schemas {
         readonly create: (typeof json)["api"]["controller"]["horizon_stack"]["create"] &
           TypedSchema<ControllerHorizonStackCreateParams, ControllerHorizonStackCreateResponse>;
       };
+      readonly version: (typeof json)["api"]["controller"]["version"] &
+        TypedSchema<ControllerVersionParams, ControllerVersionResponse>;
       readonly colormaps: (typeof json)["api"]["controller"]["colormaps"] &
         TypedSchema<ControllerColormapsParams, ControllerColormapsResponse>;
       readonly style: {

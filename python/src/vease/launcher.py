@@ -37,9 +37,10 @@ def executable_names() -> list[str]:
 
 
 def find_vease(folder: str | os.PathLike[str] | None = None) -> str:
-    """The Vease executable in folder; without folder, on PATH, else the newest installed one.
+    """The Vease executable in folder.
 
-    `python -m vease install` installs one in ~/.vease/app.
+    Without folder: the installed Vease this package drives, else the one on PATH, else the
+    newest installed one. `python -m vease install` installs one in ~/.vease/app.
     """
     if folder is not None:
         folder_path = Path(folder)
@@ -52,14 +53,17 @@ def find_vease(folder: str | os.PathLike[str] | None = None) -> str:
         raise FileNotFoundError(
             f"No Vease executable ({', '.join(executable_names())}) in '{folder}'"
         )
+    # Imported here: the installer itself relies on executable_names()
+    from .installer import apps_dir, installed_vease
+    from .version import matching_vease_version
+
+    installation = installed_vease()
+    if installation is not None and installation.version == matching_vease_version():
+        return str(installation.executable)
     for name in executable_names():
         executable = shutil.which(name)
         if executable is not None:
             return executable
-    # Imported here: the installer itself relies on executable_names()
-    from .installer import apps_dir, installed_vease
-
-    installation = installed_vease()
     if installation is not None:
         return str(installation.executable)
     raise FileNotFoundError(

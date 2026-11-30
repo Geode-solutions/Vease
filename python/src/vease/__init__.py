@@ -9,8 +9,13 @@
         vease.view.orient("zplus")
         vease.export.screenshot("model.png")
 
-Vease.launch() runs the Vease found in folder=, on PATH, or installed by
-`python -m vease install` (launch(install=True) installs the latest release if none is found).
+Vease.launch() runs the Vease found in folder=, installed by `python -m vease install`, or
+on PATH; launch(install=True) installs the Vease release this package drives first, if needed.
+
+This package X.Y.Z drives Vease X.Y.Z only: launch() and connect() raise
+VersionMismatchError for another Vease (check_version=False skips that), and log a warning
+when a newer release is out. Update with `pip install -U vease`, then
+`python -m vease install` (or launch(install=True)).
 
 To keep one Vease open across scripts, start it once from a terminal:
 
@@ -21,7 +26,7 @@ Vease.connect("http://127.0.0.1:3000") for any running Vease.
 
 Entry points (help() on each gives its parameters and what it returns):
 
-    Vease.launch, Vease.connect, install(version=None)
+    Vease.launch, Vease.connect, install(version=None), __version__
 
     vease.data           list, details, load, create, rename, delete
                          details(id) tells what a data can be styled with: start there
@@ -64,6 +69,16 @@ from .resources.style import StyleResource
 from .resources.view import ViewResource
 from .resources.viewer import ViewerResource
 from .session import running_session
+from .version import (
+    VersionMismatchError,
+    check_version,
+    is_development,
+    matching_vease_version,
+    package_version,
+    warn_if_outdated,
+)
+
+__version__ = package_version()
 
 __all__ = [
     "Installation",
@@ -71,6 +86,8 @@ __all__ = [
     "VeaseClient",
     "VeaseError",
     "VeaseProcess",
+    "VersionMismatchError",
+    "__version__",
     "install",
 ]
 
@@ -100,11 +117,14 @@ class Vease:
         *,
         ready_timeout: float = DEFAULT_READY_TIMEOUT,
         request_timeout: float | None = DEFAULT_REQUEST_TIMEOUT,
+        check_version: bool = True,
     ) -> Self:
         """Connect to a running Vease, which close() leaves open.
 
         url: e.g. "http://127.0.0.1:3000"; without it, the Vease `python -m vease start`
-        started. Raises ConnectionError when no url is given and none was started.
+        started. Raises ConnectionError when no url is given and none was started, and
+        VersionMismatchError when that Vease is not the release this package drives, unless
+        check_version=False.
         """
         if url is None:
             session = running_session()
@@ -122,6 +142,7 @@ class Vease:
         client = VeaseClient(url, request_timeout)
         try:
             client.wait_until_ready(ready_timeout)
+            _check(client, check_version)
         except BaseException:
             client.close()
             raise
@@ -137,23 +158,25 @@ class Vease:
         start_timeout: float = DEFAULT_START_TIMEOUT,
         ready_timeout: float = DEFAULT_READY_TIMEOUT,
         request_timeout: float | None = DEFAULT_REQUEST_TIMEOUT,
+        check_version: bool = True,
     ) -> Self:
         """Start Vease, and close it on close() or at the end of a with block.
 
-        Runs the Vease executable in folder; without folder, the one on PATH, else the
-        newest one `python -m vease install` installed. install=True installs the latest
-        release first when none is found (a download of several hundred MB). Its output
-        goes to log_path, a new temporary file by default.
+        Runs the Vease executable in folder; without folder, the installed Vease this
+        package drives, else the one on PATH, else the newest installed one.
+        install=True first installs the Vease release this package drives, unless it is
+        already (a download of several hundred MB), and removes the other installed
+        versions. Raises VersionMismatchError when the started Vease is not that release,
+        unless check_version=False. Its output goes to log_path, a new temporary file by
+        default.
         """
         if install and folder is None:
-            try:
-                find_vease()
-            except FileNotFoundError:
-                install_vease()
+            _install_matching()
         process = VeaseProcess(folder, log_path, start_timeout)
         client = VeaseClient(process.url, request_timeout)
         try:
             client.wait_until_ready(ready_timeout, process.is_alive)
+            _check(client, check_version)
         except BaseException:
             client.close()
             process.stop()
@@ -186,3 +209,20 @@ class Vease:
         traceback: TracebackType | None,
     ) -> None:
         self.close()
+
+
+def _install_matching() -> None:
+    if not is_development(matching_vease_version()):
+        install_vease()
+        return
+    # A package installed from a checkout matches no release: any installed Vease will do
+    try:
+        find_vease()
+    except FileNotFoundError:
+        install_vease()
+
+
+def _check(client: VeaseClient, check: bool) -> None:
+    if check:
+        check_version(client)
+    warn_if_outdated()
