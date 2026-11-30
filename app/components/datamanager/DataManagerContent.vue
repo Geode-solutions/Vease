@@ -17,7 +17,6 @@ import { useUserInterfaceStore } from "@vease/stores/user_interface";
 interface Props {
   compact?: boolean;
 }
-
 const { compact = false } = defineProps<Props>();
 
 const userInterfaceStore = useUserInterfaceStore();

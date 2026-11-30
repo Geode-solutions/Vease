@@ -5,7 +5,6 @@ import markUrl from "@vease/assets/img/brand/geode_mark.svg";
 interface Props {
   size: Pixels;
 }
-
 const { size } = defineProps<Props>();
 
 // The mark is drawn with currentColor (CSS mask), so it follows the theme like text does.

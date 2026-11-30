@@ -13,14 +13,12 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 interface Props {
   userInterfaceStore: ReturnType<typeof useUserInterfaceStore>;
 }
+const { userInterfaceStore } = defineProps<Props>();
 
 interface Emits {
   "files-dropped": [files: File[]];
   "folders-dropped": [];
 }
-
-const { userInterfaceStore } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 const viewerStore = useViewerStore();
 

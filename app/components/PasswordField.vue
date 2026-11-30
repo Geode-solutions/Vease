@@ -10,13 +10,11 @@ interface Props {
   required?: boolean;
   toggleVisibility: () => void;
 }
+const { value, rules = [], label, required = false, toggleVisibility } = defineProps<Props>();
 
 interface Emits {
   input: [value: Password];
 }
-
-const { value, rules = [], label, required = false, toggleVisibility } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 
 const showPassword = ref(false);

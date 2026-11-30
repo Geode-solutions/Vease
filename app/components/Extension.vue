@@ -15,7 +15,6 @@ import { formatRelativeTime } from "@/utils/format_date";
 interface Props {
   hideHeader?: boolean;
 }
-
 const { hideHeader = false } = defineProps<Props>();
 
 const MESSAGE_TIMEOUT = 4000;

@@ -13,17 +13,15 @@ import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useStepperTree } from "@ogw_front/composables/stepper_tree.js";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
-interface Props {
-  files: File[];
-}
-
 interface Emits {
   close: [];
 }
-
 const emit = defineEmits<Emits>();
 const userInterfaceStore = useUserInterfaceStore();
 
+interface Props {
+  files: File[];
+}
 const { files: initialFiles } = defineProps<Props>();
 
 const files = ref<UploadFile[]>(initialFiles);

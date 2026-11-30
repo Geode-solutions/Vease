@@ -6,22 +6,20 @@ import { consola } from "consola";
 import { importWorkflow } from "@ogw_front/utils/import_workflow";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
-interface Props {
-  filenames: FileName[];
-  // Filename -> types (a file can hold several contents); files without a type are skipped
-  geodeObjectTypes: Record<FileName, GeodeObjectType[]>;
-  skippedFiles: FileName[];
-}
-
 interface Emits {
   update_values: [];
   increment_step: [];
   decrement_step: [];
   reset_values: [];
 }
-
 const emit = defineEmits<Emits>();
 
+interface Props {
+  filenames: FileName[];
+  // Filename -> types (a file can hold several contents); files without a type are skipped
+  geodeObjectTypes: Record<FileName, GeodeObjectType[]>;
+  skippedFiles: FileName[];
+}
 const { filenames, geodeObjectTypes, skippedFiles } = defineProps<Props>();
 
 // The import is not awaited: a failed file is reported by the snackbar of its request, and the rejection of the

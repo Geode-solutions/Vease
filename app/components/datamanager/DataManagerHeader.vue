@@ -9,22 +9,20 @@ import { useTemplateRef } from "vue";
 // oxlint-disable-next-line eslint/no-duplicate-imports
 import type { SearchQuery } from "@ogw_front/types/ui";
 
+const userInterfaceStore = useUserInterfaceStore();
+
 interface Props {
   searchValue: SearchQuery;
   activeTab: DataManagerTabId;
   tabs: DataManagerTab[];
   compact: boolean;
 }
+const { searchValue, activeTab, tabs, compact } = defineProps<Props>();
 
 interface Emits {
   "update:searchValue": [value: SearchQuery];
   "update:activeTab": [value: DataManagerTabId];
 }
-
-const userInterfaceStore = useUserInterfaceStore();
-
-const { searchValue, activeTab, tabs, compact } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 const searchInput = useTemplateRef("searchInput");
 

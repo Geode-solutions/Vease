@@ -4,15 +4,13 @@ import type { DataItem } from "@ogw_front/stores/data";
 interface Props {
   selectedIds: DataItem[];
 }
+const { selectedIds } = defineProps<Props>();
 
 interface Emits {
   delete: [];
   "toggle-visibility-selected": [];
   clear: [];
 }
-
-const { selectedIds } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 </script>
 

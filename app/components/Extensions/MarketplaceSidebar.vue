@@ -9,13 +9,11 @@ interface Props {
   fetchError: Error | Record<string, unknown> | boolean | null | undefined;
   modelValue?: MarketplaceExtension;
 }
+const { extensions, pending, fetchError, modelValue = undefined } = defineProps<Props>();
 
 interface Emits {
   "update:modelValue": [value: MarketplaceExtension];
 }
-
-const { extensions, pending, fetchError, modelValue = undefined } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 
 const searchQuery = ref("");

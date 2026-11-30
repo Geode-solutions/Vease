@@ -1,12 +1,11 @@
 <script setup lang="ts">
-interface Props {
-  showDialog: boolean;
-}
-
 interface Emits {
   close: [];
 }
 const emit = defineEmits<Emits>();
+interface Props {
+  showDialog: boolean;
+}
 const { showDialog } = defineProps<Props>();
 
 const isVisible = computed({

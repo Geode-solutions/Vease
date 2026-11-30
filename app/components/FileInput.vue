@@ -11,11 +11,6 @@ interface Props {
   prependIcon?: IconName;
   accept?: AcceptRule;
 }
-
-interface Emits {
-  "update:value": [value: File];
-}
-
 const {
   value,
   rules = [],
@@ -25,6 +20,9 @@ const {
   accept = undefined,
 } = defineProps<Props>();
 
+interface Emits {
+  "update:value": [value: File];
+}
 const emit = defineEmits<Emits>();
 </script>
 

@@ -8,14 +8,12 @@ interface Props {
   item: DataItem | undefined;
   initialName: DataName;
 }
+const { show, item, initialName } = defineProps<Props>();
 
 interface Emits {
   "update:show": [value: boolean];
   confirm: [name: DataName];
 }
-
-const { show, item, initialName } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 
 const currentName = ref(initialName);

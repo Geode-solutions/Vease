@@ -8,7 +8,6 @@ import { useUserInterfaceStore } from "@vease/stores/user_interface";
 interface Emits {
   created: [];
 }
-
 const emit = defineEmits<Emits>();
 
 const userInterfaceStore = useUserInterfaceStore();

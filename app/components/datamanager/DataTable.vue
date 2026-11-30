@@ -7,11 +7,24 @@ import type { DataItem } from "@ogw_front/stores/data";
 import type { SearchQuery } from "@ogw_front/types/ui";
 import { middleTruncate } from "@ogw_front/utils/string";
 
+const SECONDS_IN_MINUTE = 60;
+const SECONDS_IN_HOUR = 3600;
+const SECONDS_IN_DAY = 86_400;
+// Older data show their date: "40d ago" says less than the date itself
+const RELATIVE_DATE_MAX_DAYS = 7;
+const MILLISECONDS_TO_SECONDS = 1000;
+const CRS_MAX_LENGTH = 28;
+const CRS_START_CHARS = 14;
+const CRS_END_CHARS = 10;
+
 interface Props {
   items: DataItem[];
   search: SearchQuery;
   compact: boolean;
 }
+const { items, search, compact } = defineProps<Props>();
+
+const selectedIds = defineModel<DataItem[]>("selectedIds", { default: () => [] });
 
 interface Emits {
   "toggle-visibility": [item: DataItem];
@@ -23,21 +36,6 @@ interface Emits {
   "delete-selected": [];
   "toggle-visibility-selected": [];
 }
-
-const SECONDS_IN_MINUTE = 60;
-const SECONDS_IN_HOUR = 3600;
-const SECONDS_IN_DAY = 86_400;
-// Older data show their date: "40d ago" says less than the date itself
-const RELATIVE_DATE_MAX_DAYS = 7;
-const MILLISECONDS_TO_SECONDS = 1000;
-const CRS_MAX_LENGTH = 28;
-const CRS_START_CHARS = 14;
-const CRS_END_CHARS = 10;
-
-const { items, search, compact } = defineProps<Props>();
-
-const selectedIds = defineModel<DataItem[]>("selectedIds", { default: () => [] });
-
 const emit = defineEmits<Emits>();
 
 const DATE_COLUMN = [

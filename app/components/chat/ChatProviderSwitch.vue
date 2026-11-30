@@ -12,13 +12,11 @@ interface Props {
   disabled: boolean;
   loading: boolean;
 }
+const { provider, cloudUnavailableReason, disabled, loading } = defineProps<Props>();
 
 interface Emits {
   select: [provider: ChatProvider];
 }
-
-const { provider, cloudUnavailableReason, disabled, loading } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 
 const PROVIDERS = [

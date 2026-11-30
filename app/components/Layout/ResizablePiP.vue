@@ -5,6 +5,13 @@ import type { Coordinate } from "@ogw_front/types/geometry";
 import type { Pixels } from "@ogw_front/types/ui";
 import type { Ref } from "vue";
 
+const RATIO = 0.9;
+
+const edgeSize = 6;
+const margin = 16;
+
+const DEFAULT_Z_INDEX = 1500;
+
 interface Props {
   defaultWidth: Pixels;
   defaultHeight: Pixels;
@@ -14,14 +21,6 @@ interface Props {
   zIndex?: number;
   escapeFunction: () => void;
 }
-
-const RATIO = 0.9;
-
-const edgeSize = 6;
-const margin = 16;
-
-const DEFAULT_Z_INDEX = 1500;
-
 const {
   defaultWidth,
   defaultHeight,

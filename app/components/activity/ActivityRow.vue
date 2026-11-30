@@ -10,18 +10,16 @@ import {
 } from "@vease/utils/activity_display";
 import type { Timestamp } from "@ogw_front/types/time";
 
+// `now` ticks only for the running rows: a finished row shows its own duration
 interface Props {
   entry: ActivityEntry;
   now?: Timestamp;
   expanded: boolean;
 }
-
+const { entry, now = 0, expanded } = defineProps<Props>();
 interface Emits {
   toggle: [];
 }
-
-// `now` ticks only for the running rows: a finished row shows its own duration
-const { entry, now = 0, expanded } = defineProps<Props>();
 const emit = defineEmits<Emits>();
 
 const STATUS_ICONS: Record<ActivityEntry["status"], string> = {

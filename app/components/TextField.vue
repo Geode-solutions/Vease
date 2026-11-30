@@ -9,13 +9,11 @@ interface Props {
   required?: boolean;
   counter?: Count;
 }
+const { value, rules = [], label, required = false, counter = undefined } = defineProps<Props>();
 
 interface Emits {
   input: [value: string];
 }
-
-const { value, rules = [], label, required = false, counter = undefined } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 </script>
 

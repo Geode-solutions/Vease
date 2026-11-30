@@ -12,7 +12,6 @@ interface Props {
   extension: MarketplaceExtension | null | undefined;
   pending: boolean;
 }
-
 const { extension, pending } = defineProps<Props>();
 
 const MESSAGE_TIMEOUT = 5000;
