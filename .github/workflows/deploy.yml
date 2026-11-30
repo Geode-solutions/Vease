@@ -13,31 +13,3 @@ jobs:
     with:
       repos: ${{ vars.REPOS }}
     secrets: inherit
-
-  # The vease Python package X.Y.Z drives Vease X.Y.Z: released from the same tag, once the
-  # Vease release holds its archives
-  release-python:
-    needs: deploy
-    if: needs.deploy.outputs.new_release == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: v${{ needs.deploy.outputs.new_version }}
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - name: Build
-        working-directory: python
-        run: |
-          # PEP 440: 3.3.0-rc.1 is 3.3.0rc1
-          version=$(echo "${{ needs.deploy.outputs.new_version }}" | sed 's/-rc\./rc/')
-          sed -i "s/^version = \".*\"/version = \"$version\"/" pyproject.toml
-          python -m pip install build==1.3.0 twine==6.0.1
-          python -m build
-      - name: Upload GH
-        run: gh release upload --clobber --repo $GITHUB_REPOSITORY v${{ needs.deploy.outputs.new_version }} python/dist/*.whl
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-      - name: Upload PYPI
-        run: python -m twine upload --repository pypi python/dist/* -u __token__ -p ${{ secrets.PYPI_TOKEN }}
