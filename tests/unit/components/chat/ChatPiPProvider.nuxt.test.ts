@@ -51,7 +51,9 @@ describe("the ChatPiP provider controls", () => {
       const wrapper = mountWithPlugins(ChatPiP);
 
       const cloudBtn = wrapper.find('[data-testid="chatProvider-gateway"]');
+
       expect(cloudBtn.attributes("disabled")).toBeDefined();
+
       await cloudBtn.trigger("click");
 
       expect(chatPipMocks.setProvider).not.toHaveBeenCalled();
@@ -72,6 +74,7 @@ describe("the ChatPiP provider controls", () => {
       const wrapper = mountWithPlugins(ChatPiP);
 
       expect(wrapper.find('[data-testid="cloudUnavailableMessage"]').exists()).toBe(false);
+
       await wrapper.find('[data-testid="chatProvider-gateway"]').trigger("click");
 
       expect(chatPipMocks.setProvider).toHaveBeenCalledWith(CHAT_PROVIDER.GATEWAY);
@@ -81,9 +84,11 @@ describe("the ChatPiP provider controls", () => {
       const wrapper = mountWithPlugins(ChatPiP);
 
       expect(wrapper.find('[data-testid="chatProviderInfo"]').exists()).toBe(false);
+
       await wrapper.find('[data-testid="chatProviderInfoButton"]').trigger("click");
 
       const info = wrapper.find('[data-testid="chatProviderInfo"]').text();
+
       expect(info).toContain("Runs on this computer");
       expect(info).toContain("messages are sent online");
     });
@@ -117,6 +122,7 @@ describe("the ChatPiP provider controls", () => {
       const wrapper = mountWithPlugins(ChatPiP);
 
       expect(wrapper.text()).toContain("Local model ready");
+
       await findButton(wrapper, "Stop").trigger("click");
 
       expect(chatPipMocks.killLlamaServer).toHaveBeenCalledWith(expect.any(MouseEvent));

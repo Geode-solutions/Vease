@@ -19,7 +19,6 @@ classifiers = [
 "Homepage" = "https://github.com/Geode-solutions/Vease"
 "Bug Tracker" = "https://github.com/Geode-solutions/Vease/issues"
 
-
 [tool.setuptools.dynamic]
 dependencies = { file = ["requirements.txt"] }
 

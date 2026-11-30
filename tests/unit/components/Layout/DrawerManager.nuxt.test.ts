@@ -129,6 +129,7 @@ describe("drawermanager component", () => {
     expect(wrapper.find("[data-testid='DataImportStepper']").exists()).toBe(true);
 
     await wrapper.find(".drawer-overlay").trigger("click");
+
     expect(mockUi.closeAllDrawers).toHaveBeenCalledWith();
   });
 
@@ -200,6 +201,7 @@ describe("drawermanager component", () => {
     });
 
     const overlay = wrapper.find(".drawer-overlay");
+
     expect(overlay.attributes("style")).toContain("display: none;");
   });
 });

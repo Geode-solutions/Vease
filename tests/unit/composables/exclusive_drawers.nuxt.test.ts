@@ -39,6 +39,7 @@ describe("exclusive drawers", () => {
     await nextTick();
     useCrsStore().openCrsAlign(ITEM);
     await nextTick();
+
     expect(userInterfaceStore.showCreateTools).toBe(false);
   });
 
@@ -48,6 +49,7 @@ describe("exclusive drawers", () => {
     await nextTick();
     useUserInterfaceStore().setShowCreateTools(true);
     await nextTick();
+
     expect(crsStore.showCrsAlign).toBe(false);
   });
 });

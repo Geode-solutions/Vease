@@ -98,6 +98,7 @@ describe("the style/image controller commands", () => {
     ).resolves.toStrictEqual({ ids: [IMAGE_2D.data_id, IMAGE_3D.data_id] });
 
     const setImageOpacity = styleSetter(stores, "setImageOpacity");
+
     expect(setImageOpacity.mock.calls).toStrictEqual([
       [IMAGE_2D.data_id, HALF],
       [IMAGE_3D.data_id, HALF],

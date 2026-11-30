@@ -67,12 +67,14 @@ describe("the CreatePoint component", () => {
     expect(wrapper.find('[data-testid="point-1"]').exists()).toBe(true);
 
     const pointRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(pointRows).toHaveLength(ADDED_POINT_COUNT);
 
     const removeButtons = wrapper.findAll(".point-row button");
     await removeButtons[FIRST_INDEX]?.trigger("click");
 
     const remainingRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(remainingRows).toHaveLength(INITIAL_POINT_COUNT);
   });
 
@@ -80,6 +82,7 @@ describe("the CreatePoint component", () => {
     const wrapper: VueWrapper = mountWithPlugins(CreatePoint);
 
     const submitBtn = wrapper.find('[data-testid="submitButton"]');
+
     expect(submitBtn.attributes("disabled")).toBeDefined();
 
     const firstPointRow = wrapper.find('[data-testid="point-0"]');
@@ -106,6 +109,7 @@ describe("the CreatePoint component", () => {
     await flushPromises();
 
     const expectedPoints = [{ x: NUM_X, y: NUM_Y, z: NUM_Z }];
+
     expect(getBackStore().request).toHaveBeenCalledWith({
       schema: back_schemas.opengeodeweb_back.create.point_set,
       params: {

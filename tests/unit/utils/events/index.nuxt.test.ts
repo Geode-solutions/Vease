@@ -130,6 +130,7 @@ describe("events/index", () => {
       expect(() => {
         connectToEventSource();
       }).not.toThrow();
+
       await flushPromises();
 
       expect(importItem).not.toHaveBeenCalled();

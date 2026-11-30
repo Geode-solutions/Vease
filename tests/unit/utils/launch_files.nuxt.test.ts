@@ -137,6 +137,7 @@ describe("launch files (electron main process) utils", () => {
       await loading;
 
       expect(fetchMock).not.toHaveBeenCalled();
+
       vi.useRealTimers();
     });
 

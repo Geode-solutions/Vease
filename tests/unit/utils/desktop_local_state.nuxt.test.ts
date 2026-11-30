@@ -54,6 +54,7 @@ describe("desktop Local State (electron main process) utils", () => {
     test("copies the persistent encryption key into the instance sessionData", () => {
       fs.writeFileSync(userDataLocalState(), localStateContent(PERSISTENT_KEY));
       restoreLocalState(userDataPath, sessionDataPath);
+
       expect(fs.readFileSync(sessionDataLocalState(), "utf8")).toBe(
         localStateContent(PERSISTENT_KEY),
       );
@@ -61,12 +62,14 @@ describe("desktop Local State (electron main process) utils", () => {
 
     test("does nothing when no encryption key was persisted", () => {
       restoreLocalState(userDataPath, sessionDataPath);
+
       expect(fs.existsSync(sessionDataLocalState())).toBe(false);
     });
 
     test("ignores a persisted Local State without encryption key", () => {
       fs.writeFileSync(userDataLocalState(), localStateContent());
       restoreLocalState(userDataPath, sessionDataPath);
+
       expect(fs.existsSync(sessionDataLocalState())).toBe(false);
     });
   });
@@ -75,6 +78,7 @@ describe("desktop Local State (electron main process) utils", () => {
     test("keeps the instance encryption key when none was persisted", () => {
       fs.writeFileSync(sessionDataLocalState(), localStateContent(INSTANCE_KEY));
       persistLocalState(userDataPath, sessionDataPath);
+
       expect(fs.readFileSync(userDataLocalState(), "utf8")).toBe(localStateContent(INSTANCE_KEY));
     });
 
@@ -82,6 +86,7 @@ describe("desktop Local State (electron main process) utils", () => {
       fs.writeFileSync(userDataLocalState(), localStateContent(PERSISTENT_KEY));
       fs.writeFileSync(sessionDataLocalState(), localStateContent(INSTANCE_KEY));
       persistLocalState(userDataPath, sessionDataPath);
+
       expect(fs.readFileSync(userDataLocalState(), "utf8")).toBe(localStateContent(PERSISTENT_KEY));
     });
 
@@ -89,21 +94,25 @@ describe("desktop Local State (electron main process) utils", () => {
       fs.writeFileSync(userDataLocalState(), localStateContent());
       fs.writeFileSync(sessionDataLocalState(), localStateContent(INSTANCE_KEY));
       persistLocalState(userDataPath, sessionDataPath);
+
       expect(fs.readFileSync(userDataLocalState(), "utf8")).toBe(localStateContent(INSTANCE_KEY));
     });
 
     test("waits for Chromium to write the encryption key", () => {
       persistLocalState(userDataPath, sessionDataPath);
+
       expect(fs.existsSync(userDataLocalState())).toBe(false);
 
       fs.writeFileSync(sessionDataLocalState(), localStateContent());
       persistLocalState(userDataPath, sessionDataPath);
+
       expect(fs.existsSync(userDataLocalState())).toBe(false);
     });
 
     test("ignores a corrupted Local State", () => {
       fs.writeFileSync(sessionDataLocalState(), "{not json");
       persistLocalState(userDataPath, sessionDataPath);
+
       expect(fs.existsSync(userDataLocalState())).toBe(false);
     });
 
@@ -114,6 +123,7 @@ describe("desktop Local State (electron main process) utils", () => {
       const nextSessionDataPath = path.join(tmpDir, "nextSessionData");
       fs.mkdirSync(nextSessionDataPath);
       restoreLocalState(userDataPath, nextSessionDataPath);
+
       expect(fs.readFileSync(path.join(nextSessionDataPath, LOCAL_STATE_FILE), "utf8")).toBe(
         localStateContent(INSTANCE_KEY),
       );

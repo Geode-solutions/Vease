@@ -183,6 +183,7 @@ describe("data manager content component", () => {
     await flushPromises();
 
     const renameDialog = wrapper.findComponent(RenameDialog);
+
     expect(renameDialog.props("show")).toBe(true);
 
     renameDialog.vm.$emit("confirm", "New Name");
@@ -213,6 +214,7 @@ describe("data manager content component", () => {
       wrapper.findAllComponents(DeleteDialog)[0],
       "Expected a single DeleteDialog component to be rendered",
     );
+
     expect(singleDeleteDialog.props("show")).toBe(true);
 
     singleDeleteDialog.vm.$emit("confirm");

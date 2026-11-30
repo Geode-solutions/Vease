@@ -86,6 +86,7 @@ describe("useCreateObjectTool composable interactions", () => {
         useCreateObjectTool({ namePrefix: "Curve", minPoints: 2, schema }),
       );
       result.sanitizeInput("12,5abc", 0, "x");
+
       expect(result.points.value[0]?.x).toBe("12.5");
     });
 
@@ -94,6 +95,7 @@ describe("useCreateObjectTool composable interactions", () => {
         useCreateObjectTool({ namePrefix: "Curve", minPoints: 2, schema }),
       );
       result.sanitizeInput("1e2e3", 0, "x");
+
       expect(result.points.value[0]?.x).toBe("1e2");
     });
 
@@ -101,6 +103,7 @@ describe("useCreateObjectTool composable interactions", () => {
       const { result } = mountTool(() =>
         useCreateObjectTool({ namePrefix: "Curve", minPoints: 2, schema }),
       );
+
       expect(() => {
         result.sanitizeInput("1", OUT_OF_RANGE_INDEX, "x");
       }).not.toThrow();

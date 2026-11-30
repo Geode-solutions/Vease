@@ -190,6 +190,7 @@ describe("the view controller handlers", () => {
     const result = await view("save-view", { name: "top" });
 
     const [saved] = await getTable<{ id: number; name: string }>("camera_positions").toArray();
+
     expect(saved?.name).toBe("top");
     expect(result).toStrictEqual({
       positions: [{ id: saved?.id, name: "top" }],

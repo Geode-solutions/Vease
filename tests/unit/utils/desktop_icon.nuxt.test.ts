@@ -101,6 +101,7 @@ describe("desktop icon (electron main process) utils", () => {
       process.chdir(os.tmpdir());
       try {
         const icon = windowIconPath();
+
         expect(icon).toBe(path.join(resourcesPath, "web", "public", "256x256.png"));
         expect(fs.existsSync(icon)).toBe(true);
       } finally {
@@ -111,6 +112,7 @@ describe("desktop icon (electron main process) utils", () => {
     test("uses the logo from the project sources in development mode", () => {
       electronMocks.isPackaged = false;
       const icon = windowIconPath();
+
       expect(icon).toBe(path.join(PROJECT_ROOT, "public", "256x256.png"));
       expect(fs.existsSync(icon)).toBe(true);
     });
@@ -118,6 +120,7 @@ describe("desktop icon (electron main process) utils", () => {
     test("uses an existing .ico logo in a packaged Windows build", () => {
       setProcessValue("platform", "win32");
       const icon = windowIconPath();
+
       expect(icon).toBe(path.join(resourcesPath, "web", "public", "favicon.ico"));
       expect(fs.existsSync(icon)).toBe(true);
     });
@@ -130,6 +133,7 @@ describe("desktop icon (electron main process) utils", () => {
         iconPath: "/i.png",
         isAppImage: true,
       });
+
       expect(content.startsWith("[Desktop Entry]\n")).toBe(true);
       expect(content).toContain(`Exec="${APPIMAGE}" --no-sandbox %U`);
       expect(content).toContain("Icon=/i.png");
@@ -140,6 +144,7 @@ describe("desktop icon (electron main process) utils", () => {
     test("escapes special characters in the executable path", () => {
       const execPath = '/opt/my "app"/$v`x`\\100%/vease';
       const content = desktopEntryContent({ execPath, iconPath: "/i.png", isAppImage: false });
+
       // Desktop Entry spec: quote-escape " ` $ \, then string-escape every \ again; % becomes %%
       expect(content).toContain(
         'Exec="/opt/my \\\\"app\\\\"/\\\\$v\\\\`x\\\\`\\\\\\\\100%%/vease" %U',
@@ -153,6 +158,7 @@ describe("desktop icon (electron main process) utils", () => {
       await registerLinuxDesktopEntry();
 
       const content = fs.readFileSync(desktopFile(), "utf8");
+
       expect(content).toContain(`Exec="${APPIMAGE}" --no-sandbox %U`);
       expect(fs.readFileSync(iconFile())).toStrictEqual(
         fs.readFileSync(path.join(PROJECT_ROOT, "public", "256x256.png")),
@@ -168,6 +174,7 @@ describe("desktop icon (electron main process) utils", () => {
       // Pinned so the test does not depend on the host's (e.g. Windows) executable path
       setProcessValue("execPath", "/opt/Vease/vease");
       await registerLinuxDesktopEntry();
+
       expect(fs.readFileSync(desktopFile(), "utf8")).toContain('Exec="/opt/Vease/vease" %U');
     });
 
@@ -178,6 +185,7 @@ describe("desktop icon (electron main process) utils", () => {
       await registerLinuxDesktopEntry();
 
       const content = fs.readFileSync(desktopFile(), "utf8");
+
       expect(content).toContain('Exec="/new/Vease.AppImage" --no-sandbox %U');
       expect(content).not.toContain("/old/");
     });
@@ -190,6 +198,7 @@ describe("desktop icon (electron main process) utils", () => {
       const newLogo = Buffer.from("new logo");
       fs.writeFileSync(path.join(resourcesPath, "web", "public", "256x256.png"), newLogo);
       await registerLinuxDesktopEntry();
+
       // Shells cache icons by path: only a new path makes them show the new logo
       expect(iconFile()).not.toBe(oldIcon);
       expect(fs.readFileSync(iconFile())).toStrictEqual(newLogo);
@@ -216,6 +225,7 @@ describe("desktop icon (electron main process) utils", () => {
       electronMocks.isPackaged = true;
       setProcessValue("platform", "win32");
       await registerLinuxDesktopEntry();
+
       expect(fs.existsSync(dataHome)).toBe(false);
     });
 
@@ -223,6 +233,7 @@ describe("desktop icon (electron main process) utils", () => {
       fs.mkdirSync(path.dirname(desktopFile()), { recursive: true });
       fs.writeFileSync(desktopFile(), "[Desktop Entry]\nName=Custom\n");
       await registerLinuxDesktopEntry();
+
       expect(fs.readFileSync(desktopFile(), "utf8")).toBe("[Desktop Entry]\nName=Custom\n");
     });
 
@@ -231,11 +242,13 @@ describe("desktop icon (electron main process) utils", () => {
       process.env.HOME = tmpDir;
       await registerLinuxDesktopEntry();
       const entry = path.join(tmpDir, ".local", "share", "applications", "vease.desktop");
+
       expect(fs.existsSync(entry)).toBe(true);
     });
 
     test("never throws when the data directory is not writable", async () => {
       fs.writeFileSync(dataHome, "not a directory");
+
       await expect(registerLinuxDesktopEntry()).resolves.toBeUndefined();
     });
   });

@@ -36,6 +36,7 @@ describe("the updater utils", () => {
 
   test("compareVersions orders stable after its release candidates", () => {
     const ordered = ["1.53.3", "1.53.4-rc.1", "1.53.4-rc.2", "1.53.4"];
+
     expect(ordered.toSorted(compareVersions)).toStrictEqual(ordered);
     expect(
       ["1.53.4", "1.53.3", "1.53.4-rc.10", "1.53.4-rc.2"].toSorted(compareVersions),

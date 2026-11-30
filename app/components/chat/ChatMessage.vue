@@ -4,7 +4,6 @@ import { type UIMessage, getToolName, isTextUIPart, isToolUIPart } from "ai";
 interface Props {
   message: UIMessage;
 }
-
 const { message } = defineProps<Props>();
 
 interface ToolCall {

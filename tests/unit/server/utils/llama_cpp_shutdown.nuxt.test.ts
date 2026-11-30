@@ -134,6 +134,7 @@ describe("server/utils/llama_cpp shutdown and extraction", () => {
         "ubuntu-x64",
         EXECUTABLE_NAME,
       );
+
       // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
       expect(unzipFile).toHaveBeenCalledOnce();
       expect(chmodSync).toHaveBeenCalledWith(expectedExecutablePath, "755");
