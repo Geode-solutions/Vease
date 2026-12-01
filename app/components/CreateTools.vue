@@ -55,7 +55,7 @@ function handleEscape(): void {
     </div>
 
     <v-card-text class="pt-2 pb-6 flex-grow-1 overflow-y-auto px-3">
-      <v-row dense>
+      <v-row density="compact">
         <v-col
           v-for="tool in userInterfaceStore.activeTools"
           :key="tool.id"
