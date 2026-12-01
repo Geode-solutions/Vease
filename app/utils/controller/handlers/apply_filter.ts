@@ -1,6 +1,7 @@
 // Third party imports
 import { attributeArrayName, getAttributeRange } from "@ogw_front/utils/attributes";
 import type { SliceAxis } from "@ogw_front/utils/slice";
+import { controllerSceneId } from "@vease/utils/controller/scene";
 
 // Local imports
 import type {
@@ -168,7 +169,7 @@ function filterCommand(filter: FilterHandler): (params: unknown) => Promise<Appl
         await getDataItem(dataId);
       }),
     );
-    const applied = await filter(request, getHybridViewerStore());
+    const applied = await filter(request, getHybridViewerStore(controllerSceneId()));
     return { ids: request.ids, ...applied };
   };
 }

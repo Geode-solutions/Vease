@@ -1,5 +1,6 @@
 // Third party imports
 import { consola } from "consola";
+import { controllerSceneId } from "@vease/utils/controller/scene";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 
 // Local imports
@@ -38,12 +39,13 @@ function isSavedDataPayload(
 
 // One file may hold several objects: all are imported, then the scene is rendered once
 async function importAllAndRender(items: readonly LegacyDataId<NewDataItem>[]): Promise<void> {
+  const sceneId = controllerSceneId();
   await Promise.all(
     items.map(async (item) => {
-      await importItem(item);
+      await importItem(item, sceneId);
     }),
   );
-  await getHybridViewerStore().remoteRender();
+  await getHybridViewerStore(sceneId).remoteRender();
 }
 
 const backEventHandlers = {

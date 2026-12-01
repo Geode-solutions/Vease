@@ -1,5 +1,6 @@
 // Third party imports
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
+import { controllerSceneId } from "@vease/utils/controller/scene";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
 
 // Local imports
@@ -67,7 +68,7 @@ async function colorItemByAttribute(request: ColorByAttributeParams): Promise<At
   });
   const { attribute } = found;
   const requestedIndex = requestedTimeStepIndex(request.timeStep, attribute);
-  const binding = bindAttribute(getDataStyleStore(), id, found);
+  const binding = bindAttribute(getDataStyleStore(controllerSceneId()), id, found);
   const colormap = resolveColorMap(request.colormap, binding);
   const input = attributeInput(request, attribute, colormap);
   await binding.apply(input);
@@ -121,7 +122,7 @@ function attributeCommand(
       });
       return coloring;
     });
-    await getHybridViewerStore().remoteRender();
+    await getHybridViewerStore(controllerSceneId()).remoteRender();
     return withFailed({ ids: colored, attributes: results }, failed);
   };
 }

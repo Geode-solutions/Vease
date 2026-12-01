@@ -29,6 +29,7 @@ import { ControllerError } from "@vease/utils/controller/errors";
 import type { Count } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeIdentified } from "@ogw_front/types/identifiers";
+import { controllerSceneId } from "@vease/utils/controller/scene";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
 import { getDataStyleStore } from "@vease/utils/external_stores";
 
@@ -160,7 +161,7 @@ async function dataDetails(params: unknown): Promise<unknown> {
     geode_object_type,
     viewer_object_type,
     ...description,
-    style: getDataStyleStore().getStyle(data_id),
+    style: getDataStyleStore(controllerSceneId()).getStyle(data_id),
   };
 }
 

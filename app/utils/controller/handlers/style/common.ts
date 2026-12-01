@@ -1,5 +1,6 @@
 // Third party imports
 import type { DataItem } from "@ogw_front/stores/data";
+import { controllerSceneId } from "@vease/utils/controller/scene";
 
 // Local imports
 import { type MeshElement, getDataItem, meshTargetsOf } from "@vease/utils/controller/targets";
@@ -18,13 +19,13 @@ function styleCommand(apply: StyleApply): ControllerHandler {
   return async (params) => {
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
     const request = params as { ids: DataId[] };
-    const store = getDataStyleStore();
+    const store = getDataStyleStore(controllerSceneId());
     const { ids, failed } = await forEachData(request.ids, async (dataId) => {
       const item = await getDataItem(dataId);
       // oxlint-disable-next-line no-unsafe-type-assertion -- the apply of a command takes its route params
       await apply(store, item, request as never);
     });
-    await getHybridViewerStore().remoteRender();
+    await getHybridViewerStore(controllerSceneId()).remoteRender();
     return withFailed({ ids }, failed);
   };
 }

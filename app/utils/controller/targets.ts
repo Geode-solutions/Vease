@@ -12,6 +12,7 @@ import { MESH_ELEMENT_KINDS as ELEMENT_KIND_BY_MESH_TYPE } from "@ogw_front/util
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { controllerSceneId } from "@vease/utils/controller/scene";
 
 // Local imports
 import { type ApiSchema, getBackStore, getDataStyleStore } from "@vease/utils/external_stores";
@@ -92,7 +93,9 @@ function isMeshElement(key: string): key is MeshElement {
 }
 
 function meshTargetsOf(meshId: DataId): MeshElement[] {
-  return Object.keys(getDataStyleStore().getStyle(meshId)).filter((key) => isMeshElement(key));
+  return Object.keys(getDataStyleStore(controllerSceneId()).getStyle(meshId)).filter((key) =>
+    isMeshElement(key),
+  );
 }
 
 // The back rejects an element kind the mesh type does not have (e.g. edge attributes of a surface)

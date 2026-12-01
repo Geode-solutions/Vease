@@ -1,5 +1,6 @@
 // Third party imports
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
+import { controllerSceneId } from "@vease/utils/controller/scene";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { toRaw } from "vue";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
@@ -23,7 +24,7 @@ import { getHybridViewerStore } from "@vease/utils/external_stores";
 type Applied = Record<string, unknown>;
 
 function reset(): Applied {
-  getHybridViewerStore().resetCamera();
+  getHybridViewerStore(controllerSceneId()).resetCamera();
   return {};
 }
 
@@ -38,18 +39,20 @@ async function focus(params: { id: DataId; componentIds?: ModelComponentId[] }):
     const componentIds = await resolveComponentIds(item, undefined, params.componentIds);
     blockIds = await useDataStore().getMeshComponentsViewerIds(id, componentIds);
   }
-  await getHybridViewerStore().focusCameraOnObject(id, blockIds);
+  await getHybridViewerStore(controllerSceneId()).focusCameraOnObject(id, blockIds);
   return { id };
 }
 
 function orient({ orientation }: { orientation: CameraOrientationKey }): Applied {
-  getHybridViewerStore().setCameraOrientation(orientation);
+  getHybridViewerStore(controllerSceneId()).setCameraOrientation(orientation);
   return { orientation };
 }
 
 async function save({ name }: { name: CameraPositionName }): Promise<Applied> {
   // oxlint-disable-next-line no-unsafe-type-assertion -- camera_options holds a full CameraOptions once the viewer is initialized
-  const cameraOptions = toRaw(getHybridViewerStore().camera_options) as unknown as CameraOptions;
+  const cameraOptions = toRaw(
+    getHybridViewerStore(controllerSceneId()).camera_options,
+  ) as unknown as CameraOptions;
   await useCameraManagerStore().saveCameraPosition(name, cameraOptions);
   return { positions: await listCameraPositions() };
 }
@@ -69,10 +72,10 @@ async function restore({ positionId }: { positionId: CameraPositionId }): Promis
       `No camera position ${positionId}; saved positions: ${describePositions(await listCameraPositions())}`,
     );
   }
-  const hybridViewerStore = getHybridViewerStore();
+  const hybridViewerStore = getHybridViewerStore(controllerSceneId());
   // Same fallback as the camera manager list: restore through the viewer when the render window is missing
   if (hybridViewerStore.genericRenderWindow.value === undefined) {
-    await cameraManagerStore.restoreCameraPosition(positionId);
+    await cameraManagerStore.restoreCameraPosition(controllerSceneId(), positionId);
   } else {
     hybridViewerStore.setCamera(position.camera_options);
   }
@@ -92,7 +95,7 @@ function viewCommand(
   return async (params) => {
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema of the action
     const applied = await action(params as never);
-    await getHybridViewerStore().remoteRender();
+    await getHybridViewerStore(controllerSceneId()).remoteRender();
     return applied;
   };
 }

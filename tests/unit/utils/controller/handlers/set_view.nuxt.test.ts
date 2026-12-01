@@ -217,7 +217,11 @@ describe("the view controller handlers", () => {
     await view("restore-view", { positionId: saved?.id });
 
     expect(hybridViewerStore.setCamera).not.toHaveBeenCalled();
-    expect(viewerStore.request).toHaveBeenCalledTimes(ONCE);
+    expect(viewerStore.request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        params: expect.objectContaining({ scene_id: "scene_1", camera_options: CAMERA_OPTIONS }),
+      }),
+    );
   });
 
   test("restore lists saved positions when the id is unknown", async () => {
@@ -251,7 +255,7 @@ describe("the view controller handlers", () => {
 
     expect(hybridViewerStore.setBackgroundColor).not.toHaveBeenCalled();
     expect(viewerStore.request).toHaveBeenCalledWith(
-      expect.objectContaining({ params: { color: ORANGE } }),
+      expect.objectContaining({ params: { scene_id: "scene_1", color: ORANGE } }),
     );
   });
 
@@ -259,10 +263,10 @@ describe("the view controller handlers", () => {
     await view("set-scene", { axes: true, grid: false });
 
     expect(viewerStore.request).toHaveBeenCalledWith(
-      expect.objectContaining({ params: { visibility: true } }),
+      expect.objectContaining({ params: { scene_id: "scene_1", visibility: true } }),
     );
     expect(viewerStore.request).toHaveBeenCalledWith(
-      expect.objectContaining({ params: { visibility: false } }),
+      expect.objectContaining({ params: { scene_id: "scene_1", visibility: false } }),
     );
   });
 

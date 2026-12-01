@@ -118,7 +118,7 @@ describe("the create-data controller handler", () => {
     await expect(
       createData({ kind: "curve", name: "loop", points: SQUARE }),
     ).resolves.toStrictEqual({ id: ITEM.id, name: ITEM.name });
-    expect(importItem).toHaveBeenCalledWith(ITEM);
+    expect(importItem).toHaveBeenCalledWith(ITEM, "scene_1");
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });
 });
