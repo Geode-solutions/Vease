@@ -42,23 +42,23 @@ function sceneUnder(x: number, y: number): SceneId | undefined {
   return undefined;
 }
 
-// A folder drop is read asynchronously: the scene stays known a little while, then is forgotten
-const DROP_SCENE_LIFETIME_MS = 2000;
-
 useEventListener(
   globalThis,
   "drop",
   (event: DragEvent) => {
+    // Each drop overwrites the scene of the previous one; it is forgotten once the files are emitted
     droppedOnSceneId = sceneUnder(event.clientX, event.clientY);
-    setTimeout(() => {
-      droppedOnSceneId = undefined;
-    }, DROP_SCENE_LIFETIME_MS);
   },
   { capture: true },
 );
 
 function handleFilesDropped(files: File[]): void {
   emit("files-dropped", files, droppedOnSceneId);
+  droppedOnSceneId = undefined;
+}
+
+// A drop that ends without files leaves no scene for a later file selection
+function forgetDroppedScene(): void {
   droppedOnSceneId = undefined;
 }
 
@@ -131,6 +131,7 @@ function handleEscape(): void {
     :fullscreen="true"
     @files-selected="handleFilesDropped"
     @folders-ignored="emit('folders-dropped')"
+    @folder-read-error="forgetDroppedScene"
   />
 
   <DataManagerPiP v-if="userInterfaceStore.showDataManagerPiP" />
