@@ -170,7 +170,28 @@ describe("drawermanager component", () => {
     const dragAndDropComp = wrapper.findComponent(DragAndDrop);
     dragAndDropComp.vm.$emit("files-selected", [testFile]);
 
-    expect(wrapper.emitted("files-dropped")).toStrictEqual([[[testFile]]]);
+    expect(wrapper.emitted("files-dropped")).toStrictEqual([[[testFile], undefined]]);
+  });
+
+  test("emits the scene under the pointer when files are dropped on it", () => {
+    const sceneElement = document.createElement("div");
+    sceneElement.dataset.sceneId = "scene_2";
+    const child = document.createElement("canvas");
+    sceneElement.append(child);
+    vi.spyOn(document, "elementFromPoint").mockReturnValue(child);
+    const mockUi = createMockUiStore();
+    const wrapper = mountWithPlugins(DrawerManager, {
+      props: {
+        // oxlint-disable-next-line no-unsafe-type-assertion -- mock only implements the subset of the store this suite touches
+        userInterfaceStore: mockUi as unknown as ReturnType<typeof useUserInterfaceStore>,
+      },
+    });
+
+    const testFile = new File(["content"], "test.txt", { type: "text/plain" });
+    globalThis.dispatchEvent(new DragEvent("drop", { clientX: 10, clientY: 20 }));
+    wrapper.findComponent(DragAndDrop).vm.$emit("files-selected", [testFile]);
+
+    expect(wrapper.emitted("files-dropped")).toStrictEqual([[[testFile], "scene_2"]]);
   });
 
   test("renders datamanagerpip and chatpip when flags are enabled", () => {

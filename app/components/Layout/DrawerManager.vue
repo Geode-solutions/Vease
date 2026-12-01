@@ -6,7 +6,9 @@ import DataManagerPiP from "@vease/components/datamanager/DataManagerPiP.vue";
 import DragAndDrop from "@ogw_front/components/DragAndDrop.vue";
 import Extension from "@vease/components/Extension.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
+import type { SceneId } from "@ogw_front/stores/scenes";
 import StepImport from "@vease/components/StepImport.vue";
+import { useEventListener } from "@vueuse/core";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -16,7 +18,7 @@ interface Props {
 const { userInterfaceStore } = defineProps<Props>();
 
 interface Emits {
-  "files-dropped": [files: File[]];
+  "files-dropped": [files: File[], sceneId?: SceneId];
   "folders-dropped": [];
 }
 const emit = defineEmits<Emits>();
@@ -26,8 +28,26 @@ const showRightDrawer = computed(
   () => userInterfaceStore.showStepper || userInterfaceStore.showCreateTools,
 );
 
-function handleFilesDropped(files): void {
-  emit("files-dropped", files);
+// The scene under the pointer when the files are dropped, read before the drop is handled
+let droppedOnSceneId: SceneId | undefined = undefined;
+
+function sceneUnder(x: number, y: number): SceneId | undefined {
+  const scene = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-scene-id]");
+  return scene?.dataset.sceneId;
+}
+
+useEventListener(
+  globalThis,
+  "drop",
+  (event: DragEvent) => {
+    droppedOnSceneId = sceneUnder(event.clientX, event.clientY);
+  },
+  { capture: true },
+);
+
+function handleFilesDropped(files: File[]): void {
+  emit("files-dropped", files, droppedOnSceneId);
+  droppedOnSceneId = undefined;
 }
 
 function handleEscape(): void {
