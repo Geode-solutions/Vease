@@ -127,8 +127,8 @@ describe("the CreateCurve component", () => {
         edges: expectedEdges,
       },
     });
-    expect(importItem).toHaveBeenCalledWith({ id: "curve-id" });
-    expect(getHybridViewerStore().remoteRender).toHaveBeenCalledWith();
+    expect(importItem).toHaveBeenCalledWith({ id: "curve-id" }, "scene_1");
+    expect(getHybridViewerStore("scene_1").remoteRender).toHaveBeenCalledWith();
   });
 
   test("resets state when tool is closed", async () => {

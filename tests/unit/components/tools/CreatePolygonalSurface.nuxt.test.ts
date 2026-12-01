@@ -128,8 +128,8 @@ describe("the CreatePolygonalSurface component", () => {
         polygons: expectedPolygons,
       },
     });
-    expect(importItem).toHaveBeenCalledWith({ id: "surface-id" });
-    expect(getHybridViewerStore().remoteRender).toHaveBeenCalledWith();
+    expect(importItem).toHaveBeenCalledWith({ id: "surface-id" }, "scene_1");
+    expect(getHybridViewerStore("scene_1").remoteRender).toHaveBeenCalledWith();
   });
 
   test("closes tool when close button is clicked", async () => {

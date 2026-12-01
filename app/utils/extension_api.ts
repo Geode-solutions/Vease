@@ -9,11 +9,13 @@ import { getInfraStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow.js";
 // oxlint-disable-next-line eslint/no-duplicate-imports
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import vease_back_schemas from "@geode/vease-back/vease_back_typed_schemas.js";
 
 import type { ExtensionId, MicroserviceId, StoreId } from "@ogw_front/types/identifiers";
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
 import { type RegisterableStore, useAppStore } from "@ogw_front/stores/app";
+import { type SceneId, useScenesStore } from "@ogw_front/stores/scenes";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 
@@ -46,9 +48,10 @@ export const VeaseExtensionAPI = {
     };
   },
 
-  async importItem(item: unknown): Promise<DataId> {
+  // The scene is given by the caller: a tool takes the scene it is opened from once, when it mounts
+  async importItem(item: unknown, sceneId: SceneId): Promise<DataId> {
     // oxlint-disable-next-line no-unsafe-type-assertion -- this is the trusted API boundary; extension-provided items are expected to match NewDataItem, with the legacy id of the back-end.
-    const dataId = await importItem(item as LegacyDataId<NewDataItem>);
+    const dataId = await importItem(item as LegacyDataId<NewDataItem>, sceneId);
     return dataId;
   },
 
@@ -71,8 +74,16 @@ export const VeaseExtensionAPI = {
     return useDataStore();
   },
 
-  get HybridViewerStore(): ReturnType<typeof useHybridViewerStore> {
-    return useHybridViewerStore();
+  HybridViewerStore(sceneId: SceneId): ReturnType<typeof useHybridViewerStore> {
+    return useHybridViewerStore(sceneId);
+  },
+
+  TreeviewStore(sceneId: SceneId): ReturnType<typeof useTreeviewStore> {
+    return useTreeviewStore(sceneId);
+  },
+
+  get ScenesStore(): ReturnType<typeof useScenesStore> {
+    return useScenesStore();
   },
 
   get AppStore(): ReturnType<typeof useAppStore> {

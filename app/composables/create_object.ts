@@ -12,6 +12,7 @@ import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { NewDataItem } from "@ogw_front/stores/data";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { onKeyStroke } from "@vueuse/core";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -32,7 +33,9 @@ export function useCreateObjectTool({
 }: CreateObjectToolOptions): UseCreateObjectToolReturn {
   const userInterfaceStore = useUserInterfaceStore();
   const backStore = getBackStore();
-  const hybridViewerStore = getHybridViewerStore();
+  // The scene the tool is opened from, captured once when it opens
+  const sceneId = useScenesStore().lastUsedSceneId;
+  const hybridViewerStore = getHybridViewerStore(sceneId);
   const viewerStore = useViewerStore();
 
   let counter = 0;
@@ -120,7 +123,12 @@ export function useCreateObjectTool({
       viewerStore.toggle_picking_mode(false);
     }
     if (previewStyle !== undefined) {
-      const params = { points: [], style: previewStyle, ...getPreviewParams() };
+      const params = {
+        scene_id: sceneId,
+        points: [],
+        style: previewStyle,
+        ...getPreviewParams(),
+      };
       await viewerStore.request({ schema: preview_schema, params });
     }
   });
@@ -137,6 +145,7 @@ export function useCreateObjectTool({
       [validPoints, ...previewExtraSources],
       async () => {
         const params = {
+          scene_id: sceneId,
           points: formatPoints(validPoints.value),
           style: previewStyle,
           ...getPreviewParams(),
@@ -182,7 +191,7 @@ export function useCreateObjectTool({
       };
       const resp = await backStore.request({ schema, params });
       // oxlint-disable-next-line no-unsafe-type-assertion -- trusted API boundary; response shape matches NewDataItem, except for its legacy id.
-      await importItem(resp as LegacyDataId<NewDataItem>);
+      await importItem(resp as LegacyDataId<NewDataItem>, sceneId);
       await hybridViewerStore.remoteRender();
       handleClose();
     } finally {

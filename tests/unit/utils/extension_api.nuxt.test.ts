@@ -83,11 +83,11 @@ describe("the VeaseExtensionAPI object", () => {
   });
 
   describe("the importItem() method", () => {
-    test("delegates to the shared import workflow", async () => {
+    test("targets the given scene", async () => {
       const item = { id: "item-1" };
-      const id = await VeaseExtensionAPI.importItem(item);
+      const id = await VeaseExtensionAPI.importItem(item, "scene_2");
 
-      expect(importItem).toHaveBeenCalledWith(item);
+      expect(importItem).toHaveBeenCalledWith(item, "scene_2");
       expect(id).toBe("new-item-id");
     });
   });
@@ -136,14 +136,15 @@ describe("the VeaseExtensionAPI object", () => {
       expect(VeaseExtensionAPI.DataBaseStore).toBe(sentinel);
     });
 
-    test("delegates HybridViewerStore to useHybridViewerStore", () => {
+    test("delegates HybridViewerStore to the hybrid viewer store of the scene", () => {
       const sentinel = { remoteRender: vi.fn<() => Promise<void>>() };
       vi.mocked(useHybridViewerStore).mockReturnValue(
         // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
         sentinel as unknown as ReturnType<typeof useHybridViewerStore>,
       );
 
-      expect(VeaseExtensionAPI.HybridViewerStore).toBe(sentinel);
+      expect(VeaseExtensionAPI.HybridViewerStore("scene_2")).toBe(sentinel);
+      expect(useHybridViewerStore).toHaveBeenCalledWith("scene_2");
     });
 
     test("delegates AppStore to useAppStore", () => {
