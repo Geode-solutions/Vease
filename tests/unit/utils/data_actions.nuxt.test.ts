@@ -2,6 +2,8 @@ import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { deleteData, renameData, setDataVisibility } from "@vease/utils/data_actions";
 import { getDataStyleStore, getHybridViewerStore } from "@vease/utils/external_stores";
+import { setupActivePinia } from "@vease_tests/utils";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -48,6 +50,9 @@ const treeviewStore = {
 
 describe("data actions", () => {
   beforeEach(() => {
+    setupActivePinia();
+    // The data is shown in two scenes, a third one does not show it
+    useScenesStore().contents = { scene_1: [ID], scene_2: [ID, "data-2"], scene_3: [] };
     vi.clearAllMocks();
     calls.length = 0;
     dataStore.deregisterObject.mockImplementation(async () => {
@@ -107,8 +112,26 @@ describe("data actions", () => {
       "hybridViewer.removeItem",
       "treeview.removeItem",
       "treeview.closeView",
+      "hybridViewer.removeItem",
+      "treeview.removeItem",
+      "treeview.closeView",
     ]);
     expect(dataStore.deleteItem).toHaveBeenCalledWith(ID);
+  });
+
+  test("drops the deleted data from every scene that shows it", async () => {
+    await deleteData(ID);
+
+    expect(useScenesStore().contents).toStrictEqual({
+      scene_1: [],
+      scene_2: ["data-2"],
+      scene_3: [],
+    });
+    expect(getHybridViewerStore).toHaveBeenCalledWith("scene_1");
+    expect(getHybridViewerStore).toHaveBeenCalledWith("scene_2");
+    expect(getHybridViewerStore).not.toHaveBeenCalledWith("scene_3");
+    expect(useTreeviewStore).toHaveBeenCalledWith("scene_2");
+    expect(useTreeviewStore).not.toHaveBeenCalledWith("scene_3");
   });
 
   test("renames in the store and the tree", async () => {
@@ -116,7 +139,7 @@ describe("data actions", () => {
 
     expect(dataStore.updateItem).toHaveBeenCalledWith(ID, { name: "renamed" });
     expect(treeviewStore.renameItem).toHaveBeenCalledWith(ID, "renamed");
-    expect(calls).toStrictEqual(["updateItem", "treeview.renameItem"]);
+    expect(calls).toStrictEqual(["updateItem", "treeview.renameItem", "treeview.renameItem"]);
   });
 
   test("hiding updates the flag, the style and removes the data from the tree", async () => {
@@ -147,6 +170,6 @@ describe("data actions", () => {
   test("showing visible data only reapplies the style, without adding it twice to the tree", async () => {
     await setDataVisibility(ID, true);
 
-    expect(calls).toStrictEqual(["dataStyle.setVisibility"]);
+    expect(calls).toStrictEqual(["dataStyle.setVisibility", "dataStyle.setVisibility"]);
   });
 });
