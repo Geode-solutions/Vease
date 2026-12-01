@@ -72,7 +72,7 @@ async function dropFileOnScene(window: Page, sceneIndex: number, filename: strin
 }
 
 test("a file dropped on an unlinked scene stays in this scene", async ({ window }) => {
-  await addScene(window, "empty");
+  await addScene(window, "duplicate");
   await dropFileOnScene(window, SECOND_SCENE, droppedFilename);
   await window.getByTestId("finalizeImportButton").click();
   await waitForImportDone(window, LOAD_TIMEOUT_MS);
