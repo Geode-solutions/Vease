@@ -37,6 +37,15 @@ watch(
 
 // The scene the files were dropped on, else the scene last used when the import was opened
 const sceneId = ref(userInterfaceStore.dropSceneId ?? scenesStore.lastUsedSceneId);
+// The scene chosen may be closed while the import is open: the last used scene takes over
+watch(
+  () => scenesStore.scenes.some((scene) => scene.id === sceneId.value),
+  (isOpen) => {
+    if (!isOpen) {
+      sceneId.value = scenesStore.lastUsedSceneId;
+    }
+  },
+);
 const sceneItems = computed(() =>
   scenesStore.scenes.map((scene) => ({ title: scene.name, value: scene.id })),
 );

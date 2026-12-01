@@ -62,6 +62,16 @@ describe("the StepImport component", () => {
       expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("scene_2");
     });
 
+    test("moves to the last used scene when the chosen one is closed", async () => {
+      useUserInterfaceStore().setDroppedFiles([], "scene_2");
+      useScenesStore().setLastUsed("scene_1");
+      const wrapper = mountWithPlugins(StepImport, { props: { files: [] } });
+      useScenesStore().scenes = useScenesStore().scenes.filter((scene) => scene.id !== "scene_2");
+      await flushPromises();
+
+      expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("scene_1");
+    });
+
     test("falls back to the last used scene", () => {
       useScenesStore().setLastUsed("scene_2");
       const wrapper = mountWithPlugins(StepImport, { props: { files: [] } });
