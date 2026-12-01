@@ -10,6 +10,7 @@ import TimeSeriesTargetSelector from "@ogw_front/components/TimeSeriesTargetSele
 import type { UploadFile } from "@ogw_front/types/files";
 import { typeChips } from "@vease/utils/type_chips";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useStepperTree } from "@ogw_front/composables/stepper_tree.js";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
@@ -18,6 +19,7 @@ interface Emits {
 }
 const emit = defineEmits<Emits>();
 const userInterfaceStore = useUserInterfaceStore();
+const scenesStore = useScenesStore();
 
 interface Props {
   files: File[];
@@ -31,6 +33,12 @@ watch(
     files.value = newVal;
   },
   { deep: true },
+);
+
+// The scene the files were dropped on, else the scene last used when the import was opened
+const sceneId = ref(userInterfaceStore.dropSceneId ?? scenesStore.lastUsedSceneId);
+const sceneItems = computed(() =>
+  scenesStore.scenes.map((scene) => ({ title: scene.name, value: scene.id })),
 );
 
 const autoUpload = ref(true);
@@ -102,6 +110,7 @@ const import_steps = [
       component_options: {
         geodeObjectTypes: geode_object_types,
         skippedFiles: skipped_files,
+        sceneId,
         filenames: computed(() => files.value.map((file) => uploadPath(file))),
       },
     },
@@ -199,6 +208,16 @@ watch(
 
 <template>
   <div class="d-flex flex-column fill-height overflow-hidden">
+    <v-select
+      v-model="sceneId"
+      :items="sceneItems"
+      label="Import into"
+      data-testid="importSceneSelect"
+      density="compact"
+      variant="outlined"
+      hide-details
+      class="flex-grow-0 ma-3"
+    />
     <Stepper :stepperTree="stepper_tree" @close="handleClose" @reset_values="reset_values" />
   </div>
 </template>

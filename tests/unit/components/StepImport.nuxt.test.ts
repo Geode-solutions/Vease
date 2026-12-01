@@ -4,6 +4,7 @@ import StepImport from "@vease/components/StepImport.vue";
 import type Stepper from "@ogw_front/components/Stepper.vue";
 import { flushPromises } from "@vue/test-utils";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useStepperTree } from "@ogw_front/composables/stepper_tree.js";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
@@ -43,6 +44,30 @@ describe("the StepImport component", () => {
     await flushPromises();
 
     expect(wrapper.find(".stepper-stub").exists()).toBe(true);
+  });
+
+  describe("the scene to import into", () => {
+    beforeEach(() => {
+      useScenesStore().scenes = [
+        { id: "scene_1", name: "Scene 1", view_id: "view_1" },
+        { id: "scene_2", name: "Scene 2", view_id: "view_2" },
+      ];
+    });
+
+    test("defaults to the drop scene", () => {
+      useUserInterfaceStore().setDroppedFiles([], "scene_2");
+      useScenesStore().setLastUsed("scene_1");
+      const wrapper = mountWithPlugins(StepImport, { props: { files: [] } });
+
+      expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("scene_2");
+    });
+
+    test("falls back to the last used scene", () => {
+      useScenesStore().setLastUsed("scene_2");
+      const wrapper = mountWithPlugins(StepImport, { props: { files: [] } });
+
+      expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("scene_2");
+    });
   });
 
   test("resets values and emits close when close event is triggered on Stepper", async () => {

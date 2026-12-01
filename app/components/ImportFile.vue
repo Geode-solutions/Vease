@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FileName } from "@ogw_front/types/files";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import type { SceneId } from "@ogw_front/stores/scenes";
 import StepActions from "@vease/components/StepActions.vue";
 import { consola } from "consola";
 import { importWorkflow } from "@ogw_front/utils/import_workflow";
@@ -19,8 +20,10 @@ interface Props {
   // Filename -> types (a file can hold several contents); files without a type are skipped
   geodeObjectTypes: Record<FileName, GeodeObjectType[]>;
   skippedFiles: FileName[];
+  // The scene the files are imported into
+  sceneId: SceneId;
 }
-const { filenames, geodeObjectTypes, skippedFiles } = defineProps<Props>();
+const { filenames, geodeObjectTypes, skippedFiles, sceneId } = defineProps<Props>();
 
 // The import is not awaited: a failed file is reported by the snackbar of its request, and the rejection of the
 // Workflow is caught here so that it is not left unhandled
@@ -28,7 +31,7 @@ async function importInBackground(
   files_to_import: Parameters<typeof importWorkflow>[0],
 ): Promise<void> {
   try {
-    await importWorkflow(files_to_import);
+    await importWorkflow(files_to_import, sceneId);
   } catch (error) {
     consola.error("Import failed:", error);
   }
