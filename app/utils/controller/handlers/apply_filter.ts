@@ -1,5 +1,6 @@
 // Third party imports
 import { attributeArrayName, getAttributeRange } from "@ogw_front/utils/attributes";
+import type { SceneId } from "@ogw_front/stores/scenes";
 import type { SliceAxis } from "@ogw_front/utils/slice";
 import { controllerSceneId } from "@vease/utils/controller/scene";
 
@@ -54,7 +55,11 @@ const THRESHOLD_LOCATIONS: Record<ThresholdLocation, AttributeKind | AttributeKi
 };
 
 type Applied = Record<string, unknown>;
-type FilterHandler = (params: ApplyFilterParams, store: HybridViewerStore) => Promise<Applied>;
+type FilterHandler = (
+  params: ApplyFilterParams,
+  store: HybridViewerStore,
+  sceneId: SceneId,
+) => Promise<Applied>;
 
 async function shrink(params: ApplyFilterParams, store: HybridViewerStore): Promise<Applied> {
   const factor =
@@ -126,7 +131,11 @@ function defaultRange(
   };
 }
 
-async function threshold(params: ApplyFilterParams, store: HybridViewerStore): Promise<Applied> {
+async function threshold(
+  params: ApplyFilterParams,
+  store: HybridViewerStore,
+  sceneId: SceneId,
+): Promise<Applied> {
   const { ids, minimum, maximum } = params;
   if (params.remove === true) {
     await store.setThreshold(ids, []);
@@ -137,7 +146,7 @@ async function threshold(params: ApplyFilterParams, store: HybridViewerStore): P
   const location = params.location === undefined ? undefined : THRESHOLD_LOCATIONS[params.location];
   const founds = await Promise.all(
     ids.map(async (dataId) => {
-      const found = await findAttribute({ id: dataId, name, location });
+      const found = await findAttribute({ id: dataId, name, location }, sceneId);
       return found;
     }),
   );
@@ -169,7 +178,8 @@ function filterCommand(filter: FilterHandler): (params: unknown) => Promise<Appl
         await getDataItem(dataId);
       }),
     );
-    const applied = await filter(request, getHybridViewerStore(controllerSceneId()));
+    const sceneId = controllerSceneId();
+    const applied = await filter(request, getHybridViewerStore(sceneId), sceneId);
     return { ids: request.ids, ...applied };
   };
 }

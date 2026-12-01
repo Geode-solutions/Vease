@@ -32,6 +32,7 @@ import {
 } from "@vease/utils/controller/handlers/style/time_step";
 import type { AttributeColorMap } from "@ogw_front/types/attribute";
 import type { ControllerHandler } from "@vease/utils/controller/index";
+import type { SceneId } from "@ogw_front/stores/scenes";
 import { bindAttribute } from "@vease/utils/controller/attribute_setters";
 import { findAttribute } from "@vease/utils/controller/attributes";
 import { hexToRgba } from "@vease/utils/controller/color";
@@ -56,19 +57,25 @@ function attributeInput(
   return input;
 }
 
-async function colorItemByAttribute(request: ColorByAttributeParams): Promise<AttributeColoring> {
+async function colorItemByAttribute(
+  request: ColorByAttributeParams,
+  sceneId: SceneId,
+): Promise<AttributeColoring> {
   const { id, target, componentIds, location } = request;
   checkRange(request.minimum, request.maximum);
-  const found = await findAttribute({
-    id,
-    name: request.attribute,
-    target,
-    location,
-    componentIds,
-  });
+  const found = await findAttribute(
+    {
+      id,
+      name: request.attribute,
+      target,
+      location,
+      componentIds,
+    },
+    sceneId,
+  );
   const { attribute } = found;
   const requestedIndex = requestedTimeStepIndex(request.timeStep, attribute);
-  const binding = bindAttribute(getDataStyleStore(controllerSceneId()), id, found);
+  const binding = bindAttribute(getDataStyleStore(sceneId), id, found);
   const colormap = resolveColorMap(request.colormap, binding);
   const input = attributeInput(request, attribute, colormap);
   await binding.apply(input);
@@ -102,6 +109,7 @@ function attributeCommand(
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
     const { ids, name, ...request } = params as AttributeRouteParams;
     checkComponentIdsOwner(ids, request.componentIds);
+    const sceneId = controllerSceneId();
     const {
       ids: colored,
       results,
@@ -111,18 +119,21 @@ function attributeCommand(
       if (isModelComponentTarget(target)) {
         checkModel(item);
       } else {
-        checkMesh(item, target);
+        checkMesh(sceneId, item, target);
       }
-      const coloring = await colorItemByAttribute({
-        ...request,
-        id: dataId,
-        attribute: name,
-        target,
-        location,
-      });
+      const coloring = await colorItemByAttribute(
+        {
+          ...request,
+          id: dataId,
+          attribute: name,
+          target,
+          location,
+        },
+        sceneId,
+      );
       return coloring;
     });
-    await getHybridViewerStore(controllerSceneId()).remoteRender();
+    await getHybridViewerStore(sceneId).remoteRender();
     return withFailed({ ids: colored, attributes: results }, failed);
   };
 }

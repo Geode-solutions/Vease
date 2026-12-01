@@ -22,8 +22,8 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_front/stores/data";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_front/stores/scenes";
 import { consola } from "consola";
-import { controllerSceneId } from "@vease/utils/controller/scene";
 
 interface AttributeSource {
   target: MeshElement | ModelComponentTarget;
@@ -112,13 +112,14 @@ async function fetchSourceAttributes(
 function meshSearchSources(
   item: DataItem,
   { target, componentIds }: FindAttributeArgs,
+  sceneId: SceneId,
 ): AttributeSource[] {
   if (componentIds !== undefined) {
     throw new ControllerError(
       "componentIds only applies to model corners, lines, surfaces, blocks",
     );
   }
-  const available = meshTargetsOf(item.data_id, controllerSceneId());
+  const available = meshTargetsOf(item.data_id, sceneId);
   if (target !== undefined && !available.some((element) => element === target)) {
     throw new ControllerError(
       `"${target}" is not available on "${item.name}"; available: ${available.join(", ")}`,
@@ -191,7 +192,7 @@ function matchesLocation(
   return location === kind;
 }
 
-async function findAttribute(args: FindAttributeArgs): Promise<FoundAttribute> {
+async function findAttribute(args: FindAttributeArgs, sceneId: SceneId): Promise<FoundAttribute> {
   const item = await getDataItem(args.id);
   if (isImage(item)) {
     throw new ControllerError(`"${item.name}" is an image: images have no attributes`);
@@ -200,7 +201,7 @@ async function findAttribute(args: FindAttributeArgs): Promise<FoundAttribute> {
   if (isModel(item)) {
     sources = await modelSearchSources(item, args);
   } else {
-    sources = meshSearchSources(item, args);
+    sources = meshSearchSources(item, args, sceneId);
   }
   const sourceAttributes = await fetchSourceAttributes(item.data_id, sources);
   for (const { source, attributes } of sourceAttributes) {

@@ -28,8 +28,9 @@ async function listCameraPositions(): Promise<CameraPositionRecord[]> {
 }
 
 async function viewerState(): Promise<ViewerState> {
+  const sceneId = controllerSceneId();
   return {
-    zScaling: getHybridViewerStore(controllerSceneId()).zScale,
+    zScaling: getHybridViewerStore(sceneId).zScale,
     cameraPositions: await listCameraPositions(),
     orientations: ORIENTATIONS,
   };

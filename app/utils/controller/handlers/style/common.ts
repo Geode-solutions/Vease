@@ -1,5 +1,6 @@
 // Third party imports
 import type { DataItem } from "@ogw_front/stores/data";
+import type { SceneId } from "@ogw_front/stores/scenes";
 import { controllerSceneId } from "@vease/utils/controller/scene";
 
 // Local imports
@@ -12,7 +13,12 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 
 type StyleStore = ReturnType<typeof getDataStyleStore>;
 // Each style command declares its own params, validated by its route schema
-type StyleApply = (store: StyleStore, item: DataItem, params: never) => Promise<unknown>;
+type StyleApply = (
+  store: StyleStore,
+  item: DataItem,
+  params: never,
+  sceneId: SceneId,
+) => Promise<unknown>;
 
 // Styles every id of the request, renders once and reports the ids that failed
 function styleCommand(apply: StyleApply): ControllerHandler {
@@ -24,7 +30,7 @@ function styleCommand(apply: StyleApply): ControllerHandler {
     const { ids, failed } = await forEachData(request.ids, async (dataId) => {
       const item = await getDataItem(dataId);
       // oxlint-disable-next-line no-unsafe-type-assertion -- the apply of a command takes its route params
-      await apply(store, item, request as never);
+      await apply(store, item, request as never, sceneId);
     });
     await getHybridViewerStore(sceneId).remoteRender();
     return withFailed({ ids }, failed);
@@ -48,9 +54,9 @@ function checkImage(item: DataItem): void {
   checkViewerObjectType(item, "image");
 }
 
-function checkMesh(item: DataItem, element?: MeshElement): void {
+function checkMesh(sceneId: SceneId, item: DataItem, element?: MeshElement): void {
   checkViewerObjectType(item, "mesh");
-  const available = meshTargetsOf(item.data_id, controllerSceneId());
+  const available = meshTargetsOf(item.data_id, sceneId);
   if (element !== undefined && !available.includes(element)) {
     throw new ControllerError(
       `"${element}" is not available on "${item.name}"; available: ${available.join(", ")}`,

@@ -29,6 +29,7 @@ import { ControllerError } from "@vease/utils/controller/errors";
 import type { Count } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeIdentified } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_front/stores/scenes";
 import { controllerSceneId } from "@vease/utils/controller/scene";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
 import { getDataStyleStore } from "@vease/utils/external_stores";
@@ -103,8 +104,11 @@ function describeImage({ name, geode_object_type }: DataItem): ImageDescription 
   return { dimension: IMAGE_DIMENSION[geode_object_type], targets: [], attributes: [] };
 }
 
-async function describeMesh({ data_id, geode_object_type }: DataItem): Promise<TargetsDescription> {
-  const targets = meshTargetsOf(data_id, controllerSceneId());
+async function describeMesh(
+  { data_id, geode_object_type }: DataItem,
+  sceneId: SceneId,
+): Promise<TargetsDescription> {
+  const targets = meshTargetsOf(data_id, sceneId);
   const sourceAttributes = await fetchSourceAttributes(
     data_id,
     meshAttributeSources(geode_object_type, targets),
@@ -136,12 +140,15 @@ async function describeModel(modelId: DataId): Promise<TargetsDescription> {
   };
 }
 
-async function describe(item: DataItem): Promise<TargetsDescription | ImageDescription> {
+async function describe(
+  item: DataItem,
+  sceneId: SceneId,
+): Promise<TargetsDescription | ImageDescription> {
   if (isImage(item)) {
     return describeImage(item);
   }
   if (isMesh(item)) {
-    const description = await describeMesh(item);
+    const description = await describeMesh(item, sceneId);
     return description;
   }
   const description = await describeModel(item.data_id);
@@ -154,14 +161,15 @@ async function dataDetails(params: unknown): Promise<unknown> {
   }
   const item = await getDataItem(params.id);
   const { data_id, name, geode_object_type, viewer_object_type } = item;
-  const description = await describe(item);
+  const sceneId = controllerSceneId();
+  const description = await describe(item, sceneId);
   return {
     id: data_id,
     name,
     geode_object_type,
     viewer_object_type,
     ...description,
-    style: getDataStyleStore(controllerSceneId()).getStyle(data_id),
+    style: getDataStyleStore(sceneId).getStyle(data_id),
   };
 }
 

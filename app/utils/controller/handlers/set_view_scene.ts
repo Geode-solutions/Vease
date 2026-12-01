@@ -6,8 +6,8 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 // Local imports
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { CssColor } from "@ogw_front/types/ui";
+import type { SceneId } from "@ogw_front/stores/scenes";
 import type { ZScale } from "@ogw_front/types/geometry";
-import { controllerSceneId } from "@vease/utils/controller/scene";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { hexToRgba } from "@vease/utils/controller/color";
 
@@ -18,7 +18,10 @@ interface SceneSettings {
   grid?: boolean;
 }
 
-async function applyScene(params: SceneSettings): Promise<Record<string, unknown>> {
+async function applyScene(
+  params: SceneSettings,
+  sceneId: SceneId,
+): Promise<Record<string, unknown>> {
   const settings = Object.fromEntries(
     Object.entries(params).filter(([, value]) => value !== undefined),
   );
@@ -26,7 +29,6 @@ async function applyScene(params: SceneSettings): Promise<Record<string, unknown
     throw new ControllerError("scene needs zScaling, backgroundColor, axes or grid");
   }
   const viewerStore = useViewerStore();
-  const sceneId = controllerSceneId();
   const hybridViewerStore = getHybridViewerStore(sceneId);
   const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
   if (params.zScaling !== undefined) {
