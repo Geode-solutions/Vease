@@ -173,12 +173,18 @@ describe("drawermanager component", () => {
     expect(wrapper.emitted("files-dropped")).toStrictEqual([[[testFile], undefined]]);
   });
 
-  test("emits the scene under the pointer when files are dropped on it", () => {
+  test("emits the scene under the pointer, even below the drag overlay", () => {
     const sceneElement = document.createElement("div");
     sceneElement.dataset.sceneId = "scene_2";
     const child = document.createElement("canvas");
     sceneElement.append(child);
-    vi.spyOn(document, "elementFromPoint").mockReturnValue(child);
+    // The drag overlay is the top element at the drop point, the scene is below
+    const overlay = document.createElement("div");
+    // The test DOM does not implement elementsFromPoint
+    Object.defineProperty(document, "elementsFromPoint", {
+      configurable: true,
+      value: vi.fn<Document["elementsFromPoint"]>().mockReturnValue([overlay, child]),
+    });
     const mockUi = createMockUiStore();
     const wrapper = mountWithPlugins(DrawerManager, {
       props: {

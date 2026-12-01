@@ -31,16 +31,28 @@ const showRightDrawer = computed(
 // The scene under the pointer when the files are dropped, read before the drop is handled
 let droppedOnSceneId: SceneId | undefined = undefined;
 
+// The drag overlay covers the scenes: every element under the pointer is looked at, the first one inside a scene wins
 function sceneUnder(x: number, y: number): SceneId | undefined {
-  const scene = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-scene-id]");
-  return scene?.dataset.sceneId;
+  for (const element of document.elementsFromPoint(x, y)) {
+    const scene = element.closest<HTMLElement>("[data-scene-id]");
+    if (scene?.dataset.sceneId !== undefined) {
+      return scene.dataset.sceneId;
+    }
+  }
+  return undefined;
 }
+
+// A folder drop is read asynchronously: the scene stays known a little while, then is forgotten
+const DROP_SCENE_LIFETIME_MS = 2000;
 
 useEventListener(
   globalThis,
   "drop",
   (event: DragEvent) => {
     droppedOnSceneId = sceneUnder(event.clientX, event.clientY);
+    setTimeout(() => {
+      droppedOnSceneId = undefined;
+    }, DROP_SCENE_LIFETIME_MS);
   },
   { capture: true },
 );
