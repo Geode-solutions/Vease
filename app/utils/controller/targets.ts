@@ -11,8 +11,8 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { MESH_ELEMENT_KINDS as ELEMENT_KIND_BY_MESH_TYPE } from "@ogw_front/utils/attributes";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_front/stores/scenes";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { controllerSceneId } from "@vease/utils/controller/scene";
 
 // Local imports
 import { type ApiSchema, getBackStore, getDataStyleStore } from "@vease/utils/external_stores";
@@ -92,8 +92,8 @@ function isMeshElement(key: string): key is MeshElement {
   return Object.hasOwn(MESH_ELEMENT_ATTRIBUTE_KINDS, key);
 }
 
-function meshTargetsOf(meshId: DataId): MeshElement[] {
-  return Object.keys(getDataStyleStore(controllerSceneId()).getStyle(meshId)).filter((key) =>
+function meshTargetsOf(meshId: DataId, sceneId: SceneId): MeshElement[] {
+  return Object.keys(getDataStyleStore(sceneId).getStyle(meshId)).filter((key) =>
     isMeshElement(key),
   );
 }

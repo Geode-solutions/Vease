@@ -72,10 +72,11 @@ async function restore({ positionId }: { positionId: CameraPositionId }): Promis
       `No camera position ${positionId}; saved positions: ${describePositions(await listCameraPositions())}`,
     );
   }
-  const hybridViewerStore = getHybridViewerStore(controllerSceneId());
+  const sceneId = controllerSceneId();
+  const hybridViewerStore = getHybridViewerStore(sceneId);
   // Same fallback as the camera manager list: restore through the viewer when the render window is missing
   if (hybridViewerStore.genericRenderWindow.value === undefined) {
-    await cameraManagerStore.restoreCameraPosition(controllerSceneId(), positionId);
+    await cameraManagerStore.restoreCameraPosition(sceneId, positionId);
   } else {
     hybridViewerStore.setCamera(position.camera_options);
   }

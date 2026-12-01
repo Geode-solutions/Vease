@@ -104,7 +104,7 @@ function describeImage({ name, geode_object_type }: DataItem): ImageDescription 
 }
 
 async function describeMesh({ data_id, geode_object_type }: DataItem): Promise<TargetsDescription> {
-  const targets = meshTargetsOf(data_id);
+  const targets = meshTargetsOf(data_id, controllerSceneId());
   const sourceAttributes = await fetchSourceAttributes(
     data_id,
     meshAttributeSources(geode_object_type, targets),

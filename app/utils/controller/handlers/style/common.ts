@@ -19,13 +19,14 @@ function styleCommand(apply: StyleApply): ControllerHandler {
   return async (params) => {
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
     const request = params as { ids: DataId[] };
-    const store = getDataStyleStore(controllerSceneId());
+    const sceneId = controllerSceneId();
+    const store = getDataStyleStore(sceneId);
     const { ids, failed } = await forEachData(request.ids, async (dataId) => {
       const item = await getDataItem(dataId);
       // oxlint-disable-next-line no-unsafe-type-assertion -- the apply of a command takes its route params
       await apply(store, item, request as never);
     });
-    await getHybridViewerStore(controllerSceneId()).remoteRender();
+    await getHybridViewerStore(sceneId).remoteRender();
     return withFailed({ ids }, failed);
   };
 }
@@ -49,7 +50,7 @@ function checkImage(item: DataItem): void {
 
 function checkMesh(item: DataItem, element?: MeshElement): void {
   checkViewerObjectType(item, "mesh");
-  const available = meshTargetsOf(item.data_id);
+  const available = meshTargetsOf(item.data_id, controllerSceneId());
   if (element !== undefined && !available.includes(element)) {
     throw new ControllerError(
       `"${element}" is not available on "${item.name}"; available: ${available.join(", ")}`,
