@@ -1,7 +1,7 @@
 // Third party imports
 import type { DataItem } from "@ogw_front/stores/data";
 import type { ViewerId } from "@ogw_front/stores/viewers";
-import { firstViewerId } from "@vease/utils/controller/viewer";
+import { inEveryViewer } from "@vease/utils/controller/viewer";
 
 // Local imports
 import { type MeshElement, getDataItem, meshTargetsOf } from "@vease/utils/controller/targets";
@@ -20,20 +20,22 @@ type StyleApply = (
   viewerId: ViewerId,
 ) => Promise<unknown>;
 
-// Styles every id of the request, renders once and reports the ids that failed
+// Styles every id of the request in every viewer, renders once per viewer and reports the ids that failed
 function styleCommand(apply: StyleApply): ControllerHandler {
   return async (params) => {
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
     const request = params as { ids: DataId[] };
-    const viewerId = firstViewerId();
-    const store = getDataStyleStore(viewerId);
-    const { ids, failed } = await forEachData(request.ids, async (dataId) => {
-      const item = await getDataItem(dataId);
-      // oxlint-disable-next-line no-unsafe-type-assertion -- the apply of a command takes its route params
-      await apply(store, item, request as never, viewerId);
+    const result = await inEveryViewer(async (viewerId) => {
+      const store = getDataStyleStore(viewerId);
+      const { ids, failed } = await forEachData(request.ids, async (dataId) => {
+        const item = await getDataItem(dataId);
+        // oxlint-disable-next-line no-unsafe-type-assertion -- the apply of a command takes its route params
+        await apply(store, item, request as never, viewerId);
+      });
+      await getHybridViewerStore(viewerId).remoteRender();
+      return withFailed({ ids }, failed);
     });
-    await getHybridViewerStore(viewerId).remoteRender();
-    return withFailed({ ids }, failed);
+    return result;
   };
 }
 

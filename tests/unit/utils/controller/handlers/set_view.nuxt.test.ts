@@ -7,6 +7,7 @@ import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { getTable } from "@ogw_internal/database/database.js";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -43,6 +44,7 @@ const IMAGE: DataItem = {
 };
 
 const ONCE = 1;
+const TWO_VIEWERS = 2;
 const Z_SCALING = 3;
 const ORANGE = { red: 255, green: 136, blue: 0 };
 const FIRST_BLOCK_ID = 7;
@@ -86,6 +88,7 @@ async function view(command: string, params: Record<string, unknown> = {}): Prom
 describe("the view controller handlers", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    useViewersStore().viewers = [];
     /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
     vi.mocked(getHybridViewerStore).mockReturnValue(
       hybridViewerStore as unknown as ReturnType<typeof getHybridViewerStore>,
@@ -110,6 +113,18 @@ describe("the view controller handlers", () => {
   test("reset resets the camera", async () => {
     await expect(view("reset-view")).resolves.toStrictEqual({});
     expect(hybridViewerStore.resetCamera).toHaveBeenCalledTimes(ONCE);
+  });
+
+  test("reset acts on every viewer", async () => {
+    useViewersStore().viewers = [
+      { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
+      { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
+    ];
+
+    await view("reset-view");
+
+    expect(hybridViewerStore.resetCamera).toHaveBeenCalledTimes(TWO_VIEWERS);
+    expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(TWO_VIEWERS);
   });
 
   test("focus focuses the camera on the whole data", async () => {

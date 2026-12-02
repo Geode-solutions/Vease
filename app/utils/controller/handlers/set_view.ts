@@ -1,7 +1,6 @@
 // Third party imports
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import type { ViewerId } from "@ogw_front/stores/viewers";
-import { firstViewerId } from "@vease/utils/controller/viewer";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { toRaw } from "vue";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
@@ -14,6 +13,7 @@ import {
   listCameraPositions,
 } from "@vease/utils/controller/handlers/viewer_state";
 import { type SceneSettings, applyScene } from "@vease/utils/controller/handlers/set_view_scene";
+import { firstViewerId, inEveryViewer } from "@vease/utils/controller/viewer";
 import { getDataItem, resolveComponentIds } from "@vease/utils/controller/targets";
 import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { CameraOrientationKey } from "@ogw_internal/stores/hybrid_viewer/camera_helpers";
@@ -98,15 +98,23 @@ async function scene(params: SceneSettings, viewerId: ViewerId): Promise<Applied
   return applied;
 }
 
-// Every view command renders once its change is applied
+// Every view command renders once its change is applied, in every viewer unless it reads the first one
 function viewCommand(
   action: (params: never, viewerId: ViewerId) => Applied | Promise<Applied>,
+  firstViewerOnly = false,
 ): (params: unknown) => Promise<Applied> {
   return async (params) => {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema of the action
-    const viewerId = firstViewerId();
-    const applied = await action(params as never, viewerId);
-    await getHybridViewerStore(viewerId).remoteRender();
+    async function run(viewerId: ViewerId): Promise<Applied> {
+      // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema of the action
+      const applied = await action(params as never, viewerId);
+      await getHybridViewerStore(viewerId).remoteRender();
+      return applied;
+    }
+    if (firstViewerOnly) {
+      const applied = await run(firstViewerId());
+      return applied;
+    }
+    const applied = await inEveryViewer(run);
     return applied;
   };
 }
@@ -114,7 +122,7 @@ function viewCommand(
 const resetView = viewCommand(reset);
 const focusView = viewCommand(focus);
 const orientView = viewCommand(orient);
-const saveView = viewCommand(save);
+const saveView = viewCommand(save, true);
 const restoreView = viewCommand(restore);
 const setScene = viewCommand(scene);
 

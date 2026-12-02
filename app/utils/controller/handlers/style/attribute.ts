@@ -1,7 +1,7 @@
 // Third party imports
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
-import { firstViewerId } from "@vease/utils/controller/viewer";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
+import { inEveryViewer } from "@vease/utils/controller/viewer";
 
 // Local imports
 import {
@@ -109,32 +109,34 @@ function attributeCommand(
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
     const { ids, name, ...request } = params as AttributeRouteParams;
     checkComponentIdsOwner(ids, request.componentIds);
-    const viewerId = firstViewerId();
-    const {
-      ids: colored,
-      results,
-      failed,
-    } = await forEachData(ids, async (dataId) => {
-      const item = await getDataItem(dataId);
-      if (isModelComponentTarget(target)) {
-        checkModel(item);
-      } else {
-        checkMesh(viewerId, item, target);
-      }
-      const coloring = await colorItemByAttribute(
-        {
-          ...request,
-          id: dataId,
-          attribute: name,
-          target,
-          location,
-        },
-        viewerId,
-      );
-      return coloring;
+    const result = await inEveryViewer(async (viewerId) => {
+      const {
+        ids: colored,
+        results,
+        failed,
+      } = await forEachData(ids, async (dataId) => {
+        const item = await getDataItem(dataId);
+        if (isModelComponentTarget(target)) {
+          checkModel(item);
+        } else {
+          checkMesh(viewerId, item, target);
+        }
+        const coloring = await colorItemByAttribute(
+          {
+            ...request,
+            id: dataId,
+            attribute: name,
+            target,
+            location,
+          },
+          viewerId,
+        );
+        return coloring;
+      });
+      await getHybridViewerStore(viewerId).remoteRender();
+      return withFailed({ ids: colored, attributes: results }, failed);
     });
-    await getHybridViewerStore(viewerId).remoteRender();
-    return withFailed({ ids: colored, attributes: results }, failed);
+    return result;
   };
 }
 
