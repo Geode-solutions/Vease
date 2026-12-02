@@ -43,8 +43,23 @@ function clamp(value: number, min: number, max: number): number {
 // Kept across launches: a window saved on a larger screen comes back inside this one
 const { position: savedPosition, size: savedSize } = usePipGeometry(storageKey);
 
-const pipWidth = ref(clamp(savedSize.value.width ?? defaultWidth, minWidth, maxWidth.value));
-const pipHeight = ref(clamp(savedSize.value.height ?? defaultHeight, minHeight, maxHeight.value));
+// A saved size fits this window; the default one is kept as given until a first resize
+function initialSize(
+  saved: Pixels | undefined,
+  fallback: Pixels,
+  min: Pixels,
+  max: Pixels,
+): Pixels {
+  if (saved === undefined) {
+    return fallback;
+  }
+  return clamp(saved, min, max);
+}
+
+const pipWidth = ref(initialSize(savedSize.value.width, defaultWidth, minWidth, maxWidth.value));
+const pipHeight = ref(
+  initialSize(savedSize.value.height, defaultHeight, minHeight, maxHeight.value),
+);
 
 function initialCoordinate(
   saved: Coordinate | undefined,

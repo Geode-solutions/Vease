@@ -16,6 +16,8 @@ const SAVED_HEIGHT = 350;
 const FAR_AWAY = 100_000;
 const RESIZE_START = 100;
 const RESIZE_DELTA = 50;
+// The space the window keeps from the bottom right corner of the page
+const MARGIN = 16;
 
 type WriteSettings = (settings: Record<string, unknown>) => Promise<unknown>;
 
@@ -113,6 +115,7 @@ describe("resizablepip geometry kept across launches", () => {
         },
       });
     });
+
     expect(writeSettings).toHaveBeenCalledWith({
       geometrySavePipPosition: { x: SAVED_X, y: SAVED_Y },
     });
@@ -151,5 +154,24 @@ describe("resizablepip geometry kept across launches", () => {
       globalThis.innerHeight - DEFAULT_TEST_HEIGHT,
     );
     expect(pixels(pipElement.style.left)).toBeGreaterThanOrEqual(0);
+  });
+
+  test("opens at its default size until it is resized, even below its minimum size", () => {
+    mountWithPlugins(ResizablePiP, {
+      props: {
+        defaultWidth: DEFAULT_TEST_WIDTH,
+        defaultHeight: DEFAULT_TEST_HEIGHT,
+        minWidth: DEFAULT_TEST_WIDTH + RESIZE_DELTA,
+        minHeight: MIN_TEST_HEIGHT,
+        storageKey: "geometry-default-pip",
+        escapeFunction: vi.fn<() => void>(),
+      },
+      attachTo: document.body,
+    });
+
+    const pipElement = getResizablePipElement();
+
+    expect(pipElement.style.width).toBe(`${DEFAULT_TEST_WIDTH}px`);
+    expect(pixels(pipElement.style.left)).toBe(globalThis.innerWidth - DEFAULT_TEST_WIDTH - MARGIN);
   });
 });
