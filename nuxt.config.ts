@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 // Third party imports
-import { searchForWorkspaceRoot } from "vite";
+import { defaultClientConditions, searchForWorkspaceRoot } from "vite";
 
 // Local imports
 import { DARK_THEME_NAME, LIGHT_THEME_NAME, darkTheme, lightTheme } from "./app/utils/brand_themes";
@@ -118,6 +118,9 @@ export default defineNuxtConfig({
       {
         // Main-Process entry file of the Electron App.
         entry: "electron/main.ts",
+        // The workspace packages export their .ts sources under "geode-source", instead of their gitignored .build
+        // (merged with the "node" condition of vite-plugin-electron)
+        vite: { resolve: { conditions: ["geode-source"] } },
       },
       {
         entry: "electron/preload.ts",
@@ -197,6 +200,10 @@ export default defineNuxtConfig({
   css: ["@vease/assets/css/main.css"],
 
   vite: {
+    resolve: {
+      // The workspace packages export their .ts sources under "geode-source", instead of their gitignored .build
+      conditions: ["geode-source", ...defaultClientConditions],
+    },
     server: {
       fs: {
         allow: [searchForWorkspaceRoot(process.cwd())],

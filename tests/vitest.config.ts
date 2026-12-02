@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import { defaultClientConditions } from "vite";
 import { defineConfig } from "vitest/config";
 import { defineVitestProject } from "@nuxt/test-utils/config";
 import fs from "node:fs";
@@ -16,6 +17,8 @@ const TIMEOUTS = {
 const HOOK_TIMEOUT = 30_000;
 const CI_WORKERS = 4;
 const EXTENSION_LENGTH_JS = 3;
+// The workspace packages export their .ts sources under "geode-source", instead of their gitignored .build
+const RESOLVE_CONDITIONS = ["geode-source", ...defaultClientConditions];
 
 const globalRetry = process.env.CI !== undefined && process.env.CI !== "" ? RETRIES : DEFAULT_RETRY;
 const maxWorkers = process.env.CI !== undefined && process.env.CI !== "" ? CI_WORKERS : undefined;
@@ -74,6 +77,7 @@ export default defineConfig(async () => ({
         resolve: {
           extensions: [".ts", ".js", ".jsx", ".tsx", ".json", ".vue", ".mjs"],
           alias: aliases,
+          conditions: RESOLVE_CONDITIONS,
         },
         test: {
           name: "unit",
@@ -101,6 +105,7 @@ export default defineConfig(async () => ({
         resolve: {
           extensions: [".ts", ".js", ".jsx", ".tsx", ".json", ".vue", ".mjs"],
           alias: aliases,
+          conditions: RESOLVE_CONDITIONS,
         },
         test: {
           name: "integration",
