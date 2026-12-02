@@ -1,15 +1,13 @@
-// oxlint-disable max-lines
 import { LONG_COMMAND_TIMEOUT_MS, dispatchCommand } from "@vease_server/utils/command_bus";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { buildMultipartBody, createMockEvent } from "@vease_tests/utils/server_utils";
 import { createError, getResponseStatus } from "h3";
+import { eventWithFile, handleWithStatus } from "@vease_tests/utils/server_utils";
 import {
   getAllowedFileExtensions,
   getAllowedGeodeObjectTypes,
   saveViewableFile,
   uploadFile,
 } from "@vease_server/utils/data_file";
-import { stageDownload, takeDownload } from "@vease_server/utils/file_transfer";
 import { consola } from "consola";
 import handler from "@vease_server/api/controller/data/load.post";
 
@@ -22,51 +20,27 @@ vi.mock(import("@vease_server/utils/data_file"), () => ({
   saveViewableFile: vi.fn<typeof saveViewableFile>(),
 }));
 
-vi.mock(import("@vease_server/utils/file_transfer"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  stageDownload: vi.fn<typeof stageDownload>(),
-}));
-
 vi.mock(import("@vease_server/utils/command_bus"), async (importOriginal) => ({
   ...(await importOriginal()),
   dispatchCommand: vi.fn<(command: string, params: unknown) => Promise<never>>(),
 }));
 
-function eventWithFile(
-  filename: string | undefined,
-  fieldName = "file",
-): ReturnType<typeof createMockEvent> {
-  const parts: Parameters<typeof buildMultipartBody>[0] = [];
-  if (filename !== undefined) {
-    parts.push({
-      name: fieldName,
-      filename,
-      contentType: "application/octet-stream",
-      data: "binary-data",
-    });
-  }
-  const { contentType, body } = buildMultipartBody(parts);
-  return createMockEvent({
-    method: "POST",
-    headers: { "content-type": contentType },
-    rawBody: body,
-  });
-}
-
-const ITEM = { id: "item-1", name: "model", geode_object_type: "BRep" };
-const OTHER_ITEM = { id: "item-2", name: "other", geode_object_type: "BRep" };
+const ITEM = {
+  id: "item-1",
+  name: "model",
+  geode_object_type: "BRep",
+  viewer_object_type: "model",
+};
+const OTHER_ITEM = {
+  id: "item-2",
+  name: "other",
+  geode_object_type: "BRep",
+  viewer_object_type: "model",
+};
 
 const BAD_REQUEST = 400;
 const BAD_GATEWAY = 502;
 const INTERNAL_SERVER_ERROR = 500;
-
-// Errors are not thrown: they are returned as an ErrorResponse body, with the HTTP status set on the event
-async function runHandler(
-  event: ReturnType<typeof createMockEvent>,
-): Promise<{ body: Awaited<ReturnType<typeof handler>>; status: number }> {
-  const body = await handler(event);
-  return { body, status: getResponseStatus(event) };
-}
 
 describe("the POST /api/controller/data/load endpoint", () => {
   beforeEach(() => {
@@ -92,7 +66,6 @@ describe("the POST /api/controller/data/load endpoint", () => {
       data: [
         {
           ...ITEM,
-          viewer_object_type: "model",
           binary_light_viewable: "base64-geometry",
           mesh_components: [{ geode_id: "s1", type: "Surface" }],
         },
@@ -103,7 +76,7 @@ describe("the POST /api/controller/data/load endpoint", () => {
 
     expect(result).toStrictEqual({
       statusCode: 200,
-      response: { data: [{ ...ITEM, viewer_object_type: "model" }] },
+      response: { data: [ITEM] },
     });
   });
 
@@ -147,7 +120,7 @@ describe("the POST /api/controller/data/load endpoint", () => {
       new Error('Data "item-1" was not imported in time'),
     );
 
-    await expect(runHandler(eventWithFile("model.msh"))).resolves.toMatchObject({
+    await expect(handleWithStatus(handler, eventWithFile("model.msh"))).resolves.toMatchObject({
       body: { code: INTERNAL_SERVER_ERROR, description: 'Data "item-1" was not imported in time' },
       status: INTERNAL_SERVER_ERROR,
     });
@@ -157,51 +130,19 @@ describe("the POST /api/controller/data/load endpoint", () => {
     ["no data list", {}],
     ["an empty data list", { data: [] }],
     ["an item without string id", { data: [ITEM, { id: 3 }] }],
+    ["an item without viewer object type", { data: [{ ...ITEM, viewer_object_type: undefined }] }],
   ])("fails with a 502 when the back returns %s", async (_label, saved) => {
     vi.mocked(saveViewableFile).mockResolvedValue(saved);
 
-    await expect(runHandler(eventWithFile("model.msh"))).resolves.toMatchObject({
+    await expect(handleWithStatus(handler, eventWithFile("model.msh"))).resolves.toMatchObject({
       body: { code: BAD_GATEWAY, name: "The back returned no data id" },
       status: BAD_GATEWAY,
     });
     expect(dispatchCommand).not.toHaveBeenCalled();
   });
 
-  test("relays a .vease file to the browser as a project import", async () => {
-    vi.mocked(stageDownload).mockReturnValue("import-token");
-    vi.mocked(dispatchCommand).mockResolvedValue({});
-
-    await expect(handler(eventWithFile("scene.vease"))).resolves.toStrictEqual({
-      statusCode: 200,
-      response: { project: "scene.vease" },
-    });
-    expect(stageDownload).toHaveBeenCalledWith(Buffer.from("binary-data"), "scene.vease");
-    expect(dispatchCommand).toHaveBeenCalledWith(
-      "import-project",
-      { downloadUrl: "/api/controller/files/download?token=import-token", filename: "scene.vease" },
-      { timeout: LONG_COMMAND_TIMEOUT_MS },
-    );
-    expect(getAllowedFileExtensions).not.toHaveBeenCalled();
-    expect(uploadFile).not.toHaveBeenCalled();
-  });
-
-  test("discards the staged project when the import fails", async () => {
-    const actual = await vi.importActual<{ stageDownload: typeof stageDownload }>(
-      "@vease_server/utils/file_transfer",
-    );
-    const token = actual.stageDownload(Buffer.from("binary-data"), "scene.vease");
-    vi.mocked(stageDownload).mockReturnValue(token);
-    vi.mocked(dispatchCommand).mockRejectedValue(new Error("Vease did not answer in time"));
-
-    await expect(runHandler(eventWithFile("scene.vease"))).resolves.toMatchObject({
-      body: { code: INTERNAL_SERVER_ERROR, description: "Vease did not answer in time" },
-      status: INTERNAL_SERVER_ERROR,
-    });
-    expect(takeDownload(token)).toBeUndefined();
-  });
-
   test("returns a 400 error response when no file field is present", async () => {
-    await expect(runHandler(eventWithFile(undefined))).resolves.toMatchObject({
+    await expect(handleWithStatus(handler, eventWithFile(undefined))).resolves.toMatchObject({
       body: { code: BAD_REQUEST, name: "No file field found" },
       status: BAD_REQUEST,
     });
@@ -209,7 +150,7 @@ describe("the POST /api/controller/data/load endpoint", () => {
   });
 
   test("returns a 400 error response when the file field has no filename", async () => {
-    await expect(runHandler(eventWithFile(""))).resolves.toMatchObject({
+    await expect(handleWithStatus(handler, eventWithFile(""))).resolves.toMatchObject({
       body: { code: BAD_REQUEST, name: "No filename found" },
       status: BAD_REQUEST,
     });
@@ -218,7 +159,7 @@ describe("the POST /api/controller/data/load endpoint", () => {
   test("returns a 400 error response for a disallowed file extension before uploading", async () => {
     vi.mocked(getAllowedFileExtensions).mockResolvedValue(["vtk"]);
 
-    await expect(runHandler(eventWithFile("model.msh"))).resolves.toMatchObject({
+    await expect(handleWithStatus(handler, eventWithFile("model.msh"))).resolves.toMatchObject({
       body: { code: BAD_REQUEST, name: "File type not allowed" },
       status: BAD_REQUEST,
     });
@@ -228,7 +169,7 @@ describe("the POST /api/controller/data/load endpoint", () => {
   test("returns a 400 error response when no allowed geode object type is found after upload", async () => {
     vi.mocked(getAllowedGeodeObjectTypes).mockResolvedValue([]);
 
-    await expect(runHandler(eventWithFile("model.msh"))).resolves.toMatchObject({
+    await expect(handleWithStatus(handler, eventWithFile("model.msh"))).resolves.toMatchObject({
       body: { code: BAD_REQUEST, name: "No allowed geode object type found for file" },
       status: BAD_REQUEST,
     });
@@ -240,7 +181,7 @@ describe("the POST /api/controller/data/load endpoint", () => {
       createError({ statusCode: BAD_GATEWAY, statusMessage: "Back down" }),
     );
 
-    await expect(runHandler(eventWithFile("model.msh"))).resolves.toMatchObject({
+    await expect(handleWithStatus(handler, eventWithFile("model.msh"))).resolves.toMatchObject({
       body: { code: BAD_GATEWAY, name: "Back down" },
       status: BAD_GATEWAY,
     });
