@@ -155,9 +155,15 @@
                                 "ImplicitCrossSection",
                                 "HorizonStack3D"
                               ]
+                            },
+                            "viewer_object_type": {
+                              "title": "ViewerObjectType",
+                              "type": "string",
+                              "enum": ["image", "mesh", "model"]
                             }
                           },
-                          "required": ["id", "name", "geode_object_type"]
+                          "required": ["id", "name", "geode_object_type", "viewer_object_type"],
+                          "additionalProperties": false
                         },
                         "minItems": 1
                       }
@@ -736,6 +742,35 @@
             "required": ["statusCode", "response"],
             "additionalProperties": false
           }
+        }
+      },
+      "version": {
+        "$id": "api/controller/version",
+        "route": "/version",
+        "methods": ["GET"],
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false,
+        "response": {
+          "type": "object",
+          "properties": {
+            "statusCode": {
+              "type": "integer"
+            },
+            "response": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": ["version"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["statusCode", "response"],
+          "additionalProperties": false
         }
       },
       "colormaps": {
@@ -3141,6 +3176,69 @@
             }
           },
           "required": ["id"],
+          "additionalProperties": false,
+          "response": {
+            "type": "object",
+            "properties": {
+              "statusCode": {
+                "type": "integer"
+              },
+              "response": {}
+            },
+            "required": ["statusCode", "response"],
+            "additionalProperties": false
+          }
+        },
+        "camera": {
+          "$id": "api/controller/view/camera",
+          "route": "/camera",
+          "methods": ["POST"],
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "focalPoint": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "viewUp": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "viewAngle": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 180
+            },
+            "azimuth": {
+              "type": "number"
+            },
+            "elevation": {
+              "type": "number"
+            },
+            "roll": {
+              "type": "number"
+            },
+            "zoom": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [],
           "additionalProperties": false,
           "response": {
             "type": "object",

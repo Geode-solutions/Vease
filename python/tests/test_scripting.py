@@ -2,34 +2,21 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any
 
 import pytest
+from helpers import FakeClient, FakeResponse, client_answering
 
-from vease_scripting.client import VeaseClient
-from vease_scripting.ressources import body
-from vease_scripting.ressources.data import DataResource
-from vease_scripting.ressources.export import ExportResource
-from vease_scripting.ressources.filter import FilterResource
-from vease_scripting.ressources.style import StyleResource
-from vease_scripting.ressources.view import ViewResource
+from vease.resources import body
+from vease.resources.data import DataResource
+from vease.resources.export import ExportResource
+from vease.resources.filter import FilterResource
+from vease.resources.horizon_stack import HorizonStackResource
+from vease.resources.style import StyleResource
+from vease.resources.view import ViewResource
+from vease.resources.viewer import ViewerResource
 
 DATA_ID = "0123456789abcdef0123456789abcdef"
 OTHER_ID = "fedcba9876543210fedcba9876543210"
-
-
-class FakeClient:
-    def __init__(self, answer: Any = None):
-        self.calls: list[tuple[str, str, dict[str, Any]]] = []
-        self.answer = answer
-
-    def get(self, path: str, params: dict | None = None) -> Any:
-        self.calls.append(("GET", path, {"params": params}))
-        return self.answer
-
-    def post(self, path: str, json: dict | None = None, files: dict | None = None) -> Any:
-        self.calls.append(("POST", path, {"json": json, "files": files}))
-        return self.answer
 
 
 def test_body_camel_cases_keys_and_drops_unset_ones():
@@ -72,7 +59,9 @@ def test_style_attribute_posts_to_its_location_route():
     client = FakeClient()
     style = StyleResource(client)
 
-    style.mesh.polygons.vertex.attribute([DATA_ID], "depth", colormap="batlow", time_step=2)
+    style.mesh.polygons.vertex.attribute(
+        [DATA_ID], "depth", colormap="batlow", time_step=2
+    )
     style.model.blocks.polyhedron.attribute(DATA_ID, "rock", component_ids=["b1"])
 
     assert [call[1] for call in client.calls] == [
@@ -102,7 +91,11 @@ def test_data_actions():
     data.rename(DATA_ID, "renamed")
     data.delete([DATA_ID, OTHER_ID])
 
-    assert [call[1] for call in client.calls] == ["/data/create", "/data/rename", "/data/delete"]
+    assert [call[1] for call in client.calls] == [
+        "/data/create",
+        "/data/rename",
+        "/data/delete",
+    ]
     assert [call[2]["json"] for call in client.calls] == [
         {
             "name": "loop",
@@ -130,13 +123,21 @@ def test_data_load_uploads_the_file(tmp_path: Path):
     file.write_bytes(b"content")
     loaded = {
         "data": [
-            {"id": DATA_ID, "name": "first", "geode_object_type": "TriangulatedSurface3D"},
-            {"id": OTHER_ID, "name": "second", "geode_object_type": "TriangulatedSurface3D"},
+            {
+                "id": DATA_ID,
+                "name": "first",
+                "geode_object_type": "TriangulatedSurface3D",
+            },
+            {
+                "id": OTHER_ID,
+                "name": "second",
+                "geode_object_type": "TriangulatedSurface3D",
+            },
         ]
     }
     client = FakeClient(loaded)
 
-    assert DataResource(client).load(str(file)) == loaded
+    assert DataResource(client).load(str(file)) == loaded  # type: ignore[arg-type]
 
     method, path, kwargs = client.calls[0]
     assert (method, path) == ("POST", "/data/load")
@@ -151,7 +152,11 @@ def test_view_actions():
     view.focus(DATA_ID, component_ids=["s1"])
     view.scene(z_scaling=2, axes=True)
 
-    assert [call[1] for call in client.calls] == ["/view/orient", "/view/focus", "/view/scene"]
+    assert [call[1] for call in client.calls] == [
+        "/view/orient",
+        "/view/focus",
+        "/view/scene",
+    ]
     assert [call[2]["json"] for call in client.calls] == [
         {"orientation": "zplus"},
         {"id": DATA_ID, "componentIds": ["s1"]},
@@ -212,32 +217,6 @@ def test_export_sends_an_absolute_path():
     )
 
 
-class FakeResponse:
-    def __init__(self, status: int, payload: Any):
-        self.status_code = status
-        self.ok = status < 400
-        self.payload = payload
-
-    def json(self) -> Any:
-        return self.payload
-
-
-class FakeSession:
-    def __init__(self, response: FakeResponse):
-        self.response = response
-
-    def request(self, method: str, url: str, **kwargs: Any) -> FakeResponse:
-        return self.response
-
-
-def client_answering(response: FakeResponse) -> VeaseClient:
-    # Skips __init__, which waits for a running app
-    client = VeaseClient.__new__(VeaseClient)
-    client.base_url = "http://localhost:3000/api/controller"
-    client.session = FakeSession(response)  # type: ignore[assignment]
-    return client
-
-
 def test_client_unwraps_the_controller_response():
     payload = {"statusCode": 200, "response": {"ids": [DATA_ID]}}
     client = client_answering(FakeResponse(200, payload))
@@ -270,3 +249,111 @@ def test_style_image_posts_visibility_and_opacity():
     with pytest.raises(TypeError):
         style.image.visibility(DATA_ID, True, component_ids=["s1"])
     assert not hasattr(style.image, "color")
+
+
+def test_horizon_stack_create_keeps_unit_names_in_snake_case():
+    client = FakeClient({"id": DATA_ID, "name": "stack"})
+    stack = HorizonStackResource(client)
+
+    assert stack.create("stack", ("top", "base"), unit_names=["u1", "u2", "u3"]) == {
+        "id": DATA_ID,
+        "name": "stack",
+    }
+    stack.create("other", ["top"])
+
+    assert [call[1] for call in client.calls] == ["/horizon_stack/create"] * 2
+    assert [call[2]["json"] for call in client.calls] == [
+        {
+            "name": "stack",
+            "horizons": ["top", "base"],
+            "unit_names": ["u1", "u2", "u3"],
+        },
+        {"name": "other", "horizons": ["top"]},
+    ]
+
+
+def test_horizon_stack_info_reads_by_id():
+    client = FakeClient()
+
+    HorizonStackResource(client).info(DATA_ID)
+
+    assert client.calls == [("GET", "/horizon_stack/info", {"params": {"id": DATA_ID}})]
+
+
+def test_view_camera_positions():
+    client = FakeClient()
+    view = ViewResource(client)
+
+    view.reset()
+    view.save("top")
+    view.restore(2)
+
+    assert [call[1] for call in client.calls] == [
+        "/view/reset",
+        "/view/save",
+        "/view/restore",
+    ]
+    assert [call[2]["json"] for call in client.calls] == [
+        {},
+        {"name": "top"},
+        {"positionId": 2},
+    ]
+
+
+def test_filters_explode_and_slice():
+    client = FakeClient()
+    filters = FilterResource(client)
+
+    filters.explode(DATA_ID, factor=1.5)
+    filters.slice([DATA_ID], slices=[{"axis": 2, "index": 10}])
+
+    assert [call[1] for call in client.calls] == ["/filter/explode", "/filter/slice"]
+    assert [call[2]["json"] for call in client.calls] == [
+        {"ids": [DATA_ID], "factor": 1.5},
+        {"ids": [DATA_ID], "slices": [{"axis": 2, "index": 10}]},
+    ]
+
+
+def test_export_project_sends_an_absolute_path():
+    client = FakeClient({"filePath": "/abs/project.vease"})
+
+    assert ExportResource(client).project("project.vease") == "/abs/project.vease"
+
+    assert client.calls[0] == (
+        "POST",
+        "/export/project",
+        {"json": {"filePath": os.path.abspath("project.vease")}, "files": None},
+    )
+
+
+def test_viewer_state_reads_the_state():
+    state = {"zScaling": 1, "cameraPositions": [], "orientations": ["zplus"]}
+    client = FakeClient(state)
+
+    assert ViewerResource(client).state() == state
+    assert client.calls == [("GET", "/viewer/state", {"params": None})]
+
+
+def test_view_camera_sends_vectors_in_camel_case():
+    client = FakeClient()
+
+    ViewResource(client).camera(
+        position=(1, 2, 3), focal_point=[0, 0, 0], azimuth=30, elevation=20, zoom=1.5
+    )
+
+    assert client.calls == [
+        (
+            "POST",
+            "/view/camera",
+            {
+                "json": {
+                    "position": [1, 2, 3],
+                    "focalPoint": [0, 0, 0],
+                    "azimuth": 30,
+                    "elevation": 20,
+                    "zoom": 1.5,
+                },
+                "files": None,
+            },
+        )
+    ]

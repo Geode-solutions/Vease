@@ -1,0 +1,175 @@
+from __future__ import annotations
+
+import os
+import signal
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+from helpers import posix_only, run_cli
+
+import vease as scripting_module
+from vease import Vease
+from vease.__main__ import main
+from vease.client import VeaseClient
+from vease.session import Session, read_session, write_session
+from vease.version import VersionMismatchError
+
+
+@posix_only
+def test_start_connect_stop(vease_folder: Path, capsys: pytest.CaptureFixture[str]):
+    code, started = run_cli(capsys, "start", "--folder", str(vease_folder))
+    assert (code, started["state"]) == (0, "started")
+    assert started["mcp_url"] == started["url"] + "/mcp"
+    assert read_session() == Session(
+        started["url"], started["pid"], started["log_path"]
+    )
+
+    try:
+        assert run_cli(capsys, "status") == (0, {**started, "state": "running"})
+        assert run_cli(capsys, "start") == (0, {**started, "state": "already running"})
+        with Vease.connect() as vease:
+            assert vease.process is None
+            assert vease.url == started["url"]
+    finally:
+        code, stopped = run_cli(capsys, "stop")
+
+    assert (code, stopped["state"]) == (0, "stopped")
+    assert read_session() is None
+    assert not VeaseClient(started["url"]).is_ready()
+    assert run_cli(capsys, "status") == (1, {"state": "not running"})
+
+
+@posix_only
+def test_stop_never_signals_a_pid_vease_no_longer_answers_for(
+    capsys: pytest.CaptureFixture[str],
+):
+    # The recorded pid now belongs to an unrelated process: it must survive
+    unrelated = subprocess.Popen(["sleep", "30"], start_new_session=True)
+    try:
+        write_session(Session("http://127.0.0.1:9", unrelated.pid, "vease.log"))
+
+        assert run_cli(capsys, "stop") == (0, {"state": "not running"})
+
+        assert unrelated.poll() is None
+        assert read_session() is None
+    finally:
+        os.killpg(unrelated.pid, signal.SIGKILL)
+        unrelated.wait()
+
+
+def test_status_without_a_started_vease(capsys: pytest.CaptureFixture[str]):
+    assert run_cli(capsys, "status") == (1, {"state": "not running"})
+
+
+def test_start_reports_a_missing_executable(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    assert main(["start", "--folder", str(tmp_path)]) == 2
+    assert "No Vease executable" in capsys.readouterr().err
+
+
+def test_connect_uses_the_started_vease(monkeypatch: pytest.MonkeyPatch):
+    session = Session("http://127.0.0.1:4321", 1, "vease.log")
+    monkeypatch.setattr(scripting_module, "running_session", lambda: session)
+    monkeypatch.setattr(VeaseClient, "wait_until_ready", lambda self, *args: None)
+
+    assert Vease.connect().url == session.url
+
+
+@posix_only
+def test_launch_checks_the_vease_version(
+    vease_folder: Path, released: Any, monkeypatch: pytest.MonkeyPatch
+):
+    released("3.3.0")
+    with pytest.raises(VersionMismatchError, match="older than 3.3.0") as raised:
+        Vease.launch(vease_folder)
+    # The mismatching Vease was closed
+    assert raised.value.actual is None
+
+    monkeypatch.setenv("FAKE_VEASE_VERSION", "3.3.0")
+    with Vease.launch(vease_folder) as vease:
+        url = vease.url
+        assert Vease.connect(url).url == url
+        released("3.3.1")
+        with pytest.raises(VersionMismatchError, match="3.3.0 at"):
+            Vease.connect(url)
+        assert Vease.connect(url, check_version=False).url == url
+    assert not VeaseClient(url).is_ready()
+
+
+@posix_only
+def test_start_checks_the_vease_version(
+    vease_folder: Path, released: Any, capsys: pytest.CaptureFixture[str]
+):
+    released("3.3.0")
+    assert main(["start", "--folder", str(vease_folder)]) == 2
+    assert "python -m vease install" in capsys.readouterr().err
+    assert read_session() is None
+
+    code, started = run_cli(
+        capsys, "start", "--folder", str(vease_folder), "--skip-version-check"
+    )
+    try:
+        assert (code, started["state"]) == (0, "started")
+    finally:
+        run_cli(capsys, "stop")
+
+
+def test_launch_installs_the_matching_release_when_asked(
+    monkeypatch: pytest.MonkeyPatch, released: Any
+):
+    installs: list[Any] = []
+
+    class Started(Exception):
+        pass
+
+    def refuse(*args: Any) -> None:
+        raise Started
+
+    monkeypatch.setattr(scripting_module, "VeaseProcess", refuse)
+    monkeypatch.setattr(scripting_module, "find_vease", lambda: "/usr/bin/vease")
+    monkeypatch.setattr(
+        scripting_module, "install_vease", lambda *args, **kwargs: installs.append(1)
+    )
+    released("3.3.0")
+
+    # Even with a Vease found: install() downloads nothing when already installed
+    with pytest.raises(Started):
+        Vease.launch(install=True)
+    assert installs == [1]
+    with pytest.raises(Started):
+        Vease.launch()
+    assert installs == [1]
+
+
+def test_launch_installs_only_when_asked_and_no_vease_is_found(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    installs: list[Any] = []
+
+    class Started(Exception):
+        pass
+
+    def refuse(*args: Any) -> None:
+        raise Started
+
+    def missing(*args: Any) -> str:
+        raise FileNotFoundError
+
+    monkeypatch.setattr(scripting_module, "VeaseProcess", refuse)
+    monkeypatch.setattr(scripting_module, "find_vease", missing)
+    monkeypatch.setattr(
+        scripting_module, "install_vease", lambda *args, **kwargs: installs.append(1)
+    )
+
+    with pytest.raises(Started):
+        Vease.launch()
+    assert installs == []
+    with pytest.raises(Started):
+        Vease.launch(install=True)
+    assert installs == [1]
+    with pytest.raises(Started):
+        Vease.launch("/opt/vease", install=True)
+    assert installs == [1]

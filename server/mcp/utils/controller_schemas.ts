@@ -18,5 +18,6 @@ const styleTarget = z.enum([
   "blocks",
 ]);
 const componentIds = z.array(z.string()).min(1);
+const point3 = z.tuple([z.number(), z.number(), z.number()]);
 
-export { componentIds, dataId, hexColor, styleTarget };
+export { componentIds, dataId, hexColor, point3, styleTarget };

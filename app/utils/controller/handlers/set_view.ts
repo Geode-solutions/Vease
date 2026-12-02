@@ -1,11 +1,15 @@
 // Third party imports
-import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
-import { toRaw } from "vue";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useDataStore } from "@ogw_front/stores/data";
 
 // Local imports
+import {
+  type CameraMove,
+  currentCameraOptions,
+  moveCamera,
+  settleCamera,
+} from "@vease/utils/controller/camera";
 import type { CameraPositionId, CameraPositionName } from "@ogw_internal/database/types";
 import {
   type CameraPositionRecord,
@@ -48,8 +52,10 @@ function orient({ orientation }: { orientation: CameraOrientationKey }): Applied
 }
 
 async function save({ name }: { name: CameraPositionName }): Promise<Applied> {
-  // oxlint-disable-next-line no-unsafe-type-assertion -- camera_options holds a full CameraOptions once the viewer is initialized
-  const cameraOptions = toRaw(getHybridViewerStore().camera_options) as unknown as CameraOptions;
+  const cameraOptions = currentCameraOptions();
+  if (cameraOptions === undefined) {
+    throw new ControllerError("The viewer is not shown yet: open the 3D view first");
+  }
   await useCameraManagerStore().saveCameraPosition(name, cameraOptions);
   return { positions: await listCameraPositions() };
 }
@@ -79,29 +85,39 @@ async function restore({ positionId }: { positionId: CameraPositionId }): Promis
   return { positionId, name: position.name };
 }
 
+async function camera(params: CameraMove): Promise<Applied> {
+  return { camera: await moveCamera(params) };
+}
+
 async function scene(params: SceneSettings): Promise<Applied> {
   const { zScaling, backgroundColor, axes, grid } = params;
   const applied = await applyScene({ zScaling, backgroundColor, axes, grid });
   return applied;
 }
 
-// Every view command renders once its change is applied
+// Every view command renders once its change is applied.
+// A camera move first waits until the remote viewer has the final camera, ready for a screenshot.
 function viewCommand(
   action: (params: never) => Applied | Promise<Applied>,
+  { movesCamera = false } = {},
 ): (params: unknown) => Promise<Applied> {
   return async (params) => {
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema of the action
     const applied = await action(params as never);
+    if (movesCamera) {
+      await settleCamera();
+    }
     await getHybridViewerStore().remoteRender();
     return applied;
   };
 }
 
-const resetView = viewCommand(reset);
-const focusView = viewCommand(focus);
-const orientView = viewCommand(orient);
+const resetView = viewCommand(reset, { movesCamera: true });
+const focusView = viewCommand(focus, { movesCamera: true });
+const orientView = viewCommand(orient, { movesCamera: true });
 const saveView = viewCommand(save);
-const restoreView = viewCommand(restore);
+const restoreView = viewCommand(restore, { movesCamera: true });
+const cameraView = viewCommand(camera);
 const setScene = viewCommand(scene);
 
-export { focusView, orientView, resetView, restoreView, saveView, setScene };
+export { cameraView, focusView, orientView, resetView, restoreView, saveView, setScene };

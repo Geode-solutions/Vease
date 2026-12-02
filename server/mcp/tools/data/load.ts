@@ -10,7 +10,7 @@ import { z } from "zod";
 import { callControllerApi } from "@vease_server/mcp/utils/controller_api";
 import { controllerResponse } from "@vease_server/mcp/utils/controller_response";
 
-const LOADED_DATA_KEYS = ["id", "name", "geode_object_type"];
+const LOADED_DATA_KEYS = ["id", "name", "geode_object_type", "viewer_object_type"];
 
 function pickKeys(value: object, keys: readonly string[]): Record<string, unknown> {
   return Object.fromEntries(
@@ -68,6 +68,9 @@ export default defineMcpTool({
     const result = await callControllerApi("/api/controller/data/load", {
       body: formData,
       errorPrefix: "Error loading file",
+      // A large file can still be loading: loading it again would load it twice
+      afterLostConnection:
+        "read vease://data and wait for the file to show up before loading it again",
     });
     if (!result.ok) {
       return result.message;
