@@ -75,11 +75,11 @@ const MODEL_COMPONENTS = [
     geode_id: "c1",
     title: "Corner 1",
     category: "Corner",
-    viewer_id: 1,
+    block_id: 1,
     is_active: true,
   },
-  { id: "s1", geode_id: "s1", title: "Top", category: "Surface", viewer_id: 2, is_active: true },
-  { id: "s2", geode_id: "s2", title: "Bottom", category: "Surface", viewer_id: 3, is_active: true },
+  { id: "s1", geode_id: "s1", title: "Top", category: "Surface", block_id: 2, is_active: true },
+  { id: "s2", geode_id: "s2", title: "Bottom", category: "Surface", block_id: 3, is_active: true },
 ];
 
 const request = vi.fn<(args: RequestArgs) => Promise<unknown>>();

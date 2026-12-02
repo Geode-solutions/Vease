@@ -45,9 +45,9 @@ const IMAGE: DataItem = {
 const ONCE = 1;
 const Z_SCALING = 3;
 const ORANGE = { red: 255, green: 136, blue: 0 };
-const FIRST_VIEWER_ID = 7;
-const SECOND_VIEWER_ID = 8;
-const VIEWER_IDS = [FIRST_VIEWER_ID, SECOND_VIEWER_ID];
+const FIRST_BLOCK_ID = 7;
+const SECOND_BLOCK_ID = 8;
+const BLOCK_IDS = [FIRST_BLOCK_ID, SECOND_BLOCK_ID];
 const VIEW_ANGLE = 30;
 const NEAR = 0.1;
 const FAR = 100;
@@ -62,7 +62,7 @@ const CAMERA_OPTIONS: CameraOptions = {
 
 const dataStore = {
   item: vi.fn<(id: string) => Promise<DataItem>>(),
-  getMeshComponentsViewerIds: vi.fn<() => Promise<number[]>>(),
+  getMeshComponentsBlockIds: vi.fn<() => Promise<number[]>>(),
   getMeshComponentGeodeIds: vi.fn<(id: string, type: string) => Promise<string[]>>(),
 };
 const viewerStore = { request: vi.fn<(args: unknown) => Promise<unknown>>() };
@@ -98,7 +98,7 @@ describe("the view controller handlers", () => {
     );
     /* oxlint-enable no-unsafe-type-assertion */
     dataStore.item.mockResolvedValue(MODEL);
-    dataStore.getMeshComponentsViewerIds.mockResolvedValue(VIEWER_IDS);
+    dataStore.getMeshComponentsBlockIds.mockResolvedValue(BLOCK_IDS);
     dataStore.getMeshComponentGeodeIds.mockImplementation(async (_id, type) => {
       await Promise.resolve();
       return { Block: ["block-a", "block-b"], Surface: ["surface-a"] }[type] ?? [];
@@ -121,17 +121,17 @@ describe("the view controller handlers", () => {
   test("focus converts component geode ids to viewer ids", async () => {
     await view("focus-view", { id: MODEL.data_id, componentIds: ["block-a", "block-b"] });
 
-    expect(dataStore.getMeshComponentsViewerIds).toHaveBeenCalledWith(MODEL.data_id, [
+    expect(dataStore.getMeshComponentsBlockIds).toHaveBeenCalledWith(MODEL.data_id, [
       "block-a",
       "block-b",
     ]);
-    expect(hybridViewerStore.focusCameraOnObject).toHaveBeenCalledWith(MODEL.data_id, VIEWER_IDS);
+    expect(hybridViewerStore.focusCameraOnObject).toHaveBeenCalledWith(MODEL.data_id, BLOCK_IDS);
   });
 
   test("focus accepts components of different types", async () => {
     await view("focus-view", { id: MODEL.data_id, componentIds: ["surface-a", "block-b"] });
 
-    expect(dataStore.getMeshComponentsViewerIds).toHaveBeenCalledWith(MODEL.data_id, [
+    expect(dataStore.getMeshComponentsBlockIds).toHaveBeenCalledWith(MODEL.data_id, [
       "surface-a",
       "block-b",
     ]);

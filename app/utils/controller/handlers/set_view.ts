@@ -19,7 +19,7 @@ import type { CameraOrientationKey } from "@ogw_internal/stores/hybrid_viewer/ca
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
-import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
+import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 
 type Applied = Record<string, unknown>;
@@ -38,10 +38,10 @@ async function focus(
   if (params.componentIds !== undefined && !isModel(item)) {
     throw new ControllerError("componentIds only applies to models");
   }
-  let blockIds: ViewerId[] = [];
+  let blockIds: BlockId[] = [];
   if (params.componentIds !== undefined) {
     const componentIds = await resolveComponentIds(item, undefined, params.componentIds);
-    blockIds = await useDataStore().getMeshComponentsViewerIds(id, componentIds);
+    blockIds = await useDataStore().getMeshComponentsBlockIds(id, componentIds);
   }
   await getHybridViewerStore(sceneId).focusCameraOnObject(id, blockIds);
   return { id };
