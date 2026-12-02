@@ -100,7 +100,8 @@ body,
    gets the island's radius and border, and the island around them steps aside. Declared on the application so
    the theme colors resolve. */
 .v-application {
-  --ogw-viewers-gap: var(--vease-shell-gutter);
+  /* Half the shell gutter: the viewers stay close to one another */
+  --ogw-viewers-gap: calc(var(--vease-shell-gutter) / 2);
   --ogw-viewers-gap-color: rgb(var(--v-theme-background));
   --ogw-viewer-radius: var(--vease-radius-container);
   --ogw-viewer-border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
