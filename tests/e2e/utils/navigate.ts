@@ -2,7 +2,6 @@
 import { type Browser, type Page, expect } from "@playwright/test";
 import type { ElectronApplication } from "playwright";
 import { consola } from "consola";
-import kill from "kill-port";
 
 import { runBrowser } from "@geode/opengeodeweb-front/server/utils/scripts.js";
 
@@ -64,8 +63,8 @@ async function navigateToApp(
     logBrowserConsole(msg.type(), msg.text(), "Browser console: ");
   });
   if (mode === "BROWSER") {
-    const nuxtPort = await runBrowser("preview:browser");
-    const appUrl = `http://localhost:${nuxtPort}`;
+    const { port, stop } = await runBrowser("preview:browser");
+    const appUrl = `http://localhost:${port}`;
     await page.goto(appUrl);
     consola.info("Navigated to", page.url());
     consola.info(`Waiting for ${WAIT_TIMES.browser / MILLISECONDS} seconds for the app to load...`);
@@ -81,7 +80,7 @@ async function navigateToApp(
       cleanup: async (): Promise<void> => {
         await page.close();
         await browser.close();
-        await kill(nuxtPort);
+        await stop();
       },
     };
   }
