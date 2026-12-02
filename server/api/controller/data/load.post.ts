@@ -34,9 +34,11 @@ function isControllerDataLoadedItem(item: unknown): item is ControllerDataLoaded
     "id" in item &&
     "name" in item &&
     "geode_object_type" in item &&
+    "viewer_object_type" in item &&
     typeof item.id === "string" &&
     typeof item.name === "string" &&
-    typeof item.geode_object_type === "string"
+    typeof item.geode_object_type === "string" &&
+    typeof item.viewer_object_type === "string"
   );
 }
 
@@ -63,9 +65,6 @@ function savedData(response: unknown): SavedData {
 // A script only needs what identifies the data.
 function loadedItem(item: ControllerDataLoadedItem): ControllerDataLoadedItem {
   const { id, name, geode_object_type, viewer_object_type } = item;
-  if (viewer_object_type === undefined) {
-    return { id, name, geode_object_type };
-  }
   return { id, name, geode_object_type, viewer_object_type };
 }
 

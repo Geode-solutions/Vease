@@ -23,11 +23,23 @@ const MIME_TYPES: Record<string, string> = {
   ".jpeg": "image/jpeg",
 };
 
-interface ExportParams {
-  kind: "screenshot" | "project";
-  filePath?: string | undefined;
-  includeBackground?: boolean | undefined;
-}
+const INPUT_SCHEMA = {
+  kind: z.enum(["screenshot", "project"]).describe("What to export"),
+  filePath: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "Absolute path of the file to create: .png/.jpg for a screenshot (optional: omit it to " +
+        "only look at the view), .vease for a project (required)",
+    ),
+  includeBackground: z
+    .boolean()
+    .optional()
+    .describe("Keep the viewer background in a .png screenshot; defaults to true"),
+};
+
+type ExportParams = z.infer<z.ZodObject<typeof INPUT_SCHEMA>>;
 
 // A screenshot only meant for the model goes to a JPEG, much smaller than a PNG, deleted once read
 function previewPath(): string {
@@ -95,20 +107,6 @@ export default defineMcpTool({
     "existing files are never overwritten, choose another path. includeBackground only applies " +
     "to .png screenshots; .jpg always keeps the background. The screenshot has the size of the " +
     "Vease viewer.",
-  inputSchema: {
-    kind: z.enum(["screenshot", "project"]).describe("What to export"),
-    filePath: z
-      .string()
-      .min(1)
-      .optional()
-      .describe(
-        "Absolute path of the file to create: .png/.jpg for a screenshot (optional: omit it to " +
-          "only look at the view), .vease for a project (required)",
-      ),
-    includeBackground: z
-      .boolean()
-      .optional()
-      .describe("Keep the viewer background in a .png screenshot; defaults to true"),
-  },
+  inputSchema: INPUT_SCHEMA,
   handler: exportFile,
 });

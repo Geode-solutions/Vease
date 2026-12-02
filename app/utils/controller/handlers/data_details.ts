@@ -9,6 +9,7 @@ import {
   meshTargetsOf,
 } from "@vease/utils/controller/targets";
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import type { GeodeIdentified, ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import {
   type SourceAttributes,
   fetchSourceAttributes,
@@ -19,7 +20,6 @@ import { isImage, isMesh } from "@ogw_front/utils/viewer_object_type";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { GeodeIdentified } from "@ogw_front/types/identifiers";
 import type { GeodeImageType } from "@geode/opengeodeweb-microservice/data_types";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
 import { getDataStyleStore } from "@vease/utils/external_stores";
@@ -48,7 +48,7 @@ interface ComponentSummary extends GeodeIdentified {
   name: string;
   type: string;
   style?: ComponentStyleSummary;
-  items?: string[];
+  items?: ModelComponentId[];
 }
 
 interface TargetsDescription {
@@ -72,7 +72,7 @@ function isImageType(geodeObjectType: string): geodeObjectType is GeodeImageType
   return Object.hasOwn(IMAGE_DIMENSION, geodeObjectType);
 }
 
-function isDetailsParams(params: unknown): params is { id: string } {
+function isDetailsParams(params: unknown): params is { id: DataId } {
   return (
     typeof params === "object" && params !== null && "id" in params && typeof params.id === "string"
   );
@@ -130,7 +130,7 @@ function isColor(value: unknown): value is ColorRGBA {
 
 // Visibility, color and coloring are kept per component.
 // The style of the model only holds the defaults of each component type.
-function componentStyle(modelId: DataId, componentId: string): ComponentStyleSummary {
+function componentStyle(modelId: ModelId, componentId: ModelComponentId): ComponentStyleSummary {
   const { visibility, coloring } = getDataStyleStore().getComponentStyle(modelId, componentId);
   const summary: ComponentStyleSummary = {};
   if (typeof visibility === "boolean") {
@@ -147,7 +147,7 @@ function componentStyle(modelId: DataId, componentId: string): ComponentStyleSum
   return summary;
 }
 
-async function describeCollectionComponents(modelId: DataId): Promise<ComponentSummary[]> {
+async function describeCollectionComponents(modelId: ModelId): Promise<ComponentSummary[]> {
   const byType = await useDataStore().fetchAllCollectionComponents(modelId);
   return Object.values(byType)
     .flat()
@@ -159,7 +159,7 @@ async function describeCollectionComponents(modelId: DataId): Promise<ComponentS
     }));
 }
 
-async function describeModel(modelId: DataId): Promise<TargetsDescription> {
+async function describeModel(modelId: ModelId): Promise<TargetsDescription> {
   // The store lists the collection components too: they are described with their items
   const meshComponentTypes = new Set<string>(Object.values(MODEL_COMPONENT_TYPE));
   const storedComponents = await useDataStore().getAllMeshComponents(modelId);

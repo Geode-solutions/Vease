@@ -1,5 +1,6 @@
 // Third party imports
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
+import type { Vector3 } from "@kitware/vtk.js/types";
 import { getCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera_animation";
 import { promiseTimeout } from "@vueuse/core";
 import { toRaw } from "vue";
@@ -10,8 +11,6 @@ import type { vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 // Local imports
 import { ControllerError } from "@vease/utils/controller/errors";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
-
-type Vector3 = [number, number, number];
 
 interface CameraDescription {
   position: Vector3;

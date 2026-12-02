@@ -24,19 +24,19 @@
                   "type": "object",
                   "properties": {
                     "id": {
-                      "type": "string"
+                      "title": "DataId"
                     },
                     "name": {
                       "type": "string"
                     },
                     "geode_object_type": {
-                      "type": "string"
+                      "title": "GeodeObjectType"
                     },
                     "viewer_object_type": {
-                      "type": "string"
+                      "title": "ViewerObjectType"
                     }
                   },
-                  "required": ["id", "name", "geode_object_type"],
+                  "required": ["id", "name", "geode_object_type", "viewer_object_type"],
                   "additionalProperties": false
                 },
                 "minItems": 1
