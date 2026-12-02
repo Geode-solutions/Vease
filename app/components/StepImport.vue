@@ -12,14 +12,12 @@ import { typeChips } from "@vease/utils/type_chips";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useStepperTree } from "@ogw_front/composables/stepper_tree.js";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
-import { useViewersStore } from "@ogw_front/stores/viewers";
 
 interface Emits {
   close: [];
 }
 const emit = defineEmits<Emits>();
 const userInterfaceStore = useUserInterfaceStore();
-const viewersStore = useViewersStore();
 
 interface Props {
   files: File[];
@@ -33,21 +31,6 @@ watch(
     files.value = newVal;
   },
   { deep: true },
-);
-
-// The viewer the files were dropped on, else the viewer last used when the import was opened
-const viewerId = ref(userInterfaceStore.dropViewerId ?? viewersStore.lastUsedViewerId);
-// The viewer chosen may be closed while the import is open: the last used viewer takes over
-watch(
-  () => viewersStore.viewers.some((viewer) => viewer.id === viewerId.value),
-  (isOpen) => {
-    if (!isOpen) {
-      viewerId.value = viewersStore.lastUsedViewerId;
-    }
-  },
-);
-const viewerItems = computed(() =>
-  viewersStore.viewers.map((viewer) => ({ title: viewer.name, value: viewer.id })),
 );
 
 const autoUpload = ref(true);
@@ -119,7 +102,6 @@ const import_steps = [
       component_options: {
         geodeObjectTypes: geode_object_types,
         skippedFiles: skipped_files,
-        viewerId,
         filenames: computed(() => files.value.map((file) => uploadPath(file))),
       },
     },
@@ -217,16 +199,6 @@ watch(
 
 <template>
   <div class="d-flex flex-column fill-height overflow-hidden">
-    <v-select
-      v-model="viewerId"
-      :items="viewerItems"
-      label="Import into"
-      data-testid="importViewerSelect"
-      density="compact"
-      variant="outlined"
-      hide-details
-      class="flex-grow-0 ma-3"
-    />
     <Stepper :stepperTree="stepper_tree" @close="handleClose" @reset_values="reset_values" />
   </div>
 </template>

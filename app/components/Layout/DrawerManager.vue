@@ -7,8 +7,6 @@ import DragAndDrop from "@ogw_front/components/DragAndDrop.vue";
 import Extension from "@vease/components/Extension.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import StepImport from "@vease/components/StepImport.vue";
-import type { ViewerId } from "@ogw_front/stores/viewers";
-import { useEventListener } from "@vueuse/core";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -18,7 +16,7 @@ interface Props {
 const { userInterfaceStore } = defineProps<Props>();
 
 interface Emits {
-  "files-dropped": [files: File[], viewerId?: ViewerId];
+  "files-dropped": [files: File[]];
   "folders-dropped": [];
 }
 const emit = defineEmits<Emits>();
@@ -27,40 +25,6 @@ const viewerStore = useViewerStore();
 const showRightDrawer = computed(
   () => userInterfaceStore.showStepper || userInterfaceStore.showCreateTools,
 );
-
-// The viewer under the pointer when the files are dropped, read before the drop is handled
-let droppedOnViewerId: ViewerId | undefined = undefined;
-
-// The drag overlay covers the viewers: every element under the pointer is looked at, the first one inside a viewer wins
-function viewerUnder(x: number, y: number): ViewerId | undefined {
-  for (const element of document.elementsFromPoint(x, y)) {
-    const viewer = element.closest<HTMLElement>("[data-viewer-id]");
-    if (viewer?.dataset.viewerId !== undefined) {
-      return viewer.dataset.viewerId;
-    }
-  }
-  return undefined;
-}
-
-useEventListener(
-  globalThis,
-  "drop",
-  (event: DragEvent) => {
-    // Each drop overwrites the viewer of the previous one; it is forgotten once the files are emitted
-    droppedOnViewerId = viewerUnder(event.clientX, event.clientY);
-  },
-  { capture: true },
-);
-
-function handleFilesDropped(files: File[]): void {
-  emit("files-dropped", files, droppedOnViewerId);
-  droppedOnViewerId = undefined;
-}
-
-// A drop that ends without files leaves no viewer for a later file selection
-function forgetDroppedViewer(): void {
-  droppedOnViewerId = undefined;
-}
 
 function handleEscape(): void {
   if (userInterfaceStore.anyOverlayOpen && !viewerStore.picking_mode) {
@@ -129,9 +93,8 @@ function handleEscape(): void {
   <DragAndDrop
     :inline="false"
     :fullscreen="true"
-    @files-selected="handleFilesDropped"
+    @files-selected="emit('files-dropped', $event)"
     @folders-ignored="emit('folders-dropped')"
-    @folder-read-error="forgetDroppedViewer"
   />
 
   <DataManagerPiP v-if="userInterfaceStore.showDataManagerPiP" />

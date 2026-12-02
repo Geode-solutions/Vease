@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import InfraConnected from "@ogw_front/components/InfraConnected.vue";
-import type { ViewerId } from "@ogw_front/stores/viewers";
 import { foldersIgnoredWarning } from "@ogw_front/utils/upload_path";
 import { importProject } from "@ogw_front/composables/project_manager";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -14,7 +13,7 @@ function isProjectFile(file: File): boolean {
   return file.name.toLowerCase().endsWith(".vease");
 }
 
-function handleFilesDropped(files: File[], viewerId?: ViewerId): void {
+function handleFilesDropped(files: File[]): void {
   if (userInterfaceStore.showStepper || userInterfaceStore.showExtensions) {
     return;
   }
@@ -28,7 +27,7 @@ function handleFilesDropped(files: File[], viewerId?: ViewerId): void {
     }
     return;
   }
-  userInterfaceStore.setDroppedFiles([...files], viewerId);
+  userInterfaceStore.setDroppedFiles([...files]);
   userInterfaceStore.setShowStepper(true);
 }
 

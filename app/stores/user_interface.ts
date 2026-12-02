@@ -1,12 +1,9 @@
 import { useDataManagerTabs, useToolsRegistry } from "@vease/composables/ui_registry";
 import { useUiOverlays, useUiPanels } from "@vease/composables/ui_overlays";
-import type { ViewerId } from "@ogw_front/stores/viewers";
 
 const useUserInterfaceStore = defineStore("userInterface", () => {
   const showDropZone = ref(false);
   const droppedFiles = ref<File[]>([]);
-  // The viewer the files were dropped on, when they were dropped
-  const dropViewerId = ref<ViewerId | undefined>(undefined);
   const showButton = ref(false);
   const showStepImportMenu = ref(false);
   const tools = useToolsRegistry();
@@ -18,9 +15,8 @@ const useUserInterfaceStore = defineStore("userInterface", () => {
     showDropZone.value = value;
   }
 
-  function setDroppedFiles(files: File[], viewerId?: ViewerId): void {
+  function setDroppedFiles(files: File[]): void {
     droppedFiles.value = files;
-    dropViewerId.value = viewerId;
   }
 
   function setShowButton(value: boolean): void {
@@ -29,7 +25,6 @@ const useUserInterfaceStore = defineStore("userInterface", () => {
 
   function toggleDrawer(): void {
     droppedFiles.value = [];
-    dropViewerId.value = undefined;
     overlays.showStepper.value = !overlays.showStepper.value;
   }
 
@@ -40,7 +35,6 @@ const useUserInterfaceStore = defineStore("userInterface", () => {
     ...panels,
     showDropZone,
     droppedFiles,
-    dropViewerId,
     showButton,
     showStepImportMenu,
     setShowDropZone,

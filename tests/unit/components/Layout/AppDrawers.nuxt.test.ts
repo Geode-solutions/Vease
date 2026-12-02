@@ -31,10 +31,10 @@ vi.mock(import("@vease/components/Layout/DrawerManager.vue"), () => ({
   } as unknown as typeof DrawerManager,
 }));
 
-function dropFiles(names: string[], viewerId?: string): void {
+function dropFiles(names: string[]): void {
   const wrapper = mountWithPlugins(AppDrawers);
   const files = names.map((name) => new File(["content"], name));
-  wrapper.findComponent(DrawerManager).vm.$emit("files-dropped", files, viewerId);
+  wrapper.findComponent(DrawerManager).vm.$emit("files-dropped", files);
 }
 
 describe("appdrawers component", () => {
@@ -53,12 +53,6 @@ describe("appdrawers component", () => {
       "points.csv",
     ]);
     expect(importProject).not.toHaveBeenCalled();
-  });
-
-  test("dropping data files on a viewer remembers the viewer", () => {
-    dropFiles(["surface.og_tsf3d"], "viewer_2");
-
-    expect(useUserInterfaceStore().dropViewerId).toBe("viewer_2");
   });
 
   test("dropping a .vease file opens the project", () => {

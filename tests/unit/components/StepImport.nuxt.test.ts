@@ -6,7 +6,6 @@ import { flushPromises } from "@vue/test-utils";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useStepperTree } from "@ogw_front/composables/stepper_tree.js";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
-import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -44,42 +43,6 @@ describe("the StepImport component", () => {
     await flushPromises();
 
     expect(wrapper.find(".stepper-stub").exists()).toBe(true);
-  });
-
-  describe("the viewer to import into", () => {
-    beforeEach(() => {
-      useViewersStore().viewers = [
-        { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
-        { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
-      ];
-    });
-
-    test("defaults to the drop viewer", () => {
-      useUserInterfaceStore().setDroppedFiles([], "viewer_2");
-      useViewersStore().setLastUsed("viewer_1");
-      const wrapper = mountWithPlugins(StepImport, { props: { files: [] } });
-
-      expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("viewer_2");
-    });
-
-    test("moves to the last used viewer when the chosen one is closed", async () => {
-      useUserInterfaceStore().setDroppedFiles([], "viewer_2");
-      useViewersStore().setLastUsed("viewer_1");
-      const wrapper = mountWithPlugins(StepImport, { props: { files: [] } });
-      useViewersStore().viewers = useViewersStore().viewers.filter(
-        (viewer) => viewer.id !== "viewer_2",
-      );
-      await flushPromises();
-
-      expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("viewer_1");
-    });
-
-    test("falls back to the last used viewer", () => {
-      useViewersStore().setLastUsed("viewer_2");
-      const wrapper = mountWithPlugins(StepImport, { props: { files: [] } });
-
-      expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("viewer_2");
-    });
   });
 
   test("resets values and emits close when close event is triggered on Stepper", async () => {

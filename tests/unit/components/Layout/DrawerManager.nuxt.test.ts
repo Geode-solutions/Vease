@@ -170,72 +170,7 @@ describe("drawermanager component", () => {
     const dragAndDropComp = wrapper.findComponent(DragAndDrop);
     dragAndDropComp.vm.$emit("files-selected", [testFile]);
 
-    expect(wrapper.emitted("files-dropped")).toStrictEqual([[[testFile], undefined]]);
-  });
-
-  test("emits the viewer under the pointer, even below the drag overlay", () => {
-    const viewerElement = document.createElement("div");
-    viewerElement.dataset.viewerId = "viewer_2";
-    const child = document.createElement("canvas");
-    viewerElement.append(child);
-    // The drag overlay is the top element at the drop point, the viewer is below
-    const overlay = document.createElement("div");
-    // The test DOM does not implement elementsFromPoint
-    Object.defineProperty(document, "elementsFromPoint", {
-      configurable: true,
-      value: vi.fn<Document["elementsFromPoint"]>().mockReturnValue([overlay, child]),
-    });
-    const mockUi = createMockUiStore();
-    const wrapper = mountWithPlugins(DrawerManager, {
-      props: {
-        // oxlint-disable-next-line no-unsafe-type-assertion -- mock only implements the subset of the store this suite touches
-        userInterfaceStore: mockUi as unknown as ReturnType<typeof useUserInterfaceStore>,
-      },
-    });
-
-    const testFile = new File(["content"], "test.txt", { type: "text/plain" });
-    globalThis.dispatchEvent(new DragEvent("drop", { clientX: 10, clientY: 20 }));
-    wrapper.findComponent(DragAndDrop).vm.$emit("files-selected", [testFile]);
-
-    expect(wrapper.emitted("files-dropped")).toStrictEqual([[[testFile], "viewer_2"]]);
-  });
-
-  test("gives each drop in quick succession its own viewer", () => {
-    const viewerElements = ["viewer_1", "viewer_2"].map((viewerId) => {
-      const element = document.createElement("canvas");
-      const viewer = document.createElement("div");
-      viewer.dataset.viewerId = viewerId;
-      viewer.append(element);
-      return element;
-    });
-    const [first, second] = viewerElements;
-    // Every mounted manager listens to the drop: the element under the pointer is set per drop
-    let underPointer = first as Element;
-    Object.defineProperty(document, "elementsFromPoint", {
-      configurable: true,
-      value: vi.fn<Document["elementsFromPoint"]>(() => [underPointer]),
-    });
-    const wrapper = mountWithPlugins(DrawerManager, {
-      props: {
-        // oxlint-disable-next-line no-unsafe-type-assertion -- mock only implements the subset of the store this suite touches
-        userInterfaceStore: createMockUiStore() as unknown as ReturnType<
-          typeof useUserInterfaceStore
-        >,
-      },
-    });
-    const fileA = new File(["a"], "a.txt");
-    const fileB = new File(["b"], "b.txt");
-
-    globalThis.dispatchEvent(new DragEvent("drop"));
-    wrapper.findComponent(DragAndDrop).vm.$emit("files-selected", [fileA]);
-    underPointer = second as Element;
-    globalThis.dispatchEvent(new DragEvent("drop"));
-    wrapper.findComponent(DragAndDrop).vm.$emit("files-selected", [fileB]);
-
-    expect(wrapper.emitted("files-dropped")).toStrictEqual([
-      [[fileA], "viewer_1"],
-      [[fileB], "viewer_2"],
-    ]);
+    expect(wrapper.emitted("files-dropped")).toStrictEqual([[[testFile]]]);
   });
 
   test("renders datamanagerpip and chatpip when flags are enabled", () => {
