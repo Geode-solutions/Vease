@@ -3,6 +3,7 @@ import { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { controllerHandlers } from "@vease/utils/controller/index";
 import { importItem } from "@ogw_front/utils/import_workflow";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -36,6 +37,7 @@ async function createData(params: Record<string, unknown>): Promise<unknown> {
 
 describe("the create-data controller handler", () => {
   beforeEach(() => {
+    useViewersStore().viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }];
     vi.clearAllMocks();
     /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
     vi.mocked(getBackStore).mockReturnValue(
@@ -118,7 +120,7 @@ describe("the create-data controller handler", () => {
     await expect(
       createData({ kind: "curve", name: "loop", points: SQUARE }),
     ).resolves.toStrictEqual({ id: ITEM.id, name: ITEM.name });
-    expect(importItem).toHaveBeenCalledWith(ITEM, "viewer_1");
+    expect(importItem).toHaveBeenCalledWith(ITEM);
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });
 });

@@ -2,7 +2,7 @@
 import { attributeArrayName, getAttributeRange } from "@ogw_front/utils/attributes";
 import type { SliceAxis } from "@ogw_front/utils/slice";
 import type { ViewerId } from "@ogw_front/stores/viewers";
-import { controllerViewerId } from "@vease/utils/controller/viewer";
+import { firstViewerId } from "@vease/utils/controller/viewer";
 
 // Local imports
 import type {
@@ -178,7 +178,7 @@ function filterCommand(filter: FilterHandler): (params: unknown) => Promise<Appl
         await getDataItem(dataId);
       }),
     );
-    const viewerId = controllerViewerId();
+    const viewerId = firstViewerId();
     const applied = await filter(request, getHybridViewerStore(viewerId), viewerId);
     return { ids: request.ids, ...applied };
   };

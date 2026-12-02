@@ -56,7 +56,7 @@ describe("the horizon stack controller handlers", () => {
       schema: schemas.create.horizon_stack,
       params: { name: "stack", horizons: ["Top", "Bottom"], unit_names: ["A", "B", "C"] },
     });
-    expect(importItem).toHaveBeenCalledWith(ITEM, "viewer_1");
+    expect(importItem).toHaveBeenCalledWith(ITEM);
   });
 
   test("create-horizon-stack sends no unit names when none are given", async () => {

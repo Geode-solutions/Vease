@@ -5,7 +5,7 @@ import { getTable } from "@ogw_internal/database/database.js";
 import type { CameraPositionId, CameraPositionName } from "@ogw_internal/database/types";
 import type { CameraOrientationKey } from "@ogw_internal/stores/hybrid_viewer/camera_helpers";
 import type { ZScale } from "@ogw_front/types/geometry";
-import { controllerViewerId } from "@vease/utils/controller/viewer";
+import { firstViewerId } from "@vease/utils/controller/viewer";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 
 interface CameraPositionRecord {
@@ -28,7 +28,7 @@ async function listCameraPositions(): Promise<CameraPositionRecord[]> {
 }
 
 async function viewerState(): Promise<ViewerState> {
-  const viewerId = controllerViewerId();
+  const viewerId = firstViewerId();
   return {
     zScaling: getHybridViewerStore(viewerId).zScale,
     cameraPositions: await listCameraPositions(),

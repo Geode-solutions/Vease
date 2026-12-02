@@ -9,6 +9,7 @@ import { flushPromises } from "@vue/test-utils";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { useCreateObjectTool } from "@vease/composables/create_object";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -34,6 +35,7 @@ describe("useCreateObjectTool composable interactions", () => {
 
   beforeEach(() => {
     setupActivePinia();
+    useViewersStore().viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }];
     requestMock.mockClear();
     remoteRenderMock.mockClear();
     // The preview watcher calls the real viewer store, which validates params
@@ -80,7 +82,7 @@ describe("useCreateObjectTool composable interactions", () => {
           extra: true,
         },
       });
-      expect(importItem).toHaveBeenCalledWith({ id: "created" }, "viewer_1");
+      expect(importItem).toHaveBeenCalledWith({ id: "created" });
       expect(remoteRenderMock).toHaveBeenCalledWith();
       // The composable resets the points to empty right after this call.
       expect(result.points.value.every((point) => point.x === "")).toBe(true);

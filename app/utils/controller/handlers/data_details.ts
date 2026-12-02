@@ -30,7 +30,7 @@ import type { Count } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeIdentified } from "@ogw_front/types/identifiers";
 import type { ViewerId } from "@ogw_front/stores/viewers";
-import { controllerViewerId } from "@vease/utils/controller/viewer";
+import { firstViewerId } from "@vease/utils/controller/viewer";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
 import { getDataStyleStore } from "@vease/utils/external_stores";
 
@@ -161,7 +161,7 @@ async function dataDetails(params: unknown): Promise<unknown> {
   }
   const item = await getDataItem(params.id);
   const { data_id, name, geode_object_type, viewer_object_type } = item;
-  const viewerId = controllerViewerId();
+  const viewerId = firstViewerId();
   const description = await describe(item, viewerId);
   return {
     id: data_id,

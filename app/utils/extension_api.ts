@@ -48,10 +48,10 @@ export const VeaseExtensionAPI = {
     };
   },
 
-  // The viewer is given by the caller: a tool takes the viewer it is opened from once, when it mounts
-  async importItem(item: unknown, viewerId: ViewerId): Promise<DataId> {
+  // The data is added to every viewer
+  async importItem(item: unknown): Promise<DataId> {
     // oxlint-disable-next-line no-unsafe-type-assertion -- this is the trusted API boundary; extension-provided items are expected to match NewDataItem, with the legacy id of the back-end.
-    const dataId = await importItem(item as LegacyDataId<NewDataItem>, viewerId);
+    const dataId = await importItem(item as LegacyDataId<NewDataItem>);
     return dataId;
   },
 

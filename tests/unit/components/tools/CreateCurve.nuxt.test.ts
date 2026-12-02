@@ -7,6 +7,7 @@ import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.jso
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -38,6 +39,7 @@ const NUM_TWO_Z = Number(POINT_TWO_Z);
 describe("the CreateCurve component", () => {
   beforeEach(() => {
     setupActivePinia();
+    useViewersStore().viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }];
     const backStoreStub = {
       base_url: "http://localhost",
       request: vi.fn<() => Promise<unknown>>().mockResolvedValue({ id: "curve-id" }),
@@ -127,7 +129,7 @@ describe("the CreateCurve component", () => {
         edges: expectedEdges,
       },
     });
-    expect(importItem).toHaveBeenCalledWith({ id: "curve-id" }, "viewer_1");
+    expect(importItem).toHaveBeenCalledWith({ id: "curve-id" });
     expect(getHybridViewerStore("viewer_1").remoteRender).toHaveBeenCalledWith();
   });
 

@@ -1,7 +1,7 @@
 // Third party imports
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import type { ViewerId } from "@ogw_front/stores/viewers";
-import { controllerViewerId } from "@vease/utils/controller/viewer";
+import { firstViewerId } from "@vease/utils/controller/viewer";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { toRaw } from "vue";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
@@ -104,7 +104,7 @@ function viewCommand(
 ): (params: unknown) => Promise<Applied> {
   return async (params) => {
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema of the action
-    const viewerId = controllerViewerId();
+    const viewerId = firstViewerId();
     const applied = await action(params as never, viewerId);
     await getHybridViewerStore(viewerId).remoteRender();
     return applied;

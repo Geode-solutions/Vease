@@ -85,9 +85,9 @@ describe("the VeaseExtensionAPI object", () => {
   describe("the importItem() method", () => {
     test("targets the given viewer", async () => {
       const item = { id: "item-1" };
-      const id = await VeaseExtensionAPI.importItem(item, "viewer_2");
+      const id = await VeaseExtensionAPI.importItem(item);
 
-      expect(importItem).toHaveBeenCalledWith(item, "viewer_2");
+      expect(importItem).toHaveBeenCalledWith(item);
       expect(id).toBe("new-item-id");
     });
   });

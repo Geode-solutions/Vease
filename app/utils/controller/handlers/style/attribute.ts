@@ -1,6 +1,6 @@
 // Third party imports
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
-import { controllerViewerId } from "@vease/utils/controller/viewer";
+import { firstViewerId } from "@vease/utils/controller/viewer";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
 
 // Local imports
@@ -109,7 +109,7 @@ function attributeCommand(
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
     const { ids, name, ...request } = params as AttributeRouteParams;
     checkComponentIdsOwner(ids, request.componentIds);
-    const viewerId = controllerViewerId();
+    const viewerId = firstViewerId();
     const {
       ids: colored,
       results,
