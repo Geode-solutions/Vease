@@ -107,10 +107,12 @@ describe("useExtensions composable", () => {
       const result = await allowedExtensions();
 
       expect(mockUser.getIdToken).toHaveBeenCalledWith();
+
       /* oxlint-disable no-unsafe-type-assertion -- expect.objectContaining is typed as `any`; this matcher genuinely satisfies ApiRequestArgs["schema"] at runtime. */
       const listSchema = expect.objectContaining({
         $id: "cloud_api/extensions/list",
       }) as ApiRequestArgs["schema"];
+
       /* oxlint-enable no-unsafe-type-assertion */
       expect(apiSpy).toHaveBeenCalledWith({
         schema: listSchema,
@@ -154,6 +156,7 @@ describe("useExtensions composable", () => {
       const downloadSchema = expect.objectContaining({
         $id: "cloud_api/extensions/download",
       }) as ApiRequestArgs["schema"];
+
       /* oxlint-enable no-unsafe-type-assertion */
       expect(apiSpy).toHaveBeenCalledWith({
         schema: downloadSchema,

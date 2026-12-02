@@ -49,6 +49,7 @@ import {
   selectClippingDatasets,
   setPlaneNormal,
   setPlaneOpacity,
+  setPlaneOrigin,
   setSliceAxis,
   setSliceIndex,
   toggleClippingPlanes,
@@ -105,6 +106,10 @@ const CUSTOM_NORMAL_VALUE_Z = 0.41;
 const CUSTOM_SHRINK_FACTOR = 0.5;
 const CUSTOM_EXPLODE_FACTOR = 0.5;
 const CUSTOM_PLANE_OPACITY = 0.6;
+// The BRep is the unit cube: a custom origin inside it, away from its center
+const BREP_CENTER = 0.5;
+const CUSTOM_ORIGIN_X = 0.25;
+const CUSTOM_ORIGIN_Z = 0.75;
 const CUSTOM_SLICE_INDEX = 5;
 const THRESHOLD_MINIMUM = 0;
 const RULER_POINT_2_X = 1.8;
@@ -124,6 +129,7 @@ const ZOOM_BOX_DELTA_X = -150;
 const ZOOM_BOX_DELTA_Y = -100;
 
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 test("load", async ({ window }) => {
@@ -252,10 +258,13 @@ test("only one tool panel open at a time", async ({ window }) => {
   const screenshotActionButton = window.getByTestId("screenshotActionButton");
 
   await expect(closeCameraManagerButton).toBeVisible();
+
   await screenshotButton.click();
   await waitForActionSettled(window);
+
   await expect(closeCameraManagerButton).not.toBeVisible();
   await expect(screenshotActionButton).toBeVisible();
+
   await moveMouseOutOfTheWay(window);
 });
 
@@ -264,7 +273,9 @@ test("camera orientation", async ({ window }) => {
   await screenshotButton.click();
   await waitForActionSettled(window);
   const screenshotActionButton = window.getByTestId("screenshotActionButton");
+
   await expect(screenshotActionButton).not.toBeVisible();
+
   await toggleCameraOrientation(window);
   await selectCameraOrientation(window, "X+");
 });
@@ -352,9 +363,12 @@ test("screenshot custom pixel size", async ({ window }) => {
   const widthInput = window.getByTestId("screenshotWidthInput").locator("input");
   const heightInput = window.getByTestId("screenshotHeightInput").locator("input");
   await window.getByTestId("screenshotFileNameInput").locator("input").fill("screenshot size");
+
   await expect(widthInput).not.toHaveValue("");
+
   const width = Number(await widthInput.inputValue());
   const height = Number(await heightInput.inputValue());
+
   expect(width).toBeGreaterThan(0);
   expect(height).toBeGreaterThan(0);
 
@@ -363,6 +377,7 @@ test("screenshot custom pixel size", async ({ window }) => {
   await widthInput.blur();
   // Height follows the width to keep the viewer aspect ratio
   const expectedHeight = Math.round((newWidth * height) / width);
+
   await expect
     .poll(async () => Math.abs(Number(await heightInput.inputValue()) - expectedHeight))
     .toBeLessThanOrEqual(RATIO_TOLERANCE_PX);
@@ -371,18 +386,23 @@ test("screenshot custom pixel size", async ({ window }) => {
   // With Include UI, the size is the tab size and cannot be edited
   const includeUi = window.getByTestId("screenshotIncludeUiSwitch").getByRole("checkbox");
   await includeUi.check();
+
   await expect(widthInput).toHaveAttribute("readonly");
   await expect(heightInput).toHaveAttribute("readonly");
+
   await includeUi.uncheck();
+
   await expect(widthInput).not.toHaveAttribute("readonly");
   await expect(widthInput).toHaveValue(String(newWidth));
 
   await window.getByTestId("screenshotActionButton").click();
   await waitForActionSettled(window);
+
   // The download event is not reliable in the Electron window: check the success feedback instead
   await expect(
     window.getByTestId("feedbackSnackbar").getByText("Screenshot downloaded"),
   ).toBeVisible();
+
   await closeFeedbackSnackbar(window);
 });
 
@@ -400,6 +420,7 @@ async function setSceneTextStyle(window: Page, color: string, font: string): Pro
   await waitForActionSettled(window);
   await closeAllMenus(window);
 }
+
 test("open scene background menu", async ({ window }) => {
   await openSceneMenuItem(window, "sceneBackgroundMenu");
 });
@@ -447,7 +468,9 @@ test("screenshot file with UI", async ({ window }) => {
   await window.getByTestId("screenshotIncludeUiSwitch").getByRole("checkbox").check();
   await window.getByTestId("screenshotActionButton").click();
   await waitForActionSettled(window);
+
   await expect(window.getByTestId("feedbackSnackbar")).toContainText("Screenshot downloaded");
+
   await closeFeedbackSnackbar(window);
 });
 
@@ -476,6 +499,38 @@ test("clipping planes target specific brep dataset", async ({ window }) => {
   await selectClippingDatasets(window, "test");
   await hideObjectInTree(window, "RegularGrid3D", undefined, getMainObjectTree(window));
   await resetCamera(window);
+});
+
+async function expectFirstPlaneOrigin(window: Page, [x, y, z]: readonly number[]): Promise<void> {
+  const inputs = window
+    .getByTestId("planeCard")
+    .first()
+    .getByTestId("planeOriginInput")
+    .locator("input");
+
+  await expect(inputs.nth(0)).toHaveValue(String(x));
+  await expect(inputs.nth(1)).toHaveValue(String(y));
+  await expect(inputs.nth(2)).toHaveValue(String(z));
+}
+
+test("clipping planes custom origin kept when changing the targets", async ({ window }) => {
+  const brepCenter = [BREP_CENTER, BREP_CENTER, BREP_CENTER];
+  const customOrigin = [CUSTOM_ORIGIN_X, BREP_CENTER, CUSTOM_ORIGIN_Z];
+
+  await expectFirstPlaneOrigin(window, brepCenter);
+
+  await setPlaneOrigin(window, 0, customOrigin);
+  await toggleTargetAllVisible(window);
+
+  await expectFirstPlaneOrigin(window, customOrigin);
+
+  await toggleTargetAllVisible(window);
+
+  await expectFirstPlaneOrigin(window, customOrigin);
+
+  // Back to the BRep center: the next tests start from the same plane
+  await setPlaneOrigin(window, 0, brepCenter);
+  await moveMouseOutOfTheWay(window);
 });
 
 test("shrink filter factor 50 percent", async ({ window }) => {
@@ -585,6 +640,7 @@ test("exploded view remove", async ({ window }) => {
 
 test("clipping planes slice hidden for mixed datasets", async ({ window }) => {
   await toggleClippingPlanes(window);
+
   await expect(window.getByTestId("sliceSwitch")).toHaveCount(0);
 });
 

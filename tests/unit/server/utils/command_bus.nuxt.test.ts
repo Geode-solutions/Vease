@@ -59,6 +59,7 @@ describe("command bus", () => {
 
     const promise = dispatchCommand("set-style", { a: 1 });
     const { requestId, ...command } = pushedCommand(push);
+
     expect(requestId).toStrictEqual(expect.any(String));
     expect(command).toStrictEqual({
       command: "set-style",
@@ -67,6 +68,7 @@ describe("command bus", () => {
     });
 
     resolveReply({ requestId, ok: true, result: { done: true } });
+
     await expect(promise).resolves.toStrictEqual({ done: true });
   });
 
@@ -76,6 +78,7 @@ describe("command bus", () => {
 
     const promise = dispatchCommand("set-style", {});
     resolveReply({ requestId: pushedRequestId(push), ok: false, error: "attribute not found" });
+
     await expect(promise).rejects.toThrow("attribute not found");
   });
 
@@ -85,6 +88,7 @@ describe("command bus", () => {
     await vi.advanceTimersByTimeAsync(SUBSCRIBER_WAIT_MS);
 
     const error = await outcome;
+
     expect(error).toMatchObject({ statusCode: SERVICE_UNAVAILABLE });
     expect(error).toHaveProperty("message", expect.stringContaining("Vease is not ready"));
   });
@@ -116,12 +120,16 @@ describe("command bus", () => {
     subscribeCommands({ push });
 
     const promise = dispatchCommand("export", {}, { timeout: LONG_COMMAND_TIMEOUT_MS });
+
     expect(pushedCommand(push).timeout).toBe(LONG_COMMAND_TIMEOUT_MS);
+
     await Promise.all([
       expect(promise).rejects.toThrow("in time"),
       (async (): Promise<void> => {
         await vi.advanceTimersByTimeAsync(COMMAND_TIMEOUT_MS);
+
         expect(vi.getTimerCount()).toBe(1);
+
         await vi.advanceTimersByTimeAsync(LONG_COMMAND_TIMEOUT_MS - COMMAND_TIMEOUT_MS);
       })(),
     ]);
@@ -132,6 +140,7 @@ describe("command bus", () => {
 
     const promise = dispatchCommand("set-style", {});
     unsubscribe();
+
     await expect(promise).rejects.toThrow(
       'Lost the connection to Vease while it ran the "set-style" command: it may have been applied',
     );
@@ -145,12 +154,14 @@ describe("command bus", () => {
         throw failure;
       },
     });
+
     await expect(dispatchCommand("set-style", {})).rejects.toBe(failure);
     expect(vi.getTimerCount()).toBe(0);
 
     subscribeCommands({
       push: vi.fn<(message: string) => Promise<void>>().mockRejectedValue(failure),
     });
+
     await expect(dispatchCommand("set-style", {})).rejects.toBe(failure);
     expect(vi.getTimerCount()).toBe(0);
   });
@@ -162,11 +173,13 @@ describe("command bus", () => {
     subscribeCommands({ push: pushB });
 
     const promise = dispatchCommand("set-style", {});
+
     expect(pushA).not.toHaveBeenCalled();
     expect(pushedCommand(pushB).command).toBe("set-style");
 
     unsubscribeA();
     resolveReply({ requestId: pushedRequestId(pushB), ok: true, result: 1 });
+
     await expect(promise).resolves.toBe(1);
   });
 
@@ -180,7 +193,9 @@ describe("command bus", () => {
     const promise = dispatchCommand("set-style", {});
 
     expect(pushB).not.toHaveBeenCalled();
+
     resolveReply({ requestId: pushedRequestId(pushA), ok: true, result: 1 });
+
     await expect(promise).resolves.toBe(1);
   });
 
@@ -193,9 +208,11 @@ describe("command bus", () => {
     const onB = dispatchCommand("set-view", {});
 
     unsubscribeB();
+
     await expect(onB).rejects.toThrow("Lost the connection to Vease");
 
     resolveReply({ requestId: pushedRequestId(pushA), ok: true, result: "a" });
+
     await expect(onA).resolves.toBe("a");
   });
 

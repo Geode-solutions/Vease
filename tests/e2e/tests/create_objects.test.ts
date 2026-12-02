@@ -49,6 +49,7 @@ const VIEWER_SURFACE_COORDS = [
 ];
 
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 test("open create tools", async ({ window }) => {

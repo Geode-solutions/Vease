@@ -64,9 +64,11 @@ describe("the VeaseExtensionAPI object", () => {
       userInterfaceStore.registerToolComponent({ id: "tool-2", component: {} }, "ext-1");
 
       VeaseExtensionAPI.unregisterTool("tool-1");
+
       expect(userInterfaceStore.toolsDefinitions.map((tool) => tool.id)).toStrictEqual(["tool-2"]);
 
       VeaseExtensionAPI.unregisterToolsByExtension("ext-1");
+
       expect(userInterfaceStore.toolsDefinitions).toHaveLength(0);
     });
   });
@@ -74,6 +76,7 @@ describe("the VeaseExtensionAPI object", () => {
   describe("getSchemas", () => {
     test("exposes the opengeodeweb_back and vease_back schemas", () => {
       const schemas = VeaseExtensionAPI.getSchemas();
+
       expect(schemas.opengeodeweb_back).toBeDefined();
       expect(schemas.vease_back).toBeDefined();
     });
@@ -129,6 +132,7 @@ describe("the VeaseExtensionAPI object", () => {
         // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
         sentinel as unknown as ReturnType<typeof useDataStore>,
       );
+
       expect(VeaseExtensionAPI.DataBaseStore).toBe(sentinel);
     });
 
@@ -138,6 +142,7 @@ describe("the VeaseExtensionAPI object", () => {
         // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
         sentinel as unknown as ReturnType<typeof useHybridViewerStore>,
       );
+
       expect(VeaseExtensionAPI.HybridViewerStore).toBe(sentinel);
     });
 
@@ -145,6 +150,7 @@ describe("the VeaseExtensionAPI object", () => {
       const sentinel = { registerStore: vi.fn<(store: unknown) => void>() };
       // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
       vi.mocked(useAppStore).mockReturnValue(sentinel as unknown as ReturnType<typeof useAppStore>);
+
       expect(VeaseExtensionAPI.AppStore).toBe(sentinel);
     });
 

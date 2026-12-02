@@ -66,6 +66,7 @@ describe("the style commands", () => {
     ).resolves.toStrictEqual({ ids: [MESH.data_id, OTHER_MESH.data_id] });
 
     const setMeshColor = styleSetter(stores, "setMeshColor");
+
     expect(setMeshColor).toHaveBeenCalledWith(MESH.data_id, ORANGE);
     expect(setMeshColor).toHaveBeenCalledWith(OTHER_MESH.data_id, ORANGE);
     expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);

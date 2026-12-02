@@ -45,6 +45,7 @@ describe("the GET /api/controller/data/list endpoint", () => {
     );
 
     const event = listEvent();
+
     await expect(handler(event)).resolves.toMatchObject({
       code: SERVICE_UNAVAILABLE,
       description: "Vease is not ready (application not open or still launching)",

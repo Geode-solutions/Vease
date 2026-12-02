@@ -85,6 +85,7 @@ describe("export MCP tool", () => {
       ],
     });
     await expect(fs.readFile(filePath, "utf8")).resolves.toBe("png bytes");
+
     await fs.rm(directory, { recursive: true });
   });
 
@@ -97,6 +98,7 @@ describe("export MCP tool", () => {
     );
 
     const filePath = exportedPath(sentRequest(fetchMock).body);
+
     expect(path.dirname(filePath)).toBe(os.tmpdir());
     expect(path.extname(filePath)).toBe(".jpg");
     expect(result).toStrictEqual({

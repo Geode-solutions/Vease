@@ -37,6 +37,7 @@ const BASEMAP_OPACITY = 50;
 const ZOOM_STEPS = 8;
 
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 test("load a model", async ({ window }) => {
@@ -45,6 +46,7 @@ test("load a model", async ({ window }) => {
 
 test("no basemap without crs", async ({ window }) => {
   await expectNoBasemapInTree(window);
+
   await expect(window.getByTestId("basemapAttribution")).toBeHidden();
 });
 
@@ -71,6 +73,7 @@ test("apply the alignment", async ({ window }) => {
 // No action: the basemap shows as soon as the project has a CRS
 test("the satellite basemap shows on its own", async ({ window }) => {
   await expect(window.getByTestId("basemapAttribution")).toContainText("EOX");
+
   await moveMouseOutOfTheWay(window);
 });
 
@@ -148,5 +151,6 @@ test("hide the satellite map, the routes stay", async ({ window }) => {
 
 test("hide the basemap", async ({ window }) => {
   await toggleBasemap(window);
+
   await expect(window.getByTestId("basemapAttribution")).toBeHidden();
 });

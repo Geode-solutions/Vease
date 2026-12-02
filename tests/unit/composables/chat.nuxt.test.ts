@@ -65,6 +65,7 @@ describe("the useVeaseChat composable", () => {
 
     // oxlint-disable-next-line no-unsafe-type-assertion -- expect.any() is typed as `any`; this matcher genuinely satisfies DefaultChatTransport at runtime.
     const anyTransport = expect.any(DefaultChatTransport) as DefaultChatTransport<UIMessage>;
+
     expect(useChat).toHaveBeenCalledWith({ transport: anyTransport });
     expect(chat.messages.value).toStrictEqual([]);
     expect(chat.status.value).toBe("ready");
@@ -147,6 +148,7 @@ describe("the useVeaseChat composable", () => {
     await flushPromises();
 
     expect(appRequest).not.toHaveBeenCalled();
+
     vi.useRealTimers();
   });
 

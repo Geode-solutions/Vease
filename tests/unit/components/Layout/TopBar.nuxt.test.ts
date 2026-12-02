@@ -85,10 +85,12 @@ describe("topbar component", () => {
 
     const importBtn = wrapper.find("[data-testid='layoutImportButton']");
     await importBtn.trigger("click");
+
     expect(userInterfaceStore.showStepper).toBe(true);
 
     const createBtn = wrapper.find("[data-testid='createButton']");
     await createBtn.trigger("click");
+
     expect(userInterfaceStore.showCreateTools).toBe(true);
   });
 
@@ -96,8 +98,11 @@ describe("topbar component", () => {
     const wrapper = mountTopBar();
 
     const exportBtn = wrapper.find("[data-testid='exportProjectButton']");
+
     expect(exportBtn.exists()).toBe(true);
+
     await exportBtn.trigger("click");
+
     expect(exportProject).toHaveBeenCalledWith();
   });
 
@@ -115,6 +120,7 @@ describe("topbar component", () => {
     });
 
     await fileInput.trigger("change");
+
     expect(importProject).toHaveBeenCalledWith(testFile);
   });
 
@@ -130,6 +136,7 @@ describe("topbar component", () => {
     });
 
     await fileInput.trigger("change");
+
     expect(importProject).not.toHaveBeenCalled();
   });
 });

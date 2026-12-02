@@ -1,7 +1,12 @@
 import { LONG_COMMAND_TIMEOUT_MS, dispatchCommand } from "@vease_server/utils/command_bus";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { eventWithFile, handleWithStatus } from "@vease_tests/utils/server_utils";
-import { getAllowedFileExtensions, uploadFile } from "@vease_server/utils/data_file";
+import {
+  getAllowedFileExtensions,
+  type getAllowedGeodeObjectTypes,
+  type saveViewableFile,
+  uploadFile,
+} from "@vease_server/utils/data_file";
 import { stageDownload, takeDownload } from "@vease_server/utils/file_transfer";
 import { consola } from "consola";
 import handler from "@vease_server/api/controller/data/load.post";
@@ -10,9 +15,9 @@ vi.setConfig({ testTimeout: 10_000 });
 
 vi.mock(import("@vease_server/utils/data_file"), () => ({
   getAllowedFileExtensions: vi.fn<typeof getAllowedFileExtensions>(),
-  getAllowedGeodeObjectTypes: vi.fn<() => Promise<string[]>>(),
+  getAllowedGeodeObjectTypes: vi.fn<typeof getAllowedGeodeObjectTypes>(),
   uploadFile: vi.fn<typeof uploadFile>(),
-  saveViewableFile: vi.fn<() => Promise<unknown>>(),
+  saveViewableFile: vi.fn<typeof saveViewableFile>(),
 }));
 
 vi.mock(import("@vease_server/utils/file_transfer"), async (importOriginal) => ({

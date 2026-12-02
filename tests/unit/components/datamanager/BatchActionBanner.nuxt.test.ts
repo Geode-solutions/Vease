@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import BatchActionBanner from "@vease/components/datamanager/BatchActionBanner.vue";
-import type { DataItem } from "@vease/types/data_item";
+import type { DataItem } from "@ogw_front/stores/data";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -74,6 +74,7 @@ describe("batch action banner component", () => {
     await button.trigger("click");
 
     const emitted = wrapper.emitted("toggle-visibility-selected");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([]);
@@ -90,6 +91,7 @@ describe("batch action banner component", () => {
     await button.trigger("click");
 
     const emitted = wrapper.emitted("delete");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([]);
@@ -106,6 +108,7 @@ describe("batch action banner component", () => {
     await closeButton.trigger("click");
 
     const emitted = wrapper.emitted("clear");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([]);

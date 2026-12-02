@@ -20,7 +20,6 @@ classifiers = [
 "Homepage" = "https://github.com/Geode-solutions/Vease"
 "Bug Tracker" = "https://github.com/Geode-solutions/Vease/issues"
 
-
 [project.optional-dependencies]
 test = ["pytest"]
 

@@ -61,9 +61,15 @@ function isCameraOptions(value: unknown): value is CameraOptions {
 }
 
 // The camera as the store last saw it; undefined before the viewer showed anything
-function currentCamera(): CameraDescription | undefined {
+// Undefined until the viewer showed something
+function currentCameraOptions(): CameraOptions | undefined {
   const options: unknown = toRaw(getHybridViewerStore().camera_options);
-  if (!isCameraOptions(options)) {
+  return isCameraOptions(options) ? options : undefined;
+}
+
+function currentCamera(): CameraDescription | undefined {
+  const options = currentCameraOptions();
+  if (options === undefined) {
     return undefined;
   }
   return describeCamera(options);
@@ -155,5 +161,5 @@ async function moveCamera(move: CameraMove): Promise<CameraDescription> {
   return describeCamera(getCameraOptions(camera));
 }
 
-export { currentCamera, moveCamera, settleCamera };
+export { currentCamera, currentCameraOptions, moveCamera, settleCamera };
 export type { CameraDescription, CameraMove };

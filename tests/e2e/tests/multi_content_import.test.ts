@@ -19,12 +19,14 @@ const MIXED_CONTENT_FILE = "mixed_polygons_polyhedra.vtu";
 const MIXED_CONTENT_NAME_START = "mixed_polyg";
 
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 test("load every content of a multi-content file", async ({ window }) => {
   await loadVeaseTestDatas(window, [MIXED_CONTENT_FILE]);
   await expandMainObjectTree(window);
   const treeRows = window.getByTestId("mainObjectTree").getByTestId("treeRowWrapper");
+
   await expect(
     treeRows.filter({ hasText: triangulatedSurfaceGeodeObjectType }).first(),
   ).toBeVisible();

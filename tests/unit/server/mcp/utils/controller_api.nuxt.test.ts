@@ -115,6 +115,7 @@ describe("callControllerApi()", () => {
       }),
     );
     const nested = await callControllerApi("/x", { errorPrefix: "Error" });
+
     expect(nested).toStrictEqual(errResult("Error: nested"));
 
     fetchMock.mockResolvedValueOnce(
@@ -128,6 +129,7 @@ describe("callControllerApi()", () => {
       }),
     );
     const fallsBackToStatusText = await callControllerApi("/x", { errorPrefix: "Error" });
+
     expect(fallsBackToStatusText).toStrictEqual(errResult("Error: Bad Request"));
   });
 

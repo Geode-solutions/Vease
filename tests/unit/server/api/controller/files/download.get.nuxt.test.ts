@@ -28,6 +28,7 @@ describe("the GET /api/controller/files/download endpoint", () => {
 
     const replayed = downloadEvent(token);
     await handler(replayed);
+
     expect(getResponseStatus(replayed)).toBe(NOT_FOUND);
   });
 

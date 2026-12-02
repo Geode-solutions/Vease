@@ -83,12 +83,16 @@ describe("the backEventHandlers map", () => {
     const handled = backEventHandlers[saveViewableFileId]?.({ data: [first, second] });
     // Each tracked import is ready once the single final render is done
     await waitForImport("item-c", TIMEOUT_MS);
+
     expect(remoteRenderMock).toHaveBeenCalledTimes(ONCE);
+
     await handled;
 
     expect(remoteRenderMock).toHaveBeenCalledTimes(ONCE);
+
     const lastImportOrder = Math.max(...vi.mocked(importItem).mock.invocationCallOrder);
     const [renderOrder] = remoteRenderMock.mock.invocationCallOrder;
+
     expect(renderOrder).toBeGreaterThan(lastImportOrder);
   });
 
@@ -99,6 +103,7 @@ describe("the backEventHandlers map", () => {
     await waitForImport("item-2", TIMEOUT_MS);
 
     expect(remoteRenderMock).toHaveBeenCalledWith();
+
     await handled;
   });
 

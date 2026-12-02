@@ -105,6 +105,7 @@ describe("load-file MCP tool", () => {
         },
       ],
     });
+
     expect(result).toBe(`File loaded successfully: ${summary}`);
   });
 

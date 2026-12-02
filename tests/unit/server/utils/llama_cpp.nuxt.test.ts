@@ -129,8 +129,11 @@ describe("server/utils/llama_cpp", () => {
     const { llamaCpp } = current();
 
     expect(llamaCpp.isLlamaServerStarting()).toBe(false);
+
     const startup = llamaCpp.runLlamaServer({ model: "custom-model" });
+
     expect(llamaCpp.isLlamaServerStarting()).toBe(true);
+
     await startup;
 
     expect(llamaCpp.isLlamaServerStarting()).toBe(false);
@@ -150,6 +153,7 @@ describe("server/utils/llama_cpp", () => {
   test("lets a later call retry after a failed startup", async () => {
     const { llamaCpp, spawnedChildren } = current();
     vi.mocked(waitForReady).mockRejectedValueOnce(new Error("never became ready"));
+
     await expect(llamaCpp.runLlamaServer({ model: "custom-model" })).rejects.toThrow(
       "never became ready",
     );

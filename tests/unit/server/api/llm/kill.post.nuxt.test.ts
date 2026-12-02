@@ -43,6 +43,7 @@ describe("the POST /api/llm/kill endpoint", () => {
     });
 
     const event = createMockEvent({ method: "POST" });
+
     await expect(handler(event)).resolves.toStrictEqual({
       code: INTERNAL_SERVER_ERROR,
       name: "Internal Server Error",

@@ -5,54 +5,62 @@ import {
   MODEL_COMPONENT_TARGETS,
   MODEL_COMPONENT_TYPE,
   type ModelWholeTarget,
+  type TargetName,
   getDataItem,
   meshTargetsOf,
 } from "@vease/utils/controller/targets";
+import type {
+  AttributeName,
+  AttributeRangeMaximum,
+  AttributeRangeMinimum,
+} from "@geode/opengeodeweb-viewer/schema_types";
+import type { AttributeTimeValue, ColoringType } from "@ogw_front/types/attribute";
+import type { Count, CssColor } from "@ogw_front/types/ui";
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import type { GeodeIdentified, ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
+import type { GeodeImageType, GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import type { ModelComponentName, ModelComponentType } from "@ogw_front/types/model";
 import {
   type SourceAttributes,
   fetchSourceAttributes,
   meshAttributeSources,
   modelAttributeSources,
 } from "@vease/utils/controller/attributes";
+import { isColorRGBA, rgbaToHex } from "@vease/utils/controller/color";
 import { isImage, isMesh } from "@ogw_front/utils/viewer_object_type";
-import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { GeodeImageType } from "@geode/opengeodeweb-microservice/data_types";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
 import { getDataStyleStore } from "@vease/utils/external_stores";
-import { rgbaToHex } from "@vease/utils/controller/color";
 
 interface AttributeSummary {
-  target: string;
+  target: TargetName;
   location: AttributeKind;
-  name: string;
-  nb_items: number;
-  min: number;
-  max: number;
-  time_steps?: number[];
+  name: AttributeName;
+  nb_items: Count;
+  min: AttributeRangeMinimum;
+  max: AttributeRangeMaximum;
+  time_steps?: AttributeTimeValue[];
 }
 
 // What a script needs to check its own changes; the store keeps more (attribute configs)
 interface ComponentStyleSummary {
   visibility?: boolean;
-  coloring?: string;
-  color?: string;
+  coloring?: ColoringType;
+  color?: CssColor;
 }
 
 // A mesh component (corner, line, surface, block) carries its style,
 // A collection component the geode ids of the components it holds
 interface ComponentSummary extends GeodeIdentified {
-  name: string;
-  type: string;
+  name: ModelComponentName;
+  type: ModelComponentType;
   style?: ComponentStyleSummary;
   items?: ModelComponentId[];
 }
 
 interface TargetsDescription {
-  targets: string[];
+  targets: TargetName[];
   components?: ComponentSummary[];
   attributes: AttributeSummary[];
 }
@@ -68,7 +76,7 @@ const IMAGE_DIMENSION: Record<GeodeImageType, number> = {
   RasterImage3D: 3,
 };
 
-function isImageType(geodeObjectType: string): geodeObjectType is GeodeImageType {
+function isImageType(geodeObjectType: GeodeObjectType): geodeObjectType is GeodeImageType {
   return Object.hasOwn(IMAGE_DIMENSION, geodeObjectType);
 }
 
@@ -79,7 +87,7 @@ function isDetailsParams(params: unknown): params is { id: DataId } {
 }
 
 function summarizeAttribute(
-  target: string,
+  target: TargetName,
   location: AttributeKind,
   attribute: BackAttribute,
 ): AttributeSummary {
@@ -115,19 +123,6 @@ async function describeMesh({ data_id, geode_object_type }: DataItem): Promise<T
   return { targets, attributes: summarizeSources(sourceAttributes) };
 }
 
-function isColor(value: unknown): value is ColorRGBA {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "red" in value &&
-    "green" in value &&
-    "blue" in value &&
-    typeof value.red === "number" &&
-    typeof value.green === "number" &&
-    typeof value.blue === "number"
-  );
-}
-
 // Visibility, color and coloring are kept per component.
 // The style of the model only holds the defaults of each component type.
 function componentStyle(modelId: ModelId, componentId: ModelComponentId): ComponentStyleSummary {
@@ -140,7 +135,7 @@ function componentStyle(modelId: ModelId, componentId: ModelComponentId): Compon
     if ("active" in coloring && typeof coloring.active === "string") {
       summary.coloring = coloring.active;
     }
-    if ("constant" in coloring && isColor(coloring.constant)) {
+    if ("constant" in coloring && isColorRGBA(coloring.constant)) {
       summary.color = rgbaToHex(coloring.constant);
     }
   }

@@ -20,9 +20,11 @@ describe("the horizon stack form", () => {
     form.addHorizon();
     form.horizons.value[1] = "Bottom";
     form.units.value[2] = "C";
+
     expect(form.units.value).toStrictEqual(["A", "B", "C"]);
 
     form.removeHorizon(0);
+
     expect(form.horizons.value).toStrictEqual(["Bottom"]);
     expect(form.units.value).toStrictEqual(["A", "C"]);
   });

@@ -1,6 +1,6 @@
 import { GLASS_CARD_STUB, mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { DataItem } from "@vease/types/data_item";
+import type { DataItem } from "@ogw_front/stores/data";
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
 import RenameDialog from "@vease/components/datamanager/RenameDialog.vue";
 
@@ -58,6 +58,7 @@ describe("rename dialog component", () => {
     await wrapper.vm.$nextTick();
 
     const emitted = wrapper.emitted("update:show");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([false]);
@@ -78,6 +79,7 @@ describe("rename dialog component", () => {
     await wrapper.vm.$nextTick();
 
     const emitted = wrapper.emitted("confirm");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual(["New Name"]);
@@ -98,6 +100,7 @@ describe("rename dialog component", () => {
     await wrapper.vm.$nextTick();
 
     const emitted = wrapper.emitted("confirm");
+
     expect(emitted).toBeUndefined();
   });
 
@@ -116,6 +119,7 @@ describe("rename dialog component", () => {
     await wrapper.vm.$nextTick();
 
     const emitted = wrapper.emitted("confirm");
+
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual(["Renamed Via Enter"]);
@@ -138,6 +142,7 @@ describe("rename dialog component", () => {
     await wrapper.vm.$nextTick();
 
     const emitted = wrapper.emitted("confirm");
+
     expect(emitted).toStrictEqual([["Updated Name"]]);
   });
 });
