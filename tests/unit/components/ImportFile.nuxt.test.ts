@@ -31,7 +31,7 @@ describe("the ImportFile component", () => {
         filenames: [SAMPLE_FILENAME],
         geodeObjectTypes: { [SAMPLE_FILENAME]: [GEODE_TYPE] },
         skippedFiles: [],
-        sceneId: "scene_1",
+        viewerId: "viewer_1",
       },
     });
     await wrapper.find('[data-testid="finalizeImportButton"]').trigger("click");
@@ -39,18 +39,18 @@ describe("the ImportFile component", () => {
 
     expect(importWorkflow).toHaveBeenCalledWith(
       [{ filename: SAMPLE_FILENAME, geode_object_type: GEODE_TYPE }],
-      "scene_1",
+      "viewer_1",
     );
     expect(setShowStepperSpy).toHaveBeenCalledWith(false);
   });
 
-  test("imports into the selected scene", async () => {
+  test("imports into the selected viewer", async () => {
     const wrapper = mountWithPlugins(ImportFile, {
       props: {
         filenames: [SAMPLE_FILENAME],
         geodeObjectTypes: { [SAMPLE_FILENAME]: [GEODE_TYPE] },
         skippedFiles: [],
-        sceneId: "scene_2",
+        viewerId: "viewer_2",
       },
     });
     await wrapper.find('[data-testid="finalizeImportButton"]').trigger("click");
@@ -58,7 +58,7 @@ describe("the ImportFile component", () => {
 
     expect(importWorkflow).toHaveBeenCalledWith(
       [{ filename: SAMPLE_FILENAME, geode_object_type: GEODE_TYPE }],
-      "scene_2",
+      "viewer_2",
     );
   });
 
@@ -68,7 +68,7 @@ describe("the ImportFile component", () => {
         filenames: [SAMPLE_FILENAME],
         geodeObjectTypes: { [SAMPLE_FILENAME]: [GEODE_TYPE] },
         skippedFiles: [],
-        sceneId: "scene_1",
+        viewerId: "viewer_1",
       },
     });
 
@@ -85,7 +85,7 @@ describe("the ImportFile component", () => {
         filenames: [SAMPLE_FILENAME],
         geodeObjectTypes: { [SAMPLE_FILENAME]: [GEODE_TYPE] },
         skippedFiles: [],
-        sceneId: "scene_1",
+        viewerId: "viewer_1",
       },
     });
 
@@ -95,7 +95,7 @@ describe("the ImportFile component", () => {
 
     expect(importWorkflow).toHaveBeenCalledWith(
       [{ filename: SAMPLE_FILENAME, geode_object_type: GEODE_TYPE }],
-      "scene_1",
+      "viewer_1",
     );
     expect(wrapper.emitted("reset_values")).toStrictEqual([[]]);
     expect(setShowStepperSpy).toHaveBeenCalledWith(false);
@@ -110,7 +110,7 @@ describe("the ImportFile component", () => {
         filenames: [SAMPLE_FILENAME],
         geodeObjectTypes: { [SAMPLE_FILENAME]: [GEODE_TYPE] },
         skippedFiles: [],
-        sceneId: "scene_1",
+        viewerId: "viewer_1",
       },
     });
 
@@ -131,7 +131,7 @@ describe("the ImportFile component", () => {
           "skipped.vtu": ["TetrahedralSolid3D"],
         },
         skippedFiles: ["skipped.vtu"],
-        sceneId: "scene_1",
+        viewerId: "viewer_1",
       },
     });
 
@@ -143,7 +143,7 @@ describe("the ImportFile component", () => {
         { filename: SAMPLE_FILENAME, geode_object_type: GEODE_TYPE },
         { filename: "model.og_brep", geode_object_type: "StructuralModel" },
       ],
-      "scene_1",
+      "viewer_1",
     );
   });
 
@@ -157,7 +157,7 @@ describe("the ImportFile component", () => {
           "empty.vtu": [],
         },
         skippedFiles: [],
-        sceneId: "scene_1",
+        viewerId: "viewer_1",
       },
     });
 
@@ -169,7 +169,7 @@ describe("the ImportFile component", () => {
         { filename: "mixed.vtu", geode_object_type: "TriangulatedSurface3D" },
         { filename: "mixed.vtu", geode_object_type: "TetrahedralSolid3D" },
       ],
-      "scene_1",
+      "viewer_1",
     );
     expect(warningSpy).toHaveBeenCalledExactlyOnceWith("Skipped files: empty.vtu");
   });

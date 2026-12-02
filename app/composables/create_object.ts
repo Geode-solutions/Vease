@@ -12,9 +12,9 @@ import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { NewDataItem } from "@ogw_front/stores/data";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { onKeyStroke } from "@vueuse/core";
-import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const preview_schema = viewer_schemas.opengeodeweb_viewer.viewer.preview_points;
@@ -33,9 +33,9 @@ export function useCreateObjectTool({
 }: CreateObjectToolOptions): UseCreateObjectToolReturn {
   const userInterfaceStore = useUserInterfaceStore();
   const backStore = getBackStore();
-  // The scene the tool is opened from, captured once when it opens
-  const sceneId = useScenesStore().lastUsedSceneId;
-  const hybridViewerStore = getHybridViewerStore(sceneId);
+  // The viewer the tool is opened from, captured once when it opens
+  const viewerId = useViewersStore().lastUsedViewerId;
+  const hybridViewerStore = getHybridViewerStore(viewerId);
   const viewerStore = useViewerStore();
 
   let counter = 0;
@@ -124,7 +124,7 @@ export function useCreateObjectTool({
     }
     if (previewStyle !== undefined) {
       const params = {
-        scene_id: sceneId,
+        viewer_id: viewerId,
         points: [],
         style: previewStyle,
         ...getPreviewParams(),
@@ -145,7 +145,7 @@ export function useCreateObjectTool({
       [validPoints, ...previewExtraSources],
       async () => {
         const params = {
-          scene_id: sceneId,
+          viewer_id: viewerId,
           points: formatPoints(validPoints.value),
           style: previewStyle,
           ...getPreviewParams(),
@@ -191,7 +191,7 @@ export function useCreateObjectTool({
       };
       const resp = await backStore.request({ schema, params });
       // oxlint-disable-next-line no-unsafe-type-assertion -- trusted API boundary; response shape matches NewDataItem, except for its legacy id.
-      await importItem(resp as LegacyDataId<NewDataItem>, sceneId);
+      await importItem(resp as LegacyDataId<NewDataItem>, viewerId);
       await hybridViewerStore.remoteRender();
       handleClose();
     } finally {

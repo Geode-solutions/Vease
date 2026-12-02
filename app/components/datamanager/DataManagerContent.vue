@@ -11,9 +11,9 @@ import { useEventListener, useMagicKeys, whenever } from "@vueuse/core";
 import type { DataName } from "@ogw_front/types/data";
 import type { Message } from "@ogw_front/types/ui";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
-import { scenesShowing } from "@ogw_front/utils/reload_object";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
+import { viewersShowing } from "@ogw_front/utils/reload_object";
 
 interface Props {
   compact?: boolean;
@@ -69,9 +69,9 @@ async function toggleSelectedVisibility(): Promise<void> {
 }
 
 function focusCamera(item: DataItem): void {
-  // The data may be shown in several scenes: each one frames it
-  for (const sceneId of scenesShowing([item.data_id])) {
-    getHybridViewerStore(sceneId).focusCameraOnObject(item.data_id);
+  // The data may be shown in several viewers: each one frames it
+  for (const viewerId of viewersShowing([item.data_id])) {
+    getHybridViewerStore(viewerId).focusCameraOnObject(item.data_id);
   }
 }
 

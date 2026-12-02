@@ -80,7 +80,7 @@ describe("useCreateObjectTool composable interactions", () => {
           extra: true,
         },
       });
-      expect(importItem).toHaveBeenCalledWith({ id: "created" }, "scene_1");
+      expect(importItem).toHaveBeenCalledWith({ id: "created" }, "viewer_1");
       expect(remoteRenderMock).toHaveBeenCalledWith();
       // The composable resets the points to empty right after this call.
       expect(result.points.value.every((point) => point.x === "")).toBe(true);
@@ -115,7 +115,7 @@ describe("useCreateObjectTool composable interactions", () => {
 
       expect(viewerRequestMock).toHaveBeenCalledWith(
         expect.objectContaining({
-          params: { scene_id: "scene_1", points: [], style: "curve", color: "red" },
+          params: { viewer_id: "viewer_1", points: [], style: "curve", color: "red" },
         }),
       );
 
@@ -126,7 +126,7 @@ describe("useCreateObjectTool composable interactions", () => {
       expect(viewerRequestMock).toHaveBeenCalledWith(
         expect.objectContaining({
           params: {
-            scene_id: "scene_1",
+            viewer_id: "viewer_1",
             points: [{ x: 1, y: 2, z: 3 }],
             style: "curve",
             color: "red",
@@ -160,7 +160,7 @@ describe("useCreateObjectTool composable interactions", () => {
       expect(toggleSpy).toHaveBeenCalledWith(false);
       expect(viewerRequestMock).toHaveBeenCalledWith(
         expect.objectContaining({
-          params: { scene_id: "scene_1", points: [], style: "curve" },
+          params: { viewer_id: "viewer_1", points: [], style: "curve" },
         }),
       );
     });

@@ -173,12 +173,12 @@ describe("drawermanager component", () => {
     expect(wrapper.emitted("files-dropped")).toStrictEqual([[[testFile], undefined]]);
   });
 
-  test("emits the scene under the pointer, even below the drag overlay", () => {
-    const sceneElement = document.createElement("div");
-    sceneElement.dataset.sceneId = "scene_2";
+  test("emits the viewer under the pointer, even below the drag overlay", () => {
+    const viewerElement = document.createElement("div");
+    viewerElement.dataset.viewerId = "viewer_2";
     const child = document.createElement("canvas");
-    sceneElement.append(child);
-    // The drag overlay is the top element at the drop point, the scene is below
+    viewerElement.append(child);
+    // The drag overlay is the top element at the drop point, the viewer is below
     const overlay = document.createElement("div");
     // The test DOM does not implement elementsFromPoint
     Object.defineProperty(document, "elementsFromPoint", {
@@ -197,18 +197,18 @@ describe("drawermanager component", () => {
     globalThis.dispatchEvent(new DragEvent("drop", { clientX: 10, clientY: 20 }));
     wrapper.findComponent(DragAndDrop).vm.$emit("files-selected", [testFile]);
 
-    expect(wrapper.emitted("files-dropped")).toStrictEqual([[[testFile], "scene_2"]]);
+    expect(wrapper.emitted("files-dropped")).toStrictEqual([[[testFile], "viewer_2"]]);
   });
 
-  test("gives each drop in quick succession its own scene", () => {
-    const sceneElements = ["scene_1", "scene_2"].map((sceneId) => {
+  test("gives each drop in quick succession its own viewer", () => {
+    const viewerElements = ["viewer_1", "viewer_2"].map((viewerId) => {
       const element = document.createElement("canvas");
-      const scene = document.createElement("div");
-      scene.dataset.sceneId = sceneId;
-      scene.append(element);
+      const viewer = document.createElement("div");
+      viewer.dataset.viewerId = viewerId;
+      viewer.append(element);
       return element;
     });
-    const [first, second] = sceneElements;
+    const [first, second] = viewerElements;
     // Every mounted manager listens to the drop: the element under the pointer is set per drop
     let underPointer = first as Element;
     Object.defineProperty(document, "elementsFromPoint", {
@@ -233,8 +233,8 @@ describe("drawermanager component", () => {
     wrapper.findComponent(DragAndDrop).vm.$emit("files-selected", [fileB]);
 
     expect(wrapper.emitted("files-dropped")).toStrictEqual([
-      [[fileA], "scene_1"],
-      [[fileB], "scene_2"],
+      [[fileA], "viewer_1"],
+      [[fileB], "viewer_2"],
     ]);
   });
 

@@ -117,8 +117,8 @@ describe("the CreatePoint component", () => {
         points: expectedPoints,
       },
     });
-    expect(importItem).toHaveBeenCalledWith({ id: "point-set-id" }, "scene_1");
-    expect(getHybridViewerStore("scene_1").remoteRender).toHaveBeenCalledWith();
+    expect(importItem).toHaveBeenCalledWith({ id: "point-set-id" }, "viewer_1");
+    expect(getHybridViewerStore("viewer_1").remoteRender).toHaveBeenCalledWith();
   });
 
   test("closes tool when close button is clicked", async () => {

@@ -1,12 +1,12 @@
 import { useDataManagerTabs, useToolsRegistry } from "@vease/composables/ui_registry";
 import { useUiOverlays, useUiPanels } from "@vease/composables/ui_overlays";
-import type { SceneId } from "@ogw_front/stores/scenes";
+import type { ViewerId } from "@ogw_front/stores/viewers";
 
 const useUserInterfaceStore = defineStore("userInterface", () => {
   const showDropZone = ref(false);
   const droppedFiles = ref<File[]>([]);
-  // The scene the files were dropped on, when they were dropped
-  const dropSceneId = ref<SceneId | undefined>(undefined);
+  // The viewer the files were dropped on, when they were dropped
+  const dropViewerId = ref<ViewerId | undefined>(undefined);
   const showButton = ref(false);
   const showStepImportMenu = ref(false);
   const tools = useToolsRegistry();
@@ -18,9 +18,9 @@ const useUserInterfaceStore = defineStore("userInterface", () => {
     showDropZone.value = value;
   }
 
-  function setDroppedFiles(files: File[], sceneId?: SceneId): void {
+  function setDroppedFiles(files: File[], viewerId?: ViewerId): void {
     droppedFiles.value = files;
-    dropSceneId.value = sceneId;
+    dropViewerId.value = viewerId;
   }
 
   function setShowButton(value: boolean): void {
@@ -29,7 +29,7 @@ const useUserInterfaceStore = defineStore("userInterface", () => {
 
   function toggleDrawer(): void {
     droppedFiles.value = [];
-    dropSceneId.value = undefined;
+    dropViewerId.value = undefined;
     overlays.showStepper.value = !overlays.showStepper.value;
   }
 
@@ -40,7 +40,7 @@ const useUserInterfaceStore = defineStore("userInterface", () => {
     ...panels,
     showDropZone,
     droppedFiles,
-    dropSceneId,
+    dropViewerId,
     showButton,
     showStepImportMenu,
     setShowDropZone,

@@ -6,8 +6,8 @@ import DataManagerPiP from "@vease/components/datamanager/DataManagerPiP.vue";
 import DragAndDrop from "@ogw_front/components/DragAndDrop.vue";
 import Extension from "@vease/components/Extension.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
-import type { SceneId } from "@ogw_front/stores/scenes";
 import StepImport from "@vease/components/StepImport.vue";
+import type { ViewerId } from "@ogw_front/stores/viewers";
 import { useEventListener } from "@vueuse/core";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -18,7 +18,7 @@ interface Props {
 const { userInterfaceStore } = defineProps<Props>();
 
 interface Emits {
-  "files-dropped": [files: File[], sceneId?: SceneId];
+  "files-dropped": [files: File[], viewerId?: ViewerId];
   "folders-dropped": [];
 }
 const emit = defineEmits<Emits>();
@@ -28,15 +28,15 @@ const showRightDrawer = computed(
   () => userInterfaceStore.showStepper || userInterfaceStore.showCreateTools,
 );
 
-// The scene under the pointer when the files are dropped, read before the drop is handled
-let droppedOnSceneId: SceneId | undefined = undefined;
+// The viewer under the pointer when the files are dropped, read before the drop is handled
+let droppedOnViewerId: ViewerId | undefined = undefined;
 
-// The drag overlay covers the scenes: every element under the pointer is looked at, the first one inside a scene wins
-function sceneUnder(x: number, y: number): SceneId | undefined {
+// The drag overlay covers the viewers: every element under the pointer is looked at, the first one inside a viewer wins
+function viewerUnder(x: number, y: number): ViewerId | undefined {
   for (const element of document.elementsFromPoint(x, y)) {
-    const scene = element.closest<HTMLElement>("[data-scene-id]");
-    if (scene?.dataset.sceneId !== undefined) {
-      return scene.dataset.sceneId;
+    const viewer = element.closest<HTMLElement>("[data-viewer-id]");
+    if (viewer?.dataset.viewerId !== undefined) {
+      return viewer.dataset.viewerId;
     }
   }
   return undefined;
@@ -46,20 +46,20 @@ useEventListener(
   globalThis,
   "drop",
   (event: DragEvent) => {
-    // Each drop overwrites the scene of the previous one; it is forgotten once the files are emitted
-    droppedOnSceneId = sceneUnder(event.clientX, event.clientY);
+    // Each drop overwrites the viewer of the previous one; it is forgotten once the files are emitted
+    droppedOnViewerId = viewerUnder(event.clientX, event.clientY);
   },
   { capture: true },
 );
 
 function handleFilesDropped(files: File[]): void {
-  emit("files-dropped", files, droppedOnSceneId);
-  droppedOnSceneId = undefined;
+  emit("files-dropped", files, droppedOnViewerId);
+  droppedOnViewerId = undefined;
 }
 
-// A drop that ends without files leaves no scene for a later file selection
-function forgetDroppedScene(): void {
-  droppedOnSceneId = undefined;
+// A drop that ends without files leaves no viewer for a later file selection
+function forgetDroppedViewer(): void {
+  droppedOnViewerId = undefined;
 }
 
 function handleEscape(): void {
@@ -131,7 +131,7 @@ function handleEscape(): void {
     :fullscreen="true"
     @files-selected="handleFilesDropped"
     @folders-ignored="emit('folders-dropped')"
-    @folder-read-error="forgetDroppedScene"
+    @folder-read-error="forgetDroppedViewer"
   />
 
   <DataManagerPiP v-if="userInterfaceStore.showDataManagerPiP" />

@@ -10,16 +10,16 @@ import TimeSeriesTargetSelector from "@ogw_front/components/TimeSeriesTargetSele
 import type { UploadFile } from "@ogw_front/types/files";
 import { typeChips } from "@vease/utils/type_chips";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
-import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useStepperTree } from "@ogw_front/composables/stepper_tree.js";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 interface Emits {
   close: [];
 }
 const emit = defineEmits<Emits>();
 const userInterfaceStore = useUserInterfaceStore();
-const scenesStore = useScenesStore();
+const viewersStore = useViewersStore();
 
 interface Props {
   files: File[];
@@ -35,19 +35,19 @@ watch(
   { deep: true },
 );
 
-// The scene the files were dropped on, else the scene last used when the import was opened
-const sceneId = ref(userInterfaceStore.dropSceneId ?? scenesStore.lastUsedSceneId);
-// The scene chosen may be closed while the import is open: the last used scene takes over
+// The viewer the files were dropped on, else the viewer last used when the import was opened
+const viewerId = ref(userInterfaceStore.dropViewerId ?? viewersStore.lastUsedViewerId);
+// The viewer chosen may be closed while the import is open: the last used viewer takes over
 watch(
-  () => scenesStore.scenes.some((scene) => scene.id === sceneId.value),
+  () => viewersStore.viewers.some((viewer) => viewer.id === viewerId.value),
   (isOpen) => {
     if (!isOpen) {
-      sceneId.value = scenesStore.lastUsedSceneId;
+      viewerId.value = viewersStore.lastUsedViewerId;
     }
   },
 );
-const sceneItems = computed(() =>
-  scenesStore.scenes.map((scene) => ({ title: scene.name, value: scene.id })),
+const viewerItems = computed(() =>
+  viewersStore.viewers.map((viewer) => ({ title: viewer.name, value: viewer.id })),
 );
 
 const autoUpload = ref(true);
@@ -119,7 +119,7 @@ const import_steps = [
       component_options: {
         geodeObjectTypes: geode_object_types,
         skippedFiles: skipped_files,
-        sceneId,
+        viewerId,
         filenames: computed(() => files.value.map((file) => uploadPath(file))),
       },
     },
@@ -218,10 +218,10 @@ watch(
 <template>
   <div class="d-flex flex-column fill-height overflow-hidden">
     <v-select
-      v-model="sceneId"
-      :items="sceneItems"
+      v-model="viewerId"
+      :items="viewerItems"
       label="Import into"
-      data-testid="importSceneSelect"
+      data-testid="importViewerSelect"
       density="compact"
       variant="outlined"
       hide-details

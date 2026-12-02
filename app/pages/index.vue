@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import SceneViewerUi from "@ogw_front/components/Scene/SceneViewerUi.vue";
-import ScenesLayout from "@ogw_front/components/Scene/ScenesLayout.vue";
+import ViewerHostUi from "@ogw_front/components/Viewers/ViewerHostUi.vue";
+import ViewersLayout from "@ogw_front/components/Viewers/ViewersLayout.vue";
 </script>
 
 <template>
   <InfraConnected>
     <div class="w-100 h-100 fill-height">
-      <ScenesLayout>
+      <ViewersLayout>
         <template #ui>
-          <SceneViewerUi />
+          <ViewerHostUi />
         </template>
-      </ScenesLayout>
+      </ViewersLayout>
     </div>
   </InfraConnected>
 </template>

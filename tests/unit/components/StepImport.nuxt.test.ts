@@ -4,9 +4,9 @@ import StepImport from "@vease/components/StepImport.vue";
 import type Stepper from "@ogw_front/components/Stepper.vue";
 import { flushPromises } from "@vue/test-utils";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
-import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useStepperTree } from "@ogw_front/composables/stepper_tree.js";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -46,37 +46,39 @@ describe("the StepImport component", () => {
     expect(wrapper.find(".stepper-stub").exists()).toBe(true);
   });
 
-  describe("the scene to import into", () => {
+  describe("the viewer to import into", () => {
     beforeEach(() => {
-      useScenesStore().scenes = [
-        { id: "scene_1", name: "Scene 1", view_id: "view_1" },
-        { id: "scene_2", name: "Scene 2", view_id: "view_2" },
+      useViewersStore().viewers = [
+        { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
+        { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
       ];
     });
 
-    test("defaults to the drop scene", () => {
-      useUserInterfaceStore().setDroppedFiles([], "scene_2");
-      useScenesStore().setLastUsed("scene_1");
+    test("defaults to the drop viewer", () => {
+      useUserInterfaceStore().setDroppedFiles([], "viewer_2");
+      useViewersStore().setLastUsed("viewer_1");
       const wrapper = mountWithPlugins(StepImport, { props: { files: [] } });
 
-      expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("scene_2");
+      expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("viewer_2");
     });
 
-    test("moves to the last used scene when the chosen one is closed", async () => {
-      useUserInterfaceStore().setDroppedFiles([], "scene_2");
-      useScenesStore().setLastUsed("scene_1");
+    test("moves to the last used viewer when the chosen one is closed", async () => {
+      useUserInterfaceStore().setDroppedFiles([], "viewer_2");
+      useViewersStore().setLastUsed("viewer_1");
       const wrapper = mountWithPlugins(StepImport, { props: { files: [] } });
-      useScenesStore().scenes = useScenesStore().scenes.filter((scene) => scene.id !== "scene_2");
+      useViewersStore().viewers = useViewersStore().viewers.filter(
+        (viewer) => viewer.id !== "viewer_2",
+      );
       await flushPromises();
 
-      expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("scene_1");
+      expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("viewer_1");
     });
 
-    test("falls back to the last used scene", () => {
-      useScenesStore().setLastUsed("scene_2");
+    test("falls back to the last used viewer", () => {
+      useViewersStore().setLastUsed("viewer_2");
       const wrapper = mountWithPlugins(StepImport, { props: { files: [] } });
 
-      expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("scene_2");
+      expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("viewer_2");
     });
   });
 
