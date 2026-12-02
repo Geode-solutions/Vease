@@ -116,6 +116,7 @@ describe("the Marketplace component", () => {
     await nextTick();
 
     const details = wrapper.findComponent(MarketplaceDetails);
+
     expect(details.props("extension")).toStrictEqual(sampleExtension);
   });
 });

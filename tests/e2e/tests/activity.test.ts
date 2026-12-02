@@ -20,6 +20,7 @@ const BROKEN_CONTENT = "This is not an OpenGeode BRep\n";
 const SCROLLED_DOWN_PX = 200;
 
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 function activityRows(window: Page): Locator {
@@ -32,6 +33,7 @@ function unseenErrorsBadge(window: Page): Locator {
 
 async function openActivity(window: Page): Promise<void> {
   await window.getByTestId("activityNavButton").click();
+
   await expect(window.getByTestId("activity")).toBeVisible();
 }
 
@@ -58,16 +60,26 @@ async function firstVisibleRowId(window: Page): Promise<string | undefined> {
   return rowId;
 }
 
-test("an import shows up in the activity panel", async ({ window, screenshotMask }) => {
+// Hides every source but the back. The app source only logs the launch of the microservices by the app server:
+// On cloud they already run, so there is no app chip
+async function showOnlyBackSource(window: Page, mode: string): Promise<void> {
+  await window.getByTestId("activitySource-viewer").click();
+  if (mode !== "CLOUD") {
+    await window.getByTestId("activitySource-app").click();
+  }
+}
+
+test("an import shows up in the activity panel", async ({ window, mode, screenshotMask }) => {
   await loadVeaseTestDatas(window, [BREP_FILE]);
   await openActivity(window);
+
   await expect(activityRows(window).filter({ hasText: "upload_file" }).first()).toBeVisible();
   await expect(
     activityRows(window).filter({ hasText: "save_viewable_file" }).first(),
   ).toBeVisible();
+
   // The back requests of an import run one after the other: the same lines at every run
-  await window.getByTestId("activitySource-viewer").click();
-  await window.getByTestId("activitySource-app").click();
+  await showOnlyBackSource(window, mode);
   await moveMouseOutOfTheWay(window);
   maskRunDetails(window, screenshotMask.locators);
 });
@@ -78,9 +90,13 @@ test("a failed import shows on the activity button", async ({ window }, testInfo
   fs.mkdirSync(inputDataPath, { recursive: true });
   fs.writeFileSync(path.join(inputDataPath, BROKEN_FILE), BROKEN_CONTENT);
   await loadVeaseTestDatas(window, [BROKEN_FILE], { inputDataPath });
+
   await expect(window.getByTestId("feedbackSnackbar").first()).toBeVisible();
+
   await closeFeedbackSnackbar(window);
+
   await expect(unseenErrorsBadge(window)).toHaveText("1");
+
   await moveMouseOutOfTheWay(window);
 });
 
@@ -89,11 +105,17 @@ test("the activity panel shows the error and clears the badge", async ({
   screenshotMask,
 }) => {
   await openActivity(window);
+
   await expect(unseenErrorsBadge(window)).toBeHidden();
+
   await window.getByTestId("activityStatus-errors").click();
+
   await expect(activityRows(window)).toHaveCount(1);
+
   await activityRows(window).first().click();
+
   await expect(window.locator(".activity-detail")).toContainText("Cannot load BRep");
+
   await moveMouseOutOfTheWay(window);
   maskRunDetails(window, screenshotMask.locators);
 });
@@ -102,10 +124,14 @@ test("the activity panel shows the error and clears the badge", async ({
 test("a source chip hides its lines", async ({ window, screenshotMask }) => {
   await window.getByTestId("activityStatus-all").click();
   const backSources = window.getByTestId("activity").locator(".src--back");
+
   await expect(backSources.first()).toBeVisible();
+
   await window.getByTestId("activitySource-back").click();
+
   await expect(backSources).toHaveCount(0);
   await expect(window.getByTestId("activity").locator(".src--viewer").first()).toBeVisible();
+
   await moveMouseOutOfTheWay(window);
   // The viewer requests of a render run in parallel: their order changes between runs
   screenshotMask.locators.push(window.locator(".activity-list"));
@@ -120,7 +146,9 @@ test("scrolled down, new lines wait behind the back to top button", async ({
   await list.evaluate((element, scrollTop) => {
     element.scrollTop = scrollTop;
   }, SCROLLED_DOWN_PX);
+
   await expect(backToTop).toHaveText("Back to top");
+
   const rowBefore = await firstVisibleRowId(window);
 
   await resetCamera(window);
@@ -128,9 +156,12 @@ test("scrolled down, new lines wait behind the back to top button", async ({
 
   await expect(backToTop).toHaveText(/\d+ new/u);
   expect(await firstVisibleRowId(window)).toBe(rowBefore);
+
   await backToTop.click();
+
   await expect(backToTop).toBeHidden();
   expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
+
   await moveMouseOutOfTheWay(window);
   screenshotMask.locators.push(list);
 });

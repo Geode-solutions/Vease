@@ -4,7 +4,7 @@ import ImportFile from "@vease/components/ImportFile.vue";
 import { flushPromises } from "@vue/test-utils";
 import { importWorkflow } from "@ogw_front/utils/import_workflow";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
-import { useUIStore } from "@vease/stores/ui";
+import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -22,11 +22,32 @@ describe("the ImportFile component", () => {
     vi.mocked(importWorkflow).mockResolvedValue([]);
   });
 
+  // The object tree shows each file with a spinner meanwhile
+  test("closes the stepper without waiting for the import", async () => {
+    const setShowStepperSpy = vi.spyOn(useUserInterfaceStore(), "setShowStepper");
+    vi.mocked(importWorkflow).mockReturnValue(Promise.withResolvers<string[]>().promise);
+    const wrapper = mountWithPlugins(ImportFile, {
+      props: {
+        filenames: [SAMPLE_FILENAME],
+        geodeObjectTypes: { [SAMPLE_FILENAME]: [GEODE_TYPE] },
+        skippedFiles: [],
+      },
+    });
+    await wrapper.find('[data-testid="finalizeImportButton"]').trigger("click");
+    await flushPromises();
+
+    expect(importWorkflow).toHaveBeenCalledWith([
+      { filename: SAMPLE_FILENAME, geode_object_type: GEODE_TYPE },
+    ]);
+    expect(setShowStepperSpy).toHaveBeenCalledWith(false);
+  });
+
   test("renders import and cancel buttons", () => {
     const wrapper = mountWithPlugins(ImportFile, {
       props: {
         filenames: [SAMPLE_FILENAME],
         geodeObjectTypes: { [SAMPLE_FILENAME]: [GEODE_TYPE] },
+        skippedFiles: [],
       },
     });
 
@@ -34,14 +55,15 @@ describe("the ImportFile component", () => {
     expect(wrapper.text()).toContain("Cancel");
   });
 
-  test("calls importWorkflow and updates UIStore on import click", async () => {
-    const uiStore = useUIStore();
-    const setShowStepperSpy = vi.spyOn(uiStore, "setShowStepper");
+  test("calls importWorkflow and updates userInterfaceStore on import click", async () => {
+    const userInterfaceStore = useUserInterfaceStore();
+    const setShowStepperSpy = vi.spyOn(userInterfaceStore, "setShowStepper");
 
     const wrapper = mountWithPlugins(ImportFile, {
       props: {
         filenames: [SAMPLE_FILENAME],
         geodeObjectTypes: { [SAMPLE_FILENAME]: [GEODE_TYPE] },
+        skippedFiles: [],
       },
     });
 
@@ -57,13 +79,14 @@ describe("the ImportFile component", () => {
   });
 
   test("emits reset_values and closes stepper when cancel button is clicked", async () => {
-    const uiStore = useUIStore();
-    const setShowStepperSpy = vi.spyOn(uiStore, "setShowStepper");
+    const userInterfaceStore = useUserInterfaceStore();
+    const setShowStepperSpy = vi.spyOn(userInterfaceStore, "setShowStepper");
 
     const wrapper = mountWithPlugins(ImportFile, {
       props: {
         filenames: [SAMPLE_FILENAME],
         geodeObjectTypes: { [SAMPLE_FILENAME]: [GEODE_TYPE] },
+        skippedFiles: [],
       },
     });
 
@@ -81,7 +104,7 @@ describe("the ImportFile component", () => {
         geodeObjectTypes: {
           [SAMPLE_FILENAME]: [GEODE_TYPE],
           "model.og_brep": ["StructuralModel"],
-          "skipped.vtu": ["SolidMesh3D"],
+          "skipped.vtu": ["TetrahedralSolid3D"],
         },
         skippedFiles: ["skipped.vtu"],
       },
@@ -105,6 +128,7 @@ describe("the ImportFile component", () => {
           "mixed.vtu": ["TriangulatedSurface3D", "TetrahedralSolid3D"],
           "empty.vtu": [],
         },
+        skippedFiles: [],
       },
     });
 

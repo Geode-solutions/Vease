@@ -61,13 +61,26 @@ describe("account component", () => {
     expect(wrapper.text()).toContain("user@example.com");
   });
 
+  test("passes the attributes of its page to its single root", () => {
+    // The page renders it with the attributes the app launcher sets
+    const wrapper = mountWithPlugins(Account, {
+      attachTo: document.body,
+      attrs: { class: "fill-height", style: "z-index: 1" },
+    });
+
+    expect(wrapper.classes()).toContain("fill-height");
+    expect(wrapper.attributes("style")).toContain("z-index: 1");
+  });
+
   test("invokes logout function when logout button is clicked", async () => {
     const wrapper = mountWithPlugins(Account, {
       attachTo: document.body,
     });
 
     const logoutBtn = wrapper.findAll("button").find((btn) => btn.text().includes("Logout"));
+
     expect(logoutBtn).toBeDefined();
+
     await logoutBtn?.trigger("click");
 
     // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
@@ -80,7 +93,9 @@ describe("account component", () => {
     });
 
     const backBtn = wrapper.findAll("button").find((btn) => btn.text().includes("Back to Viewer"));
+
     expect(backBtn).toBeDefined();
+
     await backBtn?.trigger("click");
 
     expect(navigateTo).toHaveBeenCalledWith("/");
@@ -94,10 +109,13 @@ describe("account component", () => {
     const deleteBtn = wrapper
       .findAll("button")
       .find((btn) => btn.text().includes("Delete my account"));
+
     expect(deleteBtn).toBeDefined();
+
     await deleteBtn?.trigger("click");
 
     const dialogStub = wrapper.findComponent({ name: "AuthDeleteAccountDialogStub" });
+
     expect(dialogStub.exists()).toBe(true);
     expect(dialogStub.props("modelValue")).toBe(true);
   });

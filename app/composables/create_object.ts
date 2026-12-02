@@ -7,11 +7,12 @@ import {
   sanitizePointInput,
 } from "./create_object_points";
 import { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
+import type { Index } from "@ogw_front/types/ui";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { NewDataItem } from "@ogw_front/stores/data";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { onKeyStroke } from "@vueuse/core";
-import { useUIStore } from "@vease/stores/ui";
+import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -29,7 +30,7 @@ export function useCreateObjectTool({
   onPickedPoint,
   onReset,
 }: CreateObjectToolOptions): UseCreateObjectToolReturn {
-  const UIStore = useUIStore();
+  const userInterfaceStore = useUserInterfaceStore();
   const backStore = getBackStore();
   const hybridViewerStore = getHybridViewerStore();
   const viewerStore = useViewerStore();
@@ -50,7 +51,7 @@ export function useCreateObjectTool({
     points.value.push(createEmptyPoint());
   }
 
-  function removePoint(index: number): void {
+  function removePoint(index: Index): void {
     if (points.value.length > minPoints) {
       points.value.splice(index, 1);
     }
@@ -71,7 +72,7 @@ export function useCreateObjectTool({
     if (onReset !== undefined) {
       onReset();
     }
-    UIStore.setShowCreateTools(false);
+    userInterfaceStore.setShowCreateTools(false);
   }
 
   watch(
@@ -146,7 +147,7 @@ export function useCreateObjectTool({
     );
   }
 
-  function sanitizeInput(value: unknown, index: number, field: keyof Point): void {
+  function sanitizeInput(value: unknown, index: Index, field: keyof Point): void {
     const point = points.value[index];
     if (!point) {
       return;
@@ -154,7 +155,7 @@ export function useCreateObjectTool({
     sanitizePointInput(point, value, field);
   }
 
-  function handlePaste(event: ClipboardEvent, index: number, field: keyof Point): void {
+  function handlePaste(event: ClipboardEvent, index: Index, field: keyof Point): void {
     const text = event.clipboardData?.getData("text") ?? "";
     const coords = text.match(/[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?/gu);
     if (!coords) {

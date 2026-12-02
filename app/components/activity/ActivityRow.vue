@@ -8,18 +8,19 @@ import {
   isSlow,
   routeParts,
 } from "@vease/utils/activity_display";
+import type { Timestamp } from "@ogw_front/types/time";
 
 // `now` ticks only for the running rows: a finished row shows its own duration
-const {
-  entry,
-  now = 0,
-  expanded,
-} = defineProps<{
+interface Props {
   entry: ActivityEntry;
-  now?: number;
+  now?: Timestamp;
   expanded: boolean;
-}>();
-const emit = defineEmits<{ toggle: [] }>();
+}
+const { entry, now = 0, expanded } = defineProps<Props>();
+interface Emits {
+  toggle: [];
+}
+const emit = defineEmits<Emits>();
 
 const STATUS_ICONS: Record<ActivityEntry["status"], string> = {
   running: "ph-circle-notch",

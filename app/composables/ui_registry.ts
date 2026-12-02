@@ -1,20 +1,27 @@
+import type { Description, IconName, Title } from "@ogw_front/types/ui";
+import type { ExtensionId } from "@ogw_front/types/identifiers";
 import { consola } from "consola";
 import { useExtensionsStore } from "@vease/stores/extensions";
 
+// A tool of the create tools panel, by the id its definition declares
+type ToolId = string;
+// A tab of the data manager, by the id its definition declares
+type DataManagerTabId = string;
+
 interface ToolDefinition {
-  id: string;
+  id: ToolId;
   component: unknown;
-  extensionPath?: string;
-  title?: string;
-  description?: string;
+  extensionPath?: ExtensionId;
+  title?: Title;
+  description?: Description;
   // "icon": iconSource is an icon of the app icon set (ph-...), "svg": the url of an svg image
   iconType?: string;
-  iconSource?: string;
+  iconSource?: IconName;
   [key: string]: unknown;
 }
 
 interface DataManagerTab {
-  id: string;
+  id: DataManagerTabId;
   component: unknown;
   props?: Record<string, unknown>;
   [key: string]: unknown;
@@ -28,11 +35,13 @@ const FONT_ICON_TYPE = "icon";
 const LEGACY_ICON_PREFIX = "mdi-";
 const EXTENSION_ICON = "ph-puzzle-piece";
 
-function currentIcon<Icon>(owner: string, icon: Icon): Icon | string {
+function currentIcon<Icon>(owner: string, icon: Icon): Icon | IconName {
   if (typeof icon !== "string" || !icon.startsWith(LEGACY_ICON_PREFIX)) {
     return icon;
   }
-  consola.warn(`[UIStore] ${owner}: "${icon}" is an MDI icon, use a Phosphor icon name (ph-...)`);
+  consola.warn(
+    `[userInterfaceStore] ${owner}: "${icon}" is an MDI icon, use a Phosphor icon name (ph-...)`,
+  );
   return EXTENSION_ICON;
 }
 
@@ -42,7 +51,9 @@ function withCurrentIcon(toolDefinition: ToolDefinition): ToolDefinition {
     iconSource: currentIcon(`Tool ${toolDefinition.id}`, toolDefinition.iconSource),
   };
   if (toolDefinition.iconType === LEGACY_ICON_TYPE) {
-    consola.warn(`[UIStore] Tool ${toolDefinition.id}: iconType "mdi" is deprecated, use "icon"`);
+    consola.warn(
+      `[userInterfaceStore] Tool ${toolDefinition.id}: iconType "mdi" is deprecated, use "icon"`,
+    );
     current.iconType = FONT_ICON_TYPE;
   }
   return current;
@@ -60,35 +71,40 @@ function upsertById<Item extends { id: string }>(list: Ref<Item[]>, newDefinitio
 interface ToolsRegistry {
   toolsDefinitions: Ref<ToolDefinition[]>;
   activeTools: ComputedRef<ToolDefinition[]>;
-  registerToolComponent: (toolDefinition: ToolDefinition, extensionPath?: string) => void;
-  unregisterTool: (toolId: string) => void;
-  unregisterToolsByExtension: (extensionPath: string) => void;
+  registerToolComponent: (toolDefinition: ToolDefinition, extensionPath?: ExtensionId) => void;
+  unregisterTool: (toolId: ToolId) => void;
+  unregisterToolsByExtension: (extensionPath: ExtensionId) => void;
 }
 
 function useToolsRegistry(): ToolsRegistry {
   const toolsDefinitions = ref<ToolDefinition[]>([]);
 
-  function registerToolComponent(toolDefinition: ToolDefinition, extensionPath?: string): void {
+  function registerToolComponent(
+    toolDefinition: ToolDefinition,
+    extensionPath?: ExtensionId,
+  ): void {
     const { id, component, ...rest } = withCurrentIcon(toolDefinition);
     upsertById(toolsDefinitions, { id, component, extensionPath, ...rest });
   }
 
-  function unregisterTool(toolId: string): void {
+  function unregisterTool(toolId: ToolId): void {
     const index = toolsDefinitions.value.findIndex((tool) => tool.id === toolId);
     if (index === -1) {
       return;
     }
     toolsDefinitions.value.splice(index, 1);
-    consola.info(`[UIStore] Tool unregistered: ${toolId}`);
+    consola.info(`[userInterfaceStore] Tool unregistered: ${toolId}`);
   }
 
-  function unregisterToolsByExtension(extensionPath: string): void {
+  function unregisterToolsByExtension(extensionPath: ExtensionId): void {
     const beforeCount = toolsDefinitions.value.length;
     toolsDefinitions.value = toolsDefinitions.value.filter(
       (tool) => tool.extensionPath !== extensionPath,
     );
     const removedCount = beforeCount - toolsDefinitions.value.length;
-    consola.info(`[UIStore] Removed ${removedCount} tools from extension: ${extensionPath}`);
+    consola.info(
+      `[userInterfaceStore] Removed ${removedCount} tools from extension: ${extensionPath}`,
+    );
   }
 
   function getActiveTools(): ToolDefinition[] {
@@ -129,5 +145,5 @@ function useDataManagerTabs(): DataManagerTabs {
   return { dataManagerTabs, registerDataManagerTab };
 }
 
-export type { ToolDefinition, DataManagerTab };
+export type { DataManagerTab, DataManagerTabId, ToolDefinition, ToolId };
 export { useToolsRegistry, useDataManagerTabs };

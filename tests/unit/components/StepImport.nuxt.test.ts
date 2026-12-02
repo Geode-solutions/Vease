@@ -5,7 +5,7 @@ import type Stepper from "@ogw_front/components/Stepper.vue";
 import { flushPromises } from "@vue/test-utils";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useStepperTree } from "@ogw_front/composables/stepper_tree.js";
-import { useUIStore } from "@vease/stores/ui";
+import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -39,15 +39,15 @@ describe("the StepImport component", () => {
   });
 
   test("renders Stepper container component", async () => {
-    const wrapper = mountWithPlugins(StepImport);
+    const wrapper = mountWithPlugins(StepImport, { props: { files: [] } });
     await flushPromises();
 
     expect(wrapper.find(".stepper-stub").exists()).toBe(true);
   });
 
   test("resets values and emits close when close event is triggered on Stepper", async () => {
-    const uiStore = useUIStore();
-    const setDroppedFilesSpy = vi.spyOn(uiStore, "setDroppedFiles");
+    const userInterfaceStore = useUserInterfaceStore();
+    const setDroppedFilesSpy = vi.spyOn(userInterfaceStore, "setDroppedFiles");
 
     const sampleFile = new File(["dummy"], FILE_NAME);
     const wrapper = mountWithPlugins(StepImport, {
@@ -75,7 +75,7 @@ describe("the StepImport component", () => {
     });
     const warningSpy = vi.spyOn(useFeedbackStore(), "add_warning");
 
-    mountWithPlugins(StepImport);
+    mountWithPlugins(StepImport, { props: { files: [] } });
     const [stepperTree] = stepperTrees;
     // What the file selector emits once the files are uploaded
     stepperTree?.update_values({
@@ -88,12 +88,12 @@ describe("the StepImport component", () => {
   });
 
   test("resets stepper tree values when showStepper becomes false", async () => {
-    const uiStore = useUIStore();
-    uiStore.showStepper = true;
+    const userInterfaceStore = useUserInterfaceStore();
+    userInterfaceStore.showStepper = true;
 
-    mountWithPlugins(StepImport);
+    mountWithPlugins(StepImport, { props: { files: [] } });
 
-    uiStore.setShowStepper(false);
+    userInterfaceStore.setShowStepper(false);
     await nextTick();
 
     expect(resetValuesMock).toHaveBeenCalledWith();

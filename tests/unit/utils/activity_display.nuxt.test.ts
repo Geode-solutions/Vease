@@ -60,6 +60,7 @@ describe("activity display", () => {
 
   test("times show milliseconds", () => {
     const timestamp = new Date(YEAR, 0, 1, HOURS, MINUTES, SECONDS, MILLISECONDS).getTime();
+
     expect(formatTime(timestamp)).toBe("14:02:05.007");
   });
 

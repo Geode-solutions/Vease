@@ -5,7 +5,7 @@ import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import CreatePoint from "@vease/components/tools/CreatePoint.vue";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import { importItem } from "@ogw_front/utils/import_workflow";
-import { useUIStore } from "@vease/stores/ui";
+import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -67,12 +67,14 @@ describe("the CreatePoint component", () => {
     expect(wrapper.find('[data-testid="point-1"]').exists()).toBe(true);
 
     const pointRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(pointRows).toHaveLength(ADDED_POINT_COUNT);
 
     const removeButtons = wrapper.findAll(".point-row button");
     await removeButtons[FIRST_INDEX]?.trigger("click");
 
     const remainingRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(remainingRows).toHaveLength(INITIAL_POINT_COUNT);
   });
 
@@ -80,6 +82,7 @@ describe("the CreatePoint component", () => {
     const wrapper: VueWrapper = mountWithPlugins(CreatePoint);
 
     const submitBtn = wrapper.find('[data-testid="submitButton"]');
+
     expect(submitBtn.attributes("disabled")).toBeDefined();
 
     const firstPointRow = wrapper.find('[data-testid="point-0"]');
@@ -106,6 +109,7 @@ describe("the CreatePoint component", () => {
     await flushPromises();
 
     const expectedPoints = [{ x: NUM_X, y: NUM_Y, z: NUM_Z }];
+
     expect(getBackStore().request).toHaveBeenCalledWith({
       schema: back_schemas.opengeodeweb_back.create.point_set,
       params: {
@@ -118,14 +122,14 @@ describe("the CreatePoint component", () => {
   });
 
   test("closes tool when close button is clicked", async () => {
-    const uiStore = useUIStore();
-    uiStore.setShowCreateTools(true);
+    const userInterfaceStore = useUserInterfaceStore();
+    userInterfaceStore.setShowCreateTools(true);
 
     const wrapper: VueWrapper = mountWithPlugins(CreatePoint);
 
     const closeBtn = wrapper.findAll("button").find((btn) => btn.text().includes("Close"));
     await closeBtn?.trigger("click");
 
-    expect(uiStore.showCreateTools).toBe(false);
+    expect(userInterfaceStore.showCreateTools).toBe(false);
   });
 });

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import ChatMessage from "@vease/components/chat/ChatMessage.vue";
 import ChatProviderSwitch from "@vease/components/chat/ChatProviderSwitch.vue";
+import type { Index } from "@ogw_front/types/ui";
 import ResizablePiP from "@vease/components/Layout/ResizablePiP.vue";
 import { useAuth } from "@vease/composables/auth";
-import { useUIStore } from "@vease/stores/ui";
+import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useVeaseChat } from "@vease/composables/chat";
 
-const UIStore = useUIStore();
+const userInterfaceStore = useUserInterfaceStore();
 const { isUserAuthenticated } = useAuth();
 const {
   messages,
@@ -54,10 +55,10 @@ const pendingText = computed(() =>
 );
 
 function close(): void {
-  UIStore.setShowChatPiP(false);
+  userInterfaceStore.setShowChatPiP(false);
 }
 
-function switchesAfter(index: number): typeof providerSwitches.value {
+function switchesAfter(index: Index): typeof providerSwitches.value {
   return providerSwitches.value.filter((change) => change.afterMessageCount === index + 1);
 }
 

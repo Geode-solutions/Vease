@@ -69,7 +69,9 @@ describe("the POST /api/controller/files/upload endpoint", () => {
 
     await expect(handler(event)).resolves.toMatchObject({ code: BAD_REQUEST });
     await expect(fs.access(filePath)).rejects.toThrow("ENOENT");
+
     const retry = uploadEvent(url, Buffer.from("bytes"));
+
     await expect(handler(retry)).resolves.toStrictEqual({ statusCode: 200, response: {} });
   });
 

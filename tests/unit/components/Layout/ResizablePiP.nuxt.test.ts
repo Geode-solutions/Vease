@@ -16,6 +16,8 @@ function getResizablePipElement(): HTMLElement {
 const DEFAULT_TEST_WIDTH = 560;
 const DEFAULT_TEST_HEIGHT = 480;
 const DEFAULT_TEST_Z_INDEX = 1500;
+const MIN_TEST_WIDTH = 400;
+const MIN_TEST_HEIGHT = 300;
 const CUSTOM_TEST_WIDTH = 600;
 const CUSTOM_TEST_HEIGHT = 500;
 const CUSTOM_TEST_Z_INDEX = 2000;
@@ -37,6 +39,14 @@ describe("resizablepip component", () => {
 
   test("renders slot content inside teleported container", () => {
     mountWithPlugins(ResizablePiP, {
+      props: {
+        defaultWidth: DEFAULT_TEST_WIDTH,
+        defaultHeight: DEFAULT_TEST_HEIGHT,
+        minWidth: MIN_TEST_WIDTH,
+        minHeight: MIN_TEST_HEIGHT,
+        storageKey: "resizable-pip-test-slots",
+        escapeFunction: vi.fn<() => void>(),
+      },
       slots: {
         default: "<div data-testid='pip-content'>Main Content</div>",
         handle: "<div data-testid='pip-handle'>Handle Content</div>",
@@ -50,10 +60,19 @@ describe("resizablepip component", () => {
 
   test("applies default width height and z-index styles", () => {
     mountWithPlugins(ResizablePiP, {
+      props: {
+        defaultWidth: DEFAULT_TEST_WIDTH,
+        defaultHeight: DEFAULT_TEST_HEIGHT,
+        minWidth: MIN_TEST_WIDTH,
+        minHeight: MIN_TEST_HEIGHT,
+        storageKey: "resizable-pip-test-default",
+        escapeFunction: vi.fn<() => void>(),
+      },
       attachTo: document.body,
     });
 
     const pipElement = getResizablePipElement();
+
     expect(pipElement).toBeDefined();
     expect(pipElement.style.width).toBe(`${DEFAULT_TEST_WIDTH}px`);
     expect(pipElement.style.height).toBe(`${DEFAULT_TEST_HEIGHT}px`);
@@ -66,11 +85,16 @@ describe("resizablepip component", () => {
         defaultWidth: CUSTOM_TEST_WIDTH,
         defaultHeight: CUSTOM_TEST_HEIGHT,
         zIndex: CUSTOM_TEST_Z_INDEX,
+        minWidth: MIN_TEST_WIDTH,
+        minHeight: MIN_TEST_HEIGHT,
+        storageKey: "resizable-pip-test-custom",
+        escapeFunction: vi.fn<() => void>(),
       },
       attachTo: document.body,
     });
 
     const pipElement = getResizablePipElement();
+
     expect(pipElement.style.width).toBe(`${CUSTOM_TEST_WIDTH}px`);
     expect(pipElement.style.height).toBe(`${CUSTOM_TEST_HEIGHT}px`);
     expect(pipElement.style.zIndex).toBe(`${CUSTOM_TEST_Z_INDEX}`);
@@ -81,12 +105,17 @@ describe("resizablepip component", () => {
       props: {
         defaultWidth: CUSTOM_TEST_WIDTH,
         defaultHeight: CUSTOM_TEST_HEIGHT,
+        minWidth: MIN_TEST_WIDTH,
+        minHeight: MIN_TEST_HEIGHT,
+        storageKey: "resizable-pip-test-resize",
+        escapeFunction: vi.fn<() => void>(),
       },
       attachTo: document.body,
     });
 
     const resizeZones = document.querySelectorAll(".resizable-pip > div.position-absolute");
     const rightResizeZone = resizeZones[RIGHT_RESIZE_ZONE_INDEX];
+
     expect(rightResizeZone).toBeDefined();
 
     const pointerDownEvent = new Event("pointerdown", { bubbles: true });
@@ -101,6 +130,7 @@ describe("resizablepip component", () => {
     document.dispatchEvent(pointerUpEvent);
 
     const pipElement = getResizablePipElement();
+
     expect(pipElement.style.width).not.toBe("");
   });
 });

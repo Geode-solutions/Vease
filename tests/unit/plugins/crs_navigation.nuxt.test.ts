@@ -21,6 +21,7 @@ describe("crs_navigation plugin", () => {
     const push = vi.spyOn(useRouter(), "push");
     useCrsStore().requestCrsEdit("item-1");
     await flushPromises();
+
     expect(push).toHaveBeenCalledWith("/");
   });
 
@@ -29,6 +30,7 @@ describe("crs_navigation plugin", () => {
     const push = vi.spyOn(useRouter(), "push");
     useCrsStore().requestCrsEdit("item-1");
     await flushPromises();
+
     expect(push).not.toHaveBeenCalled();
   });
 });

@@ -12,11 +12,13 @@ describe("the user store", () => {
   describe("state", () => {
     test("initial state", () => {
       const userStore = useUserStore();
+
       expect(userStore.firstName).toBe("");
       expect(userStore.lastName).toBe("");
       expect(userStore.email).toBe("");
       expect(userStore.password).toBe("");
       expect(userStore.image).toBe("");
+
       expectTypeOf(userStore.fetchUserData).toBeFunction();
       expectTypeOf(userStore.updateProfile).toBeFunction();
     });
@@ -36,11 +38,13 @@ describe("the user store", () => {
   describe("actions", () => {
     test("fetchUserData executes without errors", async () => {
       const userStore = useUserStore();
+
       await expect(userStore.fetchUserData()).resolves.toBeUndefined();
     });
 
     test("updateProfile executes without errors", async () => {
       const userStore = useUserStore();
+
       await expect(userStore.updateProfile()).resolves.toBeUndefined();
     });
   });

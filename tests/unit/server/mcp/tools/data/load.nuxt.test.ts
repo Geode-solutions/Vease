@@ -100,6 +100,7 @@ describe("load-file MCP tool", () => {
         { id: "item-2", name: "second_surf", geode_object_type: "TriangulatedSurface3D" },
       ],
     });
+
     expect(result).toBe(`File loaded successfully: ${summary}`);
   });
 

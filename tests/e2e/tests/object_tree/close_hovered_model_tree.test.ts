@@ -40,10 +40,12 @@ async function hoverNextToCloseButton(window: Page, boxIndex = 0): Promise<void>
 }
 
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 test("open both model trees", async ({ window }) => {
   test.slow();
+
   await loadVeaseTestDatas(window, [brepFilename]);
   await loadVeaseTestDatas(window, [brepFilename]);
   await expandGeodeObjectType(window, brepGeodeObjectType);
@@ -51,24 +53,30 @@ test("open both model trees", async ({ window }) => {
     .getByTestId("mainObjectTree")
     .getByTestId("treeRowWrapper")
     .filter({ hasText: brepName });
+
   await expect(rows).toHaveCount(2);
+
   await rows.first().getByTestId("expandModelComponentsButton").click();
   await waitForActionSettled(window);
   await rows.nth(1).getByTestId("expandModelComponentsButton").click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
+
   await expect(getModelTreeBoxes(window)).toHaveCount(2);
 });
 
 test("hovering the model tree header highlights the model", async ({ window }) => {
   await hoverNextToCloseButton(window, 0);
+
   await expect(getModelTreeBoxes(window).first()).toHaveClass(/is-highlighted/u);
 });
 
 // The close button is inside the hovered header: the box is removed under the cursor and no mouseleave is sent
 test("closing the hovered model tree stops the highlight", async ({ window }) => {
   await getModelTreeBoxes(window).first().locator(".tree-box-header").getByRole("button").click();
+
   await expect(getModelTreeBoxes(window)).toHaveCount(1);
+
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
 });
@@ -81,6 +89,7 @@ test("reopening the model tree shows it not highlighted", async ({ window }) => 
   await rows.first().getByTestId("expandModelComponentsButton").click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
+
   await expect(getModelTreeBoxes(window)).toHaveCount(2);
   await expect(getModelTreeBoxes(window).first()).not.toHaveClass(/is-highlighted/u);
   await expect(getModelTreeBoxes(window).nth(1)).not.toHaveClass(/is-highlighted/u);

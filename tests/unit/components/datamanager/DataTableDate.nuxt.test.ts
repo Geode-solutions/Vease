@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
-import type { DataItem } from "@vease/types/data_item";
+import type { DataItem } from "@ogw_front/stores/data";
 import DataTable from "@vease/components/datamanager/DataTable.vue";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -24,7 +24,9 @@ function itemCreatedAt(createdAt: Date): DataItem {
 }
 
 function dateCellText(createdAt: Date): string {
-  const wrapper = mountWithPlugins(DataTable, { props: { items: [itemCreatedAt(createdAt)] } });
+  const wrapper = mountWithPlugins(DataTable, {
+    props: { items: [itemCreatedAt(createdAt)], search: "", compact: false },
+  });
   return wrapper.find('[data-testid="dateCell"]').text();
 }
 
@@ -36,12 +38,14 @@ describe("data table date", () => {
   test("a recent data shows how long ago it was imported", () => {
     const minutesAgo = new Date(Date.now() - MINUTES_AGO * MILLISECONDS_IN_MINUTE);
     const daysAgo = new Date(Date.now() - DAYS_AGO * MILLISECONDS_IN_DAY);
+
     expect(dateCellText(minutesAgo)).toBe(`${MINUTES_AGO}m ago`);
     expect(dateCellText(daysAgo)).toBe(`${DAYS_AGO}d ago`);
   });
 
   test("an older data shows its date", () => {
     const createdAt = new Date(Date.now() - OLD_DAYS_AGO * MILLISECONDS_IN_DAY);
+
     expect(dateCellText(createdAt)).toBe(createdAt.toLocaleDateString());
   });
 });

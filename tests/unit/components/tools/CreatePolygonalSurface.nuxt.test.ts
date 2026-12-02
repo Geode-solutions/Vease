@@ -5,7 +5,7 @@ import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import CreatePolygonalSurface from "@vease/components/tools/CreatePolygonalSurface.vue";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import { importItem } from "@ogw_front/utils/import_workflow";
-import { useUIStore } from "@vease/stores/ui";
+import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -67,7 +67,9 @@ describe("the CreatePolygonalSurface component", () => {
 
     expect(wrapper.text()).toContain("Create Surface");
     expect(wrapper.text()).toContain("Pick at least 3 points to create a surface.");
+
     const pointRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(pointRows).toHaveLength(INITIAL_SURFACE_POINTS);
   });
 
@@ -78,12 +80,14 @@ describe("the CreatePolygonalSurface component", () => {
     await addButton.trigger("click");
 
     const pointRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(pointRows).toHaveLength(ADDED_SURFACE_POINTS);
 
     const removeButtons = wrapper.findAll(".point-row button");
     await removeButtons[FIRST_INDEX]?.trigger("click");
 
     const remainingRows = wrapper.findAll('[data-testid^="point-"]');
+
     expect(remainingRows).toHaveLength(INITIAL_SURFACE_POINTS);
   });
 
@@ -129,14 +133,14 @@ describe("the CreatePolygonalSurface component", () => {
   });
 
   test("closes tool when close button is clicked", async () => {
-    const uiStore = useUIStore();
-    uiStore.setShowCreateTools(true);
+    const userInterfaceStore = useUserInterfaceStore();
+    userInterfaceStore.setShowCreateTools(true);
 
     const wrapper: VueWrapper = mountWithPlugins(CreatePolygonalSurface);
 
     const closeBtn = wrapper.findAll("button").find((btn) => btn.text().includes("Close"));
     await closeBtn?.trigger("click");
 
-    expect(uiStore.showCreateTools).toBe(false);
+    expect(userInterfaceStore.showCreateTools).toBe(false);
   });
 });

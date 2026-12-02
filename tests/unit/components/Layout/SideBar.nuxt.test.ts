@@ -5,7 +5,7 @@ import { VLayout } from "vuetify/components";
 import { navigateTo } from "#app/composables/router";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import { useAuth } from "@vease/composables/auth";
-import { useUIStore } from "@vease/stores/ui";
+import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -75,38 +75,46 @@ describe("sidebar component", () => {
 
     const viewerBtn = sideBar.findComponent("[data-testid='viewerNavButton']");
     await viewerBtn.trigger("click");
+
     expect(navigateTo).toHaveBeenCalledWith("/");
 
     const dataManagerBtn = sideBar.findComponent("[data-testid='dataManagerNavButton']");
     await dataManagerBtn.trigger("click");
+
     expect(navigateTo).toHaveBeenCalledWith("/data_manager");
 
     const extensionsBtn = sideBar.findComponent("[data-testid='extensionsNavButton']");
     await extensionsBtn.trigger("click");
+
     expect(navigateTo).toHaveBeenCalledWith("/extensions");
   });
 
   test("toggles chat pip on chat button click", async () => {
     const wrapper = mountSideBar();
-    const uiStore = useUIStore();
-    const spySetShowChatPiP = vi.spyOn(uiStore, "setShowChatPiP");
+    const userInterfaceStore = useUserInterfaceStore();
+    const spySetShowChatPiP = vi.spyOn(userInterfaceStore, "setShowChatPiP");
 
     const buttons = wrapper.findAll("button");
     const chatBtn = buttons[CHAT_BUTTON_INDEX];
+
     expect(chatBtn).toBeDefined();
+
     await chatBtn?.trigger("click");
+
     expect(spySetShowChatPiP).toHaveBeenCalledWith(true);
   });
 
   test("toggles the activity pip on activity button click", async () => {
     const wrapper = mountSideBar();
-    const uiStore = useUIStore();
+    const userInterfaceStore = useUserInterfaceStore();
 
     await wrapper.find("[data-testid='activityNavButton']").trigger("click");
-    expect(uiStore.showActivityPiP).toBe(true);
+
+    expect(userInterfaceStore.showActivityPiP).toBe(true);
 
     await wrapper.find("[data-testid='activityNavButton']").trigger("click");
-    expect(uiStore.showActivityPiP).toBe(false);
+
+    expect(userInterfaceStore.showActivityPiP).toBe(false);
   });
 
   test("the activity button shows the unseen errors", async () => {
@@ -114,7 +122,9 @@ describe("sidebar component", () => {
     const activityStore = useActivityStore();
 
     const hiddenBadge = wrapper.find("[data-testid='activityNavButtonBadge'] .v-badge__badge");
+
     expect(hiddenBadge.isVisible()).toBe(false);
+
     activityStore.log({
       source: "back",
       kind: "http",
@@ -125,6 +135,7 @@ describe("sidebar component", () => {
     await wrapper.vm.$nextTick();
 
     const badge = wrapper.find("[data-testid='activityNavButtonBadge'] .v-badge__badge");
+
     expect(badge.isVisible()).toBe(true);
     expect(badge.text()).toBe("1");
   });

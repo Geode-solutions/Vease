@@ -8,12 +8,14 @@ import { importExtensionFile } from "@ogw_front/utils/extension";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
+import { type Extension, useExtensionMetadata } from "@/composables/extension_metadata";
 import { formatRelativeTime } from "@/utils/format_date";
-import { useExtensionMetadata } from "@/composables/extension_metadata";
 // oxlint-disable-next-line eslint/no-duplicate-imports
-import type { Extension } from "@/composables/extension_metadata";
 
-const { hideHeader = false } = defineProps<{ hideHeader?: boolean }>();
+interface Props {
+  hideHeader?: boolean;
+}
+const { hideHeader = false } = defineProps<Props>();
 
 const MESSAGE_TIMEOUT = 4000;
 
@@ -157,7 +159,7 @@ function removeExtension(): void {
             </v-chip>
           </div>
 
-          <v-row dense>
+          <v-row density="compact">
             <v-col v-for="(extension, index) in loadedExtensions" :key="index" cols="12">
               <v-scale-transition :delay="index * 50">
                 <v-expansion-panels variant="accordion" class="bg-transparent">

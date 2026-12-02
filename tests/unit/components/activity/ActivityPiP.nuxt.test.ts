@@ -4,7 +4,7 @@ import ActivityPiP from "@vease/components/activity/ActivityPiP.vue";
 import ActivityRow from "@vease/components/activity/ActivityRow.vue";
 import type ResizablePiP from "@vease/components/Layout/ResizablePiP.vue";
 import { useActivityStore } from "@ogw_front/stores/activity";
-import { useUIStore } from "@vease/stores/ui";
+import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -77,6 +77,7 @@ describe("activity pip component", () => {
     const wrapper = mountWithPlugins(ActivityPiP);
 
     const rows = rowTexts(wrapper);
+
     expect(rows).toHaveLength(3);
     expect(rows[FIRST_INDEX]).toContain("save_viewable_file");
     expect(rows[SECOND_INDEX]).toContain("mesh.register");
@@ -88,6 +89,7 @@ describe("activity pip component", () => {
     const wrapper = mountWithPlugins(ActivityPiP);
 
     const nows = wrapper.findAllComponents(ActivityRow).map((row) => row.props("now"));
+
     expect(nows[FIRST_INDEX]).toBeGreaterThan(0);
     // The history rows get no clock: the prop keeps its default
     expect(nows.slice(SECOND_INDEX)).toStrictEqual([0, 0]);
@@ -100,6 +102,7 @@ describe("activity pip component", () => {
     await wrapper.find("[data-testid='activityStatus-errors']").trigger("click");
 
     const rows = rowTexts(wrapper);
+
     expect(rows).toHaveLength(1);
     expect(rows[FIRST_INDEX]).toContain("mesh.register");
   });
@@ -111,6 +114,7 @@ describe("activity pip component", () => {
     await wrapper.find("[data-testid='activitySource-back']").trigger("click");
 
     const rows = rowTexts(wrapper);
+
     expect(rows).toHaveLength(1);
     expect(rows[FIRST_INDEX]).toContain("viewer");
   });
@@ -123,6 +127,7 @@ describe("activity pip component", () => {
     await failedRow.trigger("click");
 
     const detail = wrapper.find(".activity-detail");
+
     expect(detail.text()).toContain('{"id":"123"}');
     expect(detail.text()).toContain("Data not found");
   });
@@ -130,6 +135,7 @@ describe("activity pip component", () => {
   test("opening the activity panel marks the errors as seen", () => {
     fillActivity();
     const activityStore = useActivityStore();
+
     expect(activityStore.unseen_errors).toBe(1);
 
     mountWithPlugins(ActivityPiP);
@@ -157,10 +163,12 @@ describe("activity pip component", () => {
 
     list.element.scrollTop = SCROLLED_DOWN_PX;
     await list.trigger("scroll");
+
     expect(wrapper.find("[data-testid='activityBackToTop']").text()).toBe("Back to top");
 
     activityStore.log({ source: "back", kind: "http", route: "late_request", status: "success" });
     await wrapper.vm.$nextTick();
+
     expect(wrapper.find("[data-testid='activityBackToTop']").text()).toBe("1 new");
   });
 
@@ -184,17 +192,18 @@ describe("activity pip component", () => {
     await wrapper.find("[data-testid='activityClearButton']").trigger("click");
 
     const rows = rowTexts(wrapper);
+
     expect(rows).toHaveLength(1);
     expect(rows[FIRST_INDEX]).toContain("save_viewable_file");
   });
 
   test("closes on close button click", async () => {
     const wrapper = mountWithPlugins(ActivityPiP);
-    const uiStore = useUIStore();
-    uiStore.setShowActivityPiP(true);
+    const userInterfaceStore = useUserInterfaceStore();
+    userInterfaceStore.setShowActivityPiP(true);
 
     await wrapper.find("[data-testid='activityCloseButton']").trigger("click");
 
-    expect(uiStore.showActivityPiP).toBe(false);
+    expect(userInterfaceStore.showActivityPiP).toBe(false);
   });
 });

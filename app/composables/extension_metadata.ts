@@ -1,13 +1,15 @@
-import { useUIStore } from "@vease/stores/ui";
+import { type ToolDefinition, useUserInterfaceStore } from "@vease/stores/user_interface";
 // oxlint-disable-next-line eslint/no-duplicate-imports
-import type { ToolDefinition } from "@vease/stores/ui";
+import type { ExtensionName, PackageVersion } from "@ogw_front/types/server";
+import type { Description } from "@ogw_front/types/ui";
+import type { ExtensionId } from "@ogw_front/types/identifiers";
 
 interface Extension {
-  id?: string;
+  id?: ExtensionId;
   metadata?: {
-    name?: string;
-    description?: string;
-    version?: string;
+    name?: ExtensionName;
+    description?: Description;
+    version?: PackageVersion;
   };
   [key: string]: unknown;
 }
@@ -46,13 +48,15 @@ function useExtensionMetadata(): {
   getExtensionTools: (extension: Extension | null | undefined) => ToolDefinition[];
   getExtensionToolsCount: (extension: Extension | null | undefined) => number;
 } {
-  const UIStore = useUIStore();
+  const userInterfaceStore = useUserInterfaceStore();
 
   function getExtensionTools(extension: Extension | null | undefined): ToolDefinition[] {
     if (!extension) {
       return [];
     }
-    return UIStore.toolsDefinitions.filter((tool) => tool.extensionPath === extension.id);
+    return userInterfaceStore.toolsDefinitions.filter(
+      (tool) => tool.extensionPath === extension.id,
+    );
   }
 
   function getExtensionToolsCount(extension: Extension | null | undefined): number {

@@ -47,9 +47,11 @@ describe("the pending data imports", () => {
 
     const waiting = waitForImport("a", TIMEOUT_MS);
     await vi.advanceTimersByTimeAsync(0);
+
     await expect(isPending(waiting)).resolves.toBe(true);
 
     importing.open();
+
     await expect(waiting).resolves.toBeUndefined();
   });
 
@@ -59,9 +61,11 @@ describe("the pending data imports", () => {
     const waiting = waitForImport("b", TIMEOUT_MS);
     trackImport("b", importing.promise);
     await vi.advanceTimersByTimeAsync(0);
+
     await expect(isPending(waiting)).resolves.toBe(true);
 
     importing.open();
+
     await expect(waiting).resolves.toBeUndefined();
   });
 
@@ -120,6 +124,7 @@ describe("the pending data imports", () => {
     importing.open();
 
     await expect(waiting).resolves.toStrictEqual({ id: "f" });
+
     await Promise.all([
       expect(controllerHandlers["await-data"]?.({ id: "g" }, { deadline })).rejects.toThrow(
         "not imported in time",

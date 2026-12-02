@@ -37,6 +37,7 @@ END
 `;
 
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 test("load every object of a multi-object file", async ({ window }, testInfo) => {
@@ -46,6 +47,7 @@ test("load every object of a multi-object file", async ({ window }, testInfo) =>
   await loadVeaseTestDatas(window, [TWO_SURFACES_FILE], { inputDataPath });
   await expandMainObjectTree(window);
   const treeRows = window.getByTestId("mainObjectTree").getByTestId("treeRowWrapper");
+
   await expect(treeRows.filter({ hasText: "first_surf" }).first()).toBeVisible();
   await expect(treeRows.filter({ hasText: "second_surf" }).first()).toBeVisible();
 });
