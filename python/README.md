@@ -145,3 +145,11 @@ and what it returns. When Vease refuses a request, it raises `VeaseError`, with
 pip install "./python[test]"   # from a Vease checkout
 pytest python/tests
 ```
+
+`python/e2e` drives a real Vease desktop app: the unpacked app `npm run build:desktop:unpacked`
+makes, given in `$VEASE_FOLDER` (on Linux without a display, under `xvfb-run`). CI runs it on the
+app built from the commit it tests.
+
+```bash
+VEASE_FOLDER=release/0.0.0/linux-unpacked pytest python/e2e
+```

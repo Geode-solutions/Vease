@@ -23,6 +23,10 @@ classifiers = [
 [project.optional-dependencies]
 test = ["pytest"]
 
+[tool.pytest.ini_options]
+# e2e drives a real Vease: run it explicitly, with $VEASE_FOLDER (see e2e/test_desktop.py)
+testpaths = ["tests"]
+
 [tool.setuptools.dynamic]
 dependencies = { file = ["requirements.txt"] }
 
