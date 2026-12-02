@@ -40,9 +40,7 @@ async function selectCreateTool(window: Page, toolId: string): Promise<void> {
 async function fillPointCoords(
   window: Page,
   index: number,
-  x: number,
-  y: number,
-  z: number,
+  { x, y, z }: PointCoords,
 ): Promise<void> {
   const row = window.getByTestId(`point-${index}`);
   const inputs = row.locator("input");
@@ -69,8 +67,7 @@ async function fillPointsCoords(window: Page, coords: PointCoords[]): Promise<vo
     if ((await row.count()) === 0) {
       await addPointRow(window);
     }
-    const { x, y, z } = point;
-    await fillPointCoords(window, index, x, y, z);
+    await fillPointCoords(window, index, point);
     await fillNext(index + 1);
   }
   await fillNext(0);
