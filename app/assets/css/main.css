@@ -96,6 +96,21 @@ body,
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity)) !important;
 }
 
+/* The viewers float on the app background like the island: the gap between them takes its color, each viewer
+   gets the island's radius and border, and the island around them steps aside. Declared on the application so
+   the theme colors resolve. */
+.v-application {
+  --ogw-viewers-gap: var(--vease-shell-gutter);
+  --ogw-viewers-gap-color: rgb(var(--v-theme-background));
+  --ogw-viewer-radius: var(--vease-radius-container);
+  --ogw-viewer-border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.glass-ui:has(.viewers-layout) {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
 .glass-panel {
   background: rgb(var(--v-theme-surface)) !important;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity)) !important;
