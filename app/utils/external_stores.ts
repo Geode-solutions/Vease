@@ -3,8 +3,8 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { MicroserviceId } from "@ogw_front/types/identifiers";
 import type { MicroserviceStatus } from "@ogw_front/utils/status";
 import type { PackageVersion } from "@ogw_front/types/server";
-import type { SceneId } from "@ogw_front/stores/scenes";
 import type { Url } from "@ogw_front/types/files";
+import type { ViewerId } from "@ogw_front/stores/viewers";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -40,9 +40,9 @@ interface HybridViewerStoreExtra {
 }
 
 function getHybridViewerStore(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): ReturnType<typeof useHybridViewerStore> & HybridViewerStoreExtra {
-  return useHybridViewerStore(sceneId);
+  return useHybridViewerStore(viewerId);
 }
 
 interface MicroserviceStore {
@@ -77,9 +77,9 @@ interface DataStyleStoreExtra {
 }
 
 function getDataStyleStore(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): ReturnType<typeof useDataStyleStore> & DataStyleStoreExtra {
-  return useDataStyleStore(sceneId);
+  return useDataStyleStore(viewerId);
 }
 
 export type {
