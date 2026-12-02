@@ -201,9 +201,6 @@ export default defineNuxtConfig({
       fs: {
         allow: [searchForWorkspaceRoot(process.cwd())],
       },
-      watch: {
-        ignored: ["**"],
-      },
     },
     optimizeDeps: {
       include: [
