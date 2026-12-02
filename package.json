@@ -32,7 +32,8 @@
   "main": "dist-electron/main.js",
   "imports": {
     "#ogw_e2e/*": "@geode/opengeodeweb-front/tests/browser/helpers/*",
-    "#ogw_e2e_suites/*": "@geode/opengeodeweb-front/tests/browser/suites/*"
+    "#ogw_e2e_suites/*": "@geode/opengeodeweb-front/tests/browser/suites/*",
+    "#source_conditions": "./utils/source_conditions.ts"
   },
   "exports": {
     "./vease_schemas.json": {
@@ -45,6 +46,7 @@
     },
     "./tests/e2e/utils/*.js": {
       "types": "./tests/e2e/utils/*.ts",
+      "geode-source": "./tests/e2e/utils/*.ts",
       "default": "./.build/tests/e2e/utils/*.js"
     }
   },
@@ -62,7 +64,6 @@
     "build:back": "npx opengeodeweb-microservice-pyinstaller ../Vease-Back ../../OpenGeodeWeb/OpenGeodeWeb-Back",
     "build:viewer": "npx opengeodeweb-microservice-pyinstaller ../Vease-Viewer ../../OpenGeodeWeb/OpenGeodeWeb-Viewer",
     "build:microservices": "concurrently \"npm run build:back\" \"npm run build:viewer\"",
-    "prebuild": "bash -c 'if [ -f ../../OpenGeodeWeb/OpenGeodeWeb-Front/package.json ]; then npm run build -w @geode/opengeodeweb-front; fi'",
     "build": "npm run prepare:types && rolldown -c rolldown.config.ts",
     "build:front": "nuxi build",
     "build:browser": "npm run build && cross-env MODE=BROWSER npm run build:front",
@@ -74,11 +75,10 @@
     "generate": "nuxt generate",
     "json": "npx opengeodeweb-microservice-generate --startDir server/api --key route --separator / --prefix api --requireResponse",
     "package": "cross-env MODE=DESKTOP npm run build:front && electron-builder build --publish=never",
-    "pretest": "bash -c 'if [ -f ../../OpenGeodeWeb/OpenGeodeWeb-Front/package.json ]; then npm run build -w @geode/opengeodeweb-front; fi'",
     "test": "npm run test:unit",
     "test:base": "cross-env MODE=BROWSER nuxt prepare && cross-env MODE=BROWSER vitest run --config ./tests/vitest.config.ts",
     "test:unit": "npm run test:base -- --project unit",
-    "test:e2e": "npm run pretest && npx playwright test --config ./tests/e2e/playwright.config.ts",
+    "test:e2e": "npx playwright test --config ./tests/e2e/playwright.config.ts",
     "test:e2e:browser:chrome": "npm run test:e2e -- --project=browser-chrome",
     "test:e2e:browser:firefox": "npm run test:e2e -- --project=browser-firefox",
     "test:e2e:browser": "npm run test:e2e:browser:chrome --",
