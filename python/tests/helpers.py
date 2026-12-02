@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import http.server
 import json
+import os
 import stat
 import sys
 import textwrap
@@ -74,6 +75,20 @@ def write_fake_vease(folder: Path) -> Path:
     executable.write_text(f"#!{sys.executable}\n" + textwrap.dedent(FAKE_VEASE))
     executable.chmod(0o755)
     return executable
+
+
+def child_alive(pid: int) -> bool:
+    """Whether a process runs, a zombie not counting (Linux; elsewhere, whether it exists)."""
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    status = Path(f"/proc/{pid}/stat")
+    try:
+        # The state follows the parenthesized command name: Z for a zombie
+        return status.read_text().rsplit(")", 1)[1].split()[0] != "Z"
+    except (OSError, IndexError):
+        return True
 
 
 def write_script(folder: Path, name: str, script: str = "") -> Path:

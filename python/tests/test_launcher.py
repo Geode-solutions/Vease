@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-import os
+import time
 from pathlib import Path
 
 import pytest
-from helpers import posix_only, write_script
+from helpers import child_alive, posix_only, write_script
 
 from vease import launcher
 from vease.launcher import VeaseProcess, find_vease, listening_url
@@ -83,8 +83,11 @@ def test_process_finds_the_url_and_stops_its_children(tmp_path: Path, names: Non
     process.stop()
     assert not process.is_alive()
     child = int(child_pid.read_text())
-    with pytest.raises(ProcessLookupError):
-        os.kill(child, 0)
+    # The child got the signal too, but may still be exiting, or waiting to be reaped
+    deadline = time.monotonic() + 5
+    while child_alive(child) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert not child_alive(child)
     process.stop()
 
 
