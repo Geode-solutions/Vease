@@ -6,17 +6,15 @@ import path from "node:path";
 import { type Page, expect } from "@playwright/test";
 
 // Local imports
-import { addViewer, focusViewer, getViewerView } from "#ogw_e2e/viewers.js";
-import { loadVeaseTestDatas, waitForImportDone } from "@vease_tests/utils/load";
+import { addViewer, getViewerView } from "#ogw_e2e/viewers.js";
 import { test } from "@vease_tests/utils/fixtures";
+import { waitForImportDone } from "@vease_tests/utils/load";
 
 // Constants
 const dataPath = path.join(import.meta.dirname, "data");
 const droppedFilename = "test.og_brep";
-const importedFilename = "grid.og_rgd3d";
 const FIRST_VIEWER = 0;
 const SECOND_VIEWER = 1;
-const THIRD_VIEWER = 2;
 const LOAD_TIMEOUT_MS = 8000;
 
 test.use({ suiteId: import.meta.url });
@@ -57,7 +55,11 @@ async function dispatchDragEvent(
 }
 
 // The drag overlay covers the viewers once the drag has entered: the drop happens over it, as for a real user
-async function dropFileOnViewer(window: Page, viewerIndex: number, filename: string): Promise<void> {
+async function dropFileOnViewer(
+  window: Page,
+  viewerIndex: number,
+  filename: string,
+): Promise<void> {
   const box = await getViewerView(window, viewerIndex).boundingBox();
   if (!box) {
     throw new Error(`Could not get bounding box of viewer ${viewerIndex}.`);
@@ -71,21 +73,12 @@ async function dropFileOnViewer(window: Page, viewerIndex: number, filename: str
   await dispatchDragEvent(window, "drop", file, point);
 }
 
-test("a file dropped on an unlinked viewer stays in this viewer", async ({ window }) => {
+test("a file dropped on a viewer shows in every viewer", async ({ window }) => {
   await addViewer(window, "duplicate");
   await dropFileOnViewer(window, SECOND_VIEWER, droppedFilename);
   await window.getByTestId("finalizeImportButton").click();
   await waitForImportDone(window, LOAD_TIMEOUT_MS);
 
-  await expect(getTreeRows(window, SECOND_VIEWER).first()).toBeAttached();
-  await expect(getTreeRows(window, FIRST_VIEWER)).toHaveCount(0);
-});
-
-test("a file imported in a viewer shows in the viewers linked to it", async ({ window }) => {
-  await focusViewer(window, FIRST_VIEWER);
-  await addViewer(window, "duplicate_linked");
-  await loadVeaseTestDatas(window, [importedFilename]);
-
   await expect(getTreeRows(window, FIRST_VIEWER).first()).toBeAttached();
-  await expect(getTreeRows(window, THIRD_VIEWER).first()).toBeAttached();
+  await expect(getTreeRows(window, SECOND_VIEWER).first()).toBeAttached();
 });
