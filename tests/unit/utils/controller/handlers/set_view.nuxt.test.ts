@@ -219,7 +219,7 @@ describe("the view controller handlers", () => {
     expect(hybridViewerStore.setCamera).not.toHaveBeenCalled();
     expect(viewerStore.request).toHaveBeenCalledWith(
       expect.objectContaining({
-        params: expect.objectContaining({ scene_id: "scene_1", camera_options: CAMERA_OPTIONS }),
+        params: expect.objectContaining({ viewer_id: "viewer_1", camera_options: CAMERA_OPTIONS }),
       }),
     );
   });
@@ -255,7 +255,7 @@ describe("the view controller handlers", () => {
 
     expect(hybridViewerStore.setBackgroundColor).not.toHaveBeenCalled();
     expect(viewerStore.request).toHaveBeenCalledWith(
-      expect.objectContaining({ params: { scene_id: "scene_1", color: ORANGE } }),
+      expect.objectContaining({ params: { viewer_id: "viewer_1", color: ORANGE } }),
     );
   });
 
@@ -263,10 +263,10 @@ describe("the view controller handlers", () => {
     await view("set-scene", { axes: true, grid: false });
 
     expect(viewerStore.request).toHaveBeenCalledWith(
-      expect.objectContaining({ params: { scene_id: "scene_1", visibility: true } }),
+      expect.objectContaining({ params: { viewer_id: "viewer_1", visibility: true } }),
     );
     expect(viewerStore.request).toHaveBeenCalledWith(
-      expect.objectContaining({ params: { scene_id: "scene_1", visibility: false } }),
+      expect.objectContaining({ params: { viewer_id: "viewer_1", visibility: false } }),
     );
   });
 

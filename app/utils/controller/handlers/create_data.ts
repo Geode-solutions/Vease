@@ -2,7 +2,7 @@
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { NewDataItem } from "@ogw_front/stores/data";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { controllerSceneId } from "@vease/utils/controller/scene";
+import { controllerViewerId } from "@vease/utils/controller/viewer";
 import { importItem } from "@ogw_front/utils/import_workflow";
 
 // Local imports
@@ -63,9 +63,9 @@ async function createData(params: unknown): Promise<{ id: DataId; name: DataName
   });
   // oxlint-disable-next-line no-unsafe-type-assertion -- trusted API boundary; response shape matches NewDataItem, except for its legacy id.
   const created = item as LegacyDataId<NewDataItem>;
-  const sceneId = controllerSceneId();
-  await importItem(created, sceneId);
-  await getHybridViewerStore(sceneId).remoteRender();
+  const viewerId = controllerViewerId();
+  await importItem(created, viewerId);
+  await getHybridViewerStore(viewerId).remoteRender();
   return { id: created.id, name: created.name ?? name };
 }
 

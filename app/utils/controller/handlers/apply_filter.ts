@@ -1,8 +1,8 @@
 // Third party imports
 import { attributeArrayName, getAttributeRange } from "@ogw_front/utils/attributes";
-import type { SceneId } from "@ogw_front/stores/scenes";
 import type { SliceAxis } from "@ogw_front/utils/slice";
-import { controllerSceneId } from "@vease/utils/controller/scene";
+import type { ViewerId } from "@ogw_front/stores/viewers";
+import { controllerViewerId } from "@vease/utils/controller/viewer";
 
 // Local imports
 import type {
@@ -58,7 +58,7 @@ type Applied = Record<string, unknown>;
 type FilterHandler = (
   params: ApplyFilterParams,
   store: HybridViewerStore,
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ) => Promise<Applied>;
 
 async function shrink(params: ApplyFilterParams, store: HybridViewerStore): Promise<Applied> {
@@ -134,7 +134,7 @@ function defaultRange(
 async function threshold(
   params: ApplyFilterParams,
   store: HybridViewerStore,
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): Promise<Applied> {
   const { ids, minimum, maximum } = params;
   if (params.remove === true) {
@@ -146,7 +146,7 @@ async function threshold(
   const location = params.location === undefined ? undefined : THRESHOLD_LOCATIONS[params.location];
   const founds = await Promise.all(
     ids.map(async (dataId) => {
-      const found = await findAttribute({ id: dataId, name, location }, sceneId);
+      const found = await findAttribute({ id: dataId, name, location }, viewerId);
       return found;
     }),
   );
@@ -178,8 +178,8 @@ function filterCommand(filter: FilterHandler): (params: unknown) => Promise<Appl
         await getDataItem(dataId);
       }),
     );
-    const sceneId = controllerSceneId();
-    const applied = await filter(request, getHybridViewerStore(sceneId), sceneId);
+    const viewerId = controllerViewerId();
+    const applied = await filter(request, getHybridViewerStore(viewerId), viewerId);
     return { ids: request.ids, ...applied };
   };
 }

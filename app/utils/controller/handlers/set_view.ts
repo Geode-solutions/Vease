@@ -1,7 +1,7 @@
 // Third party imports
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
-import type { SceneId } from "@ogw_front/stores/scenes";
-import { controllerSceneId } from "@vease/utils/controller/scene";
+import type { ViewerId } from "@ogw_front/stores/viewers";
+import { controllerViewerId } from "@vease/utils/controller/viewer";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { toRaw } from "vue";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
@@ -15,23 +15,23 @@ import {
 } from "@vease/utils/controller/handlers/viewer_state";
 import { type SceneSettings, applyScene } from "@vease/utils/controller/handlers/set_view_scene";
 import { getDataItem, resolveComponentIds } from "@vease/utils/controller/targets";
+import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { CameraOrientationKey } from "@ogw_internal/stores/hybrid_viewer/camera_helpers";
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
-import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 
 type Applied = Record<string, unknown>;
 
-function reset(_params: unknown, sceneId: SceneId): Applied {
-  getHybridViewerStore(sceneId).resetCamera();
+function reset(_params: unknown, viewerId: ViewerId): Applied {
+  getHybridViewerStore(viewerId).resetCamera();
   return {};
 }
 
 async function focus(
   params: { id: DataId; componentIds?: ModelComponentId[] },
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): Promise<Applied> {
   const { id } = params;
   const item = await getDataItem(id);
@@ -43,19 +43,22 @@ async function focus(
     const componentIds = await resolveComponentIds(item, undefined, params.componentIds);
     blockIds = await useDataStore().getMeshComponentsBlockIds(id, componentIds);
   }
-  await getHybridViewerStore(sceneId).focusCameraOnObject(id, blockIds);
+  await getHybridViewerStore(viewerId).focusCameraOnObject(id, blockIds);
   return { id };
 }
 
-function orient({ orientation }: { orientation: CameraOrientationKey }, sceneId: SceneId): Applied {
-  getHybridViewerStore(sceneId).setCameraOrientation(orientation);
+function orient(
+  { orientation }: { orientation: CameraOrientationKey },
+  viewerId: ViewerId,
+): Applied {
+  getHybridViewerStore(viewerId).setCameraOrientation(orientation);
   return { orientation };
 }
 
-async function save({ name }: { name: CameraPositionName }, sceneId: SceneId): Promise<Applied> {
+async function save({ name }: { name: CameraPositionName }, viewerId: ViewerId): Promise<Applied> {
   // oxlint-disable-next-line no-unsafe-type-assertion -- camera_options holds a full CameraOptions once the viewer is initialized
   const cameraOptions = toRaw(
-    getHybridViewerStore(sceneId).camera_options,
+    getHybridViewerStore(viewerId).camera_options,
   ) as unknown as CameraOptions;
   await useCameraManagerStore().saveCameraPosition(name, cameraOptions);
   return { positions: await listCameraPositions() };
@@ -70,7 +73,7 @@ function describePositions(positions: CameraPositionRecord[]): string {
 
 async function restore(
   { positionId }: { positionId: CameraPositionId },
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): Promise<Applied> {
   const cameraManagerStore = useCameraManagerStore();
   const position = await cameraManagerStore.getCameraPosition(positionId);
@@ -79,31 +82,31 @@ async function restore(
       `No camera position ${positionId}; saved positions: ${describePositions(await listCameraPositions())}`,
     );
   }
-  const hybridViewerStore = getHybridViewerStore(sceneId);
+  const hybridViewerStore = getHybridViewerStore(viewerId);
   // Same fallback as the camera manager list: restore through the viewer when the render window is missing
   if (hybridViewerStore.genericRenderWindow.value === undefined) {
-    await cameraManagerStore.restoreCameraPosition(sceneId, positionId);
+    await cameraManagerStore.restoreCameraPosition(viewerId, positionId);
   } else {
     hybridViewerStore.setCamera(position.camera_options);
   }
   return { positionId, name: position.name };
 }
 
-async function scene(params: SceneSettings, sceneId: SceneId): Promise<Applied> {
+async function scene(params: SceneSettings, viewerId: ViewerId): Promise<Applied> {
   const { zScaling, backgroundColor, axes, grid } = params;
-  const applied = await applyScene({ zScaling, backgroundColor, axes, grid }, sceneId);
+  const applied = await applyScene({ zScaling, backgroundColor, axes, grid }, viewerId);
   return applied;
 }
 
 // Every view command renders once its change is applied
 function viewCommand(
-  action: (params: never, sceneId: SceneId) => Applied | Promise<Applied>,
+  action: (params: never, viewerId: ViewerId) => Applied | Promise<Applied>,
 ): (params: unknown) => Promise<Applied> {
   return async (params) => {
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema of the action
-    const sceneId = controllerSceneId();
-    const applied = await action(params as never, sceneId);
-    await getHybridViewerStore(sceneId).remoteRender();
+    const viewerId = controllerViewerId();
+    const applied = await action(params as never, viewerId);
+    await getHybridViewerStore(viewerId).remoteRender();
     return applied;
   };
 }

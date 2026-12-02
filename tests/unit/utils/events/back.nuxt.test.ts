@@ -44,7 +44,7 @@ describe("the backEventHandlers map", () => {
 
     await backEventHandlers[saveViewableFileId]?.({ data: [item] });
 
-    expect(importItem).toHaveBeenCalledWith(item, "scene_1");
+    expect(importItem).toHaveBeenCalledWith(item, "viewer_1");
     expect(remoteRenderMock).toHaveBeenCalledWith();
   });
 
@@ -64,8 +64,8 @@ describe("the backEventHandlers map", () => {
     await Promise.all([waitForImport("item-a", TIMEOUT_MS), waitForImport("item-b", TIMEOUT_MS)]);
     await handled;
 
-    expect(importItem).toHaveBeenCalledWith(first, "scene_1");
-    expect(importItem).toHaveBeenCalledWith(second, "scene_1");
+    expect(importItem).toHaveBeenCalledWith(first, "viewer_1");
+    expect(importItem).toHaveBeenCalledWith(second, "viewer_1");
   });
 
   test("renders once after every object of a multi-object payload is imported", async () => {

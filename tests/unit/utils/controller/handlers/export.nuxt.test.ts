@@ -96,7 +96,7 @@ describe("the export controller handlers", () => {
     expect(viewerStore.request).toHaveBeenCalledWith({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.take_screenshot,
       params: {
-        scene_id: "scene_1",
+        viewer_id: "viewer_1",
         filename: "controller_screenshot",
         output_extension: "png",
         include_background: false,

@@ -109,20 +109,20 @@ describe("the style viewer type checks", () => {
 
   test("accepts a mesh and any element it has", () => {
     expect(() => {
-      checkMesh("scene_1", MESH);
-      checkMesh("scene_1", MESH, "polygons");
+      checkMesh("viewer_1", MESH);
+      checkMesh("viewer_1", MESH, "polygons");
     }).not.toThrow();
   });
 
   test("lists the elements the mesh has when one is missing", () => {
     expect(() => {
-      checkMesh("scene_1", MESH, "polyhedra");
+      checkMesh("viewer_1", MESH, "polyhedra");
     }).toThrow('"polyhedra" is not available on "surface"; available: points, polygons');
   });
 
   test("rejects a model on the mesh routes", () => {
     expect(() => {
-      checkMesh("scene_1", MODEL);
+      checkMesh("viewer_1", MODEL);
     }).toThrow('"brep" is a model; use the style/model routes');
   });
 
@@ -139,10 +139,10 @@ describe("the style viewer type checks", () => {
     "rejects the image $name on the mesh and model routes",
     (image) => {
       expect(() => {
-        checkMesh("scene_1", image);
+        checkMesh("viewer_1", image);
       }).toThrow(`"${image.name}" is an image; use the style/image routes`);
       expect(() => {
-        checkMesh("scene_1", image, "points");
+        checkMesh("viewer_1", image, "points");
       }).toThrow(`"${image.name}" is an image; use the style/image routes`);
       expect(() => {
         checkModel(image);

@@ -10,7 +10,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataName } from "@ogw_front/types/data";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { ModelComponentName } from "@ogw_front/types/model";
-import { controllerSceneId } from "@vease/utils/controller/scene";
+import { controllerViewerId } from "@vease/utils/controller/viewer";
 import { getBackStore } from "@vease/utils/external_stores";
 
 interface CreateHorizonStackParams {
@@ -49,7 +49,7 @@ async function createHorizonStack(params: unknown): Promise<{ id: DataId; name: 
   });
   // oxlint-disable-next-line no-unsafe-type-assertion -- trusted API boundary; response shape matches NewDataItem, except for its legacy id.
   const created = item as LegacyDataId<NewDataItem>;
-  await importItem(created, controllerSceneId());
+  await importItem(created, controllerViewerId());
   return { id: created.id, name: created.name ?? name };
 }
 

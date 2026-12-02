@@ -91,7 +91,7 @@ describe("events/index", () => {
       connectToEventSource();
       await flushPromises();
 
-      expect(importItem).toHaveBeenCalledWith(item, "scene_1");
+      expect(importItem).toHaveBeenCalledWith(item, "viewer_1");
       expect(remoteRenderMock).toHaveBeenCalledWith();
     });
 
@@ -120,7 +120,7 @@ describe("events/index", () => {
       getEventSourceState().data.value = JSON.stringify({ data: [item] });
       await flushPromises();
 
-      expect(importItem).toHaveBeenCalledWith(item, "scene_1");
+      expect(importItem).toHaveBeenCalledWith(item, "viewer_1");
     });
 
     test("logs and skips a malformed JSON payload instead of throwing", async () => {

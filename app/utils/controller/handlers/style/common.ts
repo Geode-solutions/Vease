@@ -1,7 +1,7 @@
 // Third party imports
 import type { DataItem } from "@ogw_front/stores/data";
-import type { SceneId } from "@ogw_front/stores/scenes";
-import { controllerSceneId } from "@vease/utils/controller/scene";
+import type { ViewerId } from "@ogw_front/stores/viewers";
+import { controllerViewerId } from "@vease/utils/controller/viewer";
 
 // Local imports
 import { type MeshElement, getDataItem, meshTargetsOf } from "@vease/utils/controller/targets";
@@ -17,7 +17,7 @@ type StyleApply = (
   store: StyleStore,
   item: DataItem,
   params: never,
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ) => Promise<unknown>;
 
 // Styles every id of the request, renders once and reports the ids that failed
@@ -25,14 +25,14 @@ function styleCommand(apply: StyleApply): ControllerHandler {
   return async (params) => {
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
     const request = params as { ids: DataId[] };
-    const sceneId = controllerSceneId();
-    const store = getDataStyleStore(sceneId);
+    const viewerId = controllerViewerId();
+    const store = getDataStyleStore(viewerId);
     const { ids, failed } = await forEachData(request.ids, async (dataId) => {
       const item = await getDataItem(dataId);
       // oxlint-disable-next-line no-unsafe-type-assertion -- the apply of a command takes its route params
-      await apply(store, item, request as never, sceneId);
+      await apply(store, item, request as never, viewerId);
     });
-    await getHybridViewerStore(sceneId).remoteRender();
+    await getHybridViewerStore(viewerId).remoteRender();
     return withFailed({ ids }, failed);
   };
 }
@@ -54,9 +54,9 @@ function checkImage(item: DataItem): void {
   checkViewerObjectType(item, "image");
 }
 
-function checkMesh(sceneId: SceneId, item: DataItem, element?: MeshElement): void {
+function checkMesh(viewerId: ViewerId, item: DataItem, element?: MeshElement): void {
   checkViewerObjectType(item, "mesh");
-  const available = meshTargetsOf(item.data_id, sceneId);
+  const available = meshTargetsOf(item.data_id, viewerId);
   if (element !== undefined && !available.includes(element)) {
     throw new ControllerError(
       `"${element}" is not available on "${item.name}"; available: ${available.join(", ")}`,

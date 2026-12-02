@@ -2,7 +2,7 @@ import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { controllerHandlers } from "@vease/utils/controller/index";
 import { deleteData } from "@vease/utils/data_actions";
-import { renderEveryScene } from "@ogw_front/utils/render_every_scene";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -10,8 +10,8 @@ vi.mock(import("@ogw_front/stores/data"), () => ({
   useDataStore: vi.fn<typeof useDataStore>(),
 }));
 
-vi.mock(import("@ogw_front/utils/render_every_scene"), () => ({
-  renderEveryScene: vi.fn<typeof renderEveryScene>(),
+vi.mock(import("@ogw_front/utils/render_every_viewer"), () => ({
+  renderEveryViewer: vi.fn<typeof renderEveryViewer>(),
 }));
 
 vi.mock(import("@vease/utils/data_actions"), () => ({
@@ -55,7 +55,7 @@ describe("the delete-data controller handler", () => {
     });
     expect(deleteData).toHaveBeenCalledWith(ITEM.data_id);
     expect(deleteData).toHaveBeenCalledWith(OTHER_ID);
-    expect(renderEveryScene).toHaveBeenCalledTimes(ONCE);
+    expect(renderEveryViewer).toHaveBeenCalledTimes(ONCE);
   });
 
   test("reports the unknown ids and deletes the others", async () => {
