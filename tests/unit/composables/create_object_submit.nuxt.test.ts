@@ -137,6 +137,32 @@ describe("useCreateObjectTool composable interactions", () => {
       );
     });
 
+    test("requests the preview in every viewer, including one created later", async () => {
+      useViewersStore().viewers = [
+        { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
+        { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
+      ];
+      mountTool(() =>
+        useCreateObjectTool({ namePrefix: "Curve", minPoints: 1, schema, previewStyle: "curve" }),
+      );
+      await flushPromises();
+
+      expect(viewerRequestMock).toHaveBeenCalledWith(
+        expect.objectContaining({ params: { viewer_id: "viewer_1", points: [], style: "curve" } }),
+      );
+      expect(viewerRequestMock).toHaveBeenCalledWith(
+        expect.objectContaining({ params: { viewer_id: "viewer_2", points: [], style: "curve" } }),
+      );
+
+      viewerRequestMock.mockClear();
+      useViewersStore().viewers.push({ id: "viewer_3", name: "Viewer 3", view_id: "view_3" });
+      await flushPromises();
+
+      expect(viewerRequestMock).toHaveBeenCalledWith(
+        expect.objectContaining({ params: { viewer_id: "viewer_3", points: [], style: "curve" } }),
+      );
+    });
+
     test("does not request a preview when previewStyle is not set", async () => {
       mountTool(() => useCreateObjectTool({ namePrefix: "Curve", minPoints: 1, schema }));
       await flushPromises();
