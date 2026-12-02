@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { type RemovableRef, useDraggable, useStorage, useWindowSize } from "@vueuse/core";
+import { useDraggable, useWindowSize } from "@vueuse/core";
 import type { BrowserStorageKey } from "@ogw_front/composables/user_setting";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { Pixels } from "@ogw_front/types/ui";
-import type { Ref } from "vue";
+import { usePipGeometry } from "@vease/composables/pip_geometry";
 
 const RATIO = 0.9;
 
@@ -36,53 +36,37 @@ const { width: winWidth, height: winHeight } = useWindowSize();
 const maxWidth = computed(() => Math.floor(winWidth.value * RATIO));
 const maxHeight = computed(() => Math.floor(winHeight.value * RATIO));
 
-interface Position {
-  x: Coordinate | undefined;
-  y: Coordinate | undefined;
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
 }
 
-function createSavedPosition(): Ref<Position> | RemovableRef<Position> {
-  if (storageKey) {
-    return useStorage<Position>(`${storageKey}-position`, { x: undefined, y: undefined });
+// Kept across launches: a window saved on a larger screen comes back inside this one
+const { position: savedPosition, size: savedSize } = usePipGeometry(storageKey);
+
+const pipWidth = ref(clamp(savedSize.value.width ?? defaultWidth, minWidth, maxWidth.value));
+const pipHeight = ref(clamp(savedSize.value.height ?? defaultHeight, minHeight, maxHeight.value));
+
+function initialCoordinate(
+  saved: Coordinate | undefined,
+  windowSize: Pixels,
+  pipSize: Pixels,
+): Coordinate {
+  const farthest = Math.max(0, windowSize - pipSize);
+  if (saved === undefined) {
+    return Math.max(0, windowSize - pipSize - margin);
   }
-  return ref<Position>({ x: undefined, y: undefined });
+  return clamp(saved, 0, farthest);
 }
 
-function createSavedSize():
-  | Ref<{ width: Pixels; height: Pixels }>
-  | RemovableRef<{ width: Pixels; height: Pixels }> {
-  if (storageKey) {
-    return useStorage(`${storageKey}-size`, {
-      width: defaultWidth,
-      height: defaultHeight,
-    });
-  }
-  return ref({ width: defaultWidth, height: defaultHeight });
-}
-
-const savedPosition = createSavedPosition();
-const savedSize = createSavedSize();
-
-const pipWidth = ref(savedSize.value.width);
-const pipHeight = ref(savedSize.value.height);
-
-const initialX = computed(() =>
-  savedPosition.value.x === undefined
-    ? winWidth.value - pipWidth.value - margin
-    : savedPosition.value.x,
-);
-const initialY = computed(() =>
-  savedPosition.value.y === undefined
-    ? winHeight.value - pipHeight.value - margin
-    : savedPosition.value.y,
-);
+const initialX = initialCoordinate(savedPosition.value.x, winWidth.value, pipWidth.value);
+const initialY = initialCoordinate(savedPosition.value.y, winHeight.value, pipHeight.value);
 
 const pipRef = useTemplateRef("pipRef");
 const dragHandle = useTemplateRef("dragHandle");
 
 const { x, y } = useDraggable(pipRef, {
   handle: dragHandle,
-  initialValue: { x: initialX.value, y: initialY.value },
+  initialValue: { x: initialX, y: initialY },
   onMove({ x: newX, y: newY }) {
     savedPosition.value = { x: newX, y: newY };
   },
@@ -96,10 +80,6 @@ let resizeStartWidth = 0;
 let resizeStartHeight = 0;
 let resizeStartX = 0;
 let resizeStartY = 0;
-
-function clamp(value, min, max): number {
-  return Math.min(max, Math.max(min, value));
-}
 
 function onResizeMove(event): void {
   const deltaX = event.clientX - resizeStartPointerX;
