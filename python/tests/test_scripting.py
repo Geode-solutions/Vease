@@ -2,11 +2,10 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any
 
 import pytest
+from helpers import FakeClient, FakeResponse, client_answering
 
-from vease.client import VeaseClient
 from vease.resources import body
 from vease.resources.data import DataResource
 from vease.resources.export import ExportResource
@@ -18,22 +17,6 @@ from vease.resources.viewer import ViewerResource
 
 DATA_ID = "0123456789abcdef0123456789abcdef"
 OTHER_ID = "fedcba9876543210fedcba9876543210"
-
-
-class FakeClient:
-    def __init__(self, answer: Any = None):
-        self.calls: list[tuple[str, str, dict[str, Any]]] = []
-        self.answer = answer
-
-    def get(self, path: str, params: dict | None = None) -> Any:
-        self.calls.append(("GET", path, {"params": params}))
-        return self.answer
-
-    def post(
-        self, path: str, json: dict | None = None, files: dict | None = None
-    ) -> Any:
-        self.calls.append(("POST", path, {"json": json, "files": files}))
-        return self.answer
 
 
 def test_body_camel_cases_keys_and_drops_unset_ones():
@@ -232,30 +215,6 @@ def test_export_sends_an_absolute_path():
             "files": None,
         },
     )
-
-
-class FakeResponse:
-    def __init__(self, status: int, payload: Any):
-        self.status_code = status
-        self.ok = status < 400
-        self.payload = payload
-
-    def json(self) -> Any:
-        return self.payload
-
-
-class FakeSession:
-    def __init__(self, response: FakeResponse):
-        self.response = response
-
-    def request(self, method: str, url: str, **kwargs: Any) -> FakeResponse:
-        return self.response
-
-
-def client_answering(response: FakeResponse) -> VeaseClient:
-    client = VeaseClient("http://127.0.0.1:3000")
-    client.session = FakeSession(response)  # type: ignore[assignment]
-    return client
 
 
 def test_client_unwraps_the_controller_response():

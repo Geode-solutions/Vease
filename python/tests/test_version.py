@@ -6,6 +6,7 @@ import time
 from typing import Any
 
 import pytest
+from helpers import VersionClient
 
 from vease import version
 from vease.client import VeaseError
@@ -18,19 +19,6 @@ from vease.version import (
     version_key,
     warn_if_outdated,
 )
-
-
-class FakeClient:
-    app_url = "http://127.0.0.1:3000"
-
-    def __init__(self, version: str | None):
-        self.version = version
-
-    def get(self, path: str) -> Any:
-        assert path == "version"
-        if self.version is None:
-            raise VeaseError(404, "Page not found: /api/controller/version")
-        return {"version": self.version}
 
 
 def test_matching_vease_version_follows_the_package(released: Any):
@@ -55,11 +43,11 @@ def test_check_version_accepts_the_matching_vease_and_development_builds(
     released: Any,
 ):
     released("3.3.0rc1")
-    check_version(FakeClient("3.3.0-rc.1"))  # type: ignore[arg-type]
-    check_version(FakeClient("0.0.0"))  # type: ignore[arg-type]
+    check_version(VersionClient("3.3.0-rc.1"))  # type: ignore[arg-type]
+    check_version(VersionClient("0.0.0"))  # type: ignore[arg-type]
     released("0.0.0")
-    check_version(FakeClient("3.1.0"))  # type: ignore[arg-type]
-    check_version(FakeClient(None))  # type: ignore[arg-type]
+    check_version(VersionClient("3.1.0"))  # type: ignore[arg-type]
+    check_version(VersionClient(None))  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize(
@@ -76,31 +64,17 @@ def test_check_version_says_which_side_to_update(
     released("3.3.0")
 
     with pytest.raises(VersionMismatchError, match=fix) as raised:
-        check_version(FakeClient(found))  # type: ignore[arg-type]
+        check_version(VersionClient(found))  # type: ignore[arg-type]
     assert (raised.value.expected, raised.value.actual) == ("3.3.0", found)
 
 
 def test_check_version_raises_other_errors(released: Any):
     released("3.3.0")
-    client = FakeClient("3.3.0")
+    client = VersionClient("3.3.0")
     client.get = lambda path: (_ for _ in ()).throw(VeaseError(500, "boom"))  # type: ignore[method-assign]
 
     with pytest.raises(VeaseError, match="boom"):
         check_version(client)  # type: ignore[arg-type]
-
-
-@pytest.fixture
-def latest_release(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """The latest release on the fake GitHub; counts the API calls."""
-    calls: list[str] = []
-
-    def find_release(version: str | None = None, **kwargs: Any) -> dict[str, Any]:
-        calls.append("latest")
-        return {"tag_name": "v3.4.0"}
-
-    monkeypatch.setattr("vease.installer.find_release", find_release)
-    monkeypatch.delenv(NO_UPDATE_CHECK_ENV)
-    return calls
 
 
 def test_warns_once_a_day_about_a_newer_release(

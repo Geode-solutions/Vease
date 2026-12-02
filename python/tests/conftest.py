@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
+from helpers import FakeGitHub, release_archive, write_fake_vease
 
-from vease import version
+from vease import client as client_module
+from vease import installer, launcher, version
 from vease.installer import HOME_ENV
 from vease.session import SESSION_ENV
 from vease.version import NO_UPDATE_CHECK_ENV
@@ -28,3 +32,47 @@ def released(monkeypatch: pytest.MonkeyPatch):
         monkeypatch.setattr(version, "package_version", lambda: package)
 
     return make
+
+
+@pytest.fixture
+def github(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeGitHub]:
+    fake = FakeGitHub(release_archive(tmp_path))
+    monkeypatch.setattr(installer, "RELEASES_API", f"{fake.url}/releases")
+    yield fake
+    fake.server.shutdown()
+
+
+@pytest.fixture
+def vease_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A Vease folder holding the fake Vease, the only executable name searched."""
+    folder = tmp_path / "vease"
+    folder.mkdir()
+    write_fake_vease(folder)
+    monkeypatch.setattr(launcher, "executable_names", lambda: ["vease"])
+    return folder
+
+
+@pytest.fixture
+def names(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        launcher, "executable_names", lambda: ["vease", "vease_linux.AppImage"]
+    )
+
+
+@pytest.fixture
+def no_sleep(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(client_module.time, "sleep", lambda _: None)
+
+
+@pytest.fixture
+def latest_release(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The latest release on the fake GitHub; counts the API calls."""
+    calls: list[str] = []
+
+    def find_release(version: str | None = None, **kwargs: Any) -> dict[str, Any]:
+        calls.append("latest")
+        return {"tag_name": "v3.4.0"}
+
+    monkeypatch.setattr("vease.installer.find_release", find_release)
+    monkeypatch.delenv(NO_UPDATE_CHECK_ENV)
+    return calls

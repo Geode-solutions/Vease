@@ -4,61 +4,10 @@ from typing import Any
 
 import pytest
 import requests
+from helpers import FakeResponse, FakeSession, client_with
 
 from vease import Vease
-from vease import client as client_module
 from vease.client import VeaseClient, VeaseError, error_message
-
-
-class Response:
-    def __init__(self, status: int, payload: Any):
-        self.status_code = status
-        self.ok = status < 400
-        self.payload = payload
-        self.text = str(payload)
-
-    def json(self) -> Any:
-        if isinstance(self.payload, str):
-            # What requests raises for a body that is not JSON
-            raise ValueError("not JSON")  # noqa: TRY004
-        return self.payload
-
-
-class Session:
-    """Answers each request with the next item of answers; an exception item is raised."""
-
-    def __init__(self, *answers: Any):
-        self.answers = list(answers)
-        self.urls: list[str] = []
-        self.timeouts: list[Any] = []
-
-    def _next(self, url: str, timeout: Any) -> Any:
-        self.urls.append(url)
-        self.timeouts.append(timeout)
-        answer = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
-        if isinstance(answer, BaseException):
-            raise answer
-        return answer
-
-    def request(self, method: str, url: str, timeout: Any = None, **kwargs: Any) -> Any:
-        return self._next(url, timeout)
-
-    def get(self, url: str, timeout: Any = None, **kwargs: Any) -> Any:
-        return self._next(url, timeout)
-
-    def close(self) -> None:
-        pass
-
-
-def client_with(session: Session, request_timeout: float | None = 300) -> VeaseClient:
-    client = VeaseClient("http://127.0.0.1:3000/", request_timeout)
-    client.session = session  # type: ignore[assignment]
-    return client
-
-
-@pytest.fixture
-def no_sleep(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(client_module.time, "sleep", lambda _: None)
 
 
 def test_urls_derive_from_the_app_url():
@@ -88,7 +37,7 @@ def test_error_message_reads_every_error_body(payload: dict[str, Any]):
 
 def test_error_keeps_the_status_and_the_reason():
     body = {"code": 400, "name": "Bad Request", "description": "ids must not be empty"}
-    client = client_with(Session(Response(400, body)))
+    client = client_with(FakeSession(FakeResponse(400, body)))
 
     with pytest.raises(VeaseError) as raised:
         client.post("/style/mesh/color", json={})
@@ -100,21 +49,21 @@ def test_error_keeps_the_status_and_the_reason():
 
 
 def test_error_falls_back_on_a_text_body():
-    client = client_with(Session(Response(502, "Bad gateway")))
+    client = client_with(FakeSession(FakeResponse(502, "Bad gateway")))
 
     with pytest.raises(VeaseError, match="502: Bad gateway"):
         client.get("/data/list")
 
 
 def test_unreachable_vease_raises_a_vease_error():
-    client = client_with(Session(requests.ConnectionError("refused")))
+    client = client_with(FakeSession(requests.ConnectionError("refused")))
 
     with pytest.raises(VeaseError, match="Could not reach Vease"):
         client.get("/data/list")
 
 
 def test_requests_carry_the_timeout():
-    session = Session(Response(200, {}))
+    session = FakeSession(FakeResponse(200, {}))
     client = client_with(session, request_timeout=12)
 
     client.get("/data/list")
@@ -124,11 +73,11 @@ def test_requests_carry_the_timeout():
 
 
 def test_wait_retries_until_ready(no_sleep: None):
-    session = Session(
+    session = FakeSession(
         requests.ConnectionError("not listening yet"),
-        Response(200, "<html>"),
-        Response(200, {"isReady": False}),
-        Response(200, {"isReady": True}),
+        FakeResponse(200, "<html>"),
+        FakeResponse(200, {"isReady": False}),
+        FakeResponse(200, {"isReady": True}),
     )
 
     client_with(session).wait_until_ready(timeout=60)
@@ -140,14 +89,14 @@ def test_wait_retries_until_ready(no_sleep: None):
 
 
 def test_wait_gives_up_after_the_timeout(no_sleep: None):
-    client = client_with(Session(Response(200, {"isReady": False})))
+    client = client_with(FakeSession(FakeResponse(200, {"isReady": False})))
 
     with pytest.raises(TimeoutError):
         client.wait_until_ready(timeout=0)
 
 
 def test_wait_stops_when_the_process_exits(no_sleep: None):
-    client = client_with(Session(Response(200, {"isReady": False})))
+    client = client_with(FakeSession(FakeResponse(200, {"isReady": False})))
 
     with pytest.raises(VeaseError, match="exited"):
         client.wait_until_ready(timeout=60, is_alive=lambda: False)

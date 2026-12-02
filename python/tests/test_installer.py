@@ -1,106 +1,20 @@
 from __future__ import annotations
 
-import hashlib
-import http.server
 import json
-import stat
-import sys
-import threading
-import zipfile
-from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
+from helpers import FakeGitHub, fake_installs, posix_only
 
-from vease import installer, launcher
+from vease import launcher
 from vease.__main__ import main
 from vease.installer import (
     Installation,
     apps_dir,
-    asset_name,
     install,
     installed_vease,
 )
-
-posix_only = pytest.mark.skipif(sys.platform == "win32", reason="Unix permissions")
-
-
-class FakeGitHub:
-    """Serves the releases API and the release archives, counting the calls."""
-
-    def __init__(self, archive: bytes, digest: str | None = None):
-        self.archive = archive
-        self.digest = digest or "sha256:" + hashlib.sha256(archive).hexdigest()
-        # Oldest first: the last one is the latest
-        self.versions = ["3.2.0"]
-        self.api_calls = 0
-        self.downloads = 0
-        fake = self
-
-        class Handler(http.server.BaseHTTPRequestHandler):
-            def do_GET(self) -> None:
-                tags = {f"/releases/tags/v{v}": v for v in fake.versions}
-                if self.path == "/download/archive.zip":
-                    fake.downloads += 1
-                    self._send(fake.archive, "application/zip")
-                elif self.path == "/releases/latest":
-                    fake.api_calls += 1
-                    release = fake.release(fake.versions[-1])
-                    self._send(json.dumps(release).encode(), "application/json")
-                elif self.path in tags:
-                    fake.api_calls += 1
-                    release = fake.release(tags[self.path])
-                    self._send(json.dumps(release).encode(), "application/json")
-                else:
-                    self.send_response(404)
-                    self.end_headers()
-
-            def _send(self, body: bytes, content_type: str) -> None:
-                self.send_response(200)
-                self.send_header("Content-Type", content_type)
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-
-            def log_message(self, *args: Any) -> None:
-                pass
-
-        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        self.url = f"http://127.0.0.1:{self.server.server_port}"
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
-
-    def release(self, version: str) -> dict[str, Any]:
-        return {
-            "tag_name": f"v{version}",
-            "assets": [
-                {
-                    "name": asset_name(),
-                    "size": len(self.archive),
-                    "digest": self.digest,
-                    "browser_download_url": f"{self.url}/download/archive.zip",
-                }
-            ],
-        }
-
-
-def release_archive(tmp_path: Path) -> bytes:
-    path = tmp_path / "release.zip"
-    executable = launcher.executable_names()[0]
-    with zipfile.ZipFile(path, "w") as archive:
-        info = zipfile.ZipInfo(executable)
-        info.external_attr = (stat.S_IFREG | 0o755) << 16
-        archive.writestr(info, "#!/bin/sh\n")
-        archive.writestr("resources/app.asar", "app")
-    return path.read_bytes()
-
-
-@pytest.fixture
-def github(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeGitHub]:
-    fake = FakeGitHub(release_archive(tmp_path))
-    monkeypatch.setattr(installer, "RELEASES_API", f"{fake.url}/releases")
-    yield fake
-    fake.server.shutdown()
 
 
 def test_install_extracts_the_checked_release(github: FakeGitHub):
@@ -146,15 +60,6 @@ def test_install_refuses_an_archive_that_does_not_match_its_digest(
 def test_install_reports_an_unknown_version(github: FakeGitHub):
     with pytest.raises(ValueError, match="No Vease release 9.9.9"):
         install("9.9.9")
-
-
-def fake_installs(*versions: str) -> str:
-    name = launcher.executable_names()[0]
-    for version in versions:
-        folder = apps_dir() / version
-        folder.mkdir(parents=True)
-        (folder / name).write_text("")
-    return name
 
 
 def test_launch_finds_the_newest_installed_version(monkeypatch: pytest.MonkeyPatch):

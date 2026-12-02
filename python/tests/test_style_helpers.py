@@ -2,103 +2,13 @@ from __future__ import annotations
 
 import ast
 from pathlib import Path
-from typing import Any
 
 import pytest
+from helpers import IMAGE, MESH, MODEL, OTHER_MESH, DetailsClient, style_with
 
 import vease
 from vease.client import VeaseError
-from vease.resources.style import StyleResource, distinct_hex_colors
-
-MESH = "mesh000000000000000000000000000a"
-OTHER_MESH = "mesh000000000000000000000000000b"
-MODEL = "model00000000000000000000000000a"
-IMAGE = "image00000000000000000000000000a"
-
-
-def attribute(target: str, location: str, name: str) -> dict[str, Any]:
-    return {"target": target, "location": location, "name": name, "nb_items": 1}
-
-
-DETAILS: dict[str, dict[str, Any]] = {
-    MESH: {
-        "id": MESH,
-        "viewer_object_type": "mesh",
-        "targets": ["points", "edges", "polygons"],
-        "attributes": [
-            attribute("points", "vertex", "depth"),
-            attribute("polygons", "vertex", "depth"),
-            attribute("polygons", "polygon", "depth"),
-        ],
-    },
-    OTHER_MESH: {
-        "id": OTHER_MESH,
-        "viewer_object_type": "mesh",
-        "targets": ["points", "edges", "polygons"],
-        "attributes": [attribute("polygons", "polygon", "depth")],
-    },
-    MODEL: {
-        "id": MODEL,
-        "viewer_object_type": "model",
-        "targets": ["points", "edges", "lines", "surfaces"],
-        "components": [
-            {"geode_id": "l1", "name": "Line 1", "type": "Line"},
-            {"geode_id": "s1", "name": "Top", "type": "Surface"},
-            {"geode_id": "s2", "name": "Fault", "type": "Surface"},
-            {
-                "geode_id": "f1",
-                "name": "Faults",
-                "type": "SurfaceCollection",
-                "items": ["s2"],
-            },
-            {
-                "geode_id": "b1",
-                "name": "Boundary",
-                "type": "ModelBoundary",
-                "items": ["s1", "l1", "x9"],
-            },
-        ],
-        "attributes": [
-            attribute("lines", "vertex", "depth"),
-            attribute("surfaces", "vertex", "depth"),
-        ],
-    },
-    IMAGE: {
-        "id": IMAGE,
-        "viewer_object_type": "image",
-        "targets": [],
-        "attributes": [],
-    },
-}
-
-
-class DetailsClient:
-    """Answers data/details per id; every style route styles all its ids."""
-
-    def __init__(self, failed: list[dict[str, Any]] | None = None):
-        self.posts: list[tuple[str, dict[str, Any]]] = []
-        self.failed = failed
-
-    def get(self, path: str, params: dict[str, Any] | None = None) -> Any:
-        assert path == "/data/details" and params is not None
-        return DETAILS[params["id"]]
-
-    def post(
-        self,
-        path: str,
-        json: dict[str, Any] | None = None,
-        files: dict[str, Any] | None = None,
-    ) -> Any:
-        assert json is not None
-        self.posts.append((path, json))
-        result: dict[str, Any] = {"ids": json["ids"]}
-        if self.failed:
-            result["failed"] = self.failed
-        return result
-
-
-def style_with(client: DetailsClient) -> StyleResource:
-    return StyleResource(client)  # type: ignore[arg-type]
+from vease.resources.style import distinct_hex_colors
 
 
 def test_attribute_picks_the_best_location_of_each_data_and_groups_them():
