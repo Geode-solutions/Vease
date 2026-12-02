@@ -5,6 +5,8 @@ import { defineVitestProject } from "@nuxt/test-utils/config";
 import fs from "node:fs";
 import path from "node:path";
 
+import { sourceConditions } from "#source_conditions";
+
 const __dirname = import.meta.dirname;
 const require = createRequire(import.meta.url);
 
@@ -17,8 +19,7 @@ const TIMEOUTS = {
 const HOOK_TIMEOUT = 30_000;
 const CI_WORKERS = 4;
 const EXTENSION_LENGTH_JS = 3;
-// The workspace packages export their .ts sources under "geode-source", instead of their gitignored .build
-const RESOLVE_CONDITIONS = ["geode-source", ...defaultClientConditions];
+const RESOLVE_CONDITIONS = [...sourceConditions(), ...defaultClientConditions];
 
 const globalRetry = process.env.CI !== undefined && process.env.CI !== "" ? RETRIES : DEFAULT_RETRY;
 const maxWorkers = process.env.CI !== undefined && process.env.CI !== "" ? CI_WORKERS : undefined;

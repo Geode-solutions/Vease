@@ -32,7 +32,8 @@
   "main": "dist-electron/main.js",
   "imports": {
     "#ogw_e2e/*": "@geode/opengeodeweb-front/tests/browser/helpers/*",
-    "#ogw_e2e_suites/*": "@geode/opengeodeweb-front/tests/browser/suites/*"
+    "#ogw_e2e_suites/*": "@geode/opengeodeweb-front/tests/browser/suites/*",
+    "#source_conditions": "./utils/source_conditions.ts"
   },
   "exports": {
     "./vease_schemas.json": {
