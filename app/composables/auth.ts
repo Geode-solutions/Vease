@@ -9,9 +9,9 @@ import {
   signInWithEmailAndPassword,
   signOut,
 } from "firebase/auth";
+import { getCurrentUser, useFirebaseAuth } from "vuefire";
 import { appMode } from "@ogw_shared/app_mode";
 import { consola } from "consola";
-import { useFirebaseAuth } from "vuefire";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 // Local imports
@@ -49,6 +49,7 @@ function getDesktopElectronAPI(): DesktopElectronAPI {
 interface UseAuthReturn {
   user: ReturnType<typeof useCurrentUser>;
   isUserAuthenticated: ComputedRef<boolean>;
+  isAutoLoginPending: Ref<boolean>;
   autoLogin: () => Promise<void>;
   deleteAccount: (password: Password) => Promise<void>;
   register: (email: Email, password: Password) => Promise<User>;
@@ -68,7 +69,10 @@ function useAuth(): UseAuthReturn {
   const APIStore = useAPIStore();
   const infraStore = useInfraStore();
 
-  const isUserAuthenticated = computed(() => Boolean(user.value));
+  // A verified user only: login() signs in before checking the email, and that window must not launch the app
+  const isUserAuthenticated = computed(() => user.value?.emailVerified === true);
+  // True while autoLogin restores the session: the launcher waits instead of showing the login form
+  const isAutoLoginPending = useState("auth_auto_login_pending", () => false);
 
   async function register(email: Email, password: Password): Promise<User> {
     const { user: newUser } = await createUserWithEmailAndPassword(auth, email, password);
@@ -95,10 +99,7 @@ function useAuth(): UseAuthReturn {
     return loggedInUser;
   }
 
-  async function autoLogin(): Promise<void> {
-    if (infraStore.app_mode !== appMode.DESKTOP) {
-      return;
-    }
+  async function loginWithSavedCredentials(): Promise<void> {
     try {
       const { success, credentials, error } = await getDesktopElectronAPI().get_credentials();
       if (!success) {
@@ -116,6 +117,23 @@ function useAuth(): UseAuthReturn {
       }
     } catch (error) {
       consola.error("Failed to get credentials:", error);
+    }
+  }
+
+  // In desktop mode, logs in with the saved credentials. Elsewhere, Firebase restores its persisted
+  // Session by itself: this only waits until vuefire knows the user.
+  async function autoLogin(): Promise<void> {
+    isAutoLoginPending.value = true;
+    try {
+      if (infraStore.app_mode === appMode.DESKTOP) {
+        await loginWithSavedCredentials();
+      } else {
+        await getCurrentUser();
+      }
+    } catch (error) {
+      consola.error("Failed to restore the session:", error);
+    } finally {
+      isAutoLoginPending.value = false;
     }
   }
 
@@ -163,6 +181,7 @@ function useAuth(): UseAuthReturn {
   return {
     user,
     isUserAuthenticated,
+    isAutoLoginPending,
     autoLogin,
     deleteAccount,
     register,
