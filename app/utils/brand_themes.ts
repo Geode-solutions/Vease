@@ -1,6 +1,7 @@
 // Geode Solutions brand identity (brand book 2025): palette and the two Vuetify themes built on it.
 // Imported by nuxt.config.ts, so it must stay free of Nuxt/Vue runtime imports (type imports are erased).
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
+import type { HighlightColors } from "@ogw_front/utils/highlight_colors";
 
 const BRAND_COLORS = {
   vertPlatine: "#3E6965",
@@ -106,10 +107,24 @@ const VIEWER_SCENE_COLORS: { background: ColorRGBA; text: ColorRGBA } = {
   text: { red: 31, green: 46, blue: 51, alpha: 1 },
 };
 
+// The highlight of the 3D viewer: Orange (#F48830), the single accent (the Import button), for what is highlighted;
+// For a whole model, Orange surfaces, Anthracite (#1E1E1E) lines and Auburn (#47250A) corners, Auburn also
+// Outlining a picked cell. Literal channels: this file stays free of runtime imports
+const VIEWER_ORANGE = { red: 244, green: 136, blue: 48 };
+const VIEWER_AUBURN = { red: 71, green: 37, blue: 10 };
+const VIEWER_HIGHLIGHT_COLORS: HighlightColors = {
+  color: VIEWER_ORANGE,
+  outline_color: VIEWER_AUBURN,
+  surfaces_color: VIEWER_ORANGE,
+  lines_color: { red: 30, green: 30, blue: 30 },
+  corners_color: VIEWER_AUBURN,
+};
+
 export {
   BRAND_COLORS,
   DARK_THEME_NAME,
   LIGHT_THEME_NAME,
+  VIEWER_HIGHLIGHT_COLORS,
   VIEWER_SCENE_COLORS,
   darkTheme,
   lightTheme,
