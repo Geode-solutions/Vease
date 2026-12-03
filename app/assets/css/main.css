@@ -105,6 +105,10 @@ body,
   --ogw-viewers-gap-color: rgb(var(--v-theme-background));
   --ogw-viewer-radius: var(--vease-radius-container);
   --ogw-viewer-border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  /* Two sync groups of viewers: Rouge Gothique and Rose Quartz (BRAND_COLORS), calmer than the Orange accent; a
+     Single group keeps the primary color */
+  --ogw-sync-color-1: #5c3236;
+  --ogw-sync-color-2: #be8388;
 }
 
 .glass-ui:has(.viewers-layout) {
