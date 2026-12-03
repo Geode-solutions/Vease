@@ -152,6 +152,22 @@ body,
   border-color: currentColor !important;
 }
 
+/* Switches read by shape, not only by color: Vuetify paints the off track with surface-variant, which is the
+   primary of the light theme, so both states looked the same. Off is an empty outlined track with a small muted
+   thumb, on is the track filled with the switch color at full opacity. */
+.v-switch .v-switch__track {
+  opacity: 1;
+}
+
+.v-switch .v-selection-control:not(.v-selection-control--dirty) .v-switch__track {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
+.v-switch .v-selection-control:not(.v-selection-control--dirty) .v-switch__thumb {
+  background-color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
 .v-app-bar .v-btn--active {
   opacity: 1 !important;
 }
