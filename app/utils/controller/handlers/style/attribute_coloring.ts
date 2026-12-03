@@ -12,6 +12,7 @@ import type {
 } from "@geode/opengeodeweb-viewer/schema_types";
 import type {
   AttributeKind,
+  BackAttribute,
   MeshElement,
   ModelComponentTarget,
   TargetName,
@@ -22,7 +23,11 @@ import type { CssColor } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { FailedData } from "@vease/utils/controller/for_each_data";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
+import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
+import { getAttributeRange } from "@ogw_front/utils/attributes";
 import { getPresetByName } from "@ogw_front/utils/colormap";
+import { hexToRgba } from "@vease/utils/controller/color";
+import { resolveItem } from "@vease/utils/controller/attribute_range";
 
 const DEFAULT_COLORMAP = "batlow";
 
@@ -81,7 +86,28 @@ function resolveColorMap(
   return resolved;
 }
 
-export { resolveColorMap };
+// The style input of an attribute: the requested range, or the range of the attribute
+function attributeInput(
+  request: ColorByAttributeParams,
+  attribute: BackAttribute,
+  colorMap: AttributeColorMap,
+): ValidAttributeInput {
+  const item = resolveItem(request.item, attribute);
+  const range = getAttributeRange(attribute, item);
+  const input: ValidAttributeInput = {
+    name: attribute.attribute_name,
+    item,
+    minimum: request.minimum ?? range.min,
+    maximum: request.maximum ?? range.max,
+    colorMap,
+  };
+  if (request.noDataColor !== undefined) {
+    input.no_data_color = hexToRgba(request.noDataColor);
+  }
+  return input;
+}
+
+export { attributeInput, resolveColorMap };
 export type {
   AttributeColoring,
   AttributeRouteParams,

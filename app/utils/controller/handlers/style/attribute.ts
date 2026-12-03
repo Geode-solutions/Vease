@@ -1,7 +1,5 @@
 // Third party imports
-import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
-import { getAttributeRange } from "@ogw_front/utils/attributes";
-import { inEveryViewer } from "@vease/utils/controller/viewer";
+import { inEveryViewer } from "@ogw_front/utils/every_viewer";
 
 // Local imports
 import {
@@ -9,11 +7,11 @@ import {
   type AttributeRouteParams,
   type ColorByAttributeParams,
   type ColorByAttributeResult,
+  attributeInput,
   resolveColorMap,
 } from "@vease/utils/controller/handlers/style/attribute_coloring";
 import {
   type AttributeKind,
-  type BackAttribute,
   MESH_ELEMENT_ATTRIBUTE_KINDS,
   MODEL_COMPONENT_KINDS,
   type MeshElement,
@@ -23,39 +21,17 @@ import {
   isModelComponentTarget,
 } from "@vease/utils/controller/targets";
 import { checkMesh, checkModel } from "@vease/utils/controller/handlers/style/common";
-import { checkRange, resolveItem } from "@vease/utils/controller/attribute_range";
 import { forEachData, withFailed } from "@vease/utils/controller/for_each_data";
 import { getDataStyleStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import {
   requestedTimeStepIndex,
   seriesTimeStepIndex,
 } from "@vease/utils/controller/handlers/style/time_step";
-import type { AttributeColorMap } from "@ogw_front/types/attribute";
 import type { ControllerHandler } from "@vease/utils/controller/index";
 import type { ViewerId } from "@ogw_front/stores/viewers";
 import { bindAttribute } from "@vease/utils/controller/attribute_setters";
+import { checkRange } from "@vease/utils/controller/attribute_range";
 import { findAttribute } from "@vease/utils/controller/attributes";
-import { hexToRgba } from "@vease/utils/controller/color";
-
-function attributeInput(
-  request: ColorByAttributeParams,
-  attribute: BackAttribute,
-  colorMap: AttributeColorMap,
-): ValidAttributeInput {
-  const item = resolveItem(request.item, attribute);
-  const range = getAttributeRange(attribute, item);
-  const input: ValidAttributeInput = {
-    name: attribute.attribute_name,
-    item,
-    minimum: request.minimum ?? range.min,
-    maximum: request.maximum ?? range.max,
-    colorMap,
-  };
-  if (request.noDataColor !== undefined) {
-    input.no_data_color = hexToRgba(request.noDataColor);
-  }
-  return input;
-}
 
 async function colorItemByAttribute(
   request: ColorByAttributeParams,
