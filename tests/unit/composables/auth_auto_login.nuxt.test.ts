@@ -85,6 +85,7 @@ describe("the useAuth composable autoLogin action", () => {
       const auth = useAuth();
 
       const pending = auth.autoLogin();
+
       expect(auth.isAutoLoginPending.value).toBe(true);
 
       resolve({ success: true, credentials: CREDENTIALS });
@@ -147,6 +148,7 @@ describe("the useAuth composable autoLogin action", () => {
       const auth = useAuth();
 
       const pending = auth.autoLogin();
+
       expect(auth.isAutoLoginPending.value).toBe(true);
 
       resolve(parseNull());

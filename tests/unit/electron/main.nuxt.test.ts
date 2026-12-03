@@ -42,7 +42,7 @@ vi.mock(import("electron"), () => {
 vi.mock(import("~~/utils/desktop"), async (importOriginal) => {
   const actual = await importOriginal();
   // oxlint-disable-next-line no-unsafe-type-assertion -- the window is never used
-  const window = {} as BrowserWindow;
+  const window = Object.create(null) as BrowserWindow;
   return {
     ...actual,
     parseArgs: vi.fn<typeof actual.parseArgs>(() => ({ flags: [], files: [], raw: [] })),
@@ -91,7 +91,9 @@ describe("the Electron main process", () => {
 
     expect(mocks.envAtWindowCreation).not.toHaveProperty("VEASE_EMAIL");
     expect(mocks.envAtWindowCreation).not.toHaveProperty("VEASE_PASSWORD");
+
     const getCredentials = mocks.handlers.get("get_credentials");
+
     expect(getCredentials?.()).toStrictEqual({
       success: true,
       credentials: { email: "env@b.com", password: "env-pw" },
@@ -99,6 +101,7 @@ describe("the Electron main process", () => {
 
     // A logout forgets them
     mocks.handlers.get("delete_credentials")?.();
+
     expect(getCredentials?.()).toStrictEqual({ success: true, credentials: undefined });
   });
 });

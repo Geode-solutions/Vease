@@ -42,6 +42,7 @@ describe("the useUsage composable", () => {
 
     useUsage();
     await flushPromises();
+
     expect(requestSpy).not.toHaveBeenCalled();
 
     infraStore.status = Status.CREATED;
