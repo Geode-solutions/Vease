@@ -12,6 +12,7 @@ import {
   getCredentials,
   parseArgs,
   saveCredentials,
+  takeEnvCredentials,
   // oxlint-disable-next-line import/no-relative-parent-imports
 } from "../utils/desktop";
 import {
@@ -29,6 +30,8 @@ import { loadLaunchFiles } from "../utils/launch_files";
 // oxlint-disable-next-line import/no-relative-parent-imports
 import { registerLinuxDesktopEntry } from "../utils/desktop_icon";
 
+// First thing: Nitro and every process it starts must not inherit $VEASE_EMAIL and $VEASE_PASSWORD
+takeEnvCredentials();
 const appArgs = parseArgs();
 consola.info(`App launched with args: ${JSON.stringify(appArgs)}`);
 isolateInstanceSessionData();

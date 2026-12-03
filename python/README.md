@@ -63,6 +63,27 @@ vease = Vease.connect("http://127.0.0.1:3000")
 `vease.process.log_path`. `vease.mcp_url` is its MCP endpoint, for agents that drive Vease
 through tools.
 
+## Log in
+
+Vease starts only once logged in to a Vease account with a verified email. `Vease.launch()`
+logs it in with, in this order:
+
+1. `email=` and `password=`, given together;
+2. `$VEASE_EMAIL` and `$VEASE_PASSWORD`, when both are set (`python -m vease start` too);
+3. the account last logged in on this machine, in the app or by one of the above.
+
+```python
+import os
+
+with Vease.launch(email="me@example.com", password=os.environ["MY_VEASE_PASSWORD"]) as vease:
+    ...
+```
+
+The credentials reach Vease through its environment, never its command line, and Vease removes
+them from its environment before starting anything else. Like a login in the app, they are
+remembered, encrypted, for the next launches. Without any login, `Vease.launch()` raises a
+`TimeoutError` after `ready_timeout` seconds.
+
 ## Keep one Vease open across scripts
 
 ```bash
@@ -147,9 +168,10 @@ pytest python/tests
 ```
 
 `python/e2e` drives a real Vease desktop app: the unpacked app `npm run build:desktop:unpacked`
-makes, given in `$VEASE_FOLDER` (on Linux without a display, under `xvfb-run`). CI runs it on the
-app built from the commit it tests.
+makes, given in `$VEASE_FOLDER` (on Linux without a display, under `xvfb-run`), logged in with
+`$GEODE_USER_EMAIL` and `$GEODE_USER_PASSWORD`. CI runs it on the app built from the commit it
+tests.
 
 ```bash
-VEASE_FOLDER=release/0.0.0/linux-unpacked pytest python/e2e
+VEASE_FOLDER=release/0.0.0/linux-unpacked GEODE_USER_EMAIL=... GEODE_USER_PASSWORD=... pytest python/e2e
 ```

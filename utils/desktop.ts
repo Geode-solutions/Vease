@@ -226,4 +226,9 @@ function parseArgs(): ParsedArgs {
 }
 
 export { createNewWindow, parseArgs };
-export { saveCredentials, getCredentials, deleteCredentials } from "./desktop_credentials";
+export {
+  saveCredentials,
+  getCredentials,
+  deleteCredentials,
+  takeEnvCredentials,
+} from "./desktop_credentials";
