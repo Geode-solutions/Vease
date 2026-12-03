@@ -31,9 +31,10 @@ export default defineMcpTool({
     "color by its values through a colormap. Without target, the attribute is searched from the " +
     "highest-dimension target down and the first match is colored; give target and/or location " +
     "to pick another one. Defaults: item 0, each data's own attribute range (give both minimum " +
-    "and maximum to override it), the current colormap or batlow; colormap names come from " +
-    "vease://colormaps. timeStep is one of the attribute time_steps values; without it a time " +
-    "series keeps its current step, or shows the first one.",
+    "and maximum to override it), the current colormap or batlow (implicit for " +
+    "geode_implicit_attribute on ImplicitStructuralModel and ImplicitCrossSection); colormap " +
+    "names come from vease://colormaps. timeStep is one of the attribute time_steps values; " +
+    "without it a time series keeps its current step, or shows the first one.",
   inputSchema: {
     ids: z.array(dataId).min(1).describe("IDs of the images, meshes or models to style"),
     target: styleTarget
