@@ -1,7 +1,7 @@
 // Third party imports
 import type { DataItem } from "@ogw_front/stores/data";
 import type { ViewerId } from "@ogw_front/stores/viewers";
-import { inEveryViewer } from "@vease/utils/controller/viewer";
+import { inEveryViewer } from "@ogw_front/utils/every_viewer";
 
 // Local imports
 import { type MeshElement, getDataItem, meshTargetsOf } from "@vease/utils/controller/targets";

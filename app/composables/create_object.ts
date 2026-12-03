@@ -15,7 +15,7 @@ import { onKeyStroke } from "@vueuse/core";
 import { renderAllViewers } from "@vease/utils/render_viewers";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
-import { viewerIds } from "@vease/utils/controller/viewer";
+import { viewerIds } from "@ogw_front/utils/every_viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const preview_schema = viewer_schemas.opengeodeweb_viewer.viewer.preview_points;

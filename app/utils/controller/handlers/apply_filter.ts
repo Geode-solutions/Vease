@@ -2,7 +2,7 @@
 import { attributeArrayName, getAttributeRange } from "@ogw_front/utils/attributes";
 import type { SliceAxis } from "@ogw_front/utils/slice";
 import type { ViewerId } from "@ogw_front/stores/viewers";
-import { inEveryViewer } from "@vease/utils/controller/viewer";
+import { inEveryViewer } from "@ogw_front/utils/every_viewer";
 
 // Local imports
 import type {

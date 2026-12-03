@@ -9,7 +9,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { Url } from "@ogw_front/types/files";
 import { appServerUrl } from "@vease/utils/app_server_url";
-import { firstViewerId } from "@vease/utils/controller/viewer";
+import { firstViewerId } from "@ogw_front/utils/every_viewer";
 import { getBackStore } from "@vease/utils/external_stores";
 
 type ScreenshotFormat = "png" | "jpg";
