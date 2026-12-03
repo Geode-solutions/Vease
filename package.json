@@ -90,7 +90,6 @@
   "dependencies": {
     "@ai-sdk/gateway": "4.0.75",
     "@ai-sdk/mcp": "2.0.45",
-    "@ai-sdk/openai-compatible": "3.0.44",
     "@ai-sdk/vue": "4.0.93",
     "@geode/cloud-api": "0.0.0",
     "@geode/opengeodeweb-back": "0.0.0",

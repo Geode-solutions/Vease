@@ -1,7 +1,6 @@
 <script setup lang="ts">
+import { CLOUD_UNAVAILABLE_MESSAGE } from "@vease/utils/chat_provider";
 import ChatMessage from "@vease/components/chat/ChatMessage.vue";
-import ChatProviderSwitch from "@vease/components/chat/ChatProviderSwitch.vue";
-import type { Index } from "@ogw_front/types/ui";
 import ResizablePiP from "@vease/components/Layout/ResizablePiP.vue";
 import { useAuth } from "@vease/composables/auth";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
@@ -16,50 +15,17 @@ const {
   status,
   error,
   clearError,
-  provider,
-  setProvider,
-  isSwitchingProvider,
-  providerError,
-  providerSwitches,
-  cloudUnavailableReason,
-  CHAT_PROVIDER,
-  llamaStatus,
-  killLlamaServer,
+  isCheckingEntitlement,
+  notEntitled,
 } = useVeaseChat();
-
-const PROVIDER_LABELS: Record<string, string> = {
-  [CHAT_PROVIDER.LLAMA]: "Local",
-  [CHAT_PROVIDER.GATEWAY]: "Cloud",
-};
 
 const input = ref("");
 const messagesEnd = useTemplateRef("messagesEnd");
 
 const isBusy = computed(() => status.value === "submitted" || status.value === "streaming");
-const isLocal = computed(() => provider.value === CHAT_PROVIDER.LLAMA);
-
-const localModelStatus = computed(() => {
-  if (llamaStatus.value.running) {
-    return { color: "success", text: "Local model ready" };
-  }
-  if (llamaStatus.value.starting) {
-    return { color: "warning", text: "Starting local model..." };
-  }
-  return { color: "grey", text: "Starts with your first message" };
-});
-
-const pendingText = computed(() =>
-  isLocal.value && !llamaStatus.value.running
-    ? "Starting the local model... The first start downloads it, this can take a few minutes."
-    : "Thinking...",
-);
 
 function close(): void {
   userInterfaceStore.setShowChatPiP(false);
-}
-
-function switchesAfter(index: Index): typeof providerSwitches.value {
-  return providerSwitches.value.filter((change) => change.afterMessageCount === index + 1);
 }
 
 function submit(): void {
@@ -117,7 +83,7 @@ watch(
       <v-icon size="36" color="primary" class="mb-2">ph-lock</v-icon>
       <div class="text-subtitle-2">Sign in to use the chat</div>
       <div class="text-caption text-medium-emphasis mt-1 mb-4">
-        The assistant, local or cloud, is available to signed in users.
+        The assistant is available to signed in users.
       </div>
       <v-btn
         color="accent"
@@ -131,55 +97,25 @@ watch(
       </v-btn>
     </div>
 
+    <div
+      v-else-if="isCheckingEntitlement"
+      data-testid="chatCheckingEntitlement"
+      class="d-flex align-center justify-center text-caption fill-height px-6"
+    >
+      <v-progress-circular indeterminate size="14" width="2" class="mr-2 flex-shrink-0" />
+      Checking access to the AI chat...
+    </div>
+
+    <div
+      v-else-if="notEntitled"
+      data-testid="chatNotEntitled"
+      class="d-flex flex-column align-center justify-center text-center fill-height px-6"
+    >
+      <v-icon size="36" color="primary" class="mb-2">ph-lock</v-icon>
+      <div class="text-subtitle-2">{{ CLOUD_UNAVAILABLE_MESSAGE }}</div>
+    </div>
+
     <div v-else class="d-flex flex-column fill-height overflow-hidden">
-      <div class="px-4 pt-2 pb-2">
-        <ChatProviderSwitch
-          :provider="provider"
-          :cloud-unavailable-reason="cloudUnavailableReason"
-          :disabled="isBusy"
-          :loading="isSwitchingProvider"
-          @select="setProvider"
-        />
-        <div
-          v-if="isLocal"
-          data-testid="localModelStatus"
-          class="d-flex align-center mt-1"
-          style="min-height: 24px"
-        >
-          <v-icon size="10" :color="localModelStatus.color" class="mr-1">ph-fill ph-circle</v-icon>
-          <span class="text-caption">{{ localModelStatus.text }}</span>
-          <v-spacer />
-          <span v-if="llamaStatus.running">
-            <v-btn
-              size="x-small"
-              variant="text"
-              color="error"
-              :disabled="isBusy"
-              @click="killLlamaServer"
-            >
-              <v-icon size="14" class="mr-1">ph-stop-circle</v-icon>
-              Stop
-            </v-btn>
-            <v-tooltip activator="parent" location="top">
-              Stop the local model to free up memory, it restarts with the next message
-            </v-tooltip>
-          </span>
-        </div>
-        <v-alert
-          v-if="providerError"
-          type="error"
-          variant="tonal"
-          density="compact"
-          class="mt-2 text-caption"
-          closable
-          @click:close="providerError = undefined"
-        >
-          {{ providerError }}
-        </v-alert>
-      </div>
-
-      <v-divider />
-
       <div class="messages flex-grow-1 overflow-y-auto px-4 py-2">
         <div
           v-if="messages.length === 0"
@@ -192,21 +128,7 @@ watch(
             Ask a question about Vease or your project, the assistant can use Vease tools to answer.
           </div>
         </div>
-        <template v-for="(message, index) in messages" :key="message.id">
-          <ChatMessage :message="message" />
-          <div
-            v-for="change in switchesAfter(index)"
-            :key="`switch-${change.afterMessageCount}-${change.provider}`"
-            data-testid="chatProviderSwitchMarker"
-            class="d-flex align-center my-3 text-caption text-medium-emphasis"
-          >
-            <v-divider />
-            <span class="mx-2 text-no-wrap">
-              Continued with the {{ PROVIDER_LABELS[change.provider] }} AI
-            </span>
-            <v-divider />
-          </div>
-        </template>
+        <ChatMessage v-for="message in messages" :key="message.id" :message="message" />
         <div
           v-if="status === 'submitted'"
           data-testid="chatPendingAnswer"
@@ -214,7 +136,7 @@ watch(
         >
           <div class="pending-bubble pa-3 rounded-lg d-flex align-center text-caption">
             <v-progress-circular indeterminate size="14" width="2" class="mr-2 flex-shrink-0" />
-            {{ pendingText }}
+            Thinking...
           </div>
         </div>
         <v-alert
@@ -238,7 +160,7 @@ watch(
       <form class="d-flex align-center pa-2" @submit.prevent="submit">
         <v-text-field
           v-model="input"
-          :placeholder="`Ask the ${PROVIDER_LABELS[provider]} AI...`"
+          placeholder="Ask the AI..."
           density="compact"
           variant="solo"
           flat

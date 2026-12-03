@@ -1,6 +1,5 @@
 import {
   ASSISTANT_MESSAGE_ID,
-  CHAT_PROVIDER,
   chatPipMocks,
   findButton,
   mockAuth,
@@ -76,7 +75,6 @@ describe("the ChatPiP component", () => {
     const wrapper = mountWithPlugins(ChatPiP);
 
     expect(wrapper.find('[data-testid="chatSignInRequired"]').text()).toContain("Sign in");
-    expect(wrapper.find('[data-testid="chatProviderSwitch"]').exists()).toBe(false);
     expect(wrapper.find("form").exists()).toBe(false);
   });
 
@@ -146,15 +144,5 @@ describe("the ChatPiP component", () => {
 
     expect(chatPipMocks.clearError).toHaveBeenCalledWith();
     expect(chatPipMocks.regenerate).toHaveBeenCalledWith();
-  });
-
-  test("marks where the conversation continues with another provider", () => {
-    mockChat({
-      providerSwitches: [{ afterMessageCount: 2, provider: CHAT_PROVIDER.GATEWAY }],
-    });
-
-    const wrapper = mountWithPlugins(ChatPiP);
-
-    expect(wrapper.find('[data-testid="chatProviderSwitchMarker"]').text()).toContain("Cloud");
   });
 });

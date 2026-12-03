@@ -3,11 +3,11 @@ import {
   ENTITLEMENT_SCHEMA_ID,
   KEY_SCHEMA_ID,
   type TransportOptions,
-  appRequest,
   chatState,
   lastTransportOptions,
   mockAuth,
   mockCloudApi,
+  requestedSchemaIds,
   resetChatMocks,
 } from "@vease_tests/utils/chat_harness";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -56,190 +56,106 @@ describe("the useVeaseChat composable with a logged in user", () => {
   beforeEach(() => {
     setupActivePinia();
     resetChatMocks(transportOptions);
+    mockAuth(true);
   });
 
-  describe("when a user is logged in", () => {
-    beforeEach(() => {
-      mockAuth(true);
-      mockCloudApi(false);
+  test("checks the cloud AI entitlement with a bearer token", async () => {
+    const apiSpy = mockCloudApi(true);
+    useVeaseChat();
+    await flushPromises();
+
+    /* oxlint-disable no-unsafe-type-assertion -- expect.objectContaining is typed as `any`; this matcher genuinely satisfies the request schema type at runtime. */
+    const entitlementSchema = expect.objectContaining({
+      $id: ENTITLEMENT_SCHEMA_ID,
+    }) as Parameters<ApiRequest>[0]["schema"];
+
+    /* oxlint-enable no-unsafe-type-assertion */
+    expect(apiSpy).toHaveBeenCalledWith({
+      schema: entitlementSchema,
+      headers: { Authorization: "Bearer token-123" },
     });
+  });
 
-    test("checks the cloud AI entitlement with a bearer token", async () => {
-      const apiSpy = mockCloudApi(true);
-      const { isCloudAiAllowed } = useVeaseChat();
-      await flushPromises();
+  test("tells that the entitlement is being checked until Cloud-API answers", async () => {
+    mockCloudApi(false);
+    const { isCheckingEntitlement, notEntitled } = useVeaseChat();
 
-      /* oxlint-disable no-unsafe-type-assertion -- expect.objectContaining is typed as `any`; this matcher genuinely satisfies the request schema type at runtime. */
-      const entitlementSchema = expect.objectContaining({
-        $id: ENTITLEMENT_SCHEMA_ID,
-      }) as Parameters<ApiRequest>[0]["schema"];
+    expect(isCheckingEntitlement.value).toBe(true);
+    expect(notEntitled.value).toBe(false);
 
-      /* oxlint-enable no-unsafe-type-assertion */
-      expect(apiSpy).toHaveBeenCalledWith({
-        schema: entitlementSchema,
-        headers: { Authorization: "Bearer token-123" },
-      });
-      expect(isCloudAiAllowed.value).toBe(true);
+    await flushPromises();
+
+    expect(isCheckingEntitlement.value).toBe(false);
+    expect(notEntitled.value).toBe(true);
+  });
+
+  test("opens the chat when the entitlement cannot be checked", async () => {
+    const apiSpy = mockCloudApi(true);
+    apiSpy.mockRejectedValueOnce(new Error("network down"));
+    const { isCheckingEntitlement, notEntitled } = useVeaseChat();
+    await flushPromises();
+
+    expect(isCheckingEntitlement.value).toBe(false);
+    expect(notEntitled.value).toBe(false);
+  });
+
+  test("fetches the gateway key when the chat opens for an entitled account", async () => {
+    const apiSpy = mockCloudApi(true);
+    const { notEntitled } = useVeaseChat();
+    await flushPromises();
+
+    expect(notEntitled.value).toBe(false);
+    expect(requestedSchemaIds(apiSpy)).toStrictEqual([ENTITLEMENT_SCHEMA_ID, KEY_SCHEMA_ID]);
+    await expect(lastTransportOptions(transportOptions).body()).resolves.toStrictEqual({
+      gatewayApiKey: "gateway-key",
     });
+    expect(requestedSchemaIds(apiSpy)).toHaveLength(2);
+  });
 
-    test("keeps the local provider when the account is not entitled to cloud AI", async () => {
-      mockCloudApi(false);
-      const { isCloudAiAllowed, provider, setProvider, CHAT_PROVIDER } = useVeaseChat();
-      await flushPromises();
+  test("marks an account that is not entitled, without fetching a gateway key", async () => {
+    const apiSpy = mockCloudApi(false);
+    const { notEntitled } = useVeaseChat();
+    await flushPromises();
 
-      await setProvider(CHAT_PROVIDER.GATEWAY);
+    expect(notEntitled.value).toBe(true);
+    expect(requestedSchemaIds(apiSpy)).toStrictEqual([ENTITLEMENT_SCHEMA_ID]);
+  });
 
-      expect(isCloudAiAllowed.value).toBe(false);
-      expect(provider.value).toBe(CHAT_PROVIDER.LLAMA);
+  test("fetches the gateway key again with the next message when the first attempt failed", async () => {
+    const apiSpy = mockCloudApi(true, 1);
+    const { notEntitled } = useVeaseChat();
+    await flushPromises();
+
+    expect(notEntitled.value).toBe(false);
+    await expect(lastTransportOptions(transportOptions).body()).resolves.toStrictEqual({
+      gatewayApiKey: "gateway-key",
     });
+    expect(requestedSchemaIds(apiSpy)).toStrictEqual([
+      ENTITLEMENT_SCHEMA_ID,
+      KEY_SCHEMA_ID,
+      KEY_SCHEMA_ID,
+    ]);
+  });
 
-    test("explains when the account is not entitled to cloud AI", async () => {
-      const { cloudUnavailableReason, CLOUD_UNAVAILABLE_REASON } = useVeaseChat();
-      await flushPromises();
+  test("sends chat requests with a bearer token", async () => {
+    mockCloudApi(true);
+    useVeaseChat();
 
-      expect(cloudUnavailableReason.value).toBe(CLOUD_UNAVAILABLE_REASON.NOT_ENTITLED);
+    await expect(lastTransportOptions(transportOptions).headers()).resolves.toStrictEqual({
+      Authorization: "Bearer token-123",
     });
+  });
 
-    test("has no cloud unavailability reason for an entitled account", async () => {
-      mockCloudApi(true);
-      const { cloudUnavailableReason } = useVeaseChat();
-      await flushPromises();
+  test("forgets the entitlement and the gateway key on logout", async () => {
+    mockCloudApi(true);
+    useVeaseChat();
+    await flushPromises();
 
-      expect(cloudUnavailableReason.value).toBeUndefined();
-    });
+    chatState.userRef.value = undefined;
+    await flushPromises();
 
-    test("keeps the provider and reports an error when the gateway key cannot be fetched", async () => {
-      const apiSpy = mockCloudApi(true);
-      const { provider, providerError, isSwitchingProvider, setProvider, CHAT_PROVIDER } =
-        useVeaseChat();
-      await flushPromises();
-      apiSpy.mockRejectedValueOnce(new Error("network down"));
-
-      await setProvider(CHAT_PROVIDER.GATEWAY);
-
-      expect(provider.value).toBe(CHAT_PROVIDER.LLAMA);
-      expect(providerError.value).toBeTypeOf("string");
-      expect(isSwitchingProvider.value).toBe(false);
-    });
-
-    test("marks where the conversation continues with another provider", async () => {
-      mockCloudApi(true);
-      const { providerSwitches, setProvider, CHAT_PROVIDER } = useVeaseChat();
-      await flushPromises();
-
-      await setProvider(CHAT_PROVIDER.GATEWAY);
-
-      expect(providerSwitches.value).toStrictEqual([]);
-
-      chatState.chatMessages.value = [
-        { id: "user-1", role: "user", parts: [{ type: "text", text: "Hi" }] },
-        { id: "assistant-1", role: "assistant", parts: [{ type: "text", text: "Hello" }] },
-      ];
-      await setProvider(CHAT_PROVIDER.LLAMA);
-
-      expect(providerSwitches.value).toStrictEqual([
-        { afterMessageCount: 2, provider: CHAT_PROVIDER.LLAMA },
-      ]);
-    });
-
-    test("ignores provider switches while an answer is in progress", async () => {
-      mockCloudApi(true);
-      const { provider, setProvider, CHAT_PROVIDER } = useVeaseChat();
-      await flushPromises();
-      chatState.chatStatus.value = "streaming";
-
-      await setProvider(CHAT_PROVIDER.GATEWAY);
-
-      expect(provider.value).toBe(CHAT_PROVIDER.LLAMA);
-    });
-
-    test("allows switching provider after a failed answer", async () => {
-      mockCloudApi(true);
-      const { provider, setProvider, CHAT_PROVIDER } = useVeaseChat();
-      await flushPromises();
-      chatState.chatStatus.value = "error";
-
-      await setProvider(CHAT_PROVIDER.GATEWAY);
-
-      expect(provider.value).toBe(CHAT_PROVIDER.GATEWAY);
-    });
-
-    test("sends chat requests with a bearer token", async () => {
-      useVeaseChat();
-
-      await expect(lastTransportOptions(transportOptions).headers()).resolves.toStrictEqual({
-        Authorization: "Bearer token-123",
-      });
-    });
-
-    test("sends the selected provider and its gateway key with each chat request", async () => {
-      mockCloudApi(true);
-      const { setProvider, CHAT_PROVIDER } = useVeaseChat();
-      await flushPromises();
-      const { body } = lastTransportOptions(transportOptions);
-
-      expect(body()).toStrictEqual({ provider: CHAT_PROVIDER.LLAMA, gatewayApiKey: undefined });
-
-      await setProvider(CHAT_PROVIDER.GATEWAY);
-
-      expect(body()).toStrictEqual({
-        provider: CHAT_PROVIDER.GATEWAY,
-        gatewayApiKey: "gateway-key",
-      });
-    });
-
-    test("switches between providers, fetching the gateway key only once", async () => {
-      const apiSpy = mockCloudApi(true);
-      const { provider, setProvider, CHAT_PROVIDER } = useVeaseChat();
-      await flushPromises();
-
-      await setProvider(CHAT_PROVIDER.GATEWAY);
-
-      expect(provider.value).toBe(CHAT_PROVIDER.GATEWAY);
-
-      await setProvider(CHAT_PROVIDER.LLAMA);
-
-      expect(provider.value).toBe(CHAT_PROVIDER.LLAMA);
-
-      await setProvider(CHAT_PROVIDER.GATEWAY);
-
-      expect(provider.value).toBe(CHAT_PROVIDER.GATEWAY);
-
-      const keyRequests = apiSpy.mock.calls.filter(([{ schema }]) => schema.$id === KEY_SCHEMA_ID);
-
-      expect(keyRequests).toHaveLength(1);
-    });
-
-    test("does not refresh the local model status after a gateway answer", async () => {
-      mockCloudApi(true);
-      const { setProvider, CHAT_PROVIDER } = useVeaseChat();
-      await flushPromises();
-      await setProvider(CHAT_PROVIDER.GATEWAY);
-      appRequest.mockClear();
-
-      chatState.chatStatus.value = "streaming";
-      await flushPromises();
-      chatState.chatStatus.value = "ready";
-      await flushPromises();
-
-      expect(appRequest).not.toHaveBeenCalled();
-    });
-
-    test("falls back to the local provider and forgets the gateway key on logout", async () => {
-      mockCloudApi(true);
-      const { isCloudAiAllowed, provider, setProvider, CHAT_PROVIDER } = useVeaseChat();
-      await flushPromises();
-      await setProvider(CHAT_PROVIDER.GATEWAY);
-
-      chatState.userRef.value = undefined;
-      await flushPromises();
-
-      expect(isCloudAiAllowed.value).toBe(false);
-      expect(provider.value).toBe(CHAT_PROVIDER.LLAMA);
-      expect(lastTransportOptions(transportOptions).body()).toStrictEqual({
-        provider: CHAT_PROVIDER.LLAMA,
-        gatewayApiKey: undefined,
-      });
+    await expect(lastTransportOptions(transportOptions).body()).resolves.toStrictEqual({
+      gatewayApiKey: undefined,
     });
   });
 });
