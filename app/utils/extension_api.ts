@@ -74,13 +74,12 @@ export const VeaseExtensionAPI = {
     return useDataStore();
   },
 
-  HybridViewerStore(viewerId: ViewerId): ReturnType<typeof useHybridViewerStore> {
-    return useHybridViewerStore(viewerId);
-  },
+  // Functions of the viewer, which the extensions take out of the API
+  HybridViewerStore: (viewerId: ViewerId): ReturnType<typeof useHybridViewerStore> =>
+    useHybridViewerStore(viewerId),
 
-  TreeviewStore(viewerId: ViewerId): ReturnType<typeof useTreeviewStore> {
-    return useTreeviewStore(viewerId);
-  },
+  TreeviewStore: (viewerId: ViewerId): ReturnType<typeof useTreeviewStore> =>
+    useTreeviewStore(viewerId),
 
   get ViewersStore(): ReturnType<typeof useViewersStore> {
     return useViewersStore();

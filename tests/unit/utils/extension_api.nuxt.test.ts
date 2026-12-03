@@ -143,7 +143,10 @@ describe("the VeaseExtensionAPI object", () => {
         sentinel as unknown as ReturnType<typeof useHybridViewerStore>,
       );
 
-      expect(VeaseExtensionAPI.HybridViewerStore("viewer_2")).toBe(sentinel);
+      // Taken as the extensions take it: a function of the viewer, not a constructor
+      const { HybridViewerStore: getHybridViewerStore } = VeaseExtensionAPI;
+
+      expect(getHybridViewerStore("viewer_2")).toBe(sentinel);
       expect(useHybridViewerStore).toHaveBeenCalledWith("viewer_2");
     });
 
