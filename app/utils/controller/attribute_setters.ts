@@ -10,7 +10,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { FoundAttribute } from "@vease/utils/controller/attributes";
 import { MODEL_SETTERS } from "@vease/utils/controller/model_attribute_setters";
 import type { StyleStore } from "@vease/utils/controller/attribute_setter_types";
-import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
+import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import { isNonEmpty } from "@ogw_front/utils/arrays";
 
 interface MeshAttributeSetters {

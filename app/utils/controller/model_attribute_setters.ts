@@ -5,7 +5,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { StyleStore } from "@vease/utils/controller/attribute_setter_types";
-import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
+import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/remote/attribute_types";
 
 interface ModelAttributeSetters {
   colorMap: (
