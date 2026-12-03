@@ -6,7 +6,7 @@ import path from "node:path";
 import { type Page, expect } from "@playwright/test";
 
 // Local imports
-import { addViewer, getViewerView } from "#ogw_e2e/viewers.js";
+import { getViewerView, setViewersLayout } from "#ogw_e2e/viewers.js";
 import { test } from "@vease_tests/utils/fixtures";
 import { waitForImportDone } from "@vease_tests/utils/load";
 
@@ -74,7 +74,7 @@ async function dropFileOnViewer(
 }
 
 test("a file dropped on a viewer shows in every viewer", async ({ window }) => {
-  await addViewer(window, "duplicate");
+  await setViewersLayout(window, 2);
   await dropFileOnViewer(window, SECOND_VIEWER, droppedFilename);
   await window.getByTestId("finalizeImportButton").click();
   await waitForImportDone(window, LOAD_TIMEOUT_MS);

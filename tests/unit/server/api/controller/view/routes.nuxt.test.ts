@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import camera from "@vease_server/api/controller/view/camera.post";
 import { consola } from "consola";
 import { dispatchCommand } from "@vease_server/utils/command_bus";
 import { eventWithBody } from "@vease_tests/utils/server_utils";
@@ -33,6 +34,12 @@ const ROUTES = [
   { route: "orient", handler: orient, command: "orient-view", params: { orientation: "zplus" } },
   { route: "save", handler: save, command: "save-view", params: { name: "top" } },
   {
+    route: "camera",
+    handler: camera,
+    command: "camera-view",
+    params: { position: [1, 2, 3], focalPoint: [0, 0, 0], azimuth: 30, elevation: -10, zoom: 1.5 },
+  },
+  {
     route: "restore",
     handler: restore,
     command: "restore-view",
@@ -64,6 +71,9 @@ const INVALID_BODIES = [
     body: { orientation: "up" },
   },
   { route: "save", handler: save, reason: "an empty name", body: { name: "" } },
+  { route: "camera", handler: camera, reason: "a 2D position", body: { position: [1, 2] } },
+  { route: "camera", handler: camera, reason: "a zero zoom", body: { zoom: 0 } },
+  { route: "camera", handler: camera, reason: "a flat view angle", body: { viewAngle: 180 } },
   { route: "restore", handler: restore, reason: "a non integer id", body: { positionId: 1.5 } },
   { route: "scene", handler: scene, reason: "a zero zScaling", body: { zScaling: 0 } },
   {

@@ -84,8 +84,31 @@ const MODEL_COMPONENTS = [
 
 const request = vi.fn<(args: RequestArgs) => Promise<unknown>>();
 const getStyle = vi.fn<(id: string) => Record<string, unknown>>();
+const getComponentStyle = vi.fn<(id: string, componentId: string) => Record<string, unknown>>();
 const item = vi.fn<(id: string) => Promise<DataItem>>();
 const getAllMeshComponents = vi.fn<(id: string) => Promise<typeof MODEL_COMPONENTS>>();
+const fetchAllCollectionComponents =
+  vi.fn<(id: string) => Promise<Record<string, CollectionFixture[]>>>();
+
+interface CollectionFixture {
+  geode_id: string;
+  title: string;
+  category: string;
+  children: { geode_id: string }[];
+}
+
+const FAULTS: CollectionFixture = {
+  geode_id: "f1",
+  title: "Faults",
+  category: "SurfaceCollection",
+  children: [{ geode_id: "s1" }],
+};
+const BOUNDARY: CollectionFixture = {
+  geode_id: "b1",
+  title: "Top boundary",
+  category: "ModelBoundary",
+  children: [{ geode_id: "s2" }, { geode_id: "c1" }],
+};
 
 function answerAttributes(attributesBySchemaId: Record<string, unknown[]>): void {
   request.mockImplementation(async ({ schema }) => {
@@ -105,14 +128,42 @@ describe("the data-details controller handler", () => {
     vi.mocked(useDataStore).mockReturnValue({
       item,
       getAllMeshComponents,
+      fetchAllCollectionComponents,
     } as unknown as ReturnType<typeof useDataStore>);
     vi.mocked(getDataStyleStore).mockReturnValue({
       getStyle,
+      getComponentStyle,
     } as unknown as ReturnType<typeof getDataStyleStore>);
     vi.mocked(getBackStore).mockReturnValue({
       request,
     } as unknown as ReturnType<typeof getBackStore>);
     /* oxlint-enable no-unsafe-type-assertion */
+    fetchAllCollectionComponents.mockResolvedValue({});
+    getComponentStyle.mockReturnValue({ coloring: {} });
+  });
+
+  test("gives each model component its own style, not the defaults of its type", async () => {
+    item.mockResolvedValue(MODEL);
+    getStyle.mockReturnValue({ id: MODEL.data_id, surfaces: { visibility: true } });
+    getAllMeshComponents.mockResolvedValue(MODEL_COMPONENTS);
+    const hiddenRed = {
+      visibility: false,
+      coloring: { active: "constant", constant: { red: 215, green: 66, blue: 66, alpha: 1 } },
+    };
+    // Components are described in order: c1, then s1, then s2 with the default of beforeEach
+    getComponentStyle.mockReturnValueOnce({ coloring: {} }).mockReturnValueOnce(hiddenRed);
+    answerAttributes({});
+
+    const details = await controllerHandlers["data-details"]?.({ id: MODEL.data_id });
+
+    expect(details).toMatchObject({
+      components: [
+        { geode_id: "c1", style: {} },
+        { geode_id: "s1", style: { visibility: false, coloring: "constant", color: "#d74242" } },
+        { geode_id: "s2", style: {} },
+      ],
+    });
+    expect(getComponentStyle).toHaveBeenCalledWith(MODEL.data_id, "s1");
   });
 
   test("describes a mesh with its targets and attributes", async () => {
@@ -266,6 +317,57 @@ describe("the data-details controller handler", () => {
 
     expect(details).toMatchObject({ dimension: 3, targets: [], attributes: [] });
     expect(request).not.toHaveBeenCalled();
+  });
+
+  test("lists collection components after the mesh components, with their items", async () => {
+    item.mockResolvedValue(MODEL);
+    getStyle.mockReturnValue({ id: MODEL.data_id });
+    // The store lists the collection components with the mesh components, without their items
+    getAllMeshComponents.mockResolvedValue([
+      ...MODEL_COMPONENTS,
+      {
+        id: "b1",
+        geode_id: "b1",
+        title: "Top boundary",
+        category: "ModelBoundary",
+        block_id: 9,
+        is_active: true,
+      },
+    ]);
+    fetchAllCollectionComponents.mockResolvedValue({
+      SurfaceCollection: [FAULTS],
+      ModelBoundary: [BOUNDARY],
+    });
+    answerAttributes({});
+
+    const details = await controllerHandlers["data-details"]?.({ id: MODEL.data_id });
+
+    expect(details).toMatchObject({
+      components: [
+        { geode_id: "c1", name: "Corner 1", type: "Corner", style: {} },
+        { geode_id: "s1", name: "Top", type: "Surface", style: {} },
+        { geode_id: "s2", name: "Bottom", type: "Surface", style: {} },
+        { geode_id: "f1", name: "Faults", type: "SurfaceCollection", items: ["s1"] },
+        { geode_id: "b1", name: "Top boundary", type: "ModelBoundary", items: ["s2", "c1"] },
+      ],
+    });
+    expect(details).not.toHaveProperty("collections");
+    expect(fetchAllCollectionComponents).toHaveBeenCalledWith(MODEL.data_id);
+  });
+
+  test("lists no component for a model without any, and none for a mesh", async () => {
+    item.mockResolvedValue(MODEL);
+    getStyle.mockReturnValue({ id: MODEL.data_id });
+    getAllMeshComponents.mockResolvedValue([]);
+    answerAttributes({});
+    const model = await controllerHandlers["data-details"]?.({ id: MODEL.data_id });
+    item.mockResolvedValue(MESH);
+    getStyle.mockReturnValue({ id: MESH.data_id });
+
+    const mesh = await controllerHandlers["data-details"]?.({ id: MESH.data_id });
+
+    expect(model).toMatchObject({ components: [] });
+    expect(mesh).not.toHaveProperty("components");
   });
 
   test("describes a model without reading mesh attributes", async () => {

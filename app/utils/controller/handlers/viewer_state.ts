@@ -2,6 +2,7 @@
 import { getTable } from "@ogw_internal/database/database.js";
 
 // Local imports
+import { type CameraDescription, currentCamera } from "@vease/utils/controller/camera";
 import type { CameraPositionId, CameraPositionName } from "@ogw_internal/database/types";
 import type { CameraOrientationKey } from "@ogw_internal/stores/hybrid_viewer/camera_helpers";
 import type { ZScale } from "@ogw_front/types/geometry";
@@ -15,6 +16,7 @@ interface CameraPositionRecord {
 
 interface ViewerState {
   zScaling: ZScale;
+  camera?: CameraDescription;
   cameraPositions: CameraPositionRecord[];
   orientations: CameraOrientationKey[];
 }
@@ -28,12 +30,19 @@ async function listCameraPositions(): Promise<CameraPositionRecord[]> {
 }
 
 async function viewerState(): Promise<ViewerState> {
+  // The viewers are described by the first one: a script reads one camera
   const viewerId = firstViewerId();
-  return {
+  const state: ViewerState = {
     zScaling: getHybridViewerStore(viewerId).zScale,
     cameraPositions: await listCameraPositions(),
     orientations: ORIENTATIONS,
   };
+  // Left out rather than undefined, since the viewer has no camera before it showed anything
+  const camera = currentCamera(viewerId);
+  if (camera !== undefined) {
+    state.camera = camera;
+  }
+  return state;
 }
 
 export { listCameraPositions, viewerState };

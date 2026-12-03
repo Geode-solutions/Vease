@@ -1,4 +1,11 @@
+// Node imports
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+
 // Third party imports
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { defineMcpTool } from "@nuxtjs/mcp-toolkit/server";
 import { z } from "zod";
 
@@ -10,36 +17,96 @@ const ACCEPTED = {
   project: ["filePath"],
 } as const;
 
-export default defineMcpTool({
-  name: "export",
-  description:
-    "The required way to export from Vease to a file on disk: a screenshot of the viewer (.png " +
-    "or .jpg) or the whole project (.vease, reloadable with load-file). Vease must be open. " +
-    "filePath must be absolute, its directory must exist and the file must not exist yet: " +
-    "existing files are never overwritten, choose another path. includeBackground only applies " +
-    "to .png screenshots; .jpg always keeps the background.",
-  inputSchema: {
-    kind: z.enum(["screenshot", "project"]).describe("What to export"),
-    filePath: z
-      .string()
-      .min(1)
-      .describe(
-        "Absolute path of the file to create: .png/.jpg for a screenshot, .vease for a project",
-      ),
-    includeBackground: z
-      .boolean()
-      .optional()
-      .describe("Keep the viewer background in a .png screenshot; defaults to true"),
-  },
-  handler: async ({ kind, ...params }) => {
-    const result = await callControllerAction(`/api/controller/export/${kind}`, params, {
+const MIME_TYPES: Record<string, string> = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+};
+
+const INPUT_SCHEMA = {
+  kind: z.enum(["screenshot", "project"]).describe("What to export"),
+  filePath: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "Absolute path of the file to create: .png/.jpg for a screenshot (optional: omit it to " +
+        "only look at the view), .vease for a project (required)",
+    ),
+  includeBackground: z
+    .boolean()
+    .optional()
+    .describe("Keep the viewer background in a .png screenshot; defaults to true"),
+};
+
+type ExportParams = z.infer<z.ZodObject<typeof INPUT_SCHEMA>>;
+
+// A screenshot only meant for the model goes to a JPEG, much smaller than a PNG, deleted once read
+function previewPath(): string {
+  return path.join(os.tmpdir(), `vease-screenshot-${randomUUID()}.jpg`);
+}
+
+async function screenshotResult(filePath: string, kept: boolean): Promise<CallToolResult> {
+  try {
+    const data = await fs.readFile(filePath);
+    const mimeType = MIME_TYPES[path.extname(filePath).toLowerCase()] ?? "image/png";
+    return {
+      content: [
+        { type: "image", data: data.toString("base64"), mimeType },
+        {
+          type: "text",
+          text: kept ? `Exported the screenshot to ${filePath}` : "Screenshot of the Vease viewer",
+        },
+      ],
+    };
+  } finally {
+    if (!kept) {
+      await fs.rm(filePath, { force: true });
+    }
+  }
+}
+
+async function exportFile({
+  kind,
+  filePath,
+  ...params
+}: ExportParams): Promise<CallToolResult | string> {
+  if (kind === "project" && filePath === undefined) {
+    return "Error exporting: a project export needs filePath";
+  }
+  const target = filePath ?? previewPath();
+  const result = await callControllerAction(
+    `/api/controller/export/${kind}`,
+    { ...params, filePath: target },
+    {
       accepted: ACCEPTED[kind],
       context: `to a ${kind} export`,
       errorPrefix: "Error exporting",
-    });
-    if (!result.ok) {
-      return result.message;
-    }
-    return `Exported the ${kind} to ${params.filePath}`;
-  },
+    },
+  );
+  if (!result.ok) {
+    return result.message;
+  }
+  if (kind === "project") {
+    return `Exported the project to ${target}`;
+  }
+  const screenshot = await screenshotResult(target, filePath !== undefined);
+  return screenshot;
+}
+
+export default defineMcpTool({
+  name: "export",
+  description:
+    "Take a screenshot of the Vease viewer, or save the whole project to a file. Vease must be " +
+    "open.\n" +
+    "screenshot: returns the image, so you can check the view (framing, colors, visibility) " +
+    "and adjust it with set-view and set-style before taking another one. Without filePath the " +
+    "image is only returned (as a JPEG); with filePath it is also saved there (.png or .jpg).\n" +
+    "project: saves a .vease file, reloadable with load-file; needs filePath.\n" +
+    "filePath must be absolute, its directory must exist and the file must not exist yet: " +
+    "existing files are never overwritten, choose another path. includeBackground only applies " +
+    "to .png screenshots; .jpg always keeps the background. The screenshot has the size of the " +
+    "Vease viewer.",
+  inputSchema: INPUT_SCHEMA,
+  handler: exportFile,
 });

@@ -49,6 +49,7 @@ import {
   selectClippingDatasets,
   setPlaneNormal,
   setPlaneOpacity,
+  setPlaneOrigin,
   setSliceAxis,
   setSliceIndex,
   toggleClippingPlanes,
@@ -105,6 +106,10 @@ const CUSTOM_NORMAL_VALUE_Z = 0.41;
 const CUSTOM_SHRINK_FACTOR = 0.5;
 const CUSTOM_EXPLODE_FACTOR = 0.5;
 const CUSTOM_PLANE_OPACITY = 0.6;
+// The BRep is the unit cube: a custom origin inside it, away from its center
+const BREP_CENTER = 0.5;
+const CUSTOM_ORIGIN_X = 0.25;
+const CUSTOM_ORIGIN_Z = 0.75;
 const CUSTOM_SLICE_INDEX = 5;
 const THRESHOLD_MINIMUM = 0;
 const RULER_POINT_2_X = 1.8;
@@ -494,6 +499,38 @@ test("clipping planes target specific brep dataset", async ({ window }) => {
   await selectClippingDatasets(window, "test");
   await hideObjectInTree(window, "RegularGrid3D", undefined, getMainObjectTree(window));
   await resetCamera(window);
+});
+
+async function expectFirstPlaneOrigin(window: Page, [x, y, z]: readonly number[]): Promise<void> {
+  const inputs = window
+    .getByTestId("planeCard")
+    .first()
+    .getByTestId("planeOriginInput")
+    .locator("input");
+
+  await expect(inputs.nth(0)).toHaveValue(String(x));
+  await expect(inputs.nth(1)).toHaveValue(String(y));
+  await expect(inputs.nth(2)).toHaveValue(String(z));
+}
+
+test("clipping planes custom origin kept when changing the targets", async ({ window }) => {
+  const brepCenter = [BREP_CENTER, BREP_CENTER, BREP_CENTER];
+  const customOrigin = [CUSTOM_ORIGIN_X, BREP_CENTER, CUSTOM_ORIGIN_Z];
+
+  await expectFirstPlaneOrigin(window, brepCenter);
+
+  await setPlaneOrigin(window, 0, customOrigin);
+  await toggleTargetAllVisible(window);
+
+  await expectFirstPlaneOrigin(window, customOrigin);
+
+  await toggleTargetAllVisible(window);
+
+  await expectFirstPlaneOrigin(window, customOrigin);
+
+  // Back to the BRep center: the next tests start from the same plane
+  await setPlaneOrigin(window, 0, brepCenter);
+  await moveMouseOutOfTheWay(window);
 });
 
 test("shrink filter factor 50 percent", async ({ window }) => {

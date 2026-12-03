@@ -18,7 +18,8 @@ export default defineMcpResource({
   name: "vease-colormaps",
   description:
     "The colormap presets available in Vease for coloring by attribute, grouped by category " +
-    '(Sequential, Diverging, ...). The default colormap is "batlow".',
+    '(Sequential, Diverging, ...). The default colormap is "batlow" ' +
+    '("implicit" for geode_implicit_attribute on ImplicitStructuralModel and ImplicitCrossSection).',
   uri: "vease://colormaps",
   metadata: { mimeType: "application/json" },
   handler: readColormaps,

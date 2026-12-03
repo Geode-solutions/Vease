@@ -3,6 +3,11 @@ import {
   type AttributeSummary,
   summarizeSources,
 } from "@vease/utils/controller/handlers/data_details_attributes";
+import {
+  type ComponentSummary,
+  componentStyle,
+  describeCollectionComponents,
+} from "@vease/utils/controller/handlers/data_details_components";
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import type { GeodeImageType, GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import {
@@ -13,7 +18,6 @@ import {
   getDataItem,
   meshTargetsOf,
 } from "@vease/utils/controller/targets";
-import type { ModelComponentName, ModelComponentType } from "@ogw_front/types/model";
 import {
   fetchSourceAttributes,
   meshAttributeSources,
@@ -22,15 +26,10 @@ import {
 import { isImage, isMesh } from "@ogw_front/utils/viewer_object_type";
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { GeodeIdentified } from "@ogw_front/types/identifiers";
+import type { ModelId } from "@ogw_front/types/identifiers";
 import type { ViewerId } from "@ogw_front/stores/viewers";
 import { firstViewerId } from "@ogw_front/utils/every_viewer";
 import { getDataStyleStore } from "@vease/utils/external_stores";
-
-interface ComponentSummary extends GeodeIdentified {
-  name: ModelComponentName;
-  type: ModelComponentType;
-}
 
 interface TargetsDescription {
   targets: TargetName[];
@@ -79,16 +78,21 @@ async function describeMesh(
   return { targets, attributes: summarizeSources(sourceAttributes) };
 }
 
-async function describeModel(modelId: DataId): Promise<TargetsDescription> {
-  const meshComponents = await useDataStore().getAllMeshComponents(modelId);
-  const components = meshComponents.map(({ geode_id, title, category }) => ({
-    geode_id,
-    name: title,
-    type: category,
-  }));
+async function describeModel(modelId: ModelId, viewerId: ViewerId): Promise<TargetsDescription> {
+  // The store lists the collection components too: they are described with their items
+  const meshComponentTypes = new Set<string>(Object.values(MODEL_COMPONENT_TYPE));
+  const storedComponents = await useDataStore().getAllMeshComponents(modelId);
+  const meshComponents = storedComponents
+    .filter(({ category }) => meshComponentTypes.has(category))
+    .map(({ geode_id, title, category }) => ({
+      geode_id,
+      name: title,
+      type: category,
+      style: componentStyle(modelId, geode_id, viewerId),
+    }));
   const componentTargets = MODEL_COMPONENT_TARGETS.map((target) => ({
     target,
-    geodeIds: components
+    geodeIds: meshComponents
       .filter(({ type }) => type === MODEL_COMPONENT_TYPE[target])
       .map(({ geode_id }) => geode_id),
   })).filter(({ geodeIds }) => geodeIds.length > 0);
@@ -98,7 +102,7 @@ async function describeModel(modelId: DataId): Promise<TargetsDescription> {
   );
   return {
     targets: [...MODEL_WHOLE_TARGETS, ...componentTargets.map(({ target }) => target)],
-    components,
+    components: [...meshComponents, ...(await describeCollectionComponents(modelId))],
     attributes: summarizeSources(sourceAttributes),
   };
 }
@@ -114,7 +118,7 @@ async function describe(
     const description = await describeMesh(item, viewerId);
     return description;
   }
-  const description = await describeModel(item.data_id);
+  const description = await describeModel(item.data_id, viewerId);
   return description;
 }
 
@@ -124,6 +128,7 @@ async function dataDetails(params: unknown): Promise<unknown> {
   }
   const item = await getDataItem(params.id);
   const { data_id, name, geode_object_type, viewer_object_type } = item;
+  // The viewers are described by the first one
   const viewerId = firstViewerId();
   const description = await describe(item, viewerId);
   return {

@@ -88,10 +88,7 @@ describe("data manager content component", () => {
   const mockDeregisterObject = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
   const mockDeleteItem = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
   const mockSetVisibility = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-  const mockAddItem =
-    vi.fn<
-      (type: string, name: string, id: string, geodeId: string, viewerObjectType: string) => void
-    >();
+  const mockAddItem = vi.fn<ReturnType<typeof useTreeviewStore>["addItem"]>();
   const mockRemoveItem = vi.fn<(id: string) => void>();
   const mockCloseView = vi.fn<(id: string) => void>();
   const mockRenameItem = vi.fn<(id: string, name: string) => void>();

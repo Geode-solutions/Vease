@@ -1,7 +1,5 @@
 // Third party imports
 import type { ViewerId } from "@ogw_front/stores/viewers";
-import { isCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera";
-import { toRaw } from "vue";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 
 // Local imports
@@ -11,6 +9,7 @@ import {
   listCameraPositions,
 } from "@vease/utils/controller/handlers/viewer_state";
 import { ControllerError } from "@vease/utils/controller/errors";
+import { currentCameraOptions } from "@vease/utils/controller/camera";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 
 type Applied = Record<string, unknown>;
@@ -20,9 +19,9 @@ async function saveCameraPosition(
   { name }: { name: CameraPositionName },
   viewerId: ViewerId,
 ): Promise<Applied> {
-  const cameraOptions = toRaw(getHybridViewerStore(viewerId).camera_options);
-  if (!isCameraOptions(cameraOptions)) {
-    throw new ControllerError("The viewer has no camera yet");
+  const cameraOptions = currentCameraOptions(viewerId);
+  if (cameraOptions === undefined) {
+    throw new ControllerError("The viewer is not shown yet: open the 3D view first");
   }
   await useCameraManagerStore().saveCameraPosition(name, cameraOptions);
   return { positions: await listCameraPositions() };

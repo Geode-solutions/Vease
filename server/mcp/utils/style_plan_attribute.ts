@@ -9,7 +9,8 @@ import {
   checkTarget,
 } from "@vease_server/mcp/utils/style_plan_common";
 
-// Without target, an attribute is searched from the highest-dimension target down
+// Without target, an attribute is searched from the highest-dimension target down.
+// Same order as python/src/vease/resources/style.py: keep both in sync.
 const TARGET_PRIORITY = [
   "polyhedra",
   "cells",
@@ -40,11 +41,11 @@ function availableAttributes(details: StyleDetails): string {
   return listed.join("; ") || "none";
 }
 
-function elementAttributeCall(
-  details: StyleDetails,
-  request: StyleRequest & { attribute: string },
-): RouteCall {
-  const { target, location, componentIds, attribute } = request;
+type AttributeRequest = StyleRequest & { attribute: string };
+
+// A component id needs a model component target, and model points or edges carry no attributes
+function checkAttributeTarget(details: StyleDetails, request: AttributeRequest): void {
+  const { target, componentIds } = request;
   const onModel = details.viewer_object_type === "model";
   if (componentIds !== undefined && (!onModel || target === undefined)) {
     throw new StylePlanError(
@@ -61,6 +62,13 @@ function elementAttributeCall(
       `Model ${target} carry no attributes; color corners, lines, surfaces or blocks`,
     );
   }
+}
+
+function findAttribute(
+  details: StyleDetails,
+  request: AttributeRequest,
+): StyleDetails["attributes"][number] {
+  const { target, location, attribute } = request;
   const [found] = details.attributes
     .filter(
       (candidate) =>
@@ -78,7 +86,15 @@ function elementAttributeCall(
       `Attribute "${attribute}" not found on "${details.name}". Available: ${availableAttributes(details)}`,
     );
   }
-  const { item, colormap, minimum, maximum, timeStep, noDataColor } = request;
+  return found;
+}
+
+function elementAttributeCall(details: StyleDetails, request: AttributeRequest): RouteCall {
+  checkAttributeTarget(details, request);
+  const found = findAttribute(details, request);
+  const { componentIds, attribute, item, colormap, minimum, maximum, timeStep, noDataColor } =
+    request;
+  const onModel = details.viewer_object_type === "model";
   return call(
     `${onModel ? "model" : "mesh"}/${found.target}/${found.location}/attribute`,
     details,
@@ -95,10 +111,7 @@ function elementAttributeCall(
   );
 }
 
-function attributeCall(
-  details: StyleDetails,
-  request: StyleRequest & { attribute: string },
-): RouteCall {
+function attributeCall(details: StyleDetails, request: AttributeRequest): RouteCall {
   if (details.viewer_object_type === "image") {
     throw new StylePlanError(`"${details.name}" is an image: images have no attributes`);
   }

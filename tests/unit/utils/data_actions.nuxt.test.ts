@@ -127,6 +127,11 @@ describe("data actions", () => {
       viewer_2: ["data-2"],
       viewer_3: [],
     });
+  });
+
+  test("leaves the stores of a viewer without the deleted data", async () => {
+    await deleteData(ID);
+
     expect(getHybridViewerStore).toHaveBeenCalledWith("viewer_1");
     expect(getHybridViewerStore).toHaveBeenCalledWith("viewer_2");
     expect(getHybridViewerStore).not.toHaveBeenCalledWith("viewer_3");

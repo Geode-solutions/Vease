@@ -1,6 +1,7 @@
 // oxlint-disable max-lines
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { newInstance as newCamera, type vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import { controllerHandlers } from "@vease/utils/controller/index";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
@@ -67,7 +68,28 @@ const dataStore = {
   getMeshComponentsBlockIds: vi.fn<() => Promise<number[]>>(),
   getMeshComponentGeodeIds: vi.fn<(id: string, type: string) => Promise<string[]>>(),
 };
-const viewerStore = { request: vi.fn<(args: unknown) => Promise<unknown>>() };
+const ANIMATION_MS = 100;
+const AZIMUTH = 90;
+const ZOOM = 2;
+const FAR_Y = -10;
+const FAR_POSITION: [number, number, number] = [0, FAR_Y, 0];
+
+interface ViewerRequest {
+  schema: { rpc?: string };
+  params: { camera_options?: unknown };
+}
+
+const viewerStore = { request: vi.fn<(args: ViewerRequest) => Promise<unknown>>() };
+const camera = newCamera();
+const renderer = {
+  getActiveCamera: (): vtkCamera => camera,
+  resetCameraClippingRange: vi.fn<() => void>(),
+};
+const localRenderWindow = { render: vi.fn<() => void>() };
+const renderWindow = {
+  getRenderer: (): typeof renderer => renderer,
+  getRenderWindow: (): typeof localRenderWindow => localRenderWindow,
+};
 const hybridViewerStore = {
   resetCamera: vi.fn<() => void>(),
   focusCameraOnObject: vi.fn<() => Promise<void>>(),
@@ -77,8 +99,16 @@ const hybridViewerStore = {
   setBackgroundColor: vi.fn<(color: typeof ORANGE) => Promise<void>>(),
   remoteRender: vi.fn<() => Promise<void>>(),
   camera_options: CAMERA_OPTIONS,
-  genericRenderWindow: { value: {} as object | undefined },
+  is_moving: false,
+  genericRenderWindow: { value: renderWindow as object | undefined },
 };
+
+// The camera options sent to the remote viewer by every update_camera request
+function sentCameras(): unknown[] {
+  return viewerStore.request.mock.calls
+    .filter(([{ schema }]) => schema.rpc === "update_camera")
+    .map(([{ params }]) => params.camera_options);
+}
 
 async function view(command: string, params: Record<string, unknown> = {}): Promise<unknown> {
   const result = await controllerHandlers[command]?.(params);
@@ -106,7 +136,10 @@ describe("the view controller handlers", () => {
       await Promise.resolve();
       return { Block: ["block-a", "block-b"], Surface: ["surface-a"] }[type] ?? [];
     });
-    hybridViewerStore.genericRenderWindow.value = {};
+    hybridViewerStore.genericRenderWindow.value = renderWindow;
+    hybridViewerStore.is_moving = false;
+    viewerStore.request.mockResolvedValue({});
+    camera.set({ position: [0, 0, 1], focalPoint: [0, 0, 0], viewUp: [0, 1, 0], viewAngle: 30 });
     await getTable("camera_positions").clear();
   });
 
@@ -194,6 +227,63 @@ describe("the view controller handlers", () => {
     expect(hybridViewerStore.focusCameraOnObject).not.toHaveBeenCalled();
   });
 
+  test("orient returns once the animated camera reached the remote viewer", async () => {
+    const movingWhenSent: boolean[] = [];
+    viewerStore.request.mockImplementation(async () => {
+      movingWhenSent.push(hybridViewerStore.is_moving);
+      await Promise.resolve();
+      return {};
+    });
+    hybridViewerStore.setCameraOrientation.mockImplementation(() => {
+      hybridViewerStore.is_moving = true;
+      setTimeout(() => {
+        camera.setPosition(...FAR_POSITION);
+        hybridViewerStore.is_moving = false;
+      }, ANIMATION_MS);
+    });
+
+    await view("orient-view", { orientation: "zplus" });
+
+    expect(movingWhenSent).toStrictEqual([false]);
+    expect(sentCameras()).toStrictEqual([expect.objectContaining({ position: FAR_POSITION })]);
+    expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
+  });
+
+  const SIDE_VIEW = { position: [0, -1, 0], focalPoint: [0, 0, 0], viewUp: [0, 0, 1] };
+
+  test("camera places the camera, then moves it around the focal point", async () => {
+    const result = await view("camera-view", { ...SIDE_VIEW, azimuth: AZIMUTH, zoom: ZOOM });
+
+    expect(camera.getPosition()[0]).toBeCloseTo(1);
+    expect(camera.getPosition()[1]).toBeCloseTo(0);
+    expect(camera.getViewAngle()).toBeCloseTo(VIEW_ANGLE / ZOOM);
+    expect(result).toMatchObject({
+      camera: { focalPoint: [0, 0, 0], viewAngle: camera.getViewAngle() },
+    });
+  });
+
+  test("camera renders and sends the final camera to the remote viewer", async () => {
+    await view("camera-view", { ...SIDE_VIEW, azimuth: AZIMUTH });
+
+    expect(sentCameras()).toStrictEqual([
+      expect.objectContaining({ position: camera.getPosition() }),
+    ]);
+    expect(renderer.resetCameraClippingRange).toHaveBeenCalledTimes(ONCE);
+    expect(localRenderWindow.render).toHaveBeenCalledTimes(ONCE);
+    expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
+  });
+
+  test("camera needs at least one setting", async () => {
+    await expect(view("camera-view")).rejects.toThrow(/camera needs at least one of/u);
+    expect(sentCameras()).toHaveLength(0);
+  });
+
+  test("camera needs the viewer to be shown", async () => {
+    hybridViewerStore.genericRenderWindow.value = undefined;
+
+    await expect(view("camera-view", { azimuth: AZIMUTH })).rejects.toThrow(/open the 3D view/u);
+  });
+
   test("orient sets the camera orientation", async () => {
     await expect(view("orient-view", { orientation: "zplus" })).resolves.toStrictEqual({
       orientation: "zplus",
@@ -234,7 +324,7 @@ describe("the view controller handlers", () => {
     expect(hybridViewerStore.setCamera).not.toHaveBeenCalled();
     expect(viewerStore.request).toHaveBeenCalledWith(
       expect.objectContaining({
-        params: expect.objectContaining({ viewer_id: "viewer_1", camera_options: CAMERA_OPTIONS }),
+        params: { viewer_id: "viewer_1", camera_options: CAMERA_OPTIONS },
       }),
     );
   });

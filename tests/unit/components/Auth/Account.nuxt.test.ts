@@ -61,6 +61,17 @@ describe("account component", () => {
     expect(wrapper.text()).toContain("user@example.com");
   });
 
+  test("passes the attributes of its page to its single root", () => {
+    // The page renders it with the attributes the app launcher sets
+    const wrapper = mountWithPlugins(Account, {
+      attachTo: document.body,
+      attrs: { class: "fill-height", style: "z-index: 1" },
+    });
+
+    expect(wrapper.classes()).toContain("fill-height");
+    expect(wrapper.attributes("style")).toContain("z-index: 1");
+  });
+
   test("invokes logout function when logout button is clicked", async () => {
     const wrapper = mountWithPlugins(Account, {
       attachTo: document.body,

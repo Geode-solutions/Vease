@@ -24,6 +24,7 @@ import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_type
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { ViewerId } from "@ogw_front/stores/viewers";
 import { consola } from "consola";
+import { matchesLocation } from "@vease/utils/controller/attribute_location";
 
 interface AttributeSource {
   target: MeshElement | ModelComponentTarget;
@@ -177,19 +178,6 @@ function availableAttributes(sourceAttributes: SourceAttributes[]): string {
     return "none";
   }
   return groups.join("; ");
-}
-
-function matchesLocation(
-  location: AttributeKind | AttributeKind[] | undefined,
-  kind: AttributeKind,
-): boolean {
-  if (location === undefined) {
-    return true;
-  }
-  if (Array.isArray(location)) {
-    return location.includes(kind);
-  }
-  return location === kind;
 }
 
 async function findAttribute(args: FindAttributeArgs, viewerId: ViewerId): Promise<FoundAttribute> {

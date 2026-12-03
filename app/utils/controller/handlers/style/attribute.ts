@@ -7,7 +7,6 @@ import {
   type AttributeRouteParams,
   type ColorByAttributeParams,
   type ColorByAttributeResult,
-  attributeInput,
   resolveColorMap,
 } from "@vease/utils/controller/handlers/style/attribute_coloring";
 import {
@@ -29,6 +28,7 @@ import {
 } from "@vease/utils/controller/handlers/style/time_step";
 import type { ControllerHandler } from "@vease/utils/controller/index";
 import type { ViewerId } from "@ogw_front/stores/viewers";
+import { attributeInput } from "@vease/utils/controller/handlers/style/attribute_input";
 import { bindAttribute } from "@vease/utils/controller/attribute_setters";
 import { checkRange } from "@vease/utils/controller/attribute_range";
 import { findAttribute } from "@vease/utils/controller/attributes";
@@ -52,7 +52,7 @@ async function colorItemByAttribute(
   const { attribute } = found;
   const requestedIndex = requestedTimeStepIndex(request.timeStep, attribute);
   const binding = bindAttribute(getDataStyleStore(viewerId), id, found);
-  const colormap = resolveColorMap(request.colormap, binding);
+  const colormap = resolveColorMap(request, binding, attribute.attribute_name);
   const input = attributeInput(request, attribute, colormap);
   await binding.apply(input);
   const timeStepIndex = seriesTimeStepIndex(requestedIndex, attribute, binding);
@@ -101,6 +101,7 @@ function attributeCommand(
           {
             ...request,
             id: dataId,
+            geodeObjectType: item.geode_object_type,
             attribute: name,
             target,
             location,

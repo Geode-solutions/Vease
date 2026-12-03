@@ -28,18 +28,30 @@ interface PendingRequest {
 }
 
 const COMMAND_TIMEOUT_MS = 30_000;
+// Vease opens its tab a few seconds after its server starts: a command sent meanwhile waits for it
+const SUBSCRIBER_WAIT_MS = 20_000;
 const LONG_COMMAND_TIMEOUT_MS = 120_000;
 const SERVICE_UNAVAILABLE = 503;
 
 // Every open Vease tab subscribes; commands go to the most recent one still open
 const sinks: CommandSink[] = [];
 const pending = new Map<string, PendingRequest>();
+// Commands waiting for a first subscriber
+const subscriberWaiters = new Set<() => void>();
+
+function wakeSubscriberWaiters(): void {
+  for (const wake of subscriberWaiters) {
+    wake();
+  }
+}
 
 function notReadyError(): Error {
   return createError({
     statusCode: SERVICE_UNAVAILABLE,
     statusMessage: "Service Unavailable",
-    message: "Vease is not ready (application not open or still launching)",
+    message:
+      "Vease is not ready: the application is not open, or its window did not finish loading. " +
+      "Open Vease or wait for it, then retry",
   });
 }
 
@@ -62,6 +74,7 @@ function rejectPendingOf(sink: CommandSink): void {
 
 function subscribeCommands(sink: CommandSink): () => void {
   sinks.push(sink);
+  wakeSubscriberWaiters();
   return () => {
     const index = sinks.indexOf(sink);
     if (index === -1) {
@@ -73,15 +86,12 @@ function subscribeCommands(sink: CommandSink): () => void {
 }
 
 // oxlint-disable-next-line promise-function-async -- the promise is settled by the browser reply, not by awaiting
-function dispatchCommand<Result = unknown>(
+function sendCommand<Result>(
+  sink: CommandSink,
   command: string,
   params: unknown,
-  options: { timeout?: number } = {},
+  options: { timeout?: number },
 ): Promise<Result> {
-  const sink = sinks.at(-1);
-  if (sink === undefined) {
-    return Promise.reject(notReadyError());
-  }
   const { timeout = COMMAND_TIMEOUT_MS } = options;
   const requestId = crypto.randomUUID();
   const message: ControllerCommand = { requestId, command, params, timeout };
@@ -120,6 +130,49 @@ function dispatchCommand<Result = unknown>(
   });
 }
 
+async function waitForSubscriber(): Promise<CommandSink> {
+  // oxlint-disable-next-line promise/avoid-new -- settled by the next subscription or the wait limit
+  await new Promise<void>((resolve) => {
+    let timer: ReturnType<typeof setTimeout> | undefined = undefined;
+    function wake(): void {
+      clearTimeout(timer);
+      subscriberWaiters.delete(wake);
+      resolve();
+    }
+    timer = setTimeout(wake, SUBSCRIBER_WAIT_MS);
+    subscriberWaiters.add(wake);
+  });
+  const sink = sinks.at(-1);
+  if (sink === undefined) {
+    throw notReadyError();
+  }
+  return sink;
+}
+
+async function sendOnceSubscribed<Result>(
+  command: string,
+  params: unknown,
+  options: { timeout?: number },
+): Promise<Result> {
+  const sink = await waitForSubscriber();
+  const result = await sendCommand<Result>(sink, command, params, options);
+  return result;
+}
+
+// Pushes at once when Vease is open, so that commands reach it in the order they were sent
+// oxlint-disable-next-line promise-function-async -- an async function would push after a tick
+function dispatchCommand<Result = unknown>(
+  command: string,
+  params: unknown,
+  options: { timeout?: number } = {},
+): Promise<Result> {
+  const sink = sinks.at(-1);
+  if (sink === undefined) {
+    return sendOnceSubscribed<Result>(command, params, options);
+  }
+  return sendCommand<Result>(sink, command, params, options);
+}
+
 function resolveReply(reply: ControllerReply): void {
   const request = pending.get(reply.requestId);
   if (request === undefined) {
@@ -136,6 +189,7 @@ function resolveReply(reply: ControllerReply): void {
 
 function resetCommandBus(): void {
   sinks.length = 0;
+  wakeSubscriberWaiters();
   for (const request of pending.values()) {
     clearTimeout(request.timer);
   }
@@ -145,6 +199,7 @@ function resetCommandBus(): void {
 export {
   COMMAND_TIMEOUT_MS,
   LONG_COMMAND_TIMEOUT_MS,
+  SUBSCRIBER_WAIT_MS,
   dispatchCommand,
   resetCommandBus,
   resolveReply,
