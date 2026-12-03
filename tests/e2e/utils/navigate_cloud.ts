@@ -8,6 +8,7 @@ import { consola } from "consola";
 
 // Local imports
 import { MILLISECONDS, WAIT_TIMES } from "./navigate_config";
+import { signIn } from "./navigate_sign_in";
 
 // Constants
 const SECONDS_NAVIGATION_TIMEOUT = 5;
@@ -55,18 +56,9 @@ async function navigateToCloudApp(page: Page, url: string, maxRetries: number): 
   consola.info("Navigated to", page.url());
 }
 
+// The cloud app waits for the user to load it once signed in
 async function signInToCloudApp(page: Page): Promise<void> {
-  const eMailInput = page.getByTestId("eMailInput").getByRole("textbox");
-  const passwordInput = page.getByTestId("passwordInput").getByRole("textbox");
-  await eMailInput.fill(process.env.GEODE_USER_EMAIL ?? "");
-  await passwordInput.fill(process.env.GEODE_USER_PASSWORD ?? "");
-
-  const signInSecondsWait = 2;
-  const signInTimeout = signInSecondsWait * MILLISECONDS;
-  await page.waitForTimeout(signInTimeout);
-  const signInButton = page.getByTestId("signInButton");
-  await signInButton.click();
-
+  await signIn(page);
   const loadAppButton = page.getByTestId("loadAppButton");
   await loadAppButton.click();
   consola.info(`Waiting up to ${WAIT_TIMES.cloud / MILLISECONDS} seconds for the app to load...`);

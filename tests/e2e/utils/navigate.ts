@@ -15,6 +15,7 @@ import {
   TIMEZONE,
   WAIT_TIMES,
 } from "./navigate_config";
+import { getUserCredentials, signInUnlessSignedIn } from "./navigate_sign_in";
 import { openCloudApp } from "./navigate_cloud";
 import { runDesktopBuild } from "./navigate_desktop";
 import { waitForAppReady } from "./navigate_ready";
@@ -42,6 +43,8 @@ async function navigateToApp(
   launchBrowser: () => Promise<Browser>,
 ): Promise<{ window: Page; cleanup: () => Promise<void>; electronApp?: ElectronApplication }> {
   consola.info(`Testing app in ${mode} mode`);
+  // Every mode signs in: fail before starting anything when the account is not set
+  getUserCredentials();
   // The desktop app is driven through Electron: no browser is launched
   if (mode === "DESKTOP") {
     const { electronApp, firstWindow } = await runDesktopBuild();
@@ -68,6 +71,8 @@ async function navigateToApp(
     const appUrl = `http://localhost:${nuxtPort}`;
     await page.goto(appUrl);
     consola.info("Navigated to", page.url());
+    // The microservices start, and the app gets ready, only once the user is signed in
+    await signInUnlessSignedIn(page, WAIT_TIMES.browser);
     consola.info(`Waiting for ${WAIT_TIMES.browser / MILLISECONDS} seconds for the app to load...`);
     await waitForAppReady(appUrl, WAIT_TIMES.browser);
     await page.waitForFunction(() => document.readyState === "complete");
