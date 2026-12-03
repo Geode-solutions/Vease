@@ -213,10 +213,10 @@ describe("useExtensions composable", () => {
       const { updateExtensions } = useExtensions();
       await updateExtensions();
 
-      expect(importExtensionURL).toHaveBeenCalledWith({
-        url: "https://example.com/ext-1.vext",
-        extensionFileName: "ext-1-linux.vext",
-      });
+      expect(importExtensionURL).toHaveBeenCalledWith(
+        { url: "https://example.com/ext-1.vext", extensionFileName: "ext-1-linux.vext" },
+        "token-123",
+      );
     });
 
     test("skips a loaded extension that is already up to date", async () => {
