@@ -68,7 +68,7 @@ async function colorItemByAttribute(request: ColorByAttributeParams): Promise<At
   const { attribute } = found;
   const requestedIndex = requestedTimeStepIndex(request.timeStep, attribute);
   const binding = bindAttribute(getDataStyleStore(), id, found);
-  const colormap = resolveColorMap(request.colormap, binding);
+  const colormap = resolveColorMap(request, binding, attribute.attribute_name);
   const input = attributeInput(request, attribute, colormap);
   await binding.apply(input);
   const timeStepIndex = seriesTimeStepIndex(requestedIndex, attribute, binding);
@@ -115,6 +115,7 @@ function attributeCommand(
       const coloring = await colorItemByAttribute({
         ...request,
         id: dataId,
+        geodeObjectType: item.geode_object_type,
         attribute: name,
         target,
         location,
