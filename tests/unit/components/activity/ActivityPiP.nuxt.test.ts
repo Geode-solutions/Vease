@@ -5,6 +5,7 @@ import ActivityRow from "@vease/components/activity/ActivityRow.vue";
 import type ResizablePiP from "@vease/components/Layout/ResizablePiP.vue";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -46,7 +47,7 @@ function fillActivity(): void {
     source: "viewer",
     kind: "ws",
     route: "opengeodeweb_viewer.mesh.register",
-    params: { id: "123" },
+    params: { id: "123", viewer_id: "viewer_1" },
   });
   activityStore.finish_request(failed, { status: "error", error: "Data not found" });
   activityStore.start_request({
@@ -54,6 +55,10 @@ function fillActivity(): void {
     kind: "http",
     route: "opengeodeweb_back/save_viewable_file",
   });
+}
+
+function openViewer(): void {
+  useViewersStore().viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "1" }];
 }
 
 function rowTexts(wrapper: ReturnType<typeof mountWithPlugins>): string[] {
@@ -128,7 +133,7 @@ describe("activity pip component", () => {
 
     const detail = wrapper.find(".activity-detail");
 
-    expect(detail.text()).toContain('{"id":"123"}');
+    expect(detail.text()).toContain('"id":"123"');
     expect(detail.text()).toContain("Data not found");
   });
 
@@ -205,5 +210,53 @@ describe("activity pip component", () => {
     await wrapper.find("[data-testid='activityCloseButton']").trigger("click");
 
     expect(userInterfaceStore.showActivityPiP).toBe(false);
+  });
+
+  test("a viewer request shows its viewer badge", () => {
+    fillActivity();
+    openViewer();
+    const wrapper = mountWithPlugins(ActivityPiP);
+
+    const badges = wrapper.findAll("[data-testid='activityViewer']");
+
+    expect(badges).toHaveLength(1);
+    expect(badges[FIRST_INDEX]?.text()).toBe("Viewer 1");
+    expect(wrapper.find(".activity-row--failed [data-testid='activityViewer']").exists()).toBe(
+      true,
+    );
+  });
+
+  test("a closed viewer shows its id", () => {
+    fillActivity();
+    const wrapper = mountWithPlugins(ActivityPiP);
+
+    expect(wrapper.find("[data-testid='activityViewer']").text()).toBe("viewer_1");
+  });
+
+  test("the copy button copies the error", async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    fillActivity();
+    const wrapper = mountWithPlugins(ActivityPiP);
+
+    await wrapper.find(".activity-row--failed").trigger("click");
+    await wrapper.find("[data-testid='activityCopyError']").trigger("click");
+
+    expect(writeText).toHaveBeenCalledWith("Data not found");
+  });
+
+  test("selecting text in a row does not fold it", async () => {
+    fillActivity();
+    const wrapper = mountWithPlugins(ActivityPiP);
+    const selected = document.createElement("span");
+    selected.textContent = "mesh";
+    document.body.append(selected);
+    document.getSelection()?.selectAllChildren(selected);
+
+    await wrapper.find(".activity-row--failed").trigger("click");
+
+    expect(wrapper.find(".activity-detail").exists()).toBe(false);
+    document.getSelection()?.removeAllRanges();
+    selected.remove();
   });
 });

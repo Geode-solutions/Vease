@@ -7,8 +7,11 @@ import {
   formatTime,
   isSlow,
   routeParts,
+  viewerLabel,
 } from "@vease/utils/activity_display";
 import type { Timestamp } from "@ogw_front/types/time";
+import { useCopyToClipboard } from "@ogw_front/composables/copy_to_clipboard";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // `now` ticks only for the running rows: a finished row shows its own duration
 interface Props {
@@ -21,6 +24,9 @@ interface Emits {
   toggle: [];
 }
 const emit = defineEmits<Emits>();
+
+const viewersStore = useViewersStore();
+const { copy, copied } = useCopyToClipboard();
 
 const STATUS_ICONS: Record<ActivityEntry["status"], string> = {
   running: "ph-circle-notch",
@@ -51,10 +57,17 @@ const durationText = computed(() => {
   }
   return formatDuration(elapsed.value);
 });
+const viewerText = computed(() => {
+  if (entry.viewer_id === undefined) {
+    return undefined;
+  }
+  return viewerLabel(entry.viewer_id, viewersStore.viewers);
+});
 const hasDetail = computed(() => entry.params !== undefined || entry.error !== undefined);
 
+// Letting go of the mouse after selecting text in the row keeps it as it was
 function toggle(): void {
-  if (hasDetail.value) {
+  if (hasDetail.value && !globalThis.getSelection()?.toString()) {
     emit("toggle");
   }
 }
@@ -74,6 +87,10 @@ function toggle(): void {
   >
     <span class="activity-row__time">{{ formatTime(entry.started_at) }}</span>
     <span class="activity-row__source" :class="sourceClass">{{ entry.source }}</span>
+    <span v-if="viewerText" class="activity-row__viewer" data-testid="activityViewer">{{
+      viewerText
+    }}</span>
+    <span v-else />
     <span class="activity-row__route">
       <template v-if="entry.kind === 'connection'">
         <v-icon size="13" :icon="failed ? 'ph-plugs' : 'ph-plugs-connected'" class="mr-1" />{{
@@ -81,7 +98,8 @@ function toggle(): void {
         }}
       </template>
       <template v-else>
-        <span class="text-medium-emphasis">{{ parts.scope }}</span>{{ parts.name }}
+        <span class="text-medium-emphasis">{{ parts.scope }}</span
+        >{{ parts.name }}
         <span v-if="entry.label" class="text-medium-emphasis"> · {{ entry.label }}</span>
       </template>
     </span>
@@ -108,6 +126,18 @@ function toggle(): void {
     <div v-if="entry.error">
       <span class="activity-detail__key">error</span>
       <span class="text-error">{{ entry.error }}</span>
+      <v-btn
+        icon
+        size="x-small"
+        variant="text"
+        density="comfortable"
+        class="ml-1"
+        data-testid="activityCopyError"
+        @click.stop="copy(entry.error)"
+      >
+        <v-icon size="14">{{ copied ? "ph-check" : "ph-copy" }}</v-icon>
+        <v-tooltip activator="parent" location="top">{{ copied ? "Copied" : "Copy" }}</v-tooltip>
+      </v-btn>
     </div>
   </div>
 </template>
@@ -115,7 +145,7 @@ function toggle(): void {
 <style scoped>
 .activity-row {
   display: grid;
-  grid-template-columns: 92px 64px minmax(0, 1fr) 20px 64px;
+  grid-template-columns: 92px 64px 64px minmax(0, 1fr) 20px 64px;
   align-items: center;
   gap: 8px;
   min-height: 24px;
@@ -149,6 +179,19 @@ function toggle(): void {
   text-align: center;
   border-radius: 4px;
   padding: 1px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-row__viewer {
+  font-family: var(--v-font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: center;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.45);
+  border-radius: 4px;
+  padding: 0 6px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -222,7 +265,7 @@ function toggle(): void {
 }
 
 .activity-detail {
-  margin: 0 16px 6px 108px;
+  margin: 0 16px 6px 180px;
   padding: 6px 10px;
   border-left: 2px solid rgba(var(--v-theme-on-surface), 0.3);
   border-radius: 0 6px 6px 0;
