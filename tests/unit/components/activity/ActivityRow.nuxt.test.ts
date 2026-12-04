@@ -82,6 +82,7 @@ describe("activity row component", () => {
     await wrapper.find("[data-testid='activityRow']").trigger("click");
 
     expect(wrapper.emitted("toggle")).toBeUndefined();
+
     document.getSelection()?.removeAllRanges();
     selected.remove();
   });
@@ -99,6 +100,7 @@ describe("activity row component", () => {
     mountRow(failedViewerRequest);
 
     expect(query).not.toHaveBeenCalled();
+
     query.mockRestore();
   });
 });
