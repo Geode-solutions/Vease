@@ -6,8 +6,8 @@ import { useDataStore } from "@ogw_front/stores/data";
 // Local imports
 import { type CameraMove, moveCamera, settleCamera } from "@vease/utils/controller/camera";
 import { type SceneSettings, applyScene } from "@vease/utils/controller/handlers/set_view_scene";
-import { firstViewerId, inEveryViewer } from "@ogw_front/utils/every_viewer";
 import { getDataItem, resolveComponentIds } from "@vease/utils/controller/targets";
+import { requireFirstViewerId, requireInEveryViewer } from "@ogw_front/utils/every_viewer";
 import {
   restoreCameraPosition,
   saveCameraPosition,
@@ -85,10 +85,10 @@ function viewCommand(
       return applied;
     }
     if (firstViewerOnly) {
-      const applied = await run(firstViewerId());
+      const applied = await run(requireFirstViewerId());
       return applied;
     }
-    const applied = await inEveryViewer(run);
+    const applied = await requireInEveryViewer(run);
     return applied;
   };
 }

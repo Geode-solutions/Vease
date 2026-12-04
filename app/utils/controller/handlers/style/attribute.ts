@@ -1,5 +1,5 @@
 // Third party imports
-import { inEveryViewer } from "@ogw_front/utils/every_viewer";
+import { requireInEveryViewer } from "@ogw_front/utils/every_viewer";
 
 // Local imports
 import {
@@ -85,7 +85,7 @@ function attributeCommand(
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
     const { ids, name, ...request } = params as AttributeRouteParams;
     checkComponentIdsOwner(ids, request.componentIds);
-    const result = await inEveryViewer(async (viewerId) => {
+    const result = await requireInEveryViewer(async (viewerId) => {
       const {
         ids: colored,
         results,

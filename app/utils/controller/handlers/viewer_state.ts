@@ -6,8 +6,8 @@ import { type CameraDescription, currentCamera } from "@vease/utils/controller/c
 import type { CameraPositionId, CameraPositionName } from "@ogw_internal/database/types";
 import type { CameraOrientationKey } from "@ogw_internal/stores/hybrid_viewer/camera_helpers";
 import type { ZScale } from "@ogw_front/types/geometry";
-import { firstViewerId } from "@ogw_front/utils/every_viewer";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
+import { requireFirstViewerId } from "@ogw_front/utils/every_viewer";
 
 interface CameraPositionRecord {
   id?: CameraPositionId;
@@ -31,7 +31,7 @@ async function listCameraPositions(): Promise<CameraPositionRecord[]> {
 
 async function viewerState(): Promise<ViewerState> {
   // The viewers are described by the first one: a script reads one camera
-  const viewerId = firstViewerId();
+  const viewerId = requireFirstViewerId();
   const state: ViewerState = {
     zScaling: getHybridViewerStore(viewerId).zScale,
     cameraPositions: await listCameraPositions(),

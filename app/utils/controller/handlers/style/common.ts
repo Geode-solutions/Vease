@@ -1,7 +1,7 @@
 // Third party imports
 import type { DataItem } from "@ogw_front/stores/data";
 import type { ViewerId } from "@ogw_front/stores/viewers";
-import { inEveryViewer } from "@ogw_front/utils/every_viewer";
+import { requireInEveryViewer } from "@ogw_front/utils/every_viewer";
 
 // Local imports
 import { type MeshElement, getDataItem, meshTargetsOf } from "@vease/utils/controller/targets";
@@ -25,7 +25,7 @@ function styleCommand(apply: StyleApply): ControllerHandler {
   return async (params) => {
     // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
     const request = params as { ids: DataId[] };
-    const result = await inEveryViewer(async (viewerId) => {
+    const result = await requireInEveryViewer(async (viewerId) => {
       const store = getDataStyleStore(viewerId);
       const { ids, failed } = await forEachData(request.ids, async (dataId) => {
         const item = await getDataItem(dataId);

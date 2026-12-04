@@ -9,8 +9,8 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { Url } from "@ogw_front/types/files";
 import { appServerUrl } from "@vease/utils/app_server_url";
-import { firstViewerId } from "@ogw_front/utils/every_viewer";
 import { getBackStore } from "@vease/utils/external_stores";
+import { requireFirstViewerId } from "@ogw_front/utils/every_viewer";
 
 type ScreenshotFormat = "png" | "jpg";
 
@@ -42,7 +42,7 @@ async function screenshotBlob(format: ScreenshotFormat, includeBackground = true
   const response: unknown = await useViewerStore().request({
     schema: viewer_schemas.opengeodeweb_viewer.viewer.take_screenshot,
     params: {
-      viewer_id: firstViewerId(),
+      viewer_id: requireFirstViewerId(),
       filename: SCREENSHOT_FILENAME,
       output_extension: format,
       include_background: format === "jpg" ? true : includeBackground,

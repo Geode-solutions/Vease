@@ -28,8 +28,8 @@ import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { ViewerId } from "@ogw_front/stores/viewers";
-import { firstViewerId } from "@ogw_front/utils/every_viewer";
 import { getDataStyleStore } from "@vease/utils/external_stores";
+import { requireFirstViewerId } from "@ogw_front/utils/every_viewer";
 
 interface TargetsDescription {
   targets: TargetName[];
@@ -129,7 +129,7 @@ async function dataDetails(params: unknown): Promise<unknown> {
   const item = await getDataItem(params.id);
   const { data_id, name, geode_object_type, viewer_object_type } = item;
   // The viewers are described by the first one
-  const viewerId = firstViewerId();
+  const viewerId = requireFirstViewerId();
   const description = await describe(item, viewerId);
   return {
     id: data_id,
