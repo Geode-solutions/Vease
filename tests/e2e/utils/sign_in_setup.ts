@@ -17,6 +17,7 @@ import { fillAndSubmitSignIn, getUserCredentials } from "./navigate_sign_in";
 import { WAIT_TIMES } from "./navigate_config";
 import { newBrowserPage } from "./navigate_page";
 import { runDesktopBuild } from "./navigate_desktop";
+import { saveDesktopSession } from "./navigate_desktop_session";
 import { saveSession } from "./navigate_session";
 
 async function signInToCloudApp(page: Page): Promise<void> {
@@ -71,7 +72,7 @@ async function signInDesktopAndSaveSession(): Promise<void> {
   try {
     const { electronApp, firstWindow } = await runDesktopBuild({ useSavedSession: false });
     try {
-      await saveSession(firstWindow, "desktop");
+      await saveDesktopSession(firstWindow);
     } finally {
       await electronApp.close();
     }

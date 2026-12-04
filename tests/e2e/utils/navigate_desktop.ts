@@ -11,7 +11,7 @@ import { consola } from "consola";
 // Local imports
 import { LOCALE, MILLISECONDS, PAGE_HEIGHT, PAGE_WIDTH, WAIT_TIMES } from "./navigate_config";
 import { LOCAL_STATE_FILE, hasEncryptionKey } from "@vease_utils/desktop_local_state";
-import { hasSavedSession, seedDesktopSession } from "./navigate_session";
+import { hasSavedDesktopSession, seedDesktopSession } from "./navigate_desktop_session";
 import { findAppExecutable } from "./navigate_executable";
 import { getUserCredentials } from "./navigate_sign_in";
 import { waitForAppReady } from "./navigate_ready";
@@ -79,7 +79,7 @@ async function runDesktopBuild(options: { useSavedSession?: boolean } = {}): Pro
   // Set the CI environment variable to true before building the child env
   //oxlint-disable-next-line id-length
   process.env.CI = "e2e";
-  const restoreSession = (options.useSavedSession ?? true) && hasSavedSession("desktop");
+  const restoreSession = (options.useSavedSession ?? true) && hasSavedDesktopSession();
   const env = buildDesktopEnv(!restoreSession);
   // Find the latest build in the out directory
   const appInfo = findAppExecutable();
