@@ -112,7 +112,9 @@ describe("data manager content component", () => {
     vi.spyOn(dataStore, "deleteItem").mockImplementation(mockDeleteItem);
 
     // Both items are shown in the first viewer
-    useViewersStore().contents = { viewer_1: [mockItem1.data_id, mockItem2.data_id] };
+    const viewersStore = useViewersStore();
+    viewersStore.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "1" }];
+    viewersStore.contents = { viewer_1: [mockItem1.data_id, mockItem2.data_id] };
 
     const treeviewStore = useTreeviewStore("viewer_1");
     vi.spyOn(treeviewStore, "addItem").mockImplementation(mockAddItem);
