@@ -81,11 +81,23 @@ export const VeaseExtensionAPI = {
   },
 
   // Functions of the viewer, which the extensions take out of the API
-  HybridViewerStore: (viewerId: ViewerId): ReturnType<typeof useHybridViewerStore> =>
+  getHybridViewerStore: (viewerId: ViewerId): ReturnType<typeof useHybridViewerStore> =>
     useHybridViewerStore(viewerId),
 
-  TreeviewStore: (viewerId: ViewerId): ReturnType<typeof useTreeviewStore> =>
+  getTreeviewStore: (viewerId: ViewerId): ReturnType<typeof useTreeviewStore> =>
     useTreeviewStore(viewerId),
+
+  // Every viewer shows all the data of the project
+  viewerIds: (): ViewerId[] => [...useViewersStore().viewerIdList],
+
+  // A change to the shared data shows in every viewer once each one rendered
+  async renderEveryViewer(): Promise<void> {
+    await Promise.all(
+      useViewersStore().viewerIdList.map(async (viewerId) => {
+        await useHybridViewerStore(viewerId).remoteRender();
+      }),
+    );
+  },
 
   get ViewersStore(): ReturnType<typeof useViewersStore> {
     return useViewersStore();

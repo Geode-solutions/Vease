@@ -9,6 +9,7 @@ import { useAppStore } from "@ogw_front/stores/app";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -149,18 +150,45 @@ describe("the VeaseExtensionAPI object", () => {
       expect(VeaseExtensionAPI.DataBaseStore).toBe(sentinel);
     });
 
-    test("delegates HybridViewerStore to the hybrid viewer store of the viewer", () => {
+    test("getHybridViewerStore gives the hybrid viewer store of the viewer", () => {
       const sentinel = { remoteRender: vi.fn<() => Promise<void>>() };
       vi.mocked(useHybridViewerStore).mockReturnValue(
         // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
         sentinel as unknown as ReturnType<typeof useHybridViewerStore>,
       );
 
-      // Taken as the extensions take it: a function of the viewer, not a constructor
-      const { HybridViewerStore: getHybridViewerStore } = VeaseExtensionAPI;
+      // Taken as the extensions take it: a function of the viewer
+      const { getHybridViewerStore } = VeaseExtensionAPI;
 
       expect(getHybridViewerStore("viewer_2")).toBe(sentinel);
       expect(useHybridViewerStore).toHaveBeenCalledWith("viewer_2");
+    });
+
+    test("viewerIds lists the open viewers", () => {
+      useViewersStore().viewers = [
+        { id: "viewer_1", name: "Viewer 1", view_id: "1" },
+        { id: "viewer_2", name: "Viewer 2", view_id: "2" },
+      ];
+
+      expect(VeaseExtensionAPI.viewerIds()).toStrictEqual(["viewer_1", "viewer_2"]);
+    });
+
+    test("renderEveryViewer renders each open viewer", async () => {
+      const remoteRender = vi.fn<() => Promise<void>>().mockResolvedValue();
+      // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
+      vi.mocked(useHybridViewerStore).mockReturnValue({ remoteRender } as unknown as ReturnType<
+        typeof useHybridViewerStore
+      >);
+      useViewersStore().viewers = [
+        { id: "viewer_1", name: "Viewer 1", view_id: "1" },
+        { id: "viewer_2", name: "Viewer 2", view_id: "2" },
+      ];
+
+      await VeaseExtensionAPI.renderEveryViewer();
+
+      expect(useHybridViewerStore).toHaveBeenCalledWith("viewer_1");
+      expect(useHybridViewerStore).toHaveBeenCalledWith("viewer_2");
+      expect(remoteRender).toHaveBeenCalledTimes(2);
     });
 
     test("delegates AppStore to useAppStore", () => {
