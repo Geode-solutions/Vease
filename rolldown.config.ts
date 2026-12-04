@@ -28,8 +28,20 @@ if (
 }
 const ownPackageName = packageJson.name;
 
+// `@vease_tests/*` and `@vease_utils/*` are tsconfig path aliases understood by Playwright's
+// Own TS loader at dev time, but rolldown doesn't read tsconfig paths, so it would otherwise
+// Leave these specifiers untouched as unresolvable bare imports in the compiled output.
+const TSCONFIG_ALIASES: readonly { prefix: string; root: string }[] = [
+  { prefix: "@vease_tests/", root: "tests/e2e" },
+  { prefix: "@vease_utils/", root: "utils" },
+];
+
 function isExternal(id: string): boolean {
-  if (id.startsWith(".") || path.isAbsolute(id) || id.startsWith("@vease_tests/")) {
+  if (
+    id.startsWith(".") ||
+    path.isAbsolute(id) ||
+    TSCONFIG_ALIASES.some(({ prefix }) => id.startsWith(prefix))
+  ) {
     return false;
   }
   if (id === ownPackageName || id.startsWith(`${ownPackageName}/`)) {
@@ -38,15 +50,13 @@ function isExternal(id: string): boolean {
   return true;
 }
 
-// `@vease_tests/*` is a tsconfig path alias understood by Playwright's own TS loader at
-// Dev time, but rolldown doesn't read tsconfig paths, so it would otherwise leave
-// These specifiers untouched as unresolvable bare imports in the compiled output.
-const TESTS_ALIAS_PREFIX = "@vease_tests/";
-const TESTS_ALIAS_ROOT = "tests/e2e";
-
-function resolveTestsAlias(source: string): string | undefined {
-  const relativePath = source.slice(TESTS_ALIAS_PREFIX.length).replace(/\.(?<ext>js|ts)$/u, "");
-  const base = path.resolve(TESTS_ALIAS_ROOT, relativePath);
+function resolveTsconfigAlias(source: string): string | undefined {
+  const alias = TSCONFIG_ALIASES.find(({ prefix }) => source.startsWith(prefix));
+  if (alias === undefined) {
+    return undefined;
+  }
+  const relativePath = source.slice(alias.prefix.length).replace(/\.(?<ext>js|ts)$/u, "");
+  const base = path.resolve(alias.root, relativePath);
   for (const candidate of [`${base}.ts`, `${base}.js`, path.join(base, "index.ts")]) {
     if (fs.existsSync(candidate)) {
       return candidate;
@@ -61,8 +71,9 @@ const testsAliasPlugin = {
     source: string,
     importer: string | undefined,
   ): string | { id: string; external: boolean } | undefined {
-    if (source.startsWith(TESTS_ALIAS_PREFIX)) {
-      return resolveTestsAlias(source);
+    const resolvedAlias = resolveTsconfigAlias(source);
+    if (resolvedAlias !== undefined) {
+      return resolvedAlias;
     }
     // Rolldown miscalculates the relative path depth when it recomputes an
     // Externalized relative import (like the repo-root package.json read for the

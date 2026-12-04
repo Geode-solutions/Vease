@@ -8,10 +8,12 @@ import { consola } from "consola";
 
 // Local imports
 import { MILLISECONDS, WAIT_TIMES } from "./navigate_config";
-import { signIn } from "./navigate_sign_in";
+import { newBrowserPage } from "./navigate_page";
+import { savedSessionPath } from "./navigate_session";
 
 // Constants
 const SECONDS_NAVIGATION_TIMEOUT = 5;
+const MAX_NAVIGATION_ATTEMPTS = 10;
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error) {
@@ -20,56 +22,7 @@ function errorMessage(error: unknown): string {
   return String(error);
 }
 
-async function navigateToCloudApp(page: Page, url: string, maxRetries: number): Promise<void> {
-  consola.info(`Navigating to: ${url}`);
-  const navigationTimeout = SECONDS_NAVIGATION_TIMEOUT * MILLISECONDS;
-  let lastError: unknown = undefined;
-  let succeeded = false;
-
-  for (let attempt = 1; attempt <= maxRetries; attempt += 1) {
-    try {
-      consola.info(`Navigation attempt ${attempt}/${maxRetries}`);
-      // oxlint-disable-next-line no-await-in-loop
-      await page.goto(url, {
-        waitUntil: "domcontentloaded",
-        timeout: navigationTimeout,
-      });
-      consola.info(`Attempt ${attempt} succeeded`);
-      succeeded = true;
-      break;
-    } catch (error) {
-      lastError = error;
-      const message = errorMessage(error);
-      consola.info(`Attempt ${attempt} failed: ${message}`);
-      if (attempt < maxRetries) {
-        // oxlint-disable-next-line no-await-in-loop
-        await setTimeout(MILLISECONDS);
-      }
-    }
-  }
-
-  if (!succeeded) {
-    throw new Error(`Failed to reach ${url} after ${maxRetries} attempts`, {
-      cause: lastError,
-    });
-  }
-  consola.info("Navigated to", page.url());
-}
-
-// The cloud app waits for the user to load it once signed in
-async function signInToCloudApp(page: Page): Promise<void> {
-  await signIn(page);
-  const loadAppButton = page.getByTestId("loadAppButton");
-  await loadAppButton.click();
-  consola.info(`Waiting up to ${WAIT_TIMES.cloud / MILLISECONDS} seconds for the app to load...`);
-  await expect(page.getByTestId("layoutImportButton")).toBeEnabled({ timeout: WAIT_TIMES.cloud });
-  await page.waitForFunction(() => document.readyState === "complete");
-}
-
-async function openCloudApp(
-  browser: Browser,
-  page: Page,
-): Promise<{ window: Page; cleanup: () => Promise<void> }> {
+function cloudAppUrl(): string {
   let prefix = "";
   const branch = execSync("git branch --show-current", {
     encoding: "utf8",
@@ -78,10 +31,49 @@ async function openCloudApp(
   if (branch === "next") {
     prefix = "next.";
   }
-  const url = `https://${prefix}vease.geode-solutions.com`;
-  const maxRetries = 10;
-  await navigateToCloudApp(page, url, maxRetries);
-  await signInToCloudApp(page);
+  return `https://${prefix}vease.geode-solutions.com`;
+}
+
+async function navigateToCloudApp(page: Page, url: string, attempt = 1): Promise<void> {
+  consola.info(`Navigating to ${url}: attempt ${attempt}/${MAX_NAVIGATION_ATTEMPTS}`);
+  try {
+    await page.goto(url, {
+      waitUntil: "domcontentloaded",
+      timeout: SECONDS_NAVIGATION_TIMEOUT * MILLISECONDS,
+    });
+  } catch (error) {
+    consola.info(`Attempt ${attempt} failed: ${errorMessage(error)}`);
+    if (attempt >= MAX_NAVIGATION_ATTEMPTS) {
+      throw new Error(`Failed to reach ${url} after ${MAX_NAVIGATION_ATTEMPTS} attempts`, {
+        cause: error,
+      });
+    }
+    await setTimeout(MILLISECONDS);
+    await navigateToCloudApp(page, url, attempt + 1);
+    return;
+  }
+  consola.info("Navigated to", page.url());
+}
+
+// The cloud app waits for the signed in user to load it: the session saved by the sign-in setup project is restored
+async function loadCloudApp(page: Page): Promise<void> {
+  const loadAppButton = page.getByTestId("loadAppButton");
+  await expect(
+    loadAppButton,
+    "Not signed in: the session saved by the sign-in-cloud setup project was not restored",
+  ).toBeVisible({ timeout: WAIT_TIMES.cloud });
+  await loadAppButton.click();
+  consola.info(`Waiting up to ${WAIT_TIMES.cloud / MILLISECONDS} seconds for the app to load...`);
+  await expect(page.getByTestId("layoutImportButton")).toBeEnabled({ timeout: WAIT_TIMES.cloud });
+  await page.waitForFunction(() => document.readyState === "complete");
+}
+
+async function openCloudApp(
+  browser: Browser,
+): Promise<{ window: Page; cleanup: () => Promise<void> }> {
+  const page = await newBrowserPage(browser, savedSessionPath("cloud"));
+  await navigateToCloudApp(page, cloudAppUrl());
+  await loadCloudApp(page);
 
   return {
     window: page,
@@ -92,4 +84,4 @@ async function openCloudApp(
   };
 }
 
-export { openCloudApp };
+export { cloudAppUrl, navigateToCloudApp, openCloudApp };
