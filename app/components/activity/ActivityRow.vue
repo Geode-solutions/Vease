@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { type ActivityEntry, isFailure } from "@ogw_front/stores/activity";
+import ActivityCopyError from "@vease/components/activity/ActivityCopyError.vue";
 
 import {
   KNOWN_SOURCES,
@@ -10,7 +11,6 @@ import {
   viewerLabel,
 } from "@vease/utils/activity_display";
 import type { Timestamp } from "@ogw_front/types/time";
-import { useCopyToClipboard } from "@ogw_front/composables/copy_to_clipboard";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // `now` ticks only for the running rows: a finished row shows its own duration
@@ -26,7 +26,6 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 const viewersStore = useViewersStore();
-const { copy, copied } = useCopyToClipboard();
 
 const STATUS_ICONS: Record<ActivityEntry["status"], string> = {
   running: "ph-circle-notch",
@@ -126,18 +125,7 @@ function toggle(): void {
     <div v-if="entry.error">
       <span class="activity-detail__key">error</span>
       <span class="text-error">{{ entry.error }}</span>
-      <v-btn
-        icon
-        size="x-small"
-        variant="text"
-        density="comfortable"
-        class="ml-1"
-        data-testid="activityCopyError"
-        @click.stop="copy(entry.error)"
-      >
-        <v-icon size="14">{{ copied ? "ph-check" : "ph-copy" }}</v-icon>
-        <v-tooltip activator="parent" location="top">{{ copied ? "Copied" : "Copy" }}</v-tooltip>
-      </v-btn>
+      <ActivityCopyError :error="entry.error" />
     </div>
   </div>
 </template>

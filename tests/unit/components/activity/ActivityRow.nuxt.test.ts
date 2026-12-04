@@ -81,4 +81,12 @@ describe("activity row component", () => {
 
     expect(wrapper.emitted("toggle")).toHaveLength(1);
   });
+
+  test("a folded row does not ask for the clipboard", () => {
+    const query = vi.spyOn(navigator.permissions, "query");
+    mountRow(failedViewerRequest);
+
+    expect(query).not.toHaveBeenCalled();
+    query.mockRestore();
+  });
 });
