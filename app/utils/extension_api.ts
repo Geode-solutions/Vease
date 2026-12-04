@@ -5,6 +5,7 @@ import {
 } from "@vease/stores/user_interface";
 import { Database } from "@geode/opengeodeweb-front/internal/database/database.js";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { deleteData } from "@vease/utils/data_actions";
 import { getInfraStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow.js";
 // oxlint-disable-next-line eslint/no-duplicate-imports
@@ -53,6 +54,11 @@ export const VeaseExtensionAPI = {
     // oxlint-disable-next-line no-unsafe-type-assertion -- this is the trusted API boundary; extension-provided items are expected to match NewDataItem, with the legacy id of the back-end.
     const dataId = await importItem(item as LegacyDataId<NewDataItem>);
     return dataId;
+  },
+
+  // The data leaves the project: every viewer drops it, as it does for the app's own deletions
+  async deleteData(dataId: DataId): Promise<void> {
+    await deleteData(dataId);
   },
 
   registerStore(store: unknown): void {

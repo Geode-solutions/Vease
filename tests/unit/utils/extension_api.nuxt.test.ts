@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { Database } from "@geode/opengeodeweb-front/internal/database/database.js";
 import { VeaseExtensionAPI } from "@vease/utils/extension_api";
+import { deleteData } from "@vease/utils/data_actions";
 import { getInfraStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { setupActivePinia } from "@vease_tests/utils";
@@ -13,6 +14,10 @@ vi.setConfig({ testTimeout: 10_000 });
 
 vi.mock(import("@vease/utils/external_stores"), () => ({
   getInfraStore: vi.fn<typeof getInfraStore>(),
+}));
+
+vi.mock(import("@vease/utils/data_actions"), () => ({
+  deleteData: vi.fn<typeof deleteData>().mockResolvedValue(),
 }));
 
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
@@ -89,6 +94,14 @@ describe("the VeaseExtensionAPI object", () => {
 
       expect(importItem).toHaveBeenCalledWith(item);
       expect(id).toBe("new-item-id");
+    });
+  });
+
+  describe("the deleteData() method", () => {
+    test("delegates to the app deletion", async () => {
+      await VeaseExtensionAPI.deleteData("data-1");
+
+      expect(deleteData).toHaveBeenCalledWith("data-1");
     });
   });
 
