@@ -1,15 +1,16 @@
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { clearNuxtState, useRuntimeConfig } from "#imports";
+import { computed, ref } from "vue";
 import { consola } from "consola";
 import { flushPromises } from "@vue/test-utils";
-import { ref } from "vue";
 
 // Local imports
 import { Status } from "@ogw_front/utils/status";
 import { appMode } from "@ogw_shared/app_mode";
+import { fetchSchema } from "@ogw_shared/utils/fetch_schema";
 import { setupActivePinia } from "@vease_tests/utils";
-import { useAPIStore } from "@ogw_front/stores/api";
+import { useActivityStore } from "@ogw_front/stores/activity";
 import { useAuth } from "@vease/composables/auth";
 import { useInfraStore } from "@ogw_front/stores/infra";
 import { useUsage } from "@vease/composables/usage";
@@ -20,30 +21,39 @@ vi.mock(import("@vease/composables/auth"), () => ({
   useAuth: vi.fn<typeof useAuth>(),
 }));
 
+vi.mock(import("@ogw_shared/utils/fetch_schema"), () => ({
+  fetchSchema: vi.fn<typeof fetchSchema>(),
+}));
+
 const TOKEN = "id-token";
 
-function mockUser(user: unknown): void {
-  // oxlint-disable-next-line no-unsafe-type-assertion -- partial composable: the usage report only reads the user
-  vi.mocked(useAuth).mockReturnValue({ user: ref(user) } as unknown as ReturnType<typeof useAuth>);
+function mockUser(user: unknown, authenticated = Boolean(user)): void {
+  const userRef = ref(user);
+  vi.mocked(useAuth).mockReturnValue({
+    user: userRef,
+    isUserAuthenticated: computed(() => authenticated && Boolean(userRef.value)),
+    // oxlint-disable-next-line no-unsafe-type-assertion -- partial composable: the usage report only reads user and isUserAuthenticated
+  } as unknown as ReturnType<typeof useAuth>);
 }
 
 describe("the useUsage composable", () => {
   beforeEach(() => {
     setupActivePinia();
     clearNuxtState("usage_session_reported");
+    vi.mocked(fetchSchema).mockReset().mockResolvedValue(undefined);
     mockUser({ getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue(TOKEN) });
     useInfraStore().app_mode = appMode.DESKTOP;
   });
 
   test("reports the session once, when the app gets created", async () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
     const infraStore = useInfraStore();
     infraStore.status = Status.NOT_CREATED;
-    const requestSpy = vi.spyOn(useAPIStore(), "request").mockResolvedValue(undefined);
 
     useUsage();
     await flushPromises();
 
-    expect(requestSpy).not.toHaveBeenCalled();
+    expect(fetchSchema).not.toHaveBeenCalled();
 
     infraStore.status = Status.CREATED;
     await flushPromises();
@@ -52,48 +62,64 @@ describe("the useUsage composable", () => {
     infraStore.status = Status.CREATED;
     await flushPromises();
 
-    expect(requestSpy).toHaveBeenCalledExactlyOnceWith(
-      {
-        // oxlint-disable-next-line no-unsafe-assignment -- expect.objectContaining() is typed as any by vitest
-        schema: expect.objectContaining({ $id: "cloud_api/usage/session" }),
-        params: {
-          mode: appMode.DESKTOP,
-          version: useRuntimeConfig().public.VERSION,
-          platform: navigator.platform,
-        },
-        headers: { Authorization: `Bearer ${TOKEN}` },
+    expect(fetchSchema).toHaveBeenCalledExactlyOnceWith({
+      // oxlint-disable-next-line no-unsafe-assignment -- expect.objectContaining() is typed as any by vitest
+      schema: expect.objectContaining({ $id: "cloud_api/usage/session" }),
+      params: {
+        mode: appMode.DESKTOP,
+        version: useRuntimeConfig().public.VERSION,
+        platform: "Linux x86_64",
       },
-      { skip_feedback_error: true },
+      baseURL: useRuntimeConfig().public.CLOUD_API_URL,
+      headers: { Authorization: `Bearer ${TOKEN}` },
+    });
+  });
+
+  test("falls back to unknown when navigator.platform is empty", async () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("   ");
+    useInfraStore().status = Status.CREATED;
+
+    useUsage();
+    await flushPromises();
+
+    expect(fetchSchema).toHaveBeenCalledWith(
+      expect.objectContaining({
+        // oxlint-disable-next-line no-unsafe-assignment -- expect.objectContaining() is typed as any by vitest
+        params: expect.objectContaining({ platform: "unknown" }),
+      }),
     );
   });
 
   test("does not report the same launch again from a second caller", async () => {
     useInfraStore().status = Status.CREATED;
-    const requestSpy = vi.spyOn(useAPIStore(), "request").mockResolvedValue(undefined);
 
     useUsage();
     useUsage();
     await flushPromises();
 
     // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
-    expect(requestSpy).toHaveBeenCalledOnce();
+    expect(fetchSchema).toHaveBeenCalledOnce();
   });
 
-  test("does not report without a logged in user", async () => {
+  test("does not report without an authenticated user", async () => {
     mockUser(undefined);
     useInfraStore().status = Status.CREATED;
-    const requestSpy = vi.spyOn(useAPIStore(), "request").mockResolvedValue(undefined);
 
     useUsage();
     await flushPromises();
 
-    expect(requestSpy).not.toHaveBeenCalled();
+    expect(fetchSchema).not.toHaveBeenCalled();
+
+    mockUser({ getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue(TOKEN) }, false);
+    await flushPromises();
+
+    expect(fetchSchema).not.toHaveBeenCalled();
   });
 
-  test("logs a failed report without throwing", async () => {
+  test("logs a failed report without throwing or logging to activity", async () => {
     useInfraStore().status = Status.CREATED;
     const error = new Error("Cloud API unreachable");
-    vi.spyOn(useAPIStore(), "request").mockRejectedValue(error);
+    vi.mocked(fetchSchema).mockRejectedValue(error);
     const consolaSpy = vi.spyOn(consola, "error").mockReturnValue(undefined);
 
     const { reportUsageSession } = useUsage();
@@ -101,5 +127,7 @@ describe("the useUsage composable", () => {
 
     await expect(reportUsageSession()).resolves.toBeUndefined();
     expect(consolaSpy).toHaveBeenCalledWith("[Usage] Failed to report the usage session:", error);
+    expect(useActivityStore().entries).toHaveLength(0);
+    expect(useActivityStore().error_count).toBe(0);
   });
 });

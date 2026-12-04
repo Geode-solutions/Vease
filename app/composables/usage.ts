@@ -7,14 +7,21 @@ import cloud_api_schemas, {
 } from "@geode/cloud-api/cloud_api_typed_schemas.js";
 import { Status } from "@ogw_front/utils/status";
 import { appMode } from "@ogw_shared/app_mode";
-import { useAPIStore } from "@ogw_front/stores/api";
+import { fetchSchema } from "@ogw_shared/utils/fetch_schema";
 import { useAuth } from "@vease/composables/auth";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 type UsageMode = UsageSessionParams["mode"];
 
+const UNKNOWN_PLATFORM = "unknown";
+
 function isUsageMode(mode: string): mode is UsageMode {
   return Object.values(appMode).includes(mode);
+}
+
+function getPlatform(): string {
+  const platform = navigator.platform.trim();
+  return platform === "" ? UNKNOWN_PLATFORM : platform;
 }
 
 interface UseUsageReturn {
@@ -24,17 +31,21 @@ interface UseUsageReturn {
 // Reports one usage session to the Cloud API per app launch, once the app is created for a logged in user
 function useUsage(): UseUsageReturn {
   const infraStore = useInfraStore();
-  const APIStore = useAPIStore();
-  const { user } = useAuth();
-  const { VERSION } = useRuntimeConfig().public;
+  const { user, isUserAuthenticated } = useAuth();
+  const { CLOUD_API_URL, VERSION } = useRuntimeConfig().public;
   // Shared: a remount of the caller must not report the same launch again
   const isSessionReported = useState("usage_session_reported", () => false);
 
-  // Fire and forget: a failure is only logged, the user is not warned
+  // Fire and forget: bypasses APIStore so telemetry failures never clutter the activity panel or feedback toast
   async function reportUsageSession(): Promise<void> {
     const currentUser = user.value;
     const mode = infraStore.app_mode;
-    if (isSessionReported.value || !currentUser || !isUsageMode(mode)) {
+    if (
+      isSessionReported.value ||
+      !isUserAuthenticated.value ||
+      !currentUser ||
+      !isUsageMode(mode)
+    ) {
       return;
     }
     isSessionReported.value = true;
@@ -43,17 +54,17 @@ function useUsage(): UseUsageReturn {
       const params = {
         mode,
         version: VERSION,
-        platform: navigator.platform,
+        platform: getPlatform(),
       };
       const headers = { Authorization: `Bearer ${await currentUser.getIdToken()}` };
-      await APIStore.request({ schema, params, headers }, { skip_feedback_error: true });
+      await fetchSchema({ schema, params, baseURL: CLOUD_API_URL, headers });
     } catch (error) {
       consola.error("[Usage] Failed to report the usage session:", error);
     }
   }
 
   watch(
-    () => infraStore.status === Status.CREATED && Boolean(user.value),
+    () => infraStore.status === Status.CREATED && isUserAuthenticated.value,
     (isLaunched) => {
       if (isLaunched) {
         void reportUsageSession();
