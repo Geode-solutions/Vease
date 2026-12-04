@@ -49,7 +49,6 @@ describe("activity row component", () => {
   });
 
   test.each([
-    ["activityCopyRequest", "opengeodeweb_viewer.mesh.register"],
     ["activityCopyParams", '{"id":"123","viewer_id":"viewer_1"}'],
     ["activityCopyError", "Data not found"],
   ])("%s copies its text", async (testId, text) => {
@@ -64,13 +63,13 @@ describe("activity row component", () => {
     expect(wrapper.emitted("toggle")).toBeUndefined();
   });
 
-  test("a request without params or error still unfolds, to copy it", async () => {
+  test("a request without params or error does not unfold", async () => {
     const { params: _params, error: _error, ...request } = failedViewerRequest;
     const wrapper = mountRow({ ...request, status: "success" });
 
     await wrapper.find("[data-testid='activityRow']").trigger("click");
 
-    expect(wrapper.emitted("toggle")).toHaveLength(1);
+    expect(wrapper.emitted("toggle")).toBeUndefined();
   });
 
   test("selecting text in a row does not fold it", async () => {

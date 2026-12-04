@@ -36,8 +36,9 @@ const viewersStore = useViewersStore();
 const { now, pause, resume } = useNow({ interval: NOW_INTERVAL_MS, controls: true });
 
 const hiddenSources = ref(new Set<MicroserviceId>());
-// The requests to every viewer have no viewer: no viewer chip hides them
-const hiddenViewers = ref(new Set<ViewerId>());
+// One viewer, or all of them; the requests to every viewer have no viewer and always stay shown
+const ALL_VIEWERS = "all";
+const shownViewer = ref<ViewerId>(ALL_VIEWERS);
 const statusFilter = ref<StatusFilter>("all");
 // Vuetify sets a cleared field to null
 const search = ref<string | null>("");
@@ -50,12 +51,21 @@ const viewerIds = computed(() =>
     viewersStore.viewerIdList,
   ),
 );
+const viewerItems = computed(() => [
+  { title: "All viewers", value: ALL_VIEWERS },
+  ...viewerIds.value.map((viewerId) => ({
+    title: viewerLabel(viewerId, viewersStore.viewers),
+    value: viewerId,
+  })),
+]);
 
 const visibleEntries = computed(() =>
   activityStore.entries.filter(
     (entry) =>
       !hiddenSources.value.has(entry.source) &&
-      (entry.viewer_id === undefined || !hiddenViewers.value.has(entry.viewer_id)) &&
+      (shownViewer.value === ALL_VIEWERS ||
+        entry.viewer_id === undefined ||
+        entry.viewer_id === shownViewer.value) &&
       matchesSearch(entry, search.value ?? ""),
   ),
 );
@@ -118,10 +128,6 @@ function toggleSource(source: MicroserviceId): void {
   hiddenSources.value = toggled(hiddenSources.value, source);
 }
 
-function toggleViewer(viewerId: ViewerId): void {
-  hiddenViewers.value = toggled(hiddenViewers.value, viewerId);
-}
-
 function toggleExpanded(entryId: ActivityEntryId): void {
   expandedIds.value = toggled(expandedIds.value, entryId);
 }
@@ -169,7 +175,7 @@ function close(): void {
 
     <div class="activity d-flex flex-column fill-height overflow-hidden" data-testid="activity">
       <div class="activity-bar d-flex align-center flex-wrap ga-3 px-4 pb-3">
-        <div class="d-flex align-center flex-wrap ga-1">
+        <div class="d-flex align-center ga-1">
           <v-chip
             v-for="source in sources"
             :key="source"
@@ -183,24 +189,22 @@ function close(): void {
             {{ source }}
           </v-chip>
         </div>
-        <div v-if="viewerIds.length > 0" class="d-flex align-center flex-wrap ga-1">
-          <v-chip
-            v-for="viewerId in viewerIds"
-            :key="viewerId"
-            size="small"
-            prepend-icon="ph-monitor"
-            :variant="hiddenViewers.has(viewerId) ? 'outlined' : 'flat'"
-            :color="hiddenViewers.has(viewerId) ? undefined : 'secondary'"
-            class="text-none"
-            :data-testid="`activityViewer-${viewerId}`"
-            @click="toggleViewer(viewerId)"
-          >
-            {{ viewerLabel(viewerId, viewersStore.viewers) }}
-            <v-tooltip activator="parent" location="top">
-              Requests to every viewer always stay shown
-            </v-tooltip>
-          </v-chip>
-        </div>
+        <v-select
+          v-if="viewerIds.length > 0"
+          v-model="shownViewer"
+          :items="viewerItems"
+          prepend-inner-icon="ph-monitor"
+          density="compact"
+          variant="outlined"
+          rounded="pill"
+          hide-details
+          class="activity-viewer"
+          data-testid="activityViewerFilter"
+        >
+          <v-tooltip activator="parent" location="top">
+            Requests to every viewer always stay shown
+          </v-tooltip>
+        </v-select>
         <div class="activity-filters d-flex align-center ga-3">
           <div class="activity-status" role="radiogroup" aria-label="Status filter">
             <button
@@ -292,7 +296,9 @@ function close(): void {
       </div>
 
       <div class="activity-foot d-flex align-center ga-4 px-4">
-        <span> <b>{{ activityStore.entries.length }}</b> entries </span>
+        <span>
+          <b>{{ activityStore.entries.length }}</b> entries
+        </span>
         <span>
           <b :class="{ 'text-error': activityStore.error_count > 0 }">{{
             activityStore.error_count
@@ -383,17 +389,25 @@ function close(): void {
   font-weight: 700;
 }
 
+/* Narrower first, so that the bar stays on one line in a small panel */
 .activity-search {
-  width: 180px;
-  flex: 0 0 180px;
+  flex: 1 1 180px;
+  min-width: 110px;
+  max-width: 180px;
 }
 
-.activity-search :deep(.v-field) {
+.activity-viewer {
+  flex: 0 0 150px;
+}
+
+.activity-search :deep(.v-field),
+.activity-viewer :deep(.v-field) {
   font-size: 12px;
   --v-input-control-height: 30px;
 }
 
-.activity-search :deep(.v-field__input) {
+.activity-search :deep(.v-field__input),
+.activity-viewer :deep(.v-field__input) {
   min-height: 30px;
   padding-top: 0;
   padding-bottom: 0;

@@ -3,6 +3,7 @@ import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import ActivityPiP from "@vease/components/activity/ActivityPiP.vue";
 import ActivityRow from "@vease/components/activity/ActivityRow.vue";
 import type ResizablePiP from "@vease/components/Layout/ResizablePiP.vue";
+import { VSelect } from "vuetify/components";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
@@ -81,7 +82,7 @@ describe("activity pip component", () => {
 
     expect(wrapper.text()).toContain("Activity");
     expect(wrapper.find("[data-testid='activityEmpty']").exists()).toBe(true);
-    expect(wrapper.find("[data-testid^='activityViewer-']").exists()).toBe(false);
+    expect(wrapper.find("[data-testid='activityViewerFilter']").exists()).toBe(false);
   });
 
   test("running requests come first, then the history newest first", () => {
@@ -219,30 +220,20 @@ describe("activity pip component", () => {
     expect(userInterfaceStore.showActivityPiP).toBe(false);
   });
 
-  test("a viewer chip hides that viewer's requests only", async () => {
+  test("a viewer shows its requests and the requests to every viewer", async () => {
     fillActivity();
     fillSecondViewer();
     const wrapper = mountWithPlugins(ActivityPiP);
 
-    await wrapper.find("[data-testid='activityViewer-viewer_1']").trigger("click");
+    await wrapper.findComponent(VSelect).setValue("viewer_2");
 
     expect(rowTexts(wrapper)).toHaveLength(3);
     expect(rowTexts(wrapper).join("\n")).not.toContain("mesh.register");
   });
 
-  test("hiding every viewer keeps the requests without a viewer", async () => {
-    fillActivity();
-    fillSecondViewer();
-    const wrapper = mountWithPlugins(ActivityPiP);
-
-    await wrapper.find("[data-testid='activityViewer-viewer_1']").trigger("click");
-    await wrapper.find("[data-testid='activityViewer-viewer_2']").trigger("click");
-
-    expect(rowTexts(wrapper).join("\n")).not.toContain("viewer.");
-  });
-
   test("the viewer filter applies to running requests", async () => {
     fillActivity();
+    fillSecondViewer();
     useActivityStore().start_request({
       source: "viewer",
       kind: "ws",
@@ -252,7 +243,7 @@ describe("activity pip component", () => {
     const wrapper = mountWithPlugins(ActivityPiP);
 
     await wrapper.find("[data-testid='activityStatus-running']").trigger("click");
-    await wrapper.find("[data-testid='activityViewer-viewer_1']").trigger("click");
+    await wrapper.findComponent(VSelect).setValue("viewer_2");
 
     const rows = rowTexts(wrapper);
 

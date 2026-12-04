@@ -62,9 +62,11 @@ const viewerText = computed(() => {
   }
   return viewerLabel(entry.viewer_id, viewersStore.viewers);
 });
-// Every row unfolds, to copy its request; letting go of the mouse after selecting text keeps it as it was
+const hasDetail = computed(() => entry.params !== undefined || entry.error !== undefined);
+
+// Letting go of the mouse after selecting text in the row keeps it as it was
 function toggle(): void {
-  if (!globalThis.getSelection()?.toString()) {
+  if (hasDetail.value && !globalThis.getSelection()?.toString()) {
     emit("toggle");
   }
 }
@@ -76,6 +78,7 @@ function toggle(): void {
     :class="{
       'activity-row--failed': failed,
       'activity-row--open': expanded,
+      'activity-row--clickable': hasDetail,
     }"
     data-testid="activityRow"
     :data-entry-id="entry.id"
@@ -94,7 +97,8 @@ function toggle(): void {
         }}
       </template>
       <template v-else>
-        <span class="text-medium-emphasis">{{ parts.scope }}</span>{{ parts.name }}
+        <span class="text-medium-emphasis">{{ parts.scope }}</span
+        >{{ parts.name }}
         <span v-if="entry.label" class="text-medium-emphasis"> · {{ entry.label }}</span>
       </template>
     </span>
@@ -115,10 +119,6 @@ function toggle(): void {
     </span>
   </div>
   <div v-if="expanded" class="activity-detail" :class="{ 'activity-detail--failed': failed }">
-    <div>
-      <span class="activity-detail__key">request</span>{{ entry.route }}
-      <ActivityCopyButton :text="entry.route" data-testid="activityCopyRequest" />
-    </div>
     <div v-if="entry.params">
       <span class="activity-detail__key">params</span>{{ entry.params }}
       <ActivityCopyButton :text="entry.params" data-testid="activityCopyParams" />
@@ -143,7 +143,7 @@ function toggle(): void {
   font-size: 12px;
 }
 
-.activity-row {
+.activity-row--clickable {
   cursor: pointer;
 }
 
@@ -278,7 +278,7 @@ function toggle(): void {
 /* Out of the selection: a selected line copies as its value only */
 .activity-detail__key {
   display: inline-block;
-  width: 60px;
+  width: 52px;
   opacity: 0.6;
   user-select: none;
 }
