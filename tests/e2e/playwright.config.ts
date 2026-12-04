@@ -25,6 +25,8 @@ const retries = isCI ? CI_RETRIES : 0;
 const workers = isCI ? CI_WORKERS : undefined;
 const maxFailures = isCI ? CI_MAX_FAILURES : undefined;
 const testMatch = "tests/e2e/tests/**/*.test.ts";
+// Never record the sign-in: a trace would hold the password (fill arguments, request body, DOM snapshots)
+const untraced = { trace: "off", video: "off", screenshot: "off" } as const;
 const LINUX_MAX_DIFF_PIXEL_RATIO = 0.02;
 // Baselines are generated on Linux, Windows text rendering (DirectWrite vs FreeType) adds ~2% diff
 const WINDOWS_MAX_DIFF_PIXEL_RATIO = 0.025;
@@ -76,6 +78,17 @@ export default defineConfig<{ mode: string }>({
   },
 
   projects: [
+    // Signs in once, untraced, and saves the session the cloud tests restore (utils/navigate_session.ts)
+    {
+      name: "sign-in-cloud",
+      testMatch: "tests/e2e/tests/sign_in.setup.ts",
+      timeout: TIMEOUTS.cloud,
+      use: {
+        ...devices["Desktop Chrome"],
+        ...untraced,
+        channel: CHROMIUM_CHANNEL,
+      },
+    },
     {
       name: "browser-chrome",
       testMatch,
@@ -101,6 +114,7 @@ export default defineConfig<{ mode: string }>({
     {
       name: "cloud",
       testMatch,
+      dependencies: ["sign-in-cloud"],
       timeout: TIMEOUTS.cloud,
       retries,
       expect: cloudExpect,
