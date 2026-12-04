@@ -6,16 +6,16 @@ import {
   formatPoints,
   sanitizePointInput,
 } from "./create_object_points";
+import { inEveryViewer, viewerIds } from "@ogw_front/utils/every_viewer";
 import type { Index } from "@ogw_front/types/ui";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { NewDataItem } from "@ogw_front/stores/data";
 import { getBackStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { onKeyStroke } from "@vueuse/core";
-import { renderAllViewers } from "@vease/utils/render_viewers";
+import { renderViewer } from "@vease/utils/render_viewers";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
-import { viewerIds } from "@ogw_front/utils/every_viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const preview_schema = viewer_schemas.opengeodeweb_viewer.viewer.preview_points;
@@ -197,7 +197,7 @@ export function useCreateObjectTool({
       const resp = await backStore.request({ schema, params });
       // oxlint-disable-next-line no-unsafe-type-assertion -- trusted API boundary; response shape matches NewDataItem, except for its legacy id.
       await importItem(resp as LegacyDataId<NewDataItem>);
-      await renderAllViewers();
+      await inEveryViewer(renderViewer);
       handleClose();
     } finally {
       loading.value = false;
