@@ -78,7 +78,7 @@ export default defineConfig<{ mode: string }>({
   },
 
   projects: [
-    // Signs in once, untraced, and saves the session the cloud tests restore (utils/navigate_session.ts)
+    // Signs in once, untraced, and saves the session the cloud and browser tests restore (utils/navigate_session.ts)
     {
       name: "sign-in-cloud",
       testMatch: "tests/e2e/tests/sign_in.setup.ts",
@@ -91,8 +91,30 @@ export default defineConfig<{ mode: string }>({
       },
     },
     {
+      name: "sign-in-browser",
+      testMatch: "tests/e2e/tests/sign_in_browser.setup.ts",
+      timeout: TIMEOUTS.browser,
+      retries,
+      use: {
+        ...devices["Desktop Chrome"],
+        ...untraced,
+        channel: CHROMIUM_CHANNEL,
+      },
+    },
+    {
+      name: "sign-in-desktop",
+      testMatch: "tests/e2e/tests/sign_in_desktop.setup.ts",
+      timeout: TIMEOUTS.desktop,
+      retries,
+      use: {
+        mode: "DESKTOP",
+        ...untraced,
+      },
+    },
+    {
       name: "browser-chrome",
       testMatch,
+      dependencies: ["sign-in-browser"],
       timeout: TIMEOUTS.browser,
       retries,
       use: {
@@ -105,6 +127,7 @@ export default defineConfig<{ mode: string }>({
     {
       name: "browser-firefox",
       testMatch,
+      dependencies: ["sign-in-browser"],
       timeout: TIMEOUTS.browser,
       retries,
       use: {
@@ -129,6 +152,7 @@ export default defineConfig<{ mode: string }>({
     {
       name: "desktop",
       testMatch,
+      dependencies: ["sign-in-desktop"],
       timeout: TIMEOUTS.desktop,
       retries,
       use: {

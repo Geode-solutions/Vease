@@ -956,35 +956,10 @@ export interface ControllerViewerStateResponse {
   statusCode: number;
 }
 
-export interface LlmStatusParams {}
-
-export interface LlmStatusResponse {
-  running: boolean;
-  starting: boolean;
-  statusCode: number;
-}
-
-export interface LlmRunParams {
-  model?: string;
-}
-
-export interface LlmRunResponse {
-  apiKey: string;
-  port: number;
-  statusCode: number;
-}
-
-export interface LlmKillParams {}
-
-export interface LlmKillResponse {
-  statusCode: number;
-}
-
 export interface LlmChatParams {
-  gatewayApiKey?: string;
+  gatewayApiKey: string;
   messages: { [key: string]: any }[];
   model?: string;
-  provider?: string;
   [property: string]: any;
 }
 
@@ -1383,11 +1358,6 @@ export interface Schemas {
       };
     };
     readonly llm: {
-      readonly status: (typeof json)["api"]["llm"]["status"] &
-        TypedSchema<LlmStatusParams, LlmStatusResponse>;
-      readonly run: (typeof json)["api"]["llm"]["run"] & TypedSchema<LlmRunParams, LlmRunResponse>;
-      readonly kill: (typeof json)["api"]["llm"]["kill"] &
-        TypedSchema<LlmKillParams, LlmKillResponse>;
       readonly chat: (typeof json)["api"]["llm"]["chat"] & TypedSchema<LlmChatParams, Blob>;
     };
   };

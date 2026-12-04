@@ -8,26 +8,32 @@ import { getInfraStore } from "@vease/utils/external_stores";
 import { useAuth } from "@vease/composables/auth";
 import { useColorTheme } from "@vease/composables/color_theme";
 import { useExtensions } from "@vease/composables/extensions";
+import { useUsage } from "@vease/composables/usage";
 
 const infraStore = getInfraStore();
 const { updateExtensions } = useExtensions();
-const { isUserAuthenticated, user } = useAuth();
+const { isUserAuthenticated, isAutoLoginPending, user } = useAuth();
 const { isDark } = useColorTheme();
 const logo = computed(() => (isDark.value ? "/logo_dark.svg" : "/logo_light.svg"));
 
-// Token sent to the Cloud API on launch; it expires after an hour, reloading the page gets a new one
+// Token sent to the Cloud API on launch; it expires after an hour, reloading the page gets a new one.
+// Only for a verified user: the launcher starts the app as soon as it gets one
 const authToken = ref<string>();
 
 watch(
   user,
   async (newUser) => {
-    authToken.value = await newUser?.getIdToken();
-    if (newUser) {
+    const verifiedUser = isUserAuthenticated.value ? newUser : undefined;
+    authToken.value = await verifiedUser?.getIdToken();
+    if (verifiedUser) {
       runFunctionWhenMicroservicesConnected(updateExtensions);
     }
   },
   { immediate: true },
 );
+
+// The launcher is where the app gets created: report the session from here, once per launch
+useUsage();
 </script>
 <template>
   <!-- NuxtPage is always rendered (Nuxt warns otherwise): the page itself only mounts once the infra is created.
@@ -44,6 +50,8 @@ watch(
         :logo="logo"
         :isUserAuthenticated="isUserAuthenticated"
         :auth-token="authToken"
+        require-auth
+        :is-auth-pending="isAutoLoginPending"
       >
         <template #auth>
           <AuthWrapper />

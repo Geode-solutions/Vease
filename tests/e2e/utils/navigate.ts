@@ -8,10 +8,45 @@ import { runBrowser } from "@geode/opengeodeweb-front/server/utils/scripts.js";
 
 // Local imports
 import { MILLISECONDS, WAIT_TIMES } from "./navigate_config";
+import { savedBrowserSession, savedSessionPath } from "./navigate_session";
 import { newBrowserPage } from "./navigate_page";
 import { openCloudApp } from "./navigate_cloud";
 import { runDesktopBuild } from "./navigate_desktop";
 import { waitForAppReady } from "./navigate_ready";
+
+async function openBrowserApp(
+  browser: Browser,
+): Promise<{ window: Page; cleanup: () => Promise<void> }> {
+  savedSessionPath("browser");
+  const nuxtPort = await runBrowser("preview:browser");
+  const appUrl = `http://localhost:${nuxtPort}`;
+  const page = await newBrowserPage(browser, savedBrowserSession(appUrl));
+  try {
+    await page.goto(appUrl);
+    consola.info("Navigated to", page.url());
+    consola.info(`Waiting for ${WAIT_TIMES.browser / MILLISECONDS} seconds for the app to load...`);
+    await waitForAppReady(appUrl, WAIT_TIMES.browser);
+    await page.waitForFunction(() => document.readyState === "complete");
+    // The server answers before the microservices are up: on a cold Windows runner, Import stays disabled for a while
+    await expect(page.getByTestId("layoutImportButton")).toBeEnabled({
+      timeout: WAIT_TIMES.browser,
+    });
+  } catch (error) {
+    await page.close();
+    await browser.close();
+    await kill(nuxtPort);
+    throw error;
+  }
+
+  return {
+    window: page,
+    cleanup: async (): Promise<void> => {
+      await page.close();
+      await browser.close();
+      await kill(nuxtPort);
+    },
+  };
+}
 
 async function navigateToApp(
   mode: string,
@@ -35,28 +70,7 @@ async function navigateToApp(
     return openCloudApp(await launchBrowser());
   }
   if (mode === "BROWSER") {
-    const browser = await launchBrowser();
-    const page = await newBrowserPage(browser);
-    const nuxtPort = await runBrowser("preview:browser");
-    const appUrl = `http://localhost:${nuxtPort}`;
-    await page.goto(appUrl);
-    consola.info("Navigated to", page.url());
-    consola.info(`Waiting for ${WAIT_TIMES.browser / MILLISECONDS} seconds for the app to load...`);
-    await waitForAppReady(appUrl, WAIT_TIMES.browser);
-    await page.waitForFunction(() => document.readyState === "complete");
-    // The server answers before the microservices are up: on a cold Windows runner, Import stays disabled for a while
-    await expect(page.getByTestId("layoutImportButton")).toBeEnabled({
-      timeout: WAIT_TIMES.browser,
-    });
-
-    return {
-      window: page,
-      cleanup: async (): Promise<void> => {
-        await page.close();
-        await browser.close();
-        await kill(nuxtPort);
-      },
-    };
+    return openBrowserApp(await launchBrowser());
   }
   throw new Error(`Unknown mode: ${mode}`);
 }

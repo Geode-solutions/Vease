@@ -27,6 +27,13 @@ const NUXT_PAGE_STUB = defineComponent({
 
 const LAUNCHER_STUB = defineComponent({
   name: "Launcher",
+  // The props the launcher hands over; Boolean so that `require-auth` reads as true
+  props: {
+    isUserAuthenticated: Boolean,
+    authToken: { type: String, default: undefined },
+    requireAuth: Boolean,
+    isAuthPending: Boolean,
+  },
   template: "<div data-testid='launcherStub'><slot name='auth' /></div>",
 });
 
@@ -44,7 +51,7 @@ const VIEWER_UI_STUB = {
 };
 
 // To call in beforeEach. Requires the test file to vi.mock the external stores, auth, color theme and extensions modules
-function mockAppLauncherDependencies(status: MicroserviceStatus): void {
+function mockAppLauncherDependencies(status: MicroserviceStatus, isAutoLoginPending = false): void {
   // oxlint-disable-next-line no-unsafe-type-assertion -- partial store: the launcher only reads its status
   vi.mocked(getInfraStore).mockReturnValue({ status } as unknown as ReturnType<
     typeof getInfraStore
@@ -52,6 +59,7 @@ function mockAppLauncherDependencies(status: MicroserviceStatus): void {
   // oxlint-disable-next-line no-unsafe-type-assertion -- partial composable: no user is logged in
   vi.mocked(useAuth).mockReturnValue({
     isUserAuthenticated: computed(() => false),
+    isAutoLoginPending: ref(isAutoLoginPending),
     user: ref<undefined>(undefined),
   } as unknown as ReturnType<typeof useAuth>);
   // oxlint-disable-next-line no-unsafe-type-assertion -- partial composable: the launcher only reads isDark

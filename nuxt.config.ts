@@ -7,6 +7,7 @@ import { searchForWorkspaceRoot } from "vite";
 
 // Local imports
 import { DARK_THEME_NAME, LIGHT_THEME_NAME, darkTheme, lightTheme } from "./app/utils/brand_themes";
+import { FIREBASE_PROJECT_ID } from "./shared/firebase";
 import package_json from "./package.json" with { type: "json" };
 
 const __dirname = import.meta.dirname;
@@ -161,8 +162,8 @@ export default defineNuxtConfig({
   vuefire: {
     config: {
       apiKey: "AIzaSyCsPrp1QyFO77ctNk8gMISzXfSV-QqrpOw",
-      authDomain: "project-98b129be-91e9-491b-8ce.firebaseapp.com",
-      projectId: "project-98b129be-91e9-491b-8ce",
+      authDomain: `${FIREBASE_PROJECT_ID}.firebaseapp.com`,
+      projectId: FIREBASE_PROJECT_ID,
     },
     auth: {
       enabled: true,

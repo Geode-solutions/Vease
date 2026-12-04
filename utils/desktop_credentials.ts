@@ -10,6 +10,8 @@ import { safeStorage } from "electron";
 import { userDataPath } from "./desktop_user_data";
 
 const credentialsFilePath = path.join(userDataPath, "credentials.dat");
+const EMAIL_ENV = "VEASE_EMAIL";
+const PASSWORD_ENV = "VEASE_PASSWORD";
 
 interface CredentialsPayload {
   email: string;
@@ -24,6 +26,9 @@ interface OperationResult {
 interface CredentialsResult extends OperationResult {
   credentials?: CredentialsPayload;
 }
+
+// The credentials $VEASE_EMAIL and $VEASE_PASSWORD gave, kept in this process's memory only
+let envCredentials: CredentialsPayload | undefined = undefined;
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error) {
@@ -43,6 +48,24 @@ function isCredentialsPayload(value: unknown): value is CredentialsPayload {
   );
 }
 
+function isSet(value: string | undefined): value is string {
+  return value !== undefined && value !== "";
+}
+
+// Moves $VEASE_EMAIL and $VEASE_PASSWORD from env into memory: the processes started next (Nitro,
+// The microservices, the extensions) must not inherit them. Call it before starting any of them.
+function takeEnvCredentials(env: NodeJS.ProcessEnv = process.env): void {
+  const { [EMAIL_ENV]: email, [PASSWORD_ENV]: password } = env;
+  Reflect.deleteProperty(env, EMAIL_ENV);
+  Reflect.deleteProperty(env, PASSWORD_ENV);
+  if (isSet(email) && isSet(password)) {
+    envCredentials = { email, password };
+    consola.info(`[Electron] Logging in with $${EMAIL_ENV} and $${PASSWORD_ENV}`);
+  } else {
+    envCredentials = undefined;
+  }
+}
+
 function saveCredentials(email: string, password: string): OperationResult {
   if (!safeStorage.isEncryptionAvailable()) {
     consola.error("[Electron] Encryption is not available on this system");
@@ -60,7 +83,11 @@ function saveCredentials(email: string, password: string): OperationResult {
   }
 }
 
+// The credentials of the environment come first, then the saved ones
 function getCredentials(): CredentialsResult {
+  if (envCredentials) {
+    return { success: true, credentials: envCredentials };
+  }
   if (!fs.existsSync(credentialsFilePath)) {
     return { success: true, credentials: undefined };
   }
@@ -78,7 +105,9 @@ function getCredentials(): CredentialsResult {
   }
 }
 
+// Forgets the credentials of the environment too: a logout must last
 function deleteCredentials(): OperationResult {
+  envCredentials = undefined;
   try {
     if (fs.existsSync(credentialsFilePath)) {
       fs.unlinkSync(credentialsFilePath);
@@ -90,4 +119,4 @@ function deleteCredentials(): OperationResult {
   }
 }
 
-export { saveCredentials, getCredentials, deleteCredentials };
+export { saveCredentials, getCredentials, deleteCredentials, takeEnvCredentials };

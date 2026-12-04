@@ -1,12 +1,15 @@
 // Third party imports
-import type { Browser, Page } from "@playwright/test";
+import type { Browser, BrowserContextOptions, Page } from "@playwright/test";
 import { consola } from "consola";
 
 // Local imports
 import { LOCALE, PAGE_HEIGHT, PAGE_WIDTH, TIMEZONE } from "./navigate_config";
 import { logBrowserConsole } from "@vease_utils/browser_console";
 
-async function newBrowserPage(browser: Browser, storageState?: string): Promise<Page> {
+async function newBrowserPage(
+  browser: Browser,
+  storageState?: BrowserContextOptions["storageState"],
+): Promise<Page> {
   const context = await browser.newContext({
     viewport: { width: PAGE_WIDTH, height: PAGE_HEIGHT },
     locale: LOCALE,

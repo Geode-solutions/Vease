@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 
@@ -7,7 +8,14 @@ import pytest
 from helpers import child_alive, posix_only, write_script
 
 from vease import launcher
-from vease.launcher import VeaseProcess, find_vease, listening_url
+from vease.launcher import (
+    EMAIL_ENV,
+    PASSWORD_ENV,
+    VeaseProcess,
+    find_vease,
+    listening_url,
+    vease_env,
+)
 
 
 @pytest.mark.parametrize(
@@ -131,3 +139,72 @@ def test_process_logs_to_a_temporary_file_by_default(tmp_path: Path, names: None
     finally:
         process.stop()
         process.log_path.unlink()
+
+
+def env_reporting_vease(folder: Path) -> Path:
+    """A Vease writing the credentials it got from its environment to a file."""
+    report = folder / "env.txt"
+    write_script(
+        folder,
+        "vease",
+        f"""\
+        echo "${{VEASE_EMAIL-unset}} ${{VEASE_PASSWORD-unset}}" > {report}
+        echo "Listening on http://127.0.0.1:1"
+        exec sleep 300
+        """,
+    )
+    return report
+
+
+@posix_only
+def test_process_passes_the_credentials_in_its_environment_only(
+    tmp_path: Path, names: None, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.delenv(EMAIL_ENV, raising=False)
+    monkeypatch.delenv(PASSWORD_ENV, raising=False)
+    report = env_reporting_vease(tmp_path)
+
+    process = VeaseProcess(
+        tmp_path, tmp_path / "vease.log", 10, email="me@b.com", password="secret"
+    )
+    process.stop()
+
+    assert report.read_text() == "me@b.com secret\n"
+    assert "secret" not in str(process.process.args)
+    assert EMAIL_ENV not in os.environ
+    assert PASSWORD_ENV not in os.environ
+
+
+@posix_only
+def test_process_inherits_the_environment_without_credentials(
+    tmp_path: Path, names: None, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setenv(EMAIL_ENV, "env@b.com")
+    monkeypatch.setenv(PASSWORD_ENV, "from-env")
+    report = env_reporting_vease(tmp_path)
+
+    VeaseProcess(tmp_path, tmp_path / "vease.log", 10).stop()
+
+    assert report.read_text() == "env@b.com from-env\n"
+
+
+@pytest.mark.parametrize(
+    ("email", "password"), [("me@b.com", None), (None, "secret"), ("me@b.com", "")]
+)
+def test_credentials_go_together(email: str | None, password: str | None):
+    with pytest.raises(ValueError, match="both email and password"):
+        vease_env(email, password)
+
+
+def test_credentials_extend_the_environment(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("OTHER", "kept")
+
+    env = vease_env("me@b.com", "secret")
+
+    assert env is not None
+    assert (env["OTHER"], env[EMAIL_ENV], env[PASSWORD_ENV]) == (
+        "kept",
+        "me@b.com",
+        "secret",
+    )
+    assert vease_env(None, None) is None
