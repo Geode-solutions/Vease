@@ -69,7 +69,6 @@ function setupBrowserWindow(): BrowserWindow {
     callback({ responseHeaders: withWildcardCors(details.responseHeaders) });
   });
 
-  void window.webContents.session.clearStorageData();
   void window.webContents.session.clearData({ dataTypes: ["cache"] });
   void (async (): Promise<void> => {
     try {
@@ -187,6 +186,7 @@ async function createNewWindow(): Promise<{
   };
 
   consola.info("app.isPackaged", app.isPackaged);
+  await window.webContents.session.clearStorageData();
 
   if (app.isPackaged) {
     const { server, PORT } = await createServer();

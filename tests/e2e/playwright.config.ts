@@ -102,6 +102,16 @@ export default defineConfig<{ mode: string }>({
       },
     },
     {
+      name: "sign-in-desktop",
+      testMatch: "tests/e2e/tests/sign_in_desktop.setup.ts",
+      timeout: TIMEOUTS.desktop,
+      retries,
+      use: {
+        mode: "DESKTOP",
+        ...untraced,
+      },
+    },
+    {
       name: "browser-chrome",
       testMatch,
       dependencies: ["sign-in-browser"],
@@ -142,6 +152,7 @@ export default defineConfig<{ mode: string }>({
     {
       name: "desktop",
       testMatch,
+      dependencies: ["sign-in-desktop"],
       timeout: TIMEOUTS.desktop,
       retries,
       use: {

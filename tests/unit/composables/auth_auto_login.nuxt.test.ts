@@ -114,6 +114,18 @@ describe("the useAuth composable autoLogin action", () => {
       expect(auth.isAutoLoginPending.value).toBe(false);
     });
 
+    test("reuses an already verified session without logging in again", async () => {
+      vi.mocked(getCurrentUser).mockResolvedValue(signInResult.user);
+      const electronAPI = mockElectronAPI();
+      const auth = useAuth();
+
+      await auth.autoLogin();
+
+      expect(electronAPI.get_credentials).not.toHaveBeenCalled();
+      expect(signInWithEmailAndPassword).not.toHaveBeenCalled();
+      expect(auth.isAutoLoginPending.value).toBe(false);
+    });
+
     test("does not log in without saved credentials", async () => {
       mockElectronAPI().get_credentials.mockResolvedValue({ success: true });
       const auth = useAuth();
@@ -121,7 +133,6 @@ describe("the useAuth composable autoLogin action", () => {
       await auth.autoLogin();
 
       expect(signInWithEmailAndPassword).not.toHaveBeenCalled();
-      expect(getCurrentUser).not.toHaveBeenCalled();
       expect(auth.isAutoLoginPending.value).toBe(false);
     });
 

@@ -120,15 +120,17 @@ function useAuth(): UseAuthReturn {
     }
   }
 
-  // In desktop mode, logs in with the saved credentials. Elsewhere, Firebase restores its persisted
-  // Session by itself: this only waits until vuefire knows the user.
+  // Restores Firebase's persisted session first, and falls back to saved Desktop credentials
+  // When no verified user is already signed in
   async function autoLogin(): Promise<void> {
     isAutoLoginPending.value = true;
     try {
+      const currentUser = await getCurrentUser();
+      if (currentUser?.emailVerified === true) {
+        return;
+      }
       if (infraStore.app_mode === appMode.DESKTOP) {
         await loginWithSavedCredentials();
-      } else {
-        await getCurrentUser();
       }
     } catch (error) {
       consola.error("Failed to restore the session:", error);

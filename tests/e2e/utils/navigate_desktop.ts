@@ -11,6 +11,7 @@ import { consola } from "consola";
 // Local imports
 import { LOCALE, MILLISECONDS, PAGE_HEIGHT, PAGE_WIDTH, WAIT_TIMES } from "./navigate_config";
 import { LOCAL_STATE_FILE, hasEncryptionKey } from "@vease_utils/desktop_local_state";
+import { hasSavedSession, seedDesktopSession } from "./navigate_session";
 import { findAppExecutable } from "./navigate_executable";
 import { getUserCredentials } from "./navigate_sign_in";
 import { waitForAppReady } from "./navigate_ready";
@@ -20,8 +21,7 @@ import { waitForAppReady } from "./navigate_ready";
 const LOAD_WAITS = 2;
 const AUTO_SIGN_IN_TIMEOUT = LOAD_WAITS * WAIT_TIMES.desktop;
 
-function buildDesktopEnv(): Record<string, string> {
-  const { email, password } = getUserCredentials();
+function buildDesktopEnv(useCredentials: boolean): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
     // Never forward GEODE_USER_* into Electron, Nitro, or the microservices
@@ -31,6 +31,10 @@ function buildDesktopEnv(): Record<string, string> {
   }
   env.ELECTRON_ENABLE_LOGGING = "true";
   env.NODE_ENV = "development";
+  if (!useCredentials) {
+    return env;
+  }
+  const { email, password } = getUserCredentials();
   const userDataPath = process.env.VEASE_E2E_USER_DATA;
   // On Windows, credentials.dat cannot be decrypted unless Local State already holds the key
   const hasSavedCredentials =
@@ -68,14 +72,15 @@ async function waitForAutoLogin(firstWindow: Page): Promise<void> {
   }
 }
 
-async function runDesktopBuild(): Promise<{
+async function runDesktopBuild(options: { useSavedSession?: boolean } = {}): Promise<{
   electronApp: ElectronApplication;
   firstWindow: Page;
 }> {
   // Set the CI environment variable to true before building the child env
   //oxlint-disable-next-line id-length
   process.env.CI = "e2e";
-  const env = buildDesktopEnv();
+  const restoreSession = (options.useSavedSession ?? true) && hasSavedSession("desktop");
+  const env = buildDesktopEnv(!restoreSession);
   // Find the latest build in the out directory
   const appInfo = findAppExecutable();
   consola.debug({ appInfo });
@@ -91,6 +96,9 @@ async function runDesktopBuild(): Promise<{
     timeout: 60_000,
     env,
   });
+  if (restoreSession) {
+    await seedDesktopSession(electronApp);
+  }
 
   let resolveAppUrl: ((value: string) => void) | undefined = undefined;
   // oxlint-disable-next-line promise/avoid-new
