@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { type ActivityEntry, isFailure } from "@ogw_front/stores/activity";
-import ActivityCopyError from "@vease/components/activity/ActivityCopyError.vue";
+import ActivityCopyButton from "@vease/components/activity/ActivityCopyButton.vue";
 
 import {
   KNOWN_SOURCES,
@@ -62,11 +62,9 @@ const viewerText = computed(() => {
   }
   return viewerLabel(entry.viewer_id, viewersStore.viewers);
 });
-const hasDetail = computed(() => entry.params !== undefined || entry.error !== undefined);
-
-// Letting go of the mouse after selecting text in the row keeps it as it was
+// Every row unfolds, to copy its request; letting go of the mouse after selecting text keeps it as it was
 function toggle(): void {
-  if (hasDetail.value && !globalThis.getSelection()?.toString()) {
+  if (!globalThis.getSelection()?.toString()) {
     emit("toggle");
   }
 }
@@ -78,7 +76,6 @@ function toggle(): void {
     :class="{
       'activity-row--failed': failed,
       'activity-row--open': expanded,
-      'activity-row--clickable': hasDetail,
     }"
     data-testid="activityRow"
     :data-entry-id="entry.id"
@@ -119,13 +116,18 @@ function toggle(): void {
     </span>
   </div>
   <div v-if="expanded" class="activity-detail" :class="{ 'activity-detail--failed': failed }">
+    <div>
+      <span class="activity-detail__key">request</span>{{ entry.route }}
+      <ActivityCopyButton :text="entry.route" data-testid="activityCopyRequest" />
+    </div>
     <div v-if="entry.params">
       <span class="activity-detail__key">params</span>{{ entry.params }}
+      <ActivityCopyButton :text="entry.params" data-testid="activityCopyParams" />
     </div>
     <div v-if="entry.error">
       <span class="activity-detail__key">error</span>
       <span class="text-error">{{ entry.error }}</span>
-      <ActivityCopyError :error="entry.error" />
+      <ActivityCopyButton :text="entry.error" data-testid="activityCopyError" />
     </div>
   </div>
 </template>
@@ -142,7 +144,7 @@ function toggle(): void {
   font-size: 12px;
 }
 
-.activity-row--clickable {
+.activity-row {
   cursor: pointer;
 }
 
@@ -262,6 +264,11 @@ function toggle(): void {
   font-size: 11.5px;
   line-height: 1.6;
   word-break: break-all;
+}
+
+/* The app makes every element unselectable (main.css): the detail and its lines are selectable again */
+.activity-detail,
+.activity-detail * {
   user-select: text;
 }
 
@@ -269,10 +276,12 @@ function toggle(): void {
   border-left-color: rgb(var(--v-theme-error));
 }
 
+/* Out of the selection: a selected line copies as its value only */
 .activity-detail__key {
   display: inline-block;
-  width: 52px;
+  width: 60px;
   opacity: 0.6;
+  user-select: none;
 }
 
 @keyframes activity-spin {

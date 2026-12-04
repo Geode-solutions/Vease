@@ -48,16 +48,29 @@ describe("activity row component", () => {
     expect(wrapper.find("[data-testid='activityViewer']").exists()).toBe(false);
   });
 
-  test("the copy button copies the error", async () => {
-    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
+  test.each([
+    ["activityCopyRequest", "opengeodeweb_viewer.mesh.register"],
+    ["activityCopyParams", '{"id":"123","viewer_id":"viewer_1"}'],
+    ["activityCopyError", "Data not found"],
+  ])("%s copies its text", async (testId, text) => {
+    const writeText = vi.fn<(copied: string) => Promise<void>>().mockResolvedValue();
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     const wrapper = mountRow(failedViewerRequest, true);
-    // The clipboard permission is asked when the row is mounted
+    // The clipboard permission is asked when the button is mounted
     await flushPromises();
-    await wrapper.find("[data-testid='activityCopyError']").trigger("click");
+    await wrapper.find(`[data-testid='${testId}']`).trigger("click");
 
-    expect(writeText).toHaveBeenCalledWith("Data not found");
+    expect(writeText).toHaveBeenCalledWith(text);
     expect(wrapper.emitted("toggle")).toBeUndefined();
+  });
+
+  test("a request without params or error still unfolds, to copy it", async () => {
+    const { params: _params, error: _error, ...request } = failedViewerRequest;
+    const wrapper = mountRow({ ...request, status: "success" });
+
+    await wrapper.find("[data-testid='activityRow']").trigger("click");
+
+    expect(wrapper.emitted("toggle")).toHaveLength(1);
   });
 
   test("selecting text in a row does not fold it", async () => {
