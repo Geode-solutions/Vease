@@ -10,6 +10,7 @@ import { consola } from "consola";
 
 // Local imports
 import { LOCALE, MILLISECONDS, PAGE_HEIGHT, PAGE_WIDTH, WAIT_TIMES } from "./navigate_config";
+import { LOCAL_STATE_FILE, hasEncryptionKey } from "@vease_utils/desktop_local_state";
 import { findAppExecutable } from "./navigate_executable";
 import { getUserCredentials } from "./navigate_sign_in";
 import { waitForAppReady } from "./navigate_ready";
@@ -31,8 +32,11 @@ function buildDesktopEnv(): Record<string, string> {
   env.ELECTRON_ENABLE_LOGGING = "true";
   env.NODE_ENV = "development";
   const userDataPath = process.env.VEASE_E2E_USER_DATA;
+  // On Windows, credentials.dat cannot be decrypted unless Local State already holds the key
   const hasSavedCredentials =
-    userDataPath !== undefined && fs.existsSync(path.join(userDataPath, "credentials.dat"));
+    userDataPath !== undefined &&
+    fs.existsSync(path.join(userDataPath, "credentials.dat")) &&
+    (process.platform !== "win32" || hasEncryptionKey(path.join(userDataPath, LOCAL_STATE_FILE)));
   if (!hasSavedCredentials) {
     // Electron main's takeEnvCredentials() consumes and deletes these before starting Nitro or the renderer
     env.VEASE_EMAIL = email;

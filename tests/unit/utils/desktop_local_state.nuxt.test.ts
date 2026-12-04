@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 // Local imports
 import {
   LOCAL_STATE_FILE,
+  hasEncryptionKey,
   persistLocalState,
   restoreLocalState,
 } from "~~/utils/desktop_local_state";
@@ -48,6 +49,26 @@ describe("desktop Local State (electron main process) utils", () => {
 
   afterEach(() => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  describe("hasEncryptionKey()", () => {
+    test("returns true when os_crypt.encrypted_key is a non-empty string", () => {
+      fs.writeFileSync(userDataLocalState(), localStateContent(PERSISTENT_KEY));
+      expect(hasEncryptionKey(userDataLocalState())).toBe(true);
+    });
+
+    test("returns false when the file is missing, invalid JSON, or missing encrypted_key", () => {
+      expect(hasEncryptionKey(userDataLocalState())).toBe(false);
+
+      fs.writeFileSync(userDataLocalState(), localStateContent(""));
+      expect(hasEncryptionKey(userDataLocalState())).toBe(false);
+
+      fs.writeFileSync(userDataLocalState(), localStateContent());
+      expect(hasEncryptionKey(userDataLocalState())).toBe(false);
+
+      fs.writeFileSync(userDataLocalState(), "{not json");
+      expect(hasEncryptionKey(userDataLocalState())).toBe(false);
+    });
   });
 
   describe("restoreLocalState()", () => {

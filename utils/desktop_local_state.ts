@@ -58,4 +58,4 @@ function persistLocalState(userDataPath: string, sessionDataPath: string): void 
   }
 }
 
-export { LOCAL_STATE_FILE, persistLocalState, restoreLocalState };
+export { LOCAL_STATE_FILE, hasEncryptionKey, persistLocalState, restoreLocalState };

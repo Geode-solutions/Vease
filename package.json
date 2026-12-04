@@ -24,6 +24,8 @@
     ".build/tests/e2e/utils",
     "utils/browser_console.ts",
     ".build/utils/browser_console.js",
+    "utils/desktop_local_state.ts",
+    ".build/utils/desktop_local_state.js",
     "vease_schemas.json",
     "vease_typed_schemas.js",
     "vease_typed_schemas.d.ts"
