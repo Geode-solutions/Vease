@@ -29,11 +29,13 @@ const TOKEN = "id-token";
 
 function mockUser(user: unknown, authenticated = Boolean(user)): void {
   const userRef = ref(user);
-  vi.mocked(useAuth).mockReturnValue({
+  /* oxlint-disable no-unsafe-type-assertion -- partial composable: the usage report only reads user and isUserAuthenticated */
+  const authMock = {
     user: userRef,
     isUserAuthenticated: computed(() => authenticated && Boolean(userRef.value)),
-    // oxlint-disable-next-line no-unsafe-type-assertion -- partial composable: the usage report only reads user and isUserAuthenticated
-  } as unknown as ReturnType<typeof useAuth>);
+  } as unknown as ReturnType<typeof useAuth>;
+  /* oxlint-enable no-unsafe-type-assertion */
+  vi.mocked(useAuth).mockReturnValue(authMock);
 }
 
 describe("the useUsage composable", () => {
