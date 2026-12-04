@@ -3,6 +3,7 @@ import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types
 import { controllerHandlers } from "@vease/utils/controller/index";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { getTable } from "@ogw_internal/database/database.js";
+import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 
@@ -25,6 +26,7 @@ const CAMERA_OPTIONS: CameraOptions = {
 describe("the viewer-state controller handler", () => {
   beforeEach(async () => {
     setupActivePinia();
+    openViewer();
     await getTable("camera_positions").clear();
   });
 

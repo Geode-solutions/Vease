@@ -6,6 +6,7 @@ import { ControllerError } from "@vease/utils/controller/errors";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import { consola } from "consola";
 import { controllerHandlers } from "@vease/utils/controller/index";
+import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -124,6 +125,7 @@ function requestedSchemaIds(): string[] {
 describe("the data-details controller handler", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    openViewer();
     /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking a partial store */
     vi.mocked(useDataStore).mockReturnValue({
       item,

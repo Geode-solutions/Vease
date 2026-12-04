@@ -8,6 +8,7 @@ import {
 } from "@vease/utils/external_stores";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import { controllerHandlers } from "@vease/utils/controller/index";
+import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -130,7 +131,7 @@ async function applyFilter(command: string, params: Record<string, unknown>): Pr
 describe("the filter controller handlers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    useViewersStore().viewers = [];
+    openViewer();
     /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
     vi.mocked(getDataStyleStore).mockReturnValue(
       styleStore as unknown as ReturnType<typeof getDataStyleStore>,

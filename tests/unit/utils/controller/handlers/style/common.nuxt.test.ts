@@ -47,7 +47,6 @@ describe("the style commands", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    useViewersStore().viewers = [];
     setupStores(stores);
   });
 
