@@ -6,25 +6,15 @@ import { useViewersStore } from "@ogw_front/stores/viewers";
 import { viewersShowing } from "@ogw_front/utils/reload_object";
 
 // Local imports
-import { getDataStyleStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import type { DataName } from "@ogw_front/types/data";
+import { getDataStyleStore } from "@vease/utils/external_stores";
 
 // The data leaves the project, so every viewer that shows it drops it: no viewer keeps a reference to a deleted data
 async function deleteData(dataId: DataId): Promise<void> {
   const dataStore = useDataStore();
-  const viewersStore = useViewersStore();
-  const viewerIds = viewersShowing([dataId]);
   await dataStore.deregisterObject(dataId);
   await dataStore.deleteItem(dataId);
-  for (const viewerId of viewerIds) {
-    getHybridViewerStore(viewerId).removeItem(dataId);
-    const treeviewStore = useTreeviewStore(viewerId);
-    treeviewStore.removeItem(dataId);
-    treeviewStore.closeView(dataId);
-    viewersStore.contents[viewerId] = (viewersStore.contents[viewerId] ?? []).filter(
-      (shownId) => shownId !== dataId,
-    );
-  }
+  await useViewersStore().removeData(dataId);
 }
 
 async function renameData(dataId: DataId, name: DataName): Promise<void> {

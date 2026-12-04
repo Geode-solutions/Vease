@@ -1,7 +1,7 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { deleteData, renameData, setDataVisibility } from "@vease/utils/data_actions";
-import { getDataStyleStore, getHybridViewerStore } from "@vease/utils/external_stores";
+import { getDataStyleStore } from "@vease/utils/external_stores";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import { useViewersStore } from "@ogw_front/stores/viewers";
@@ -18,7 +18,6 @@ vi.mock(import("@ogw_front/stores/treeview"), () => ({
 
 vi.mock(import("@vease/utils/external_stores"), () => ({
   getDataStyleStore: vi.fn<typeof getDataStyleStore>(),
-  getHybridViewerStore: vi.fn<typeof getHybridViewerStore>(),
 }));
 
 const ID = "data-1";
@@ -39,12 +38,10 @@ const dataStore = {
   updateItem: vi.fn<(id: string, changes: unknown) => Promise<void>>(),
   item: vi.fn<(id: string) => Promise<DataItem>>(),
 };
-const hybridViewerStore = { removeItem: vi.fn<(id: string) => void>() };
 const dataStyleStore = { setVisibility: vi.fn<(id: string, visible: boolean) => Promise<void>>() };
 const treeviewStore = {
   addItem: vi.fn<(...args: string[]) => void>(),
   removeItem: vi.fn<(id: string) => void>(),
-  closeView: vi.fn<(id: string) => void>(),
   renameItem: vi.fn<(id: string, name: string) => void>(),
 };
 
@@ -67,14 +64,8 @@ describe("data actions", () => {
       calls.push("updateItem");
       await Promise.resolve();
     });
-    hybridViewerStore.removeItem.mockImplementation(() => {
-      calls.push("hybridViewer.removeItem");
-    });
     treeviewStore.removeItem.mockImplementation(() => {
       calls.push("treeview.removeItem");
-    });
-    treeviewStore.closeView.mockImplementation(() => {
-      calls.push("treeview.closeView");
     });
     treeviewStore.renameItem.mockImplementation(() => {
       calls.push("treeview.renameItem");
@@ -94,49 +85,23 @@ describe("data actions", () => {
     vi.mocked(useTreeviewStore).mockReturnValue(
       treeviewStore as unknown as ReturnType<typeof useTreeviewStore>,
     );
-    vi.mocked(getHybridViewerStore).mockReturnValue(
-      hybridViewerStore as unknown as ReturnType<typeof getHybridViewerStore>,
-    );
     vi.mocked(getDataStyleStore).mockReturnValue(
       dataStyleStore as unknown as ReturnType<typeof getDataStyleStore>,
     );
     /* oxlint-enable no-unsafe-type-assertion */
   });
 
-  test("deletes in the data manager order", async () => {
-    await deleteData(ID);
-
-    expect(calls).toStrictEqual([
-      "deregisterObject",
-      "deleteItem",
-      "hybridViewer.removeItem",
-      "treeview.removeItem",
-      "treeview.closeView",
-      "hybridViewer.removeItem",
-      "treeview.removeItem",
-      "treeview.closeView",
-    ]);
-    expect(dataStore.deleteItem).toHaveBeenCalledWith(ID);
-  });
-
-  test("drops the deleted data from every viewer that shows it", async () => {
-    await deleteData(ID);
-
-    expect(useViewersStore().contents).toStrictEqual({
-      viewer_1: [],
-      viewer_2: ["data-2"],
-      viewer_3: [],
+  test("deletes the data, then drops it from the viewers that show it", async () => {
+    const viewersStore = useViewersStore();
+    vi.spyOn(viewersStore, "removeData").mockImplementation(async () => {
+      calls.push("viewers.removeData");
+      await Promise.resolve();
     });
-  });
 
-  test("leaves the stores of a viewer without the deleted data", async () => {
     await deleteData(ID);
 
-    expect(getHybridViewerStore).toHaveBeenCalledWith("viewer_1");
-    expect(getHybridViewerStore).toHaveBeenCalledWith("viewer_2");
-    expect(getHybridViewerStore).not.toHaveBeenCalledWith("viewer_3");
-    expect(useTreeviewStore).toHaveBeenCalledWith("viewer_2");
-    expect(useTreeviewStore).not.toHaveBeenCalledWith("viewer_3");
+    expect(calls).toStrictEqual(["deregisterObject", "deleteItem", "viewers.removeData"]);
+    expect(viewersStore.removeData).toHaveBeenCalledWith(ID);
   });
 
   test("renames in the store and the tree", async () => {
