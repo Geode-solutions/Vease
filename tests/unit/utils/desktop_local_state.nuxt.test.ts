@@ -54,6 +54,7 @@ describe("desktop Local State (electron main process) utils", () => {
   describe("hasEncryptionKey()", () => {
     test("returns true when os_crypt.encrypted_key is a non-empty string", () => {
       fs.writeFileSync(userDataLocalState(), localStateContent(PERSISTENT_KEY));
+
       expect(hasEncryptionKey(userDataLocalState())).toBe(true);
     });
 
@@ -61,12 +62,15 @@ describe("desktop Local State (electron main process) utils", () => {
       expect(hasEncryptionKey(userDataLocalState())).toBe(false);
 
       fs.writeFileSync(userDataLocalState(), localStateContent(""));
+
       expect(hasEncryptionKey(userDataLocalState())).toBe(false);
 
       fs.writeFileSync(userDataLocalState(), localStateContent());
+
       expect(hasEncryptionKey(userDataLocalState())).toBe(false);
 
       fs.writeFileSync(userDataLocalState(), "{not json");
+
       expect(hasEncryptionKey(userDataLocalState())).toBe(false);
     });
   });
