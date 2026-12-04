@@ -6,8 +6,10 @@ import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types
 import { controllerHandlers } from "@vease/utils/controller/index";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { getTable } from "@ogw_internal/database/database.js";
+import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -44,11 +46,12 @@ const IMAGE: DataItem = {
 };
 
 const ONCE = 1;
+const TWO_VIEWERS = 2;
 const Z_SCALING = 3;
 const ORANGE = { red: 255, green: 136, blue: 0 };
-const FIRST_VIEWER_ID = 7;
-const SECOND_VIEWER_ID = 8;
-const VIEWER_IDS = [FIRST_VIEWER_ID, SECOND_VIEWER_ID];
+const FIRST_BLOCK_ID = 7;
+const SECOND_BLOCK_ID = 8;
+const BLOCK_IDS = [FIRST_BLOCK_ID, SECOND_BLOCK_ID];
 const VIEW_ANGLE = 30;
 const NEAR = 0.1;
 const FAR = 100;
@@ -63,7 +66,7 @@ const CAMERA_OPTIONS: CameraOptions = {
 
 const dataStore = {
   item: vi.fn<(id: string) => Promise<DataItem>>(),
-  getMeshComponentsViewerIds: vi.fn<() => Promise<number[]>>(),
+  getMeshComponentsBlockIds: vi.fn<() => Promise<number[]>>(),
   getMeshComponentGeodeIds: vi.fn<(id: string, type: string) => Promise<string[]>>(),
 };
 const ANIMATION_MS = 100;
@@ -116,6 +119,7 @@ async function view(command: string, params: Record<string, unknown> = {}): Prom
 describe("the view controller handlers", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    openViewer();
     /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
     vi.mocked(getHybridViewerStore).mockReturnValue(
       hybridViewerStore as unknown as ReturnType<typeof getHybridViewerStore>,
@@ -128,7 +132,7 @@ describe("the view controller handlers", () => {
     );
     /* oxlint-enable no-unsafe-type-assertion */
     dataStore.item.mockResolvedValue(MODEL);
-    dataStore.getMeshComponentsViewerIds.mockResolvedValue(VIEWER_IDS);
+    dataStore.getMeshComponentsBlockIds.mockResolvedValue(BLOCK_IDS);
     dataStore.getMeshComponentGeodeIds.mockImplementation(async (_id, type) => {
       await Promise.resolve();
       return { Block: ["block-a", "block-b"], Surface: ["surface-a"] }[type] ?? [];
@@ -145,6 +149,24 @@ describe("the view controller handlers", () => {
     expect(hybridViewerStore.resetCamera).toHaveBeenCalledTimes(ONCE);
   });
 
+  test("reset acts on every viewer", async () => {
+    useViewersStore().viewers = [
+      { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
+      { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
+    ];
+
+    await view("reset-view");
+
+    expect(hybridViewerStore.resetCamera).toHaveBeenCalledTimes(TWO_VIEWERS);
+    expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(TWO_VIEWERS);
+  });
+
+  test("reset rejects when no viewer is open", async () => {
+    useViewersStore().viewers = [];
+
+    await expect(view("reset-view")).rejects.toThrow("No viewer is open");
+  });
+
   test("focus focuses the camera on the whole data", async () => {
     await view("focus-view", { id: MODEL.data_id });
 
@@ -154,17 +176,17 @@ describe("the view controller handlers", () => {
   test("focus converts component geode ids to viewer ids", async () => {
     await view("focus-view", { id: MODEL.data_id, componentIds: ["block-a", "block-b"] });
 
-    expect(dataStore.getMeshComponentsViewerIds).toHaveBeenCalledWith(MODEL.data_id, [
+    expect(dataStore.getMeshComponentsBlockIds).toHaveBeenCalledWith(MODEL.data_id, [
       "block-a",
       "block-b",
     ]);
-    expect(hybridViewerStore.focusCameraOnObject).toHaveBeenCalledWith(MODEL.data_id, VIEWER_IDS);
+    expect(hybridViewerStore.focusCameraOnObject).toHaveBeenCalledWith(MODEL.data_id, BLOCK_IDS);
   });
 
   test("focus accepts components of different types", async () => {
     await view("focus-view", { id: MODEL.data_id, componentIds: ["surface-a", "block-b"] });
 
-    expect(dataStore.getMeshComponentsViewerIds).toHaveBeenCalledWith(MODEL.data_id, [
+    expect(dataStore.getMeshComponentsBlockIds).toHaveBeenCalledWith(MODEL.data_id, [
       "surface-a",
       "block-b",
     ]);
@@ -307,7 +329,11 @@ describe("the view controller handlers", () => {
     await view("restore-view", { positionId: saved?.id });
 
     expect(hybridViewerStore.setCamera).not.toHaveBeenCalled();
-    expect(viewerStore.request).toHaveBeenCalledTimes(ONCE);
+    expect(viewerStore.request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        params: { viewer_id: "viewer_1", camera_options: CAMERA_OPTIONS },
+      }),
+    );
   });
 
   test("restore lists saved positions when the id is unknown", async () => {
@@ -341,7 +367,7 @@ describe("the view controller handlers", () => {
 
     expect(hybridViewerStore.setBackgroundColor).not.toHaveBeenCalled();
     expect(viewerStore.request).toHaveBeenCalledWith(
-      expect.objectContaining({ params: { color: ORANGE } }),
+      expect.objectContaining({ params: { viewer_id: "viewer_1", color: ORANGE } }),
     );
   });
 
@@ -349,10 +375,10 @@ describe("the view controller handlers", () => {
     await view("set-scene", { axes: true, grid: false });
 
     expect(viewerStore.request).toHaveBeenCalledWith(
-      expect.objectContaining({ params: { visibility: true } }),
+      expect.objectContaining({ params: { viewer_id: "viewer_1", visibility: true } }),
     );
     expect(viewerStore.request).toHaveBeenCalledWith(
-      expect.objectContaining({ params: { visibility: false } }),
+      expect.objectContaining({ params: { viewer_id: "viewer_1", visibility: false } }),
     );
   });
 

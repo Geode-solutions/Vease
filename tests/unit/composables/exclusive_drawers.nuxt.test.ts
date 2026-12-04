@@ -37,7 +37,7 @@ describe("exclusive drawers", () => {
     const userInterfaceStore = useUserInterfaceStore();
     userInterfaceStore.setShowCreateTools(true);
     await nextTick();
-    useCrsStore().openCrsAlign(ITEM);
+    useCrsStore().openCrsAlign(ITEM, "viewer_1");
     await nextTick();
 
     expect(userInterfaceStore.showCreateTools).toBe(false);
@@ -45,7 +45,7 @@ describe("exclusive drawers", () => {
 
   test("opening create tools closes the crs alignment", async () => {
     const crsStore = useCrsStore();
-    crsStore.openCrsAlign(ITEM);
+    crsStore.openCrsAlign(ITEM, "viewer_1");
     await nextTick();
     useUserInterfaceStore().setShowCreateTools(true);
     await nextTick();

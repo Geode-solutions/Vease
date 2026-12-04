@@ -3,6 +3,7 @@ import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import ActivityPiP from "@vease/components/activity/ActivityPiP.vue";
 import ActivityRow from "@vease/components/activity/ActivityRow.vue";
 import type ResizablePiP from "@vease/components/Layout/ResizablePiP.vue";
+import { VSelect } from "vuetify/components";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
@@ -46,13 +47,24 @@ function fillActivity(): void {
     source: "viewer",
     kind: "ws",
     route: "opengeodeweb_viewer.mesh.register",
-    params: { id: "123" },
+    params: { id: "123", viewer_id: "viewer_1" },
   });
   activityStore.finish_request(failed, { status: "error", error: "Data not found" });
   activityStore.start_request({
     source: "back",
     kind: "http",
     route: "opengeodeweb_back/save_viewable_file",
+  });
+}
+
+// A second viewer request, to another viewer
+function fillSecondViewer(): void {
+  useActivityStore().log({
+    source: "viewer",
+    kind: "ws",
+    route: "opengeodeweb_viewer.viewer.render",
+    params: { viewer_id: "viewer_2" },
+    status: "success",
   });
 }
 
@@ -70,6 +82,7 @@ describe("activity pip component", () => {
 
     expect(wrapper.text()).toContain("Activity");
     expect(wrapper.find("[data-testid='activityEmpty']").exists()).toBe(true);
+    expect(wrapper.find("[data-testid='activityViewerFilter']").exists()).toBe(false);
   });
 
   test("running requests come first, then the history newest first", () => {
@@ -128,7 +141,7 @@ describe("activity pip component", () => {
 
     const detail = wrapper.find(".activity-detail");
 
-    expect(detail.text()).toContain('{"id":"123"}');
+    expect(detail.text()).toContain('"id":"123"');
     expect(detail.text()).toContain("Data not found");
   });
 
@@ -205,5 +218,36 @@ describe("activity pip component", () => {
     await wrapper.find("[data-testid='activityCloseButton']").trigger("click");
 
     expect(userInterfaceStore.showActivityPiP).toBe(false);
+  });
+
+  test("a viewer shows its requests and the requests to every viewer", async () => {
+    fillActivity();
+    fillSecondViewer();
+    const wrapper = mountWithPlugins(ActivityPiP);
+
+    await wrapper.findComponent(VSelect).setValue("viewer_2");
+
+    expect(rowTexts(wrapper)).toHaveLength(3);
+    expect(rowTexts(wrapper).join("\n")).not.toContain("mesh.register");
+  });
+
+  test("the viewer filter applies to running requests", async () => {
+    fillActivity();
+    fillSecondViewer();
+    useActivityStore().start_request({
+      source: "viewer",
+      kind: "ws",
+      route: "opengeodeweb_viewer.viewer.reset_camera",
+      params: { viewer_id: "viewer_1" },
+    });
+    const wrapper = mountWithPlugins(ActivityPiP);
+
+    await wrapper.find("[data-testid='activityStatus-running']").trigger("click");
+    await wrapper.findComponent(VSelect).setValue("viewer_2");
+
+    const rows = rowTexts(wrapper);
+
+    expect(rows).toHaveLength(1);
+    expect(rows[FIRST_INDEX]).toContain("save_viewable_file");
   });
 });

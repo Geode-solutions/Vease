@@ -16,14 +16,15 @@ import {
 } from "@vease_tests/unit/utils/controller/handlers/style/fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { checkImage, checkMesh, checkModel } from "@vease/utils/controller/handlers/style/common";
-import type {
-  getBackStore,
+import {
+  type getBackStore,
   getDataStyleStore,
-  getHybridViewerStore,
+  type getHybridViewerStore,
 } from "@vease/utils/external_stores";
 import { STYLE_COMMANDS } from "@vease/utils/controller/handlers/style/index";
 import { controllerHandlers } from "@vease/utils/controller/index";
 import type { useDataStore } from "@ogw_front/stores/data";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -39,6 +40,7 @@ vi.mock(import("@vease/utils/external_stores"), () => ({
 
 // 2 image, 16 mesh, 16 model and 16 attribute routes
 const STYLE_COMMAND_COUNT = 50;
+const TWO_VIEWERS = 2;
 
 describe("the style commands", () => {
   const stores = createStores();
@@ -71,6 +73,19 @@ describe("the style commands", () => {
     expect(setMeshColor).toHaveBeenCalledWith(OTHER_MESH.data_id, ORANGE);
     expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
     expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledAfter(setMeshColor);
+  });
+
+  test("styles and renders every viewer", async () => {
+    useViewersStore().viewers = [
+      { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
+      { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
+    ];
+
+    await runCommand("style/mesh/color", { ids: [MESH.data_id], color: ORANGE_HEX });
+
+    expect(getDataStyleStore).toHaveBeenCalledWith("viewer_1");
+    expect(getDataStyleStore).toHaveBeenCalledWith("viewer_2");
+    expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(TWO_VIEWERS);
   });
 
   test("reports the data it could not style and keeps the others", async () => {
@@ -109,20 +124,20 @@ describe("the style viewer type checks", () => {
 
   test("accepts a mesh and any element it has", () => {
     expect(() => {
-      checkMesh(MESH);
-      checkMesh(MESH, "polygons");
+      checkMesh("viewer_1", MESH);
+      checkMesh("viewer_1", MESH, "polygons");
     }).not.toThrow();
   });
 
   test("lists the elements the mesh has when one is missing", () => {
     expect(() => {
-      checkMesh(MESH, "polyhedra");
+      checkMesh("viewer_1", MESH, "polyhedra");
     }).toThrow('"polyhedra" is not available on "surface"; available: points, polygons');
   });
 
   test("rejects a model on the mesh routes", () => {
     expect(() => {
-      checkMesh(MODEL);
+      checkMesh("viewer_1", MODEL);
     }).toThrow('"brep" is a model; use the style/model routes');
   });
 
@@ -139,10 +154,10 @@ describe("the style viewer type checks", () => {
     "rejects the image $name on the mesh and model routes",
     (image) => {
       expect(() => {
-        checkMesh(image);
+        checkMesh("viewer_1", image);
       }).toThrow(`"${image.name}" is an image; use the style/image routes`);
       expect(() => {
-        checkMesh(image, "points");
+        checkMesh("viewer_1", image, "points");
       }).toThrow(`"${image.name}" is an image; use the style/image routes`);
       expect(() => {
         checkModel(image);

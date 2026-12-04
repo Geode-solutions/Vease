@@ -1,6 +1,8 @@
 // Third party imports
 import { attributeArrayName, getAttributeRange } from "@ogw_front/utils/attributes";
 import type { SliceAxis } from "@ogw_front/utils/slice";
+import type { ViewerId } from "@ogw_front/stores/viewers";
+import { requireInEveryViewer } from "@ogw_front/utils/every_viewer";
 
 // Local imports
 import type {
@@ -53,7 +55,11 @@ const THRESHOLD_LOCATIONS: Record<ThresholdLocation, AttributeKind | AttributeKi
 };
 
 type Applied = Record<string, unknown>;
-type FilterHandler = (params: ApplyFilterParams, store: HybridViewerStore) => Promise<Applied>;
+type FilterHandler = (
+  params: ApplyFilterParams,
+  store: HybridViewerStore,
+  viewerId: ViewerId,
+) => Promise<Applied>;
 
 async function shrink(params: ApplyFilterParams, store: HybridViewerStore): Promise<Applied> {
   const factor =
@@ -125,7 +131,11 @@ function defaultRange(
   };
 }
 
-async function threshold(params: ApplyFilterParams, store: HybridViewerStore): Promise<Applied> {
+async function threshold(
+  params: ApplyFilterParams,
+  store: HybridViewerStore,
+  viewerId: ViewerId,
+): Promise<Applied> {
   const { ids, minimum, maximum } = params;
   if (params.remove === true) {
     await store.setThreshold(ids, []);
@@ -136,7 +146,7 @@ async function threshold(params: ApplyFilterParams, store: HybridViewerStore): P
   const location = params.location === undefined ? undefined : THRESHOLD_LOCATIONS[params.location];
   const founds = await Promise.all(
     ids.map(async (dataId) => {
-      const found = await findAttribute({ id: dataId, name, location });
+      const found = await findAttribute({ id: dataId, name, location }, viewerId);
       return found;
     }),
   );
@@ -168,7 +178,10 @@ function filterCommand(filter: FilterHandler): (params: unknown) => Promise<Appl
         await getDataItem(dataId);
       }),
     );
-    const applied = await filter(request, getHybridViewerStore());
+    const applied = await requireInEveryViewer(async (viewerId) => {
+      const result = await filter(request, getHybridViewerStore(viewerId), viewerId);
+      return result;
+    });
     return { ids: request.ids, ...applied };
   };
 }

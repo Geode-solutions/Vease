@@ -6,6 +6,7 @@ import { flushPromises } from "@vue/test-utils";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import { useActivityStore } from "@ogw_front/stores/activity";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -61,6 +62,7 @@ describe("events/index", () => {
 
   beforeEach(() => {
     setupActivePinia();
+    useViewersStore().viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }];
     getEventSourceState().event.value = undefined;
     getEventSourceState().data.value = undefined;
     remoteRenderMock.mockClear();

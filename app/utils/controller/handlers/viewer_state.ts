@@ -7,6 +7,7 @@ import type { CameraPositionId, CameraPositionName } from "@ogw_internal/databas
 import type { CameraOrientationKey } from "@ogw_internal/stores/hybrid_viewer/camera_helpers";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
+import { requireFirstViewerId } from "@ogw_front/utils/every_viewer";
 
 interface CameraPositionRecord {
   id?: CameraPositionId;
@@ -29,13 +30,15 @@ async function listCameraPositions(): Promise<CameraPositionRecord[]> {
 }
 
 async function viewerState(): Promise<ViewerState> {
+  // The viewers are described by the first one: a script reads one camera
+  const viewerId = requireFirstViewerId();
   const state: ViewerState = {
-    zScaling: getHybridViewerStore().zScale,
+    zScaling: getHybridViewerStore(viewerId).zScale,
     cameraPositions: await listCameraPositions(),
     orientations: ORIENTATIONS,
   };
   // Left out rather than undefined, since the viewer has no camera before it showed anything
-  const camera = currentCamera();
+  const camera = currentCamera(viewerId);
   if (camera !== undefined) {
     state.camera = camera;
   }

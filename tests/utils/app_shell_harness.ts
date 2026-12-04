@@ -30,17 +30,10 @@ const LAUNCHER_STUB = defineComponent({
   template: "<div data-testid='launcherStub'><slot name='auth' /></div>",
 });
 
-// Plain objects: the hoisted vi.mock factories of the index page test use them
-const HYBRID_RENDERING_VIEW_STUB = {
-  name: "HybridRenderingViewStub",
-  template: "<div data-testid='hybridRenderingViewStub'><slot name='ui' /></div>",
-};
-
-const VIEWER_UI_STUB = {
-  name: "ViewerUIStub",
-  props: ["displayMenu", "containerWidth", "containerHeight"],
-  emits: ["show-menu"],
-  template: "<div data-testid='viewerUiStub' />",
+// A plain object: the hoisted vi.mock factory of the index page test uses it
+const VIEWERS_LAYOUT_STUB = {
+  name: "ViewersLayoutStub",
+  template: "<div data-testid='viewersLayoutStub' />",
 };
 
 // To call in beforeEach. Requires the test file to vi.mock the external stores, auth, color theme and extensions modules
@@ -64,10 +57,4 @@ function mockAppLauncherDependencies(status: MicroserviceStatus): void {
   } as unknown as ReturnType<typeof useExtensions>);
 }
 
-export {
-  HYBRID_RENDERING_VIEW_STUB,
-  LAUNCHER_STUB,
-  NUXT_PAGE_STUB,
-  VIEWER_UI_STUB,
-  mockAppLauncherDependencies,
-};
+export { LAUNCHER_STUB, NUXT_PAGE_STUB, VIEWERS_LAYOUT_STUB, mockAppLauncherDependencies };

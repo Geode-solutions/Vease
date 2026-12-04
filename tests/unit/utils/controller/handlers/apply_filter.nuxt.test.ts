@@ -8,6 +8,8 @@ import {
 } from "@vease/utils/external_stores";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import { controllerHandlers } from "@vease/utils/controller/index";
+import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -57,6 +59,7 @@ const IMAGES: DataItem[] = [
   },
 ];
 
+const TWO_VIEWERS = 2;
 const DEPTH_MAX = 10;
 const OTHER_DEPTH_MAX = 20;
 const CUSTOM_MIN = 2;
@@ -128,6 +131,7 @@ async function applyFilter(command: string, params: Record<string, unknown>): Pr
 describe("the filter controller handlers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    openViewer();
     /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
     vi.mocked(getDataStyleStore).mockReturnValue(
       styleStore as unknown as ReturnType<typeof getDataStyleStore>,
@@ -175,6 +179,19 @@ describe("the filter controller handlers", () => {
     });
     expect(hybridViewerStore.setShrink).toHaveBeenCalledWith([MESH.data_id], DEFAULT_SHRINK_FACTOR);
     expect(hybridViewerStore.remoteRender).not.toHaveBeenCalled();
+  });
+
+  test("shrinks in every viewer", async () => {
+    useViewersStore().viewers = [
+      { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
+      { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
+    ];
+
+    await applyFilter("apply-shrink", { ids: [MESH.data_id] });
+
+    expect(getHybridViewerStore).toHaveBeenCalledWith("viewer_1");
+    expect(getHybridViewerStore).toHaveBeenCalledWith("viewer_2");
+    expect(hybridViewerStore.setShrink).toHaveBeenCalledTimes(TWO_VIEWERS);
   });
 
   test("shrinks several data with the given factor", async () => {

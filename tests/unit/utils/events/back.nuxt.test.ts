@@ -3,6 +3,7 @@ import { backEventHandlers } from "@vease/utils/events/back";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import { waitForImport } from "@vease/utils/controller/pending_imports";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -24,6 +25,7 @@ describe("the backEventHandlers map", () => {
   const remoteRenderMock = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 
   beforeEach(() => {
+    useViewersStore().viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }];
     remoteRenderMock.mockClear();
     vi.mocked(getHybridViewerStore).mockReturnValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial Pinia store, see tests/unit/server/utils/data_file.nuxt.test.ts

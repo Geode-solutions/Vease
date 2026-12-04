@@ -10,6 +10,7 @@ import RenameDialog from "@vease/components/datamanager/RenameDialog.vue";
 import { flushPromises } from "@vue/test-utils";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -110,15 +111,20 @@ describe("data manager content component", () => {
     vi.spyOn(dataStore, "deregisterObject").mockImplementation(mockDeregisterObject);
     vi.spyOn(dataStore, "deleteItem").mockImplementation(mockDeleteItem);
 
-    const treeviewStore = useTreeviewStore();
+    // Both items are shown in the first viewer
+    const viewersStore = useViewersStore();
+    viewersStore.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "1" }];
+    viewersStore.contents = { viewer_1: [mockItem1.data_id, mockItem2.data_id] };
+
+    const treeviewStore = useTreeviewStore("viewer_1");
     vi.spyOn(treeviewStore, "addItem").mockImplementation(mockAddItem);
     vi.spyOn(treeviewStore, "removeItem").mockImplementation(mockRemoveItem);
     vi.spyOn(treeviewStore, "renameItem").mockImplementation(mockRenameItem);
     vi.spyOn(treeviewStore, "closeView").mockImplementation(mockCloseView);
 
-    vi.spyOn(getDataStyleStore(), "setVisibility").mockImplementation(mockSetVisibility);
+    vi.spyOn(getDataStyleStore("viewer_1"), "setVisibility").mockImplementation(mockSetVisibility);
 
-    const hybridViewerStore = getHybridViewerStore();
+    const hybridViewerStore = getHybridViewerStore("viewer_1");
     vi.spyOn(hybridViewerStore, "focusCameraOnObject").mockImplementation(mockFocusCameraOnObject);
     vi.spyOn(hybridViewerStore, "removeItem").mockImplementation(mockRemoveViewerItem);
   });

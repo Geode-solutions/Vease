@@ -13,6 +13,7 @@ import type { Message } from "@ogw_front/types/ui";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
+import { viewersShowing } from "@ogw_front/utils/reload_object";
 
 interface Props {
   compact?: boolean;
@@ -22,7 +23,6 @@ const { compact = false } = defineProps<Props>();
 const userInterfaceStore = useUserInterfaceStore();
 const dataStore = useDataStore();
 const crsStore = useCrsStore();
-const hybridViewerStore = getHybridViewerStore();
 
 const search = ref("");
 const viewMode = ref("list");
@@ -69,7 +69,10 @@ async function toggleSelectedVisibility(): Promise<void> {
 }
 
 function focusCamera(item: DataItem): void {
-  hybridViewerStore.focusCameraOnObject(item.data_id);
+  // The data may be shown in several viewers: each one frames it
+  for (const viewerId of viewersShowing([item.data_id])) {
+    getHybridViewerStore(viewerId).focusCameraOnObject(item.data_id);
+  }
 }
 
 function openRenameDialog(item: DataItem): void {

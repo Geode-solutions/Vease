@@ -3,7 +3,7 @@ import { type FailedData, forEachData, withFailed } from "@vease/utils/controlle
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { deleteData as deleteDataItem } from "@vease/utils/data_actions";
 import { getDataItem } from "@vease/utils/controller/targets";
-import { getHybridViewerStore } from "@vease/utils/external_stores";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 
 interface DeleteDataParams {
   ids: DataId[];
@@ -16,7 +16,8 @@ async function deleteData(params: unknown): Promise<{ ids: DataId[]; failed?: Fa
     await getDataItem(dataId);
     await deleteDataItem(dataId);
   });
-  await getHybridViewerStore().remoteRender();
+  // Every viewer that showed a deleted data is drawn again
+  await renderEveryViewer();
   return withFailed({ ids: deleted }, failed);
 }
 

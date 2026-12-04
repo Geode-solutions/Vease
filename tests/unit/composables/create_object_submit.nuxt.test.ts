@@ -9,6 +9,7 @@ import { flushPromises } from "@vue/test-utils";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { useCreateObjectTool } from "@vease/composables/create_object";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -34,6 +35,7 @@ describe("useCreateObjectTool composable interactions", () => {
 
   beforeEach(() => {
     setupActivePinia();
+    useViewersStore().viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }];
     requestMock.mockClear();
     remoteRenderMock.mockClear();
     // The preview watcher calls the real viewer store, which validates params
@@ -115,7 +117,7 @@ describe("useCreateObjectTool composable interactions", () => {
 
       expect(viewerRequestMock).toHaveBeenCalledWith(
         expect.objectContaining({
-          params: { points: [], style: "curve", color: "red" },
+          params: { viewer_id: "viewer_1", points: [], style: "curve", color: "red" },
         }),
       );
 
@@ -125,8 +127,39 @@ describe("useCreateObjectTool composable interactions", () => {
 
       expect(viewerRequestMock).toHaveBeenCalledWith(
         expect.objectContaining({
-          params: { points: [{ x: 1, y: 2, z: 3 }], style: "curve", color: "red" },
+          params: {
+            viewer_id: "viewer_1",
+            points: [{ x: 1, y: 2, z: 3 }],
+            style: "curve",
+            color: "red",
+          },
         }),
+      );
+    });
+
+    test("requests the preview in every viewer, including one created later", async () => {
+      useViewersStore().viewers = [
+        { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
+        { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
+      ];
+      mountTool(() =>
+        useCreateObjectTool({ namePrefix: "Curve", minPoints: 1, schema, previewStyle: "curve" }),
+      );
+      await flushPromises();
+
+      expect(viewerRequestMock).toHaveBeenCalledWith(
+        expect.objectContaining({ params: { viewer_id: "viewer_1", points: [], style: "curve" } }),
+      );
+      expect(viewerRequestMock).toHaveBeenCalledWith(
+        expect.objectContaining({ params: { viewer_id: "viewer_2", points: [], style: "curve" } }),
+      );
+
+      viewerRequestMock.mockClear();
+      useViewersStore().viewers.push({ id: "viewer_3", name: "Viewer 3", view_id: "view_3" });
+      await flushPromises();
+
+      expect(viewerRequestMock).toHaveBeenCalledWith(
+        expect.objectContaining({ params: { viewer_id: "viewer_3", points: [], style: "curve" } }),
       );
     });
 
@@ -155,7 +188,7 @@ describe("useCreateObjectTool composable interactions", () => {
       expect(toggleSpy).toHaveBeenCalledWith(false);
       expect(viewerRequestMock).toHaveBeenCalledWith(
         expect.objectContaining({
-          params: { points: [], style: "curve" },
+          params: { viewer_id: "viewer_1", points: [], style: "curve" },
         }),
       );
     });
