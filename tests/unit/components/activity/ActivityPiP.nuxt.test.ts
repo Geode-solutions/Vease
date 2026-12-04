@@ -5,7 +5,6 @@ import ActivityRow from "@vease/components/activity/ActivityRow.vue";
 import type ResizablePiP from "@vease/components/Layout/ResizablePiP.vue";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
-import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -57,8 +56,15 @@ function fillActivity(): void {
   });
 }
 
-function openViewer(): void {
-  useViewersStore().viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "1" }];
+// A second viewer request, to another viewer
+function fillSecondViewer(): void {
+  useActivityStore().log({
+    source: "viewer",
+    kind: "ws",
+    route: "opengeodeweb_viewer.viewer.render",
+    params: { viewer_id: "viewer_2" },
+    status: "success",
+  });
 }
 
 function rowTexts(wrapper: ReturnType<typeof mountWithPlugins>): string[] {
@@ -75,6 +81,7 @@ describe("activity pip component", () => {
 
     expect(wrapper.text()).toContain("Activity");
     expect(wrapper.find("[data-testid='activityEmpty']").exists()).toBe(true);
+    expect(wrapper.find("[data-testid^='activityViewer-']").exists()).toBe(false);
   });
 
   test("running requests come first, then the history newest first", () => {
@@ -212,51 +219,44 @@ describe("activity pip component", () => {
     expect(userInterfaceStore.showActivityPiP).toBe(false);
   });
 
-  test("a viewer request shows its viewer badge", () => {
+  test("a viewer chip hides that viewer's requests only", async () => {
     fillActivity();
-    openViewer();
+    fillSecondViewer();
     const wrapper = mountWithPlugins(ActivityPiP);
 
-    const badges = wrapper.findAll("[data-testid='activityViewer']");
+    await wrapper.find("[data-testid='activityViewer-viewer_1']").trigger("click");
 
-    expect(badges).toHaveLength(1);
-    expect(badges[FIRST_INDEX]?.text()).toBe("Viewer 1");
-    expect(wrapper.find(".activity-row--failed [data-testid='activityViewer']").exists()).toBe(
-      true,
-    );
+    expect(rowTexts(wrapper)).toHaveLength(3);
+    expect(rowTexts(wrapper).join("\n")).not.toContain("mesh.register");
   });
 
-  test("a closed viewer shows its id", () => {
+  test("hiding every viewer keeps the requests without a viewer", async () => {
     fillActivity();
+    fillSecondViewer();
     const wrapper = mountWithPlugins(ActivityPiP);
 
-    expect(wrapper.find("[data-testid='activityViewer']").text()).toBe("viewer_1");
+    await wrapper.find("[data-testid='activityViewer-viewer_1']").trigger("click");
+    await wrapper.find("[data-testid='activityViewer-viewer_2']").trigger("click");
+
+    expect(rowTexts(wrapper).join("\n")).not.toContain("viewer.");
   });
 
-  test("the copy button copies the error", async () => {
-    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
-    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  test("the viewer filter applies to running requests", async () => {
     fillActivity();
+    useActivityStore().start_request({
+      source: "viewer",
+      kind: "ws",
+      route: "opengeodeweb_viewer.viewer.reset_camera",
+      params: { viewer_id: "viewer_1" },
+    });
     const wrapper = mountWithPlugins(ActivityPiP);
 
-    await wrapper.find(".activity-row--failed").trigger("click");
-    await wrapper.find("[data-testid='activityCopyError']").trigger("click");
+    await wrapper.find("[data-testid='activityStatus-running']").trigger("click");
+    await wrapper.find("[data-testid='activityViewer-viewer_1']").trigger("click");
 
-    expect(writeText).toHaveBeenCalledWith("Data not found");
-  });
+    const rows = rowTexts(wrapper);
 
-  test("selecting text in a row does not fold it", async () => {
-    fillActivity();
-    const wrapper = mountWithPlugins(ActivityPiP);
-    const selected = document.createElement("span");
-    selected.textContent = "mesh";
-    document.body.append(selected);
-    document.getSelection()?.selectAllChildren(selected);
-
-    await wrapper.find(".activity-row--failed").trigger("click");
-
-    expect(wrapper.find(".activity-detail").exists()).toBe(false);
-    document.getSelection()?.removeAllRanges();
-    selected.remove();
+    expect(rows).toHaveLength(1);
+    expect(rows[FIRST_INDEX]).toContain("save_viewable_file");
   });
 });

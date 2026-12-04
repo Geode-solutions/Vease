@@ -5,7 +5,13 @@ import {
   isFailure,
   useActivityStore,
 } from "@ogw_front/stores/activity";
-import { matchesSearch, sortSources } from "@vease/utils/activity_display";
+import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
+import {
+  matchesSearch,
+  sortSources,
+  sortViewers,
+  viewerLabel,
+} from "@vease/utils/activity_display";
 import ActivityRow from "@vease/components/activity/ActivityRow.vue";
 import type { Label } from "@ogw_front/types/ui";
 import type { MicroserviceId } from "@ogw_front/types/identifiers";
@@ -25,20 +31,32 @@ const STATUS_OPTIONS: { value: StatusFilter; label: Label }[] = [
 
 const userInterfaceStore = useUserInterfaceStore();
 const activityStore = useActivityStore();
+const viewersStore = useViewersStore();
 // The clock only ticks while a request runs: the history rows keep their own duration
 const { now, pause, resume } = useNow({ interval: NOW_INTERVAL_MS, controls: true });
 
 const hiddenSources = ref(new Set<MicroserviceId>());
+// The requests to every viewer have no viewer: no viewer chip hides them
+const hiddenViewers = ref(new Set<ViewerId>());
 const statusFilter = ref<StatusFilter>("all");
 // Vuetify sets a cleared field to null
 const search = ref<string | null>("");
 const expandedIds = ref(new Set<ActivityEntryId>());
 
 const sources = computed(() => sortSources(activityStore.entries.map((entry) => entry.source)));
+const viewerIds = computed(() =>
+  sortViewers(
+    activityStore.entries.flatMap((entry) => entry.viewer_id ?? []),
+    viewersStore.viewerIdList,
+  ),
+);
 
 const visibleEntries = computed(() =>
   activityStore.entries.filter(
-    (entry) => !hiddenSources.value.has(entry.source) && matchesSearch(entry, search.value ?? ""),
+    (entry) =>
+      !hiddenSources.value.has(entry.source) &&
+      (entry.viewer_id === undefined || !hiddenViewers.value.has(entry.viewer_id)) &&
+      matchesSearch(entry, search.value ?? ""),
   ),
 );
 const running = computed(() => {
@@ -85,24 +103,27 @@ watch(
   { immediate: true },
 );
 
-function toggleSource(source: MicroserviceId): void {
-  const next = new Set(hiddenSources.value);
-  if (next.has(source)) {
-    next.delete(source);
+// A new set, for the computed values reading it to update
+function toggled<Key>(keys: Set<Key>, key: Key): Set<Key> {
+  const next = new Set(keys);
+  if (next.has(key)) {
+    next.delete(key);
   } else {
-    next.add(source);
+    next.add(key);
   }
-  hiddenSources.value = next;
+  return next;
+}
+
+function toggleSource(source: MicroserviceId): void {
+  hiddenSources.value = toggled(hiddenSources.value, source);
+}
+
+function toggleViewer(viewerId: ViewerId): void {
+  hiddenViewers.value = toggled(hiddenViewers.value, viewerId);
 }
 
 function toggleExpanded(entryId: ActivityEntryId): void {
-  const next = new Set(expandedIds.value);
-  if (next.has(entryId)) {
-    next.delete(entryId);
-  } else {
-    next.add(entryId);
-  }
-  expandedIds.value = next;
+  expandedIds.value = toggled(expandedIds.value, entryId);
 }
 
 function clear(): void {
@@ -160,6 +181,24 @@ function close(): void {
             @click="toggleSource(source)"
           >
             {{ source }}
+          </v-chip>
+        </div>
+        <div v-if="viewerIds.length > 0" class="d-flex align-center flex-wrap ga-1">
+          <v-chip
+            v-for="viewerId in viewerIds"
+            :key="viewerId"
+            size="small"
+            prepend-icon="ph-monitor"
+            :variant="hiddenViewers.has(viewerId) ? 'outlined' : 'flat'"
+            :color="hiddenViewers.has(viewerId) ? undefined : 'secondary'"
+            class="text-none"
+            :data-testid="`activityViewer-${viewerId}`"
+            @click="toggleViewer(viewerId)"
+          >
+            {{ viewerLabel(viewerId, viewersStore.viewers) }}
+            <v-tooltip activator="parent" location="top">
+              Requests to every viewer always stay shown
+            </v-tooltip>
           </v-chip>
         </div>
         <div class="activity-filters d-flex align-center ga-3">
@@ -253,7 +292,9 @@ function close(): void {
       </div>
 
       <div class="activity-foot d-flex align-center ga-4 px-4">
-        <span> <b>{{ activityStore.entries.length }}</b> entries </span>
+        <span>
+          <b>{{ activityStore.entries.length }}</b> entries
+        </span>
         <span>
           <b :class="{ 'text-error': activityStore.error_count > 0 }">{{
             activityStore.error_count
