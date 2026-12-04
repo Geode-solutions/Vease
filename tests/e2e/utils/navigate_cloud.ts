@@ -14,7 +14,6 @@ import { savedSessionPath } from "./navigate_session";
 // Constants
 const SECONDS_NAVIGATION_TIMEOUT = 5;
 const MAX_NAVIGATION_ATTEMPTS = 10;
-const SECONDS_BEFORE_SIGN_IN = 2;
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error) {
@@ -56,25 +55,6 @@ async function navigateToCloudApp(page: Page, url: string, attempt = 1): Promise
   consola.info("Navigated to", page.url());
 }
 
-// Only for the sign-in setup project, whose project records no trace: the form fill would write the password in it
-async function signInToCloudApp(page: Page): Promise<void> {
-  const email = process.env.GEODE_USER_EMAIL ?? "";
-  const password = process.env.GEODE_USER_PASSWORD ?? "";
-  if (email === "" || password === "") {
-    throw new Error(
-      "The cloud tests sign in to Vease: set GEODE_USER_EMAIL and GEODE_USER_PASSWORD",
-    );
-  }
-  await page.getByTestId("eMailInput").getByRole("textbox").fill(email);
-  await page.getByTestId("passwordInput").getByRole("textbox").fill(password);
-  await page.waitForTimeout(SECONDS_BEFORE_SIGN_IN * MILLISECONDS);
-  await page.getByTestId("signInButton").click();
-  // The form gives way to the Load button once the user is signed in
-  await expect(page.getByTestId("loadAppButton"), "Sign in failed").toBeVisible({
-    timeout: WAIT_TIMES.cloud,
-  });
-}
-
 // The cloud app waits for the signed in user to load it: the session saved by the sign-in setup project is restored
 async function loadCloudApp(page: Page): Promise<void> {
   const loadAppButton = page.getByTestId("loadAppButton");
@@ -104,4 +84,4 @@ async function openCloudApp(
   };
 }
 
-export { cloudAppUrl, navigateToCloudApp, openCloudApp, signInToCloudApp };
+export { cloudAppUrl, navigateToCloudApp, openCloudApp };

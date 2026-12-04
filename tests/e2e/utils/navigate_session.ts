@@ -1,6 +1,7 @@
-// The signed in session of the cloud tests: the sign-in setup project (sign_in.setup.ts) signs in once, untraced,
-// And saves it; the tests restore it instead of filling the form. A traced sign-in would write the password in the
-// Trace (fill arguments, request body, DOM snapshots) uploaded with the Playwright report.
+// Signed in session of the cloud tests, saved once by the sign-in-cloud setup project (sign_in.setup.ts)
+// The tests restore it instead of filling the sign-in form, so that no trace holds the password
+// A traced sign-in writes it in the fill arguments, the request body and the DOM snapshots of the trace
+// The trace is uploaded with the Playwright report, which anyone can download from this public repo
 
 // Node imports
 import fs from "node:fs";
