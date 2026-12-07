@@ -16,18 +16,18 @@ import type {
   ModelComponentTarget,
   TargetName,
 } from "@vease/utils/controller/targets";
+import { defaultAttributeColorMap, getPresetByName } from "@ogw_front/utils/colormap";
 import type { AttributeBinding } from "@vease/utils/controller/attribute_setters";
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { CssColor } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { FailedData } from "@vease/utils/controller/for_each_data";
+import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
-import { getPresetByName } from "@ogw_front/utils/colormap";
-
-const DEFAULT_COLORMAP = "batlow";
 
 interface ColorByAttributeParams {
   id: DataId;
+  geodeObjectType: GeodeObjectType;
   target?: MeshElement | ModelComponentTarget;
   componentIds?: ModelComponentId[];
   attribute: AttributeName;
@@ -71,10 +71,12 @@ interface ColorByAttributeResult {
 }
 
 function resolveColorMap(
-  colormap: AttributeColorMap | undefined,
+  request: Pick<ColorByAttributeParams, "colormap" | "geodeObjectType">,
   binding: AttributeBinding,
+  attributeName: AttributeName,
 ): AttributeColorMap {
-  const resolved = colormap ?? binding.currentColorMap() ?? DEFAULT_COLORMAP;
+  const defaultColorMap = defaultAttributeColorMap(request.geodeObjectType, attributeName);
+  const resolved = request.colormap ?? binding.currentColorMap() ?? defaultColorMap;
   if (getPresetByName(resolved) === undefined) {
     throw new ControllerError(`Unknown colormap "${resolved}"; read vease://colormaps`);
   }

@@ -146,7 +146,7 @@ export default defineNuxtConfig({
           draggable: false,
         },
         VSwitch: {
-          color: "primary",
+          color: "success",
           inset: true,
         },
       },

@@ -11,7 +11,8 @@
     "types": ["node"],
     "noEmit": true,
     "paths": {
-      "@vease_tests/*": ["./*"]
+      "@vease_tests/*": ["./*"],
+      "@vease_utils/*": ["../../utils/*"]
     }
   }
 }

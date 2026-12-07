@@ -3,5 +3,7 @@
   "browser": true,
   "cloud": true,
   "desktop": true,
-  "docker": true
+  "docker": true,
+  "python": true,
+  "python_directory": "./python"
 }

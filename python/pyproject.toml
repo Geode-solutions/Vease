@@ -3,11 +3,12 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vease_scripting"
+name = "vease"
 version = "0.0.0"
 dynamic = ["dependencies"]
 authors = [{ name = "Geode-solutions", email = "team-web@geode-solutions.com" }]
-description = "Python scripting client for Vease app scripting"
+description = "Drive the Vease app from Python: install, launch, load, style, snapshot"
+readme = "README.md"
 requires-python = ">=3.12, <3.15"
 classifiers = [
   "Programming Language :: Python :: 3",
@@ -19,8 +20,18 @@ classifiers = [
 "Homepage" = "https://github.com/Geode-solutions/Vease"
 "Bug Tracker" = "https://github.com/Geode-solutions/Vease/issues"
 
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.pytest.ini_options]
+# e2e drives a real Vease: run it explicitly, with $VEASE_FOLDER (see e2e/test_desktop.py)
+testpaths = ["tests"]
+
 [tool.setuptools.dynamic]
 dependencies = { file = ["requirements.txt"] }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+vease = ["py.typed"]

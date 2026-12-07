@@ -14,7 +14,10 @@ import type {
   AttributeRangeMaximum,
   AttributeRangeMinimum,
 } from "@geode/opengeodeweb-viewer/schema_types";
+import type { AttributeTimeValue, ColoringType } from "@ogw_front/types/attribute";
+import type { Count, CssColor } from "@ogw_front/types/ui";
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import type { GeodeIdentified, ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { GeodeImageType, GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ModelComponentName, ModelComponentType } from "@ogw_front/types/model";
 import {
@@ -23,12 +26,10 @@ import {
   meshAttributeSources,
   modelAttributeSources,
 } from "@vease/utils/controller/attributes";
+import { isColorRGBA, rgbaToHex } from "@vease/utils/controller/color";
 import { isImage, isMesh } from "@ogw_front/utils/viewer_object_type";
-import type { AttributeTimeValue } from "@ogw_front/types/attribute";
 import { ControllerError } from "@vease/utils/controller/errors";
-import type { Count } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { GeodeIdentified } from "@ogw_front/types/identifiers";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
 import { getDataStyleStore } from "@vease/utils/external_stores";
 
@@ -42,9 +43,20 @@ interface AttributeSummary {
   time_steps?: AttributeTimeValue[];
 }
 
+// What a script needs to check its own changes; the store keeps more (attribute configs)
+interface ComponentStyleSummary {
+  visibility?: boolean;
+  coloring?: ColoringType;
+  color?: CssColor;
+}
+
+// A mesh component (corner, line, surface, block) carries its style,
+// A collection component the geode ids of the components it holds
 interface ComponentSummary extends GeodeIdentified {
   name: ModelComponentName;
   type: ModelComponentType;
+  style?: ComponentStyleSummary;
+  items?: ModelComponentId[];
 }
 
 interface TargetsDescription {
@@ -111,16 +123,52 @@ async function describeMesh({ data_id, geode_object_type }: DataItem): Promise<T
   return { targets, attributes: summarizeSources(sourceAttributes) };
 }
 
-async function describeModel(modelId: DataId): Promise<TargetsDescription> {
-  const meshComponents = await useDataStore().getAllMeshComponents(modelId);
-  const components = meshComponents.map(({ geode_id, title, category }) => ({
-    geode_id,
-    name: title,
-    type: category,
-  }));
+// Visibility, color and coloring are kept per component.
+// The style of the model only holds the defaults of each component type.
+function componentStyle(modelId: ModelId, componentId: ModelComponentId): ComponentStyleSummary {
+  const { visibility, coloring } = getDataStyleStore().getComponentStyle(modelId, componentId);
+  const summary: ComponentStyleSummary = {};
+  if (typeof visibility === "boolean") {
+    summary.visibility = visibility;
+  }
+  if (typeof coloring === "object" && coloring !== null) {
+    if ("active" in coloring && typeof coloring.active === "string") {
+      summary.coloring = coloring.active;
+    }
+    if ("constant" in coloring && isColorRGBA(coloring.constant)) {
+      summary.color = rgbaToHex(coloring.constant);
+    }
+  }
+  return summary;
+}
+
+async function describeCollectionComponents(modelId: ModelId): Promise<ComponentSummary[]> {
+  const byType = await useDataStore().fetchAllCollectionComponents(modelId);
+  return Object.values(byType)
+    .flat()
+    .map(({ geode_id, title, category, children }) => ({
+      geode_id,
+      name: title,
+      type: category,
+      items: children.map((child) => child.geode_id),
+    }));
+}
+
+async function describeModel(modelId: ModelId): Promise<TargetsDescription> {
+  // The store lists the collection components too: they are described with their items
+  const meshComponentTypes = new Set<string>(Object.values(MODEL_COMPONENT_TYPE));
+  const storedComponents = await useDataStore().getAllMeshComponents(modelId);
+  const meshComponents = storedComponents
+    .filter(({ category }) => meshComponentTypes.has(category))
+    .map(({ geode_id, title, category }) => ({
+      geode_id,
+      name: title,
+      type: category,
+      style: componentStyle(modelId, geode_id),
+    }));
   const componentTargets = MODEL_COMPONENT_TARGETS.map((target) => ({
     target,
-    geodeIds: components
+    geodeIds: meshComponents
       .filter(({ type }) => type === MODEL_COMPONENT_TYPE[target])
       .map(({ geode_id }) => geode_id),
   })).filter(({ geodeIds }) => geodeIds.length > 0);
@@ -130,7 +178,7 @@ async function describeModel(modelId: DataId): Promise<TargetsDescription> {
   );
   return {
     targets: [...MODEL_WHOLE_TARGETS, ...componentTargets.map(({ target }) => target)],
-    components,
+    components: [...meshComponents, ...(await describeCollectionComponents(modelId))],
     attributes: summarizeSources(sourceAttributes),
   };
 }

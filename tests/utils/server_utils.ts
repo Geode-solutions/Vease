@@ -1,4 +1,4 @@
-import { type H3Event, createEvent } from "h3";
+import { type H3Event, createEvent, getResponseStatus } from "h3";
 import { IncomingMessage, ServerResponse } from "node:http";
 import type { McpRequestExtra } from "@nuxtjs/mcp-toolkit/server";
 import { Socket } from "node:net";
@@ -95,6 +95,33 @@ function buildMultipartBody(parts: MultipartPart[]): { contentType: string; body
   return { contentType: `multipart/form-data; boundary=${MULTIPART_BOUNDARY}`, body };
 }
 
+function eventWithFile(filename: string | undefined, fieldName = "file"): H3Event {
+  const parts: Parameters<typeof buildMultipartBody>[0] = [];
+  if (filename !== undefined) {
+    parts.push({
+      name: fieldName,
+      filename,
+      contentType: "application/octet-stream",
+      data: "binary-data",
+    });
+  }
+  const { contentType, body } = buildMultipartBody(parts);
+  return createMockEvent({
+    method: "POST",
+    headers: { "content-type": contentType },
+    rawBody: body,
+  });
+}
+
+// Errors are not thrown: they are returned as an ErrorResponse body, with the HTTP status set on the event
+async function handleWithStatus<TBody>(
+  handler: (event: H3Event) => Promise<TBody>,
+  event: H3Event,
+): Promise<{ body: TBody; status: number }> {
+  const body = await handler(event);
+  return { body, status: getResponseStatus(event) };
+}
+
 // "ok" matches callControllerApi's real 2-letter field name. The shared
 // Oxlint config (Geode-solutions/actions) doesn't allow customizing
 // Id-length's exceptions list, so there's no code-level fix here.
@@ -114,6 +141,8 @@ export {
   identityMcpToolDefinition,
   fakeMcpRequestExtra,
   buildMultipartBody,
+  eventWithFile,
+  handleWithStatus,
   okResult,
   errResult,
 };

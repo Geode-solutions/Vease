@@ -8,11 +8,7 @@ import {
   applyThreshold,
 } from "@vease/utils/controller/handlers/apply_filter";
 import {
-  createHorizonStack,
-  horizonStackInfo,
-} from "@vease/utils/controller/handlers/horizon_stack";
-import { exportProject, exportScreenshot } from "@vease/utils/controller/handlers/export";
-import {
+  cameraView,
   focusView,
   orientView,
   resetView,
@@ -20,6 +16,11 @@ import {
   saveView,
   setScene,
 } from "@vease/utils/controller/handlers/set_view";
+import {
+  createHorizonStack,
+  horizonStackInfo,
+} from "@vease/utils/controller/handlers/horizon_stack";
+import { exportProject, exportScreenshot } from "@vease/utils/controller/handlers/export";
 import type { ControllerHandler } from "@vease/utils/controller/index";
 import { STYLE_COMMANDS } from "@vease/utils/controller/handlers/style/index";
 import { awaitData } from "@vease/utils/controller/handlers/await_data";
@@ -49,6 +50,7 @@ const commandHandlers: Record<string, ControllerHandler> = {
   "orient-view": orientView,
   "save-view": saveView,
   "restore-view": restoreView,
+  "camera-view": cameraView,
   "set-scene": setScene,
   "apply-shrink": applyShrink,
   "apply-explode": applyExplode,

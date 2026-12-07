@@ -70,7 +70,7 @@ describe("load-file MCP tool", () => {
       }),
     );
     expect(result).toBe(
-      'File loaded successfully: {"data":[{"id":"item-1","name":"model","geode_object_type":"BRep"}]}',
+      'File loaded successfully: {"data":[{"id":"item-1","name":"model","geode_object_type":"BRep","viewer_object_type":"model"}]}',
     );
   });
 
@@ -97,7 +97,12 @@ describe("load-file MCP tool", () => {
     const summary = JSON.stringify({
       data: [
         { id: "item-1", name: "first_surf", geode_object_type: "TriangulatedSurface3D" },
-        { id: "item-2", name: "second_surf", geode_object_type: "TriangulatedSurface3D" },
+        {
+          id: "item-2",
+          name: "second_surf",
+          geode_object_type: "TriangulatedSurface3D",
+          viewer_object_type: "mesh",
+        },
       ],
     });
 

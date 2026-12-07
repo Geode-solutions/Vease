@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { hexToRgba } from "@vease/utils/controller/color";
+import { hexToRgba, rgbaToHex } from "@vease/utils/controller/color";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -19,5 +19,10 @@ describe("the hex color conversion", () => {
       blue: 0,
       alpha: HALF_ALPHA,
     });
+  });
+
+  test("converts a color back to hex, with alpha only when not opaque", () => {
+    expect(rgbaToHex({ red: 255, green: 136, blue: 0, alpha: 1 })).toBe("#ff8800");
+    expect(rgbaToHex(hexToRgba("#ff880080"))).toBe("#ff880080");
   });
 });
