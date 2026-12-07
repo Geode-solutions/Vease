@@ -61,7 +61,7 @@ const COMPONENT_CASES = COMPONENTS.flatMap((component) =>
   PROPERTIES.map((property) => ({
     command: `style/model/${component.target}/${property.property}`,
     params: property.params,
-    setter: `setModel${component.name}${property.setter}`,
+    setter: `setModel${component.name}Remote${property.setter}`,
     args: property.args,
     target: component.target,
     type: component.type,
@@ -79,17 +79,17 @@ const WHOLE_CASES: SetterCase[] = [
   {
     command: "style/model/points/visibility",
     params: { visibility: false },
-    calls: [["setModelPointsVisibility", MODEL.data_id, false]],
+    calls: [["setModelPointsRemoteVisibility", MODEL.data_id, false]],
   },
   {
     command: "style/model/points/size",
     params: { size: POINT_SIZE },
-    calls: [["setModelPointsSize", MODEL.data_id, POINT_SIZE]],
+    calls: [["setModelPointsRemoteSize", MODEL.data_id, POINT_SIZE]],
   },
   {
     command: "style/model/edges/visibility",
     params: { visibility: true },
-    calls: [["setModelEdgesVisibility", MODEL.data_id, true]],
+    calls: [["setModelEdgesRemoteVisibility", MODEL.data_id, true]],
   },
 ];
 
@@ -123,7 +123,7 @@ describe("the style/model controller commands", () => {
     ).resolves.toStrictEqual({ ids: [MODEL.data_id] });
 
     expect(setDataVisibility).toHaveBeenCalledExactlyOnceWith(MODEL.data_id, false);
-    expect(styleSetter(stores, "setModelVisibility")).not.toHaveBeenCalled();
+    expect(styleSetter(stores, "setModelRemoteVisibility")).not.toHaveBeenCalled();
     expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });
 
@@ -139,7 +139,7 @@ describe("the style/model controller commands", () => {
       expect(calls.map(([setter]) => styleSetter(stores, setter).mock.calls)).toStrictEqual(
         calls.map(([, ...args]) => [args]),
       );
-      expect(styleSetter(stores, "setMeshPointsVisibility")).not.toHaveBeenCalled();
+      expect(styleSetter(stores, "setMeshPointsRemoteVisibility")).not.toHaveBeenCalled();
       expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
     },
   );
@@ -186,7 +186,7 @@ describe("the style/model controller commands", () => {
     ).rejects.toThrow(
       `"brep" has no surfaces with geode id b1; read vease://data/${MODEL.data_id} for its components`,
     );
-    expect(styleSetter(stores, "setModelSurfacesVisibility")).not.toHaveBeenCalled();
+    expect(styleSetter(stores, "setModelSurfacesRemoteVisibility")).not.toHaveBeenCalled();
     expect(stores.hybridViewerStore.remoteRender).not.toHaveBeenCalled();
   });
 
@@ -206,7 +206,7 @@ describe("the style/model controller commands", () => {
         color: ORANGE_HEX,
       }),
     ).rejects.toThrow("componentIds belong to one model: give a single id with them");
-    expect(styleSetter(stores, "setModelSurfacesColor")).not.toHaveBeenCalled();
+    expect(styleSetter(stores, "setModelSurfacesRemoteColor")).not.toHaveBeenCalled();
   });
 
   test.each(ALL_CASES)("$command rejects a mesh", async ({ command, params }) => {

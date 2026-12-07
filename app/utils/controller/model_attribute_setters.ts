@@ -48,93 +48,95 @@ const MODEL_SETTERS: Record<ModelComponentTarget, ModelComponentSetters> = {
     kinds: {
       vertex: {
         colorMap: (store, modelId, componentId) =>
-          store.modelCornersVertexAttributeColorMap(modelId, componentId),
+          store.modelCornersRemoteVertexAttributeColorMap(modelId, componentId),
         storedTimeStep: (store, modelId, componentId) =>
-          store.modelCornersVertexAttributeTimeStep(modelId, componentId),
+          store.modelCornersRemoteVertexAttributeTimeStep(modelId, componentId),
         attribute: (store, modelId, ids, input) =>
-          store.setModelCornersVertexAttribute(modelId, ids, input),
+          store.setModelCornersRemoteVertexAttribute(modelId, ids, input),
         timeStep: (store, modelId, ids, step) =>
-          store.setModelCornersVertexAttributeTimeStep(modelId, ids, step),
+          store.setModelCornersRemoteVertexAttributeTimeStep(modelId, ids, step),
       },
     },
     activate: (store, modelId, ids, kind) =>
-      store.setModelCornersActiveColoring(modelId, ids, kind),
+      store.setModelCornersRemoteActiveColoring(modelId, ids, kind),
   },
   lines: {
     kinds: {
       edge: {
         colorMap: (store, modelId, componentId) =>
-          store.modelLinesEdgeAttributeColorMap(modelId, componentId),
+          store.modelLinesRemoteEdgeAttributeColorMap(modelId, componentId),
         storedTimeStep: (store, modelId, componentId) =>
-          store.modelLinesEdgeAttributeTimeStep(modelId, componentId),
+          store.modelLinesRemoteEdgeAttributeTimeStep(modelId, componentId),
         attribute: (store, modelId, ids, input) =>
-          store.setModelLinesEdgeAttribute(modelId, ids, input),
+          store.setModelLinesRemoteEdgeAttribute(modelId, ids, input),
         timeStep: (store, modelId, ids, step) =>
-          store.setModelLinesEdgeAttributeTimeStep(modelId, ids, step),
+          store.setModelLinesRemoteEdgeAttributeTimeStep(modelId, ids, step),
       },
       vertex: {
         colorMap: (store, modelId, componentId) =>
-          store.modelLinesVertexAttributeColorMap(modelId, componentId),
+          store.modelLinesRemoteVertexAttributeColorMap(modelId, componentId),
         storedTimeStep: (store, modelId, componentId) =>
-          store.modelLinesVertexAttributeTimeStep(modelId, componentId),
+          store.modelLinesRemoteVertexAttributeTimeStep(modelId, componentId),
         attribute: (store, modelId, ids, input) =>
-          store.setModelLinesVertexAttribute(modelId, ids, input),
+          store.setModelLinesRemoteVertexAttribute(modelId, ids, input),
         timeStep: (store, modelId, ids, step) =>
-          store.setModelLinesVertexAttributeTimeStep(modelId, ids, step),
+          store.setModelLinesRemoteVertexAttributeTimeStep(modelId, ids, step),
       },
     },
-    activate: (store, modelId, ids, kind) => store.setModelLinesActiveColoring(modelId, ids, kind),
+    activate: (store, modelId, ids, kind) =>
+      store.setModelLinesRemoteActiveColoring(modelId, ids, kind),
   },
   surfaces: {
     kinds: {
       polygon: {
         colorMap: (store, modelId, componentId) =>
-          store.modelSurfacesPolygonAttributeColorMap(modelId, componentId),
+          store.modelSurfacesRemotePolygonAttributeColorMap(modelId, componentId),
         storedTimeStep: (store, modelId, componentId) =>
-          store.modelSurfacesPolygonAttributeTimeStep(modelId, componentId),
+          store.modelSurfacesRemotePolygonAttributeTimeStep(modelId, componentId),
         attribute: (store, modelId, ids, input) =>
-          store.setModelSurfacesPolygonAttribute(modelId, ids, input),
+          store.setModelSurfacesRemotePolygonAttribute(modelId, ids, input),
         timeStep: (store, modelId, ids, step) =>
-          store.setModelSurfacesPolygonAttributeTimeStep(modelId, ids, step),
+          store.setModelSurfacesRemotePolygonAttributeTimeStep(modelId, ids, step),
       },
       vertex: {
         colorMap: (store, modelId, componentId) =>
-          store.modelSurfacesVertexAttributeColorMap(modelId, componentId),
+          store.modelSurfacesRemoteVertexAttributeColorMap(modelId, componentId),
         storedTimeStep: (store, modelId, componentId) =>
-          store.modelSurfacesVertexAttributeTimeStep(modelId, componentId),
+          store.modelSurfacesRemoteVertexAttributeTimeStep(modelId, componentId),
         attribute: (store, modelId, ids, input) =>
-          store.setModelSurfacesVertexAttribute(modelId, ids, input),
+          store.setModelSurfacesRemoteVertexAttribute(modelId, ids, input),
         timeStep: (store, modelId, ids, step) =>
-          store.setModelSurfacesVertexAttributeTimeStep(modelId, ids, step),
+          store.setModelSurfacesRemoteVertexAttributeTimeStep(modelId, ids, step),
       },
     },
     activate: (store, modelId, ids, kind) =>
-      store.setModelSurfacesActiveColoring(modelId, ids, kind),
+      store.setModelSurfacesRemoteActiveColoring(modelId, ids, kind),
   },
   blocks: {
     kinds: {
       polyhedron: {
         colorMap: (store, modelId, componentId) =>
-          store.modelBlocksPolyhedronAttributeColorMap(modelId, componentId),
+          store.modelBlocksRemotePolyhedronAttributeColorMap(modelId, componentId),
         storedTimeStep: (store, modelId, componentId) =>
-          store.modelBlocksPolyhedronAttributeTimeStep(modelId, componentId),
+          store.modelBlocksRemotePolyhedronAttributeTimeStep(modelId, componentId),
         attribute: (store, modelId, ids, input) =>
-          store.setModelBlocksPolyhedronAttribute(modelId, ids, input),
+          store.setModelBlocksRemotePolyhedronAttribute(modelId, ids, input),
         timeStep: (store, modelId, ids, step) =>
-          store.setModelBlocksPolyhedronAttributeTimeStep(modelId, ids, step),
+          store.setModelBlocksRemotePolyhedronAttributeTimeStep(modelId, ids, step),
       },
       vertex: {
         colorMap: (store, modelId, componentId) =>
-          store.modelBlocksVertexAttributeColorMap(modelId, componentId),
+          store.modelBlocksRemoteVertexAttributeColorMap(modelId, componentId),
         storedTimeStep: (store, modelId, componentId) =>
-          store.modelBlocksVertexAttributeTimeStep(modelId, componentId),
+          store.modelBlocksRemoteVertexAttributeTimeStep(modelId, componentId),
         attribute: (store, modelId, ids, input) =>
-          store.setModelBlocksVertexAttribute(modelId, ids, input),
+          store.setModelBlocksRemoteVertexAttribute(modelId, ids, input),
         timeStep: (store, modelId, ids, step) =>
-          store.setModelBlocksVertexAttributeTimeStep(modelId, ids, step),
+          store.setModelBlocksRemoteVertexAttributeTimeStep(modelId, ids, step),
       },
     },
-    activate: (store, modelId, ids, kind) => store.setModelBlocksActiveColoring(modelId, ids, kind),
+    activate: (store, modelId, ids, kind) =>
+      store.setModelBlocksRemoteActiveColoring(modelId, ids, kind),
   },
 };
 /* oxlint-enable typescript/promise-function-async */

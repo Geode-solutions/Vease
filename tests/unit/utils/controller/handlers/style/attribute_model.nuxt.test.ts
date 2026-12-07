@@ -82,8 +82,8 @@ const MODEL_CASES = COMPONENTS.flatMap(({ target, name, kinds, geodeIds }) =>
   kinds.map((kind) => ({
     command: `style/model/${target}/${kind}/attribute`,
     schemaId: SCHEMA_IDS[kind] ?? "",
-    setter: `setModel${name}${kind.charAt(0).toUpperCase()}${kind.slice(1)}Attribute`,
-    activate: `setModel${name}ActiveColoring`,
+    setter: `setModel${name}Remote${kind.charAt(0).toUpperCase()}${kind.slice(1)}Attribute`,
+    activate: `setModel${name}RemoteActiveColoring`,
     target,
     kind,
     geodeIds,
@@ -161,17 +161,17 @@ describe("the style/model attribute controller commands", () => {
       timeStep: TIME_STEP,
     });
 
-    expect(setter("setModelBlocksPolyhedronAttribute")).toHaveBeenCalledWith(
+    expect(setter("setModelBlocksRemotePolyhedronAttribute")).toHaveBeenCalledWith(
       MODEL.data_id,
       ["b2"],
       expect.objectContaining({ name: "pressure" }),
     );
-    expect(setter("setModelBlocksPolyhedronAttributeTimeStep")).toHaveBeenCalledWith(
+    expect(setter("setModelBlocksRemotePolyhedronAttributeTimeStep")).toHaveBeenCalledWith(
       MODEL.data_id,
       ["b2"],
       TIME_STEP_INDEX,
     );
-    expect(setter("setModelBlocksActiveColoring")).toHaveBeenCalledWith(
+    expect(setter("setModelBlocksRemoteActiveColoring")).toHaveBeenCalledWith(
       MODEL.data_id,
       ["b2"],
       "polyhedron",
@@ -188,7 +188,7 @@ describe("the style/model attribute controller commands", () => {
     await expect(
       colorOne(BLOCK_COMMAND, { id: MODEL.data_id, componentIds: ["s1"], name: "depth" }),
     ).rejects.toThrow(`"brep" has no blocks with geode id s1`);
-    expect(setter("setModelBlocksPolyhedronAttribute")).not.toHaveBeenCalled();
+    expect(setter("setModelBlocksRemotePolyhedronAttribute")).not.toHaveBeenCalled();
   });
 
   test("rejects componentIds with several ids before styling any", async () => {
@@ -200,7 +200,7 @@ describe("the style/model attribute controller commands", () => {
       }),
     ).rejects.toThrow("componentIds belong to one model: give a single id with them");
     expect(stores.request).not.toHaveBeenCalled();
-    expect(setter("setModelBlocksPolyhedronAttribute")).not.toHaveBeenCalled();
+    expect(setter("setModelBlocksRemotePolyhedronAttribute")).not.toHaveBeenCalled();
     expect(stores.hybridViewerStore.remoteRender).not.toHaveBeenCalled();
   });
 });

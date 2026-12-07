@@ -86,7 +86,7 @@ describe("implicit model attribute colormap default", () => {
         colormap: "implicit",
       });
 
-      expect(setter("setModelSurfacesVertexAttribute")).toHaveBeenCalledWith(
+      expect(setter("setModelSurfacesRemoteVertexAttribute")).toHaveBeenCalledWith(
         modelItem.data_id,
         ["s1", "s2"],
         {
