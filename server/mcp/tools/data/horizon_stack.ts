@@ -14,7 +14,7 @@ export default defineMcpTool({
     "optional; when given there must be one more unit name than horizon names (a unit above the " +
     "top horizon, one between each pair of horizons, and one below the bottom horizon). The new " +
     "horizon stack is added to Vease and its id is returned; read vease://horizon-stack/{id} " +
-    "for its content. It is the horizon stack needed by create-implicit-structural-model.",
+    "for its content.",
   inputSchema: {
     name: z.string().min(1).describe("Name of the horizon stack"),
     horizons: z

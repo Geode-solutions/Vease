@@ -31,9 +31,13 @@
                     },
                     "geode_object_type": {
                       "title": "GeodeObjectType"
+                    },
+                    "viewer_object_type": {
+                      "title": "ViewerObjectType"
                     }
                   },
-                  "required": ["id", "name", "geode_object_type"]
+                  "required": ["id", "name", "geode_object_type", "viewer_object_type"],
+                  "additionalProperties": false
                 },
                 "minItems": 1
               }

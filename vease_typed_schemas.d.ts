@@ -2,7 +2,10 @@
 import type json from "./vease_schemas.json";
 
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import type {
+  GeodeObjectType,
+  ViewerObjectType,
+} from "@geode/opengeodeweb-microservice/data_types";
 
 export interface ControllerCommandsStreamParams {}
 
@@ -51,7 +54,7 @@ export interface ControllerDataLoadedItem {
   geode_object_type: GeodeObjectType;
   id: DataId;
   name: string;
-  [property: string]: any;
+  viewer_object_type: ViewerObjectType;
 }
 
 export interface ControllerDataListParams {}
@@ -229,6 +232,17 @@ export interface ControllerHorizonStackCreateParams {
 export interface ControllerHorizonStackCreateResponse {
   response: any;
   statusCode: number;
+}
+
+export interface ControllerVersionParams {}
+
+export interface ControllerVersionResponse {
+  response: ControllerVersionResponseResponse;
+  statusCode: number;
+}
+
+export interface ControllerVersionResponseResponse {
+  version: string;
 }
 
 export interface ControllerColormapsParams {}
@@ -919,6 +933,22 @@ export interface ControllerViewFocusResponse {
   statusCode: number;
 }
 
+export interface ControllerViewCameraParams {
+  azimuth?: number;
+  elevation?: number;
+  focalPoint?: number[];
+  position?: number[];
+  roll?: number;
+  viewAngle?: number;
+  viewUp?: number[];
+  zoom?: number;
+}
+
+export interface ControllerViewCameraResponse {
+  response: any;
+  statusCode: number;
+}
+
 export interface ControllerViewerStateParams {}
 
 export interface ControllerViewerStateResponse {
@@ -1024,6 +1054,8 @@ export interface Schemas {
         readonly create: (typeof json)["api"]["controller"]["horizon_stack"]["create"] &
           TypedSchema<ControllerHorizonStackCreateParams, ControllerHorizonStackCreateResponse>;
       };
+      readonly version: (typeof json)["api"]["controller"]["version"] &
+        TypedSchema<ControllerVersionParams, ControllerVersionResponse>;
       readonly colormaps: (typeof json)["api"]["controller"]["colormaps"] &
         TypedSchema<ControllerColormapsParams, ControllerColormapsResponse>;
       readonly style: {
@@ -1342,6 +1374,8 @@ export interface Schemas {
           TypedSchema<ControllerViewOrientParams, ControllerViewOrientResponse>;
         readonly focus: (typeof json)["api"]["controller"]["view"]["focus"] &
           TypedSchema<ControllerViewFocusParams, ControllerViewFocusResponse>;
+        readonly camera: (typeof json)["api"]["controller"]["view"]["camera"] &
+          TypedSchema<ControllerViewCameraParams, ControllerViewCameraResponse>;
       };
       readonly viewer: {
         readonly state: (typeof json)["api"]["controller"]["viewer"]["state"] &

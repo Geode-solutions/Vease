@@ -25,7 +25,10 @@ export default defineMcpResource({
   description:
     "Details of one item loaded in Vease (ID from vease://data): its stylable targets " +
     "(mesh elements, or model points, edges and component types), its model components " +
-    "(geode ID, name, type), its attributes per target and location with their value range " +
+    "(geode ID, name, type): mesh components (Corner, Line, Surface, Block) with their style, " +
+    "collection components with the geode IDs of the components they hold as items (style " +
+    "those with set-style componentIds), its " +
+    "attributes per target and location with their value range " +
     "and time steps, and its current style. An image has no targets nor attributes and gives " +
     "its dimension (2 or 3).",
   uri: new ResourceTemplate("vease://data/{id}", { list: undefined }),

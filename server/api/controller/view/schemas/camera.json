@@ -1,0 +1,56 @@
+{
+  "route": "/camera",
+  "methods": ["POST"],
+  "type": "object",
+  "properties": {
+    "position": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "focalPoint": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "viewUp": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "viewAngle": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 180
+    },
+    "azimuth": {
+      "type": "number"
+    },
+    "elevation": {
+      "type": "number"
+    },
+    "roll": {
+      "type": "number"
+    },
+    "zoom": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "response": {
+    "type": "object",
+    "properties": {
+      "statusCode": {
+        "type": "integer"
+      },
+      "response": {}
+    },
+    "required": ["statusCode", "response"],
+    "additionalProperties": false
+  }
+}

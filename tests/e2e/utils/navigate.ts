@@ -7,35 +7,11 @@ import kill from "kill-port";
 import { runBrowser } from "@geode/opengeodeweb-front/server/utils/scripts.js";
 
 // Local imports
-import {
-  LOCALE,
-  MILLISECONDS,
-  PAGE_HEIGHT,
-  PAGE_WIDTH,
-  TIMEZONE,
-  WAIT_TIMES,
-} from "./navigate_config";
+import { MILLISECONDS, WAIT_TIMES } from "./navigate_config";
+import { newBrowserPage } from "./navigate_page";
 import { openCloudApp } from "./navigate_cloud";
 import { runDesktopBuild } from "./navigate_desktop";
 import { waitForAppReady } from "./navigate_ready";
-// oxlint-disable-next-line no-relative-parent-imports
-import { logBrowserConsole } from "../../../utils/browser_console";
-
-async function newBrowserPage(browser: Browser): Promise<Page> {
-  const context = await browser.newContext({
-    viewport: { width: PAGE_WIDTH, height: PAGE_HEIGHT },
-    locale: LOCALE,
-    timezoneId: TIMEZONE,
-    permissions: ["clipboard-read", "clipboard-write"],
-  });
-  context.on("page", (newPage) => {
-    consola.info("NEW PAGE CREATED:", newPage.url());
-    newPage.on("close", () => {
-      consola.info("PAGE CLOSED:", newPage.url());
-    });
-  });
-  return context.newPage();
-}
 
 async function navigateToApp(
   mode: string,
@@ -55,15 +31,12 @@ async function navigateToApp(
       },
     };
   }
-  if (mode !== "BROWSER" && mode !== "CLOUD") {
-    throw new Error(`Unknown mode: ${mode}`);
+  if (mode === "CLOUD") {
+    return openCloudApp(await launchBrowser());
   }
-  const browser = await launchBrowser();
-  const page = await newBrowserPage(browser);
-  page.on("console", (msg) => {
-    logBrowserConsole(msg.type(), msg.text(), "Browser console: ");
-  });
   if (mode === "BROWSER") {
+    const browser = await launchBrowser();
+    const page = await newBrowserPage(browser);
     const nuxtPort = await runBrowser("preview:browser");
     const appUrl = `http://localhost:${nuxtPort}`;
     await page.goto(appUrl);
@@ -85,8 +58,7 @@ async function navigateToApp(
       },
     };
   }
-
-  return openCloudApp(browser, page);
+  throw new Error(`Unknown mode: ${mode}`);
 }
 
 async function navigateToViewerPage(window: Page): Promise<void> {
