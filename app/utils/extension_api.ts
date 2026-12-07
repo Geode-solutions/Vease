@@ -7,7 +7,7 @@ import { Database } from "@geode/opengeodeweb-front/internal/database/database.j
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { deleteData } from "@vease/utils/data_actions";
 import { getInfraStore } from "@vease/utils/external_stores";
-import { importItem } from "@ogw_front/utils/import_workflow.js";
+import { importOnce } from "@ogw_front/utils/import_workflow.js";
 // oxlint-disable-next-line eslint/no-duplicate-imports
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
@@ -49,10 +49,10 @@ export const VeaseExtensionAPI = {
     };
   },
 
-  // The data is added to every viewer
+  // The data is added to every viewer, once even if a tool and a back event both import it
   async importItem(item: unknown): Promise<DataId> {
     // oxlint-disable-next-line no-unsafe-type-assertion -- this is the trusted API boundary; extension-provided items are expected to match NewDataItem, with the legacy id of the back-end.
-    const dataId = await importItem(item as LegacyDataId<NewDataItem>);
+    const dataId = await importOnce(item as LegacyDataId<NewDataItem>);
     return dataId;
   },
 

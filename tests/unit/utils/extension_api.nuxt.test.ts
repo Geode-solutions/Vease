@@ -3,7 +3,7 @@ import { Database } from "@geode/opengeodeweb-front/internal/database/database.j
 import { VeaseExtensionAPI } from "@vease/utils/extension_api";
 import { deleteData } from "@vease/utils/data_actions";
 import { getInfraStore } from "@vease/utils/external_stores";
-import { importItem } from "@ogw_front/utils/import_workflow";
+import { importOnce } from "@ogw_front/utils/import_workflow";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -22,7 +22,7 @@ vi.mock(import("@vease/utils/data_actions"), () => ({
 }));
 
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
-  importItem: vi.fn<typeof importItem>().mockResolvedValue("new-item-id"),
+  importOnce: vi.fn<typeof importOnce>().mockResolvedValue("new-item-id"),
 }));
 
 vi.mock(import("@ogw_front/stores/data"), () => ({ useDataStore: vi.fn<typeof useDataStore>() }));
@@ -89,11 +89,11 @@ describe("the VeaseExtensionAPI object", () => {
   });
 
   describe("the importItem() method", () => {
-    test("targets the given viewer", async () => {
+    test("imports the data once", async () => {
       const item = { id: "item-1" };
       const id = await VeaseExtensionAPI.importItem(item);
 
-      expect(importItem).toHaveBeenCalledWith(item);
+      expect(importOnce).toHaveBeenCalledWith(item);
       expect(id).toBe("new-item-id");
     });
   });
