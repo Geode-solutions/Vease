@@ -11,7 +11,7 @@ import { consola } from "consola";
 // Local imports
 import { LOCALE, MILLISECONDS, PAGE_HEIGHT, PAGE_WIDTH, WAIT_TIMES } from "./navigate_config";
 import { LOCAL_STATE_FILE, hasEncryptionKey } from "@vease_utils/desktop_local_state";
-import { hasSavedDesktopSession, seedDesktopSession } from "./navigate_desktop_session";
+import { desktopSessionPath, hasSavedDesktopSession } from "./navigate_desktop_session";
 import { findAppExecutable } from "./navigate_executable";
 import { getUserCredentials } from "./navigate_sign_in";
 import { waitForAppReady } from "./navigate_ready";
@@ -21,7 +21,7 @@ import { waitForAppReady } from "./navigate_ready";
 const LOAD_WAITS = 2;
 const AUTO_SIGN_IN_TIMEOUT = LOAD_WAITS * WAIT_TIMES.desktop;
 
-function buildDesktopEnv(useCredentials: boolean): Record<string, string> {
+function buildDesktopEnv(restoreSession: boolean): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
     // Never forward GEODE_USER_* into Electron, Nitro, or the microservices
@@ -31,7 +31,9 @@ function buildDesktopEnv(useCredentials: boolean): Record<string, string> {
   }
   env.ELECTRON_ENABLE_LOGGING = "true";
   env.NODE_ENV = "development";
-  if (!useCredentials) {
+  if (restoreSession) {
+    // Electron main's takeEnvE2ESession() reads and deletes this before starting Nitro or the renderer
+    env.VEASE_E2E_SESSION_FILE = desktopSessionPath();
     return env;
   }
   const { email, password } = getUserCredentials();
@@ -80,7 +82,7 @@ async function runDesktopBuild(options: { useSavedSession?: boolean } = {}): Pro
   //oxlint-disable-next-line id-length
   process.env.CI = "e2e";
   const restoreSession = (options.useSavedSession ?? true) && hasSavedDesktopSession();
-  const env = buildDesktopEnv(!restoreSession);
+  const env = buildDesktopEnv(restoreSession);
   // Find the latest build in the out directory
   const appInfo = findAppExecutable();
   consola.debug({ appInfo });
@@ -96,9 +98,6 @@ async function runDesktopBuild(options: { useSavedSession?: boolean } = {}): Pro
     timeout: 60_000,
     env,
   });
-  if (restoreSession) {
-    await seedDesktopSession(electronApp);
-  }
 
   let resolveAppUrl: ((value: string) => void) | undefined = undefined;
   // oxlint-disable-next-line promise/avoid-new
