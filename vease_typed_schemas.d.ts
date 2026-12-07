@@ -99,6 +99,7 @@ export interface ControllerDataCreateResponse {
 export interface ControllerExportScreenshotParams {
   filePath: string;
   includeBackground?: boolean;
+  overwrite?: boolean;
 }
 
 export interface ControllerExportScreenshotResponse {
@@ -112,6 +113,7 @@ export interface ControllerExportScreenshotResponseResponse {
 
 export interface ControllerExportProjectParams {
   filePath: string;
+  overwrite?: boolean;
 }
 
 export interface ControllerExportProjectResponse {

@@ -1,4 +1,5 @@
 // Node imports
+import type { Stats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -40,16 +41,16 @@ async function isDirectory(directory: string): Promise<boolean> {
   }
 }
 
-async function exists(filePath: string): Promise<boolean> {
+// The lstat of filePath, undefined when nothing is there (not even a dangling symlink)
+async function targetStats(filePath: string): Promise<Stats | undefined> {
   try {
-    await fs.lstat(filePath);
-    return true;
+    return await fs.lstat(filePath);
   } catch {
-    return false;
+    return undefined;
   }
 }
 
-async function checkTarget(filePath: string): Promise<void> {
+async function checkTarget(filePath: string, overwrite: boolean): Promise<void> {
   if (!path.isAbsolute(filePath)) {
     throw badRequest(`${filePath} is not an absolute path`);
   }
@@ -57,21 +58,30 @@ async function checkTarget(filePath: string): Promise<void> {
   if (!(await isDirectory(directory))) {
     throw badRequest(`The directory ${directory} does not exist`);
   }
-  if (await exists(filePath)) {
+  const stats = await targetStats(filePath);
+  if (stats === undefined) {
+    return;
+  }
+  if (!overwrite) {
     throw badRequest(`${filePath} already exists; choose another path`);
+  }
+  if (!stats.isFile()) {
+    throw badRequest(`${filePath} is not a regular file; cannot overwrite it`);
   }
 }
 
 // The browser builds the file and uploads it back to the server, which writes it at filePath
+// oxlint-disable-next-line max-params -- Options stay apart from the dispatched command params
 async function exportToFile(
   filePath: string,
   formats: ExportFormats,
   command: string,
   params: Record<string, unknown>,
+  { overwrite = false }: { overwrite?: boolean } = {},
 ): Promise<void> {
   const format = exportFormat(formats, filePath);
-  await checkTarget(filePath);
-  const token = expectUpload(filePath);
+  await checkTarget(filePath, overwrite);
+  const token = expectUpload(filePath, { overwrite });
   try {
     await dispatchCommand(
       command,

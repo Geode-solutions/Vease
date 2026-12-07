@@ -117,6 +117,11 @@ vease.style.color_collections(model_id, [faults_id], color="#d74242")
 vease.view.reset()
 vease.view.camera(azimuth=30, elevation=30)
 vease.export.screenshot("/abs/path/view.png")
+
+# Exports refuse an existing file: pass overwrite=True to replace it
+# (the directory must exist; a directory or symlink at the path is still refused)
+vease.export.screenshot("/abs/path/view.png", overwrite=True)
+vease.export.project("/abs/path/session.vease", overwrite=True)
 ```
 
 Style calls on several ids style every id they can: check `"failed"` in the result.

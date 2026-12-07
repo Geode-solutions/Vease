@@ -7,8 +7,8 @@ const PROJECT_FORMATS = { label: "project", formats: ["vease"], expected: ".veas
 
 export default defineTypedEventHandler(
   schemas.api.controller.export.project,
-  async ({ filePath }) => {
-    await exportToFile(filePath, PROJECT_FORMATS, "export-project", {});
+  async ({ filePath, overwrite }) => {
+    await exportToFile(filePath, PROJECT_FORMATS, "export-project", {}, { overwrite });
     return { statusCode: 200, response: { filePath } };
   },
 );

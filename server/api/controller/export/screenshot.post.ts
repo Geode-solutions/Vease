@@ -11,8 +11,14 @@ const SCREENSHOT_FORMATS = {
 
 export default defineTypedEventHandler(
   schemas.api.controller.export.screenshot,
-  async ({ filePath, includeBackground }) => {
-    await exportToFile(filePath, SCREENSHOT_FORMATS, "export-screenshot", { includeBackground });
+  async ({ filePath, includeBackground, overwrite }) => {
+    await exportToFile(
+      filePath,
+      SCREENSHOT_FORMATS,
+      "export-screenshot",
+      { includeBackground },
+      { overwrite },
+    );
     return { statusCode: 200, response: { filePath } };
   },
 );

@@ -41,7 +41,7 @@ describe("exportToFile()", () => {
 
     await exportToFile(filePath, REPORT_FORMATS, "export-report", { verbose: true });
 
-    expect(expectUpload).toHaveBeenCalledWith(filePath);
+    expect(expectUpload).toHaveBeenCalledWith(filePath, { overwrite: false });
     expect(dispatchCommand).toHaveBeenCalledWith(
       "export-report",
       { verbose: true, format: "csv", uploadUrl: `/api/controller/files/upload?token=${TOKEN}` },
@@ -156,6 +156,81 @@ describe("exportToFile()", () => {
         message: `${filePath} already exists; choose another path`,
       },
     );
+    expect(dispatchCommand).not.toHaveBeenCalled();
+  });
+
+  test("overwrite accepts an existing file", async () => {
+    const filePath = path.join(directory, "report.txt");
+    await fs.writeFile(filePath, "existing");
+    vi.mocked(dispatchCommand).mockResolvedValue({});
+
+    await exportToFile(
+      filePath,
+      REPORT_FORMATS,
+      "export-report",
+      { verbose: true },
+      {
+        overwrite: true,
+      },
+    );
+
+    expect(expectUpload).toHaveBeenCalledWith(filePath, { overwrite: true });
+    expect(dispatchCommand).toHaveBeenCalledWith(
+      "export-report",
+      { verbose: true, format: "txt", uploadUrl: `/api/controller/files/upload?token=${TOKEN}` },
+      { timeout: LONG_COMMAND_TIMEOUT_MS },
+    );
+  });
+
+  test("overwrite accepts a missing file", async () => {
+    const filePath = path.join(directory, "report.txt");
+    vi.mocked(dispatchCommand).mockResolvedValue({});
+
+    await exportToFile(filePath, REPORT_FORMATS, "export-report", {}, { overwrite: true });
+
+    expect(expectUpload).toHaveBeenCalledWith(filePath, { overwrite: true });
+  });
+
+  test("overwrite still rejects a directory at the path", async () => {
+    const filePath = path.join(directory, "report.txt");
+    await fs.mkdir(filePath);
+
+    await expect(
+      exportToFile(filePath, REPORT_FORMATS, "export-report", {}, { overwrite: true }),
+    ).rejects.toMatchObject({
+      statusCode: BAD_REQUEST,
+      message: `${filePath} is not a regular file; cannot overwrite it`,
+    });
+    expect(expectUpload).not.toHaveBeenCalled();
+    expect(dispatchCommand).not.toHaveBeenCalled();
+  });
+
+  test("overwrite still rejects a symlink at the path", async () => {
+    const target = path.join(directory, "target.txt");
+    await fs.writeFile(target, "target");
+    const filePath = path.join(directory, "report.txt");
+    await fs.symlink(target, filePath);
+
+    await expect(
+      exportToFile(filePath, REPORT_FORMATS, "export-report", {}, { overwrite: true }),
+    ).rejects.toMatchObject({
+      statusCode: BAD_REQUEST,
+      message: `${filePath} is not a regular file; cannot overwrite it`,
+    });
+    expect(dispatchCommand).not.toHaveBeenCalled();
+    await expect(fs.readFile(target, "utf8")).resolves.toBe("target");
+  });
+
+  test("without overwrite an explicit false still rejects an existing file", async () => {
+    const filePath = path.join(directory, "report.txt");
+    await fs.writeFile(filePath, "existing");
+
+    await expect(
+      exportToFile(filePath, REPORT_FORMATS, "export-report", {}, { overwrite: false }),
+    ).rejects.toMatchObject({
+      statusCode: BAD_REQUEST,
+      message: `${filePath} already exists; choose another path`,
+    });
     expect(dispatchCommand).not.toHaveBeenCalled();
   });
 });
