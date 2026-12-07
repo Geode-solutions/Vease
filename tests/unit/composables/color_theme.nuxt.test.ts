@@ -1,6 +1,9 @@
 import { DARK_THEME_NAME, LIGHT_THEME_NAME } from "@vease/utils/brand_themes";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import type { AppSettings } from "~~/electron/app_settings_utils";
+import {
+  clearDesktopSettings,
+  mockDesktopSettings,
+} from "@vease_tests/utils/desktop_settings_harness";
 import { SWITCHING_CLASS } from "@vease/composables/color_theme";
 import { mountColorTheme } from "@vease_tests/utils/color_theme_harness";
 import { nextTick } from "vue";
@@ -75,17 +78,11 @@ describe("color theme on desktop", () => {
   });
 
   afterEach(() => {
-    Reflect.deleteProperty(globalThis, "electronAPI");
+    clearDesktopSettings();
   });
 
   test("reads the saved theme and saves the choice in the settings file", async () => {
-    const writeSettings = vi.fn<(settings: AppSettings) => Promise<unknown>>();
-    Object.assign(globalThis, {
-      electronAPI: {
-        app_settings: { colorTheme: DARK_THEME_NAME },
-        app_settings_write: writeSettings,
-      },
-    });
+    const writeSettings = mockDesktopSettings({ colorTheme: DARK_THEME_NAME });
     const { applyStoredColorTheme, isDark, toggleColorTheme } = mountColorTheme();
 
     applyStoredColorTheme();
@@ -101,12 +98,7 @@ describe("color theme on desktop", () => {
   });
 
   test("falls back to light on invalid saved settings", () => {
-    Object.assign(globalThis, {
-      electronAPI: {
-        app_settings: { colorTheme: "solarized" },
-        app_settings_write: vi.fn<() => Promise<unknown>>(),
-      },
-    });
+    mockDesktopSettings({ colorTheme: "solarized" });
     const { applyStoredColorTheme, isDark } = mountColorTheme();
 
     applyStoredColorTheme();
