@@ -63,7 +63,9 @@ const SETTER_CASES: SetterCase[] = [
     {
       command: `style/mesh/${element}/visibility`,
       params: { visibility: false },
-      calls: [[`setMesh${setter}RemoteVisibility`, MESH.data_id, false]] satisfies SetterCase["calls"],
+      calls: [
+        [`setMesh${setter}RemoteVisibility`, MESH.data_id, false],
+      ] satisfies SetterCase["calls"],
     },
     {
       command: `style/mesh/${element}/color`,
