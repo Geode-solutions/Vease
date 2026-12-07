@@ -55,3 +55,6 @@ package-lock.json
 
 extensions
 *.nuxtrc
+
+# Session saved by the e2e sign-in setup project: holds the Firebase refresh token
+tests/e2e/.auth/
