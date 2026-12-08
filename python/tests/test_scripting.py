@@ -357,3 +357,22 @@ def test_view_camera_sends_vectors_in_camel_case():
             },
         )
     ]
+
+
+def test_view_look_at_fits_a_data_seen_along_a_direction():
+    client = FakeClient()
+    view = ViewResource(client)
+
+    view.look_at((0, 0, 1), center=(1, 2, 3), view_up=[0, 1, 0], view_angle=20)
+    view.look_at([1, 0, 0], fit=DATA_ID, component_ids=["s1"])
+
+    assert [call[1] for call in client.calls] == ["/view/look_at", "/view/look_at"]
+    assert [call[2]["json"] for call in client.calls] == [
+        {
+            "direction": [0, 0, 1],
+            "center": [1, 2, 3],
+            "viewUp": [0, 1, 0],
+            "viewAngle": 20,
+        },
+        {"direction": [1, 0, 0], "id": DATA_ID, "componentIds": ["s1"]},
+    ]

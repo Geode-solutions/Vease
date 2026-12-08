@@ -32,6 +32,8 @@ function toolInput(input: Pick<ToolInput, "action"> & Partial<ToolInput>): ToolI
     focalPoint: undefined,
     viewUp: undefined,
     viewAngle: undefined,
+    center: undefined,
+    direction: undefined,
     azimuth: undefined,
     elevation: undefined,
     roll: undefined,
@@ -75,6 +77,23 @@ describe("set-view MCP tool", () => {
     },
     { action: "restore" as const, params: { positionId: POSITION_ID } },
     {
+      action: "look_at" as const,
+      params: {
+        center: [1, 2, 3] as [number, number, number],
+        direction: [0, 0, 1] as [number, number, number],
+        viewUp: [0, 1, 0] as [number, number, number],
+        viewAngle: 30,
+      },
+    },
+    {
+      action: "look_at" as const,
+      params: {
+        id: DATA_ID,
+        componentIds: ["corner-1"],
+        direction: [1, 0, 0] as [number, number, number],
+      },
+    },
+    {
       action: "scene" as const,
       params: { zScaling: Z_SCALING, backgroundColor: "#202020", axes: true, grid: false },
     },
@@ -110,6 +129,19 @@ describe("set-view MCP tool", () => {
       action: "orient" as const,
       params: { orientation: "zplus" as const, azimuth: 30 },
       message: "Error setting view: azimuth cannot be given to orient",
+    },
+    {
+      action: "look_at" as const,
+      params: {
+        center: [0, 0, 0] as [number, number, number],
+        position: [1, 1, 1] as [number, number, number],
+      },
+      message: "Error setting view: position cannot be given to look_at",
+    },
+    {
+      action: "camera" as const,
+      params: { direction: [0, 0, 1] as [number, number, number] },
+      message: "Error setting view: direction cannot be given to camera",
     },
     {
       action: "scene" as const,

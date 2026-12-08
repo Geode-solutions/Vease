@@ -117,6 +117,15 @@ vease.style.color_collections(model_id, [faults_id], color="#d74242")
 vease.view.reset()
 vease.view.camera(azimuth=30, elevation=30)
 vease.export.screenshot("/abs/path/view.png")
+
+# Face a surface: center, direction and view_up are data coordinates, as data.details()
+# reports them. direction is a surface normal: the camera looks face-on at the plane it is
+# normal to, from the side it points to. With z scaling, the camera is not exactly on the
+# data-space ray center + t * direction. The returned camera is in scene coordinates
+# (z multiplied by the z scaling), like vease.viewer.state() and vease.view.camera()
+vease.view.look_at(direction=[0, 0, 1], center=[1000, 2000, -500], view_up=[0, 1, 0])
+surface_id = next(c["geode_id"] for c in components if c["type"] == "Surface")
+vease.view.look_at(direction=[1, 0, 0], fit=model_id, component_ids=[surface_id])
 ```
 
 Style calls on several ids style every id they can: check `"failed"` in the result.
@@ -129,7 +138,7 @@ what a call changed.
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `vease.data`          | `list`, `details`, `load`, `create`, `rename`, `delete`                                                                                     |
 | `vease.style`         | `image`, `mesh`, `model` trees mirroring the style routes, `colormaps`, and the helpers `attribute`, `distinct_colors`, `color_collections` |
-| `vease.view`          | `reset`, `focus`, `orient`, `camera`, `save`, `restore`, `scene`                                                                            |
+| `vease.view`          | `reset`, `focus`, `orient`, `look_at`, `camera`, `save`, `restore`, `scene`                                                                 |
 | `vease.filter`        | `shrink`, `explode`, `slice`, `clip`, `threshold`                                                                                           |
 | `vease.viewer`        | `state`                                                                                                                                     |
 | `vease.export`        | `screenshot`, `project`                                                                                                                     |

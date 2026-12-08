@@ -6,9 +6,11 @@ import { useDataStore } from "@ogw_front/stores/data";
 // Local imports
 import {
   type CameraMove,
+  currentCamera,
   currentCameraOptions,
   moveCamera,
   settleCamera,
+  waitCameraIdle,
 } from "@vease/utils/controller/camera";
 import type { CameraPositionId, CameraPositionName } from "@ogw_internal/database/types";
 import {
@@ -21,6 +23,7 @@ import type { CameraOrientationKey } from "@ogw_internal/stores/hybrid_viewer/ca
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
+import type { Vector3 } from "@kitware/vtk.js/types";
 import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 
@@ -31,19 +34,62 @@ function reset(): Applied {
   return {};
 }
 
-async function focus(params: { id: DataId; componentIds?: ModelComponentId[] }): Promise<Applied> {
-  const { id } = params;
+// The viewer ids of some components (geode ids) of a model, none for the whole data
+async function viewerBlockIds(
+  id: DataId,
+  componentIds: ModelComponentId[] | undefined,
+): Promise<ViewerId[]> {
   const item = await getDataItem(id);
-  if (params.componentIds !== undefined && !isModel(item)) {
+  if (componentIds !== undefined && !isModel(item)) {
     throw new ControllerError("componentIds only applies to models");
   }
-  let blockIds: ViewerId[] = [];
-  if (params.componentIds !== undefined) {
-    const componentIds = await resolveComponentIds(item, undefined, params.componentIds);
-    blockIds = await useDataStore().getMeshComponentsViewerIds(id, componentIds);
+  if (componentIds === undefined) {
+    return [];
   }
+  const resolved = await resolveComponentIds(item, undefined, componentIds);
+  return useDataStore().getMeshComponentsViewerIds(id, resolved);
+}
+
+async function focus(params: { id: DataId; componentIds?: ModelComponentId[] }): Promise<Applied> {
+  const { id } = params;
+  const blockIds = await viewerBlockIds(id, params.componentIds);
   await getHybridViewerStore().focusCameraOnObject(id, blockIds);
   return { id };
+}
+
+interface LookAtParams {
+  direction: Vector3;
+  center?: Vector3;
+  viewUp?: Vector3;
+  id?: DataId;
+  componentIds?: ModelComponentId[];
+  viewAngle?: number;
+}
+
+// Starts from the camera at rest, and returns the final camera once the animated move settles
+async function lookAt(params: LookAtParams): Promise<Applied> {
+  const { id, center, direction, viewUp, viewAngle } = params;
+  if (id === undefined && params.componentIds !== undefined) {
+    throw new ControllerError("componentIds needs the id of their model");
+  }
+  if (id === undefined && center === undefined) {
+    throw new ControllerError("look_at needs a center or an id");
+  }
+  let blockIds: ViewerId[] = [];
+  if (id !== undefined) {
+    blockIds = await viewerBlockIds(id, params.componentIds);
+  }
+  await waitCameraIdle();
+  await getHybridViewerStore().lookAt({
+    center,
+    direction,
+    viewUp,
+    dataId: id,
+    blockIds,
+    viewAngle,
+  });
+  await settleCamera();
+  return { camera: currentCamera() };
 }
 
 function orient({ orientation }: { orientation: CameraOrientationKey }): Applied {
@@ -115,9 +161,20 @@ function viewCommand(
 const resetView = viewCommand(reset, { movesCamera: true });
 const focusView = viewCommand(focus, { movesCamera: true });
 const orientView = viewCommand(orient, { movesCamera: true });
+// The look at command settles the camera itself, to return the final one
+const lookAtView = viewCommand(lookAt);
 const saveView = viewCommand(save);
 const restoreView = viewCommand(restore, { movesCamera: true });
 const cameraView = viewCommand(camera);
 const setScene = viewCommand(scene);
 
-export { cameraView, focusView, orientView, resetView, restoreView, saveView, setScene };
+export {
+  cameraView,
+  focusView,
+  lookAtView,
+  orientView,
+  resetView,
+  restoreView,
+  saveView,
+  setScene,
+};

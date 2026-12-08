@@ -144,6 +144,14 @@ test("controller drives the app", async ({ window }) => {
       { data: { ids: [dataId], name: attribute.name } },
     ),
   );
+  const lookAt = await expectOk<{ camera: { focalPoint: number[] } }>(
+    await window.request.post(controllerUrl(baseUrl, "view/look_at"), {
+      data: { id: dataId, direction: [0, 0, 1] },
+    }),
+  );
+
+  expect(lookAt.response.camera.focalPoint).toHaveLength(3);
+
   await expectOk(
     await window.request.post(controllerUrl(baseUrl, "view/orient"), {
       data: { orientation: "zplus" },
