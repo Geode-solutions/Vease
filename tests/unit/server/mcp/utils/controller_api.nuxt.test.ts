@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { callControllerAction, callControllerApi } from "@vease_server/mcp/utils/controller_api";
 import { errResult, okResult } from "@vease_tests/utils/server_utils";
+import { fakeFetchResponse } from "@vease_tests/utils/fetch_response";
 import { getAppBaseUrl } from "@ogw_server/utils/server_config";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -15,14 +16,6 @@ vi.mock(import("@ogw_server/utils/server_config"), () => ({
 // Doesn't allow customizing id-length's exceptions list, so every use of
 // That field below needs this disabled — there's no code-level fix.
 /* oxlint-disable eslint/id-length */
-function fakeFetchResponse(options: {
-  ok: boolean;
-  statusText?: string;
-  json: () => Promise<unknown>;
-}): Response {
-  // oxlint-disable-next-line no-unsafe-type-assertion -- mock only implements the `ok`/`statusText`/`json` members callControllerApi reads, not the full Response shape
-  return options as unknown as Response;
-}
 
 describe("callControllerApi()", () => {
   const fetchMock = vi.fn<typeof fetch>();

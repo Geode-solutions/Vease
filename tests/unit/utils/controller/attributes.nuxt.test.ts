@@ -1,5 +1,6 @@
 // oxlint-disable max-lines
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import { answerAttributes, answerComponents } from "@vease_tests/utils/request_answers";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getBackStore, getDataStyleStore } from "@vease/utils/external_stores";
 import { ControllerError } from "@vease/utils/controller/errors";
@@ -68,20 +69,6 @@ const getStyle = vi.fn<(id: string) => Record<string, unknown>>();
 const item = vi.fn<(id: string) => Promise<DataItem>>();
 const getMeshComponentGeodeIds = vi.fn<(id: string, type: string) => Promise<string[]>>();
 
-function answerAttributes(attributesBySchemaId: Record<string, unknown[]>): void {
-  request.mockImplementation(async ({ schema }) => {
-    await Promise.resolve();
-    return { attributes: attributesBySchemaId[schema.$id] ?? [] };
-  });
-}
-
-function answerComponents(geodeIdsByType: Record<string, string[]>): void {
-  getMeshComponentGeodeIds.mockImplementation(async (_id, type) => {
-    await Promise.resolve();
-    return geodeIdsByType[type] ?? [];
-  });
-}
-
 describe("the controller attribute lookup", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -102,7 +89,7 @@ describe("the controller attribute lookup", () => {
   });
 
   test("finds a polygon attribute on a surface mesh", async () => {
-    answerAttributes({ [backSchemas.polygon_attribute_names.$id]: [DEPTH] });
+    answerAttributes(request, { [backSchemas.polygon_attribute_names.$id]: [DEPTH] });
 
     await expect(findAttribute({ id: MESH.data_id, name: "depth" })).resolves.toStrictEqual({
       target: "polygons",
@@ -112,7 +99,7 @@ describe("the controller attribute lookup", () => {
   });
 
   test("prefers the requested target", async () => {
-    answerAttributes({
+    answerAttributes(request, {
       [backSchemas.vertex_attribute_names.$id]: [DEPTH],
       [backSchemas.polygon_attribute_names.$id]: [DEPTH],
     });
@@ -123,7 +110,7 @@ describe("the controller attribute lookup", () => {
   });
 
   test("prefers the highest-dimension target when none is given", async () => {
-    answerAttributes({ [backSchemas.vertex_attribute_names.$id]: [DEPTH] });
+    answerAttributes(request, { [backSchemas.vertex_attribute_names.$id]: [DEPTH] });
 
     await expect(findAttribute({ id: MESH.data_id, name: "depth" })).resolves.toStrictEqual({
       target: "polygons",
@@ -133,7 +120,7 @@ describe("the controller attribute lookup", () => {
   });
 
   test("filters by location", async () => {
-    answerAttributes({
+    answerAttributes(request, {
       [backSchemas.vertex_attribute_names.$id]: [DEPTH],
       [backSchemas.polygon_attribute_names.$id]: [DEPTH],
     });
@@ -145,7 +132,7 @@ describe("the controller attribute lookup", () => {
 
   test("lists the available attributes when not found", async () => {
     getStyle.mockReturnValue({ visibility: true, points: {}, polygons: {} });
-    answerAttributes({
+    answerAttributes(request, {
       [backSchemas.vertex_attribute_names.$id]: [HEIGHT],
       [backSchemas.polygon_attribute_names.$id]: [DEPTH],
     });
@@ -167,8 +154,10 @@ describe("the controller attribute lookup", () => {
 
   test("searches every component of the model target with components", async () => {
     item.mockResolvedValue(MODEL);
-    answerComponents({ Surface: ["s1", "s2"] });
-    answerAttributes({ [backSchemas.model_component_polygon_attribute_names.$id]: [DEPTH] });
+    answerComponents(getMeshComponentGeodeIds, { Surface: ["s1", "s2"] });
+    answerAttributes(request, {
+      [backSchemas.model_component_polygon_attribute_names.$id]: [DEPTH],
+    });
 
     await expect(findAttribute({ id: MODEL.data_id, name: "depth" })).resolves.toStrictEqual({
       target: "surfaces",
@@ -184,8 +173,10 @@ describe("the controller attribute lookup", () => {
 
   test("uses the given model components", async () => {
     item.mockResolvedValue(MODEL);
-    answerComponents({ Block: ["b1", "b2"] });
-    answerAttributes({ [backSchemas.model_component_polyhedron_attribute_names.$id]: [DEPTH] });
+    answerComponents(getMeshComponentGeodeIds, { Block: ["b1", "b2"] });
+    answerAttributes(request, {
+      [backSchemas.model_component_polyhedron_attribute_names.$id]: [DEPTH],
+    });
 
     await expect(
       findAttribute({ id: MODEL.data_id, name: "depth", target: "blocks", componentIds: ["b2"] }),
@@ -203,7 +194,7 @@ describe("the controller attribute lookup", () => {
 
   test("rejects component ids that are not of the target type", async () => {
     item.mockResolvedValue(MODEL);
-    answerComponents({ Block: ["b1", "b2"] });
+    answerComponents(getMeshComponentGeodeIds, { Block: ["b1", "b2"] });
 
     await expect(
       findAttribute({

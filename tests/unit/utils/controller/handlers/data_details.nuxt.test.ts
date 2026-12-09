@@ -1,5 +1,6 @@
 // oxlint-disable max-lines
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import { answerAttributes, requestedSchemaIds } from "@vease_tests/utils/request_answers";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getBackStore, getDataStyleStore } from "@vease/utils/external_stores";
 import { ControllerError } from "@vease/utils/controller/errors";
@@ -110,17 +111,6 @@ const BOUNDARY: CollectionFixture = {
   children: [{ geode_id: "s2" }, { geode_id: "c1" }],
 };
 
-function answerAttributes(attributesBySchemaId: Record<string, unknown[]>): void {
-  request.mockImplementation(async ({ schema }) => {
-    await Promise.resolve();
-    return { attributes: attributesBySchemaId[schema.$id] ?? [] };
-  });
-}
-
-function requestedSchemaIds(): string[] {
-  return request.mock.calls.map(([{ schema }]) => schema.$id);
-}
-
 describe("the data-details controller handler", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -152,7 +142,7 @@ describe("the data-details controller handler", () => {
     };
     // Components are described in order: c1, then s1, then s2 with the default of beforeEach
     getComponentStyle.mockReturnValueOnce({ coloring: {} }).mockReturnValueOnce(hiddenRed);
-    answerAttributes({});
+    answerAttributes(request, {});
 
     const details = await controllerHandlers["data-details"]?.({ id: MODEL.data_id });
 
@@ -170,7 +160,7 @@ describe("the data-details controller handler", () => {
     const style = { id: MESH.data_id, visibility: true, points: { size: 2 }, polygons: {} };
     item.mockResolvedValue(MESH);
     getStyle.mockReturnValue(style);
-    answerAttributes({
+    answerAttributes(request, {
       [backSchemas.polygon_attribute_names.$id]: [
         { attribute_name: "depth", nb_items: 1, min_value: 0, max_value: DEPTH_MAX },
       ],
@@ -196,7 +186,7 @@ describe("the data-details controller handler", () => {
         max: DEPTH_MAX,
       },
     ]);
-    expect(requestedSchemaIds().toSorted()).toStrictEqual(
+    expect(requestedSchemaIds(request).toSorted()).toStrictEqual(
       [backSchemas.vertex_attribute_names.$id, backSchemas.polygon_attribute_names.$id].toSorted(),
     );
   });
@@ -204,12 +194,12 @@ describe("the data-details controller handler", () => {
   test("skips the attribute kinds the mesh type does not have", async () => {
     item.mockResolvedValue(MESH);
     getStyle.mockReturnValue({ id: MESH.data_id, points: {}, edges: {}, polygons: {} });
-    answerAttributes({});
+    answerAttributes(request, {});
 
     const details = await controllerHandlers["data-details"]?.({ id: MESH.data_id });
 
     expect(details).toHaveProperty("targets", ["points", "edges", "polygons"]);
-    expect(requestedSchemaIds()).not.toContain(backSchemas.edge_attribute_names.$id);
+    expect(requestedSchemaIds(request)).not.toContain(backSchemas.edge_attribute_names.$id);
   });
 
   test("omits the attribute kinds whose request fails", async () => {
@@ -242,7 +232,7 @@ describe("the data-details controller handler", () => {
     item.mockResolvedValue(MODEL);
     getStyle.mockReturnValue({ id: MODEL.data_id });
     getAllMeshComponents.mockResolvedValue(MODEL_COMPONENTS);
-    answerAttributes({
+    answerAttributes(request, {
       [backSchemas.model_component_polygon_attribute_names.$id]: [
         {
           attribute_name: "thickness",
@@ -338,7 +328,7 @@ describe("the data-details controller handler", () => {
       SurfaceCollection: [FAULTS],
       ModelBoundary: [BOUNDARY],
     });
-    answerAttributes({});
+    answerAttributes(request, {});
 
     const details = await controllerHandlers["data-details"]?.({ id: MODEL.data_id });
 
@@ -359,7 +349,7 @@ describe("the data-details controller handler", () => {
     item.mockResolvedValue(MODEL);
     getStyle.mockReturnValue({ id: MODEL.data_id });
     getAllMeshComponents.mockResolvedValue([]);
-    answerAttributes({});
+    answerAttributes(request, {});
     const model = await controllerHandlers["data-details"]?.({ id: MODEL.data_id });
     item.mockResolvedValue(MESH);
     getStyle.mockReturnValue({ id: MESH.data_id });
@@ -374,11 +364,11 @@ describe("the data-details controller handler", () => {
     item.mockResolvedValue(MODEL);
     getStyle.mockReturnValue({ id: MODEL.data_id, points: {}, edges: {} });
     getAllMeshComponents.mockResolvedValue([]);
-    answerAttributes({});
+    answerAttributes(request, {});
 
     await controllerHandlers["data-details"]?.({ id: MODEL.data_id });
 
-    expect(requestedSchemaIds()).toStrictEqual([]);
+    expect(requestedSchemaIds(request)).toStrictEqual([]);
   });
 
   test("throws a ControllerError for an unknown id", async () => {

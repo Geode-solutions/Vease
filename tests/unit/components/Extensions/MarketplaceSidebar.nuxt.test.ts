@@ -4,7 +4,8 @@ import type GlassCardComponent from "@ogw_front/components/GlassCard.vue";
 import type { MarketplaceExtension } from "@vease/types/marketplace_extension";
 import MarketplaceSidebar from "@vease/components/Extensions/MarketplaceSidebar.vue";
 import { VListItem } from "vuetify/components";
-import { useAppStore } from "@ogw_front/stores/app";
+import { mockInstalledExtensions } from "@vease_tests/utils/app_store_mocks";
+import type { useAppStore } from "@ogw_front/stores/app";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -27,21 +28,6 @@ const secondExtension: MarketplaceExtension = {
   description: "Beta extension",
   version: "2.0.0",
 };
-
-function mockInstalledExtensions(installedIds: string[]): void {
-  const appStoreStub = {
-    getExtension: (id: string): { id: string } | undefined => {
-      if (installedIds.includes(id)) {
-        return { id };
-      }
-      return undefined;
-    },
-  };
-  vi.mocked(useAppStore).mockReturnValue(
-    // oxlint-disable-next-line no-unsafe-type-assertion -- simplified mock cast to full store return type, established repo pattern.
-    appStoreStub as unknown as ReturnType<typeof useAppStore>,
-  );
-}
 
 describe("the MarketplaceSidebar component", () => {
   beforeEach(() => {

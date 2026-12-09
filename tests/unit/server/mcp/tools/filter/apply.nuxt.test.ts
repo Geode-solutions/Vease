@@ -6,6 +6,7 @@ import {
   stubControllerFetch,
 } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
 import { fakeMcpRequestExtra, identityMcpToolDefinition } from "@vease_tests/utils/server_utils";
+import { filterApplyToolInput } from "@vease_tests/utils/mcp_tool_inputs";
 import tool from "@vease_server/mcp/tools/filter/apply";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -19,23 +20,6 @@ const DATA_ID = "0123456789abcdef0123456789abcdef";
 const SHRINK_FACTOR = 0.8;
 const SLICE_INDEX = 5;
 const THRESHOLD_MAXIMUM = 10;
-
-type ToolInput = Parameters<typeof tool.handler>[0];
-
-function toolInput(input: Pick<ToolInput, "filter" | "ids"> & Partial<ToolInput>): ToolInput {
-  return {
-    remove: undefined,
-    factor: undefined,
-    slices: undefined,
-    planes: undefined,
-    attribute: undefined,
-    location: undefined,
-    item: undefined,
-    minimum: undefined,
-    maximum: undefined,
-    ...input,
-  };
-}
 
 describe("apply-filter MCP tool", () => {
   const fetchMock = vi.fn<typeof fetch>();
@@ -69,7 +53,7 @@ describe("apply-filter MCP tool", () => {
       fetchMock.mockResolvedValue(jsonResponse({ statusCode: 200, response: { ids: [DATA_ID] } }));
 
       const result = await tool.handler(
-        toolInput({ filter, ids: [DATA_ID], ...params }),
+        filterApplyToolInput({ filter, ids: [DATA_ID], ...params }),
         fakeMcpRequestExtra(),
       );
 
@@ -103,7 +87,7 @@ describe("apply-filter MCP tool", () => {
     "rejects params $filter does not take without calling the controller",
     async ({ filter, params, message }) => {
       const result = await tool.handler(
-        toolInput({ filter, ids: [DATA_ID], ...params }),
+        filterApplyToolInput({ filter, ids: [DATA_ID], ...params }),
         fakeMcpRequestExtra(),
       );
 
@@ -118,7 +102,7 @@ describe("apply-filter MCP tool", () => {
     );
 
     const result = await tool.handler(
-      toolInput({ filter: "slice", ids: [DATA_ID] }),
+      filterApplyToolInput({ filter: "slice", ids: [DATA_ID] }),
       fakeMcpRequestExtra(),
     );
 

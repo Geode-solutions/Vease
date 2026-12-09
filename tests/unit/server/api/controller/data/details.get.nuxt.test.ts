@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { consola } from "consola";
-import { createMockEvent } from "@vease_tests/utils/server_utils";
+import { detailsEvent } from "@vease_tests/utils/controller_route_events";
 import { dispatchCommand } from "@vease_server/utils/command_bus";
 import { getResponseStatus } from "h3";
 import handler from "@vease_server/api/controller/data/details.get";
@@ -14,10 +14,6 @@ vi.mock(import("@vease_server/utils/command_bus"), () => ({
 
 const BAD_REQUEST = 400;
 const DATA_ID = "0123456789abcdef0123456789abcdef";
-
-function detailsEvent(id: string): ReturnType<typeof createMockEvent> {
-  return createMockEvent({ method: "GET", url: `/api/controller/data/details?id=${id}` });
-}
 
 describe("the GET /api/controller/data/details endpoint", () => {
   beforeEach(() => {

@@ -18,6 +18,8 @@ import {
   jsonResponse,
   stubControllerFetch,
 } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
+import { sentColor } from "@vease_tests/utils/mcp_controller_requests";
+import { styleSetToolInput } from "@vease_tests/utils/mcp_tool_inputs";
 import tool from "@vease_server/mcp/tools/style/set";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -37,37 +39,6 @@ const DETAILS = [
   surfaceDetails(THIRD_SURFACE_ID, "bottom"),
 ];
 
-type ToolInput = Parameters<typeof tool.handler>[0];
-
-function toolInput(input: Pick<ToolInput, "ids"> & Partial<ToolInput>): ToolInput {
-  return {
-    target: undefined,
-    componentIds: undefined,
-    visibility: undefined,
-    opacity: undefined,
-    color: undefined,
-    size: undefined,
-    width: undefined,
-    coloring: undefined,
-    attribute: undefined,
-    location: undefined,
-    item: undefined,
-    colormap: undefined,
-    minimum: undefined,
-    maximum: undefined,
-    timeStep: undefined,
-    noDataColor: undefined,
-    ...input,
-  };
-}
-
-function sentColor({ body }: { body: unknown }): string {
-  if (typeof body === "object" && body !== null && "color" in body) {
-    return String(body.color);
-  }
-  return "";
-}
-
 describe("set-style MCP tool", () => {
   const fetchMock = vi.fn<typeof fetch>();
 
@@ -82,7 +53,7 @@ describe("set-style MCP tool", () => {
 
   test("gives each surface its own random color through the polygons color route", async () => {
     const result = await tool.handler(
-      toolInput({ ids: SURFACE_IDS, target: "polygons", coloring: "random" }),
+      styleSetToolInput({ ids: SURFACE_IDS, target: "polygons", coloring: "random" }),
       fakeMcpRequestExtra(),
     );
 
@@ -113,7 +84,7 @@ describe("set-style MCP tool", () => {
     });
 
     const result = await tool.handler(
-      toolInput({ ids: [SURFACE_ID], attribute: "depth", colormap: "batlow" }),
+      styleSetToolInput({ ids: [SURFACE_ID], attribute: "depth", colormap: "batlow" }),
       fakeMcpRequestExtra(),
     );
 
@@ -128,7 +99,7 @@ describe("set-style MCP tool", () => {
 
   test("sets the opacity of an image through the image opacity route", async () => {
     const result = await tool.handler(
-      toolInput({ ids: [IMAGE_ID], opacity: HALF }),
+      styleSetToolInput({ ids: [IMAGE_ID], opacity: HALF }),
       fakeMcpRequestExtra(),
     );
 
@@ -165,7 +136,7 @@ describe("set-style MCP tool", () => {
     });
 
     const result = await tool.handler(
-      toolInput({ ids: [SURFACE_ID], target: "edges", width: 2 }),
+      styleSetToolInput({ ids: [SURFACE_ID], target: "edges", width: 2 }),
       fakeMcpRequestExtra(),
     );
 
@@ -174,7 +145,7 @@ describe("set-style MCP tool", () => {
 
   test("passes a plan error through", async () => {
     const result = await tool.handler(
-      toolInput({ ids: [SURFACE_ID], target: "polygons", size: 2 }),
+      styleSetToolInput({ ids: [SURFACE_ID], target: "polygons", size: 2 }),
       fakeMcpRequestExtra(),
     );
 
@@ -184,7 +155,7 @@ describe("set-style MCP tool", () => {
 
   test("refuses a request error without calling the controller", async () => {
     const result = await tool.handler(
-      toolInput({ ids: [SURFACE_ID], colormap: "batlow" }),
+      styleSetToolInput({ ids: [SURFACE_ID], colormap: "batlow" }),
       fakeMcpRequestExtra(),
     );
 

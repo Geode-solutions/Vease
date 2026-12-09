@@ -4,6 +4,7 @@ import { consola } from "consola";
 import { dispatchCommand } from "@vease_server/utils/command_bus";
 import { eventWithBody } from "@vease_tests/utils/server_utils";
 import focus from "@vease_server/api/controller/view/focus.post";
+import lookAt from "@vease_server/api/controller/view/look_at.post";
 import orient from "@vease_server/api/controller/view/orient.post";
 import reset from "@vease_server/api/controller/view/reset.post";
 import restore from "@vease_server/api/controller/view/restore.post";
@@ -32,6 +33,18 @@ const ROUTES = [
     params: { id: DATA_ID, componentIds: ["corner-1"] },
   },
   { route: "orient", handler: orient, command: "orient-view", params: { orientation: "zplus" } },
+  {
+    route: "look_at",
+    handler: lookAt,
+    command: "look-at-view",
+    params: { center: [1, 2, 3], direction: [0, 0, 1], viewUp: [0, 1, 0], viewAngle: 30 },
+  },
+  {
+    route: "look_at",
+    handler: lookAt,
+    command: "look-at-view",
+    params: { id: DATA_ID, componentIds: ["corner-1"], direction: [1, 0, 0] },
+  },
   { route: "save", handler: save, command: "save-view", params: { name: "top" } },
   {
     route: "camera",
@@ -69,6 +82,37 @@ const INVALID_BODIES = [
     handler: orient,
     reason: "an unknown orientation",
     body: { orientation: "up" },
+  },
+  { route: "look_at", handler: lookAt, reason: "no direction", body: { center: [0, 0, 0] } },
+  {
+    route: "look_at",
+    handler: lookAt,
+    reason: "a 2D direction",
+    body: { center: [0, 0, 0], direction: [0, 1] },
+  },
+  {
+    route: "look_at",
+    handler: lookAt,
+    reason: "a short id",
+    body: { id: "short", direction: [0, 0, 1] },
+  },
+  {
+    route: "look_at",
+    handler: lookAt,
+    reason: "an empty componentIds list",
+    body: { id: DATA_ID, componentIds: [], direction: [0, 0, 1] },
+  },
+  {
+    route: "look_at",
+    handler: lookAt,
+    reason: "a flat view angle",
+    body: { center: [0, 0, 0], direction: [0, 0, 1], viewAngle: 180 },
+  },
+  {
+    route: "look_at",
+    handler: lookAt,
+    reason: "a stray param",
+    body: { center: [0, 0, 0], direction: [0, 0, 1], position: [1, 1, 1] },
   },
   { route: "save", handler: save, reason: "an empty name", body: { name: "" } },
   { route: "camera", handler: camera, reason: "a 2D position", body: { position: [1, 2] } },

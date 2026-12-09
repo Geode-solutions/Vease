@@ -11,27 +11,11 @@ import {
   sentRequest,
   stubControllerFetch,
 } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
+import { exportedPath, writesTheExport } from "@vease_tests/utils/mcp_controller_requests";
 import { fakeMcpRequestExtra, identityMcpToolDefinition } from "@vease_tests/utils/server_utils";
 import tool from "@vease_server/mcp/tools/export";
 
 vi.setConfig({ testTimeout: 10_000 });
-
-function hasFilePath(value: unknown): value is { filePath: string } {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "filePath" in value &&
-    typeof value.filePath === "string"
-  );
-}
-
-// The file path of the export request sent to the controller
-function exportedPath(body: unknown): string {
-  if (!hasFilePath(body)) {
-    throw new Error("The export request has no filePath");
-  }
-  return body.filePath;
-}
 
 // The real @nuxtjs/mcp-toolkit/server pulls in Nitro internals vitest can't resolve.
 vi.mock(import("@nuxtjs/mcp-toolkit/server"), () => ({
@@ -49,19 +33,10 @@ describe("export MCP tool", () => {
     vi.unstubAllGlobals();
   });
 
-  // Stands for the controller, which writes the exported file at the requested path
-  function writesTheExport(content: string): void {
-    fetchMock.mockImplementation(async (_url, init) => {
-      const filePath = exportedPath(JSON.parse(typeof init?.body === "string" ? init.body : "{}"));
-      await fs.writeFile(filePath, content);
-      return jsonResponse({ statusCode: 200, response: { filePath } });
-    });
-  }
-
   test("saves a screenshot to filePath and returns its image", async () => {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), "vease-export-"));
     const filePath = path.join(directory, "shot.png");
-    writesTheExport("png bytes");
+    writesTheExport(fetchMock, "png bytes");
 
     const result = await tool.handler(
       { kind: "screenshot", filePath, includeBackground: false },
@@ -90,7 +65,7 @@ describe("export MCP tool", () => {
   });
 
   test("without filePath returns a JPEG screenshot and keeps no file", async () => {
-    writesTheExport("jpg bytes");
+    writesTheExport(fetchMock, "jpg bytes");
 
     const result = await tool.handler(
       { kind: "screenshot", filePath: undefined, includeBackground: undefined },

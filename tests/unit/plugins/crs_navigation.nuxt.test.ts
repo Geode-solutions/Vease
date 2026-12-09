@@ -1,15 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import crsNavigationPlugin from "@vease/plugins/crs_navigation.client";
 import { flushPromises } from "@vue/test-utils";
 import { setupActivePinia } from "@vease_tests/utils";
+import { startOn } from "@vease_tests/utils/crs_navigation_harness";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
 vi.setConfig({ testTimeout: 10_000 });
-
-async function startOn(path: string): Promise<void> {
-  await useRouter().push(path);
-  await crsNavigationPlugin(useNuxtApp());
-}
 
 describe("crs_navigation plugin", () => {
   beforeEach(() => {

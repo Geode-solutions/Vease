@@ -1,18 +1,11 @@
 import { describe, expect, test, vi } from "vitest";
+import { mergedHeader } from "@vease_tests/utils/desktop_main_harness";
 import { withWildcardCors } from "~~/utils/desktop_cors";
 
 vi.setConfig({ testTimeout: 10_000 });
 
 const GOOGLE_PREFLIGHT_ORIGIN = "http://localhost:39265";
 const GOOGLE_PREFLIGHT_METHODS = "DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT";
-
-// Chromium merges headers whose names only differ by case into one comma-joined value
-function mergedHeader(headers: Record<string, string[]>, name: string): string {
-  return Object.entries(headers)
-    .filter(([headerName]) => headerName.toLowerCase() === name.toLowerCase())
-    .flatMap(([, values]) => values)
-    .join(", ");
-}
 
 // Vease#878: Google's identitytoolkit answers the login preflight with its own
 // Access-Control-Allow-Origin, lowercase over HTTP/2. A case-sensitive check
