@@ -364,7 +364,7 @@ def test_view_look_at_fits_a_data_seen_along_a_direction():
     view = ViewResource(client)
 
     view.look_at((0, 0, 1), center=(1, 2, 3), view_up=[0, 1, 0], view_angle=20)
-    view.look_at([1, 0, 0], fit=DATA_ID, component_ids=["s1"])
+    view.look_at([1, 0, 0], id=DATA_ID, component_ids=["s1"])
 
     assert [call[1] for call in client.calls] == ["/view/look_at", "/view/look_at"]
     assert [call[2]["json"] for call in client.calls] == [

@@ -37,7 +37,7 @@ class ViewResource(Resource):
         direction: Point,
         center: Point | None = None,
         view_up: Point | None = None,
-        fit: str | None = None,
+        id: str | None = None,
         component_ids: Sequence[str] | None = None,
         view_angle: float | None = None,
     ) -> dict[str, Any]:
@@ -47,8 +47,8 @@ class ViewResource(Resource):
         data.details() reports them, whatever the z scaling. direction is taken as a
         surface normal: the camera looks face-on at the plane it is normal to, from
         the side it points to. With z scaling, the camera is not exactly on the
-        data-space ray center + t * direction. Give center, fit (a data id) or both:
-        fit sets the distance to frame that data, or some components (geode ids) of
+        data-space ray center + t * direction. Give center, id (a data id) or both:
+        id sets the distance to frame that data, or some components (geode ids) of
         a model, and the center defaults to its middle. view_angle is in degrees.
         The returned camera is in scene coordinates (z multiplied by the z scaling),
         like viewer.state() and camera().
@@ -59,7 +59,7 @@ class ViewResource(Resource):
             direction=_vector(direction),
             center=_vector(center),
             view_up=_vector(view_up),
-            id=fit,
+            id=id,
             component_ids=component_ids,
             view_angle=view_angle,
         )

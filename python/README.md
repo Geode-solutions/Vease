@@ -125,7 +125,7 @@ vease.export.screenshot("/abs/path/view.png")
 # (z multiplied by the z scaling), like vease.viewer.state() and vease.view.camera()
 vease.view.look_at(direction=[0, 0, 1], center=[1000, 2000, -500], view_up=[0, 1, 0])
 surface_id = next(c["geode_id"] for c in components if c["type"] == "Surface")
-vease.view.look_at(direction=[1, 0, 0], fit=model_id, component_ids=[surface_id])
+vease.view.look_at(direction=[1, 0, 0], id=model_id, component_ids=[surface_id])
 ```
 
 Style calls on several ids style every id they can: check `"failed"` in the result.
