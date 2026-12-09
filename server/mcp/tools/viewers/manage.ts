@@ -27,7 +27,9 @@ export default defineMcpTool({
     "and filters from, and synced to link it to that viewer), close (needs viewerId; the last " +
     "viewer cannot be closed), count (needs count, from 1 to 4: opens or closes viewers to " +
     "reach it) and sync (needs synced: true links, false unlinks; viewerIds is the pair of " +
-    "two different viewers to link, without it every viewer is linked or unlinked). Every " +
+    "two different viewers to link, without it every viewer is linked or unlinked). Linking " +
+    "copies the camera of the first viewer of viewerIds to the other one (the first viewer's " +
+    "camera to all without viewerIds): link before orienting or moving cameras. Every " +
     "action returns the viewers.",
   inputSchema: {
     action: z.enum(["create", "close", "count", "sync"]).describe("What to do with the viewers"),

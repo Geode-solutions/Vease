@@ -125,10 +125,11 @@ and filters. `vease.viewers` opens, closes and links them; `vease.in_viewer(id)`
 first viewer.
 
 ```python
-second = vease.viewers.create()["id"]  # "viewer_2"
+second = vease.viewers.create()["id"]  # e.g. "viewer_2"
 vease.in_viewer(second).style.mesh.polygons.color(mesh_id, "#ff0000")
-vease.in_viewer(second).view.orient("zplus")
-vease.viewers.sync(True, ["viewer_1", second])  # link their cameras
+# Linking copies the camera of the first id to the second: link before orienting
+vease.viewers.sync(True, ["viewer_1", second])
+vease.in_viewer(second).view.orient("zplus")  # both viewers follow
 vease.in_viewer(second).screenshot("/abs/path/second.png")
 ```
 

@@ -52,7 +52,8 @@ class ViewersResource(Resource):
     ) -> dict[str, Any]:
         """Link the cameras of two viewers (synced=True) or unlink them (False).
 
-        viewer_ids: [a, b]; without it, all the viewers.
+        viewer_ids: [a, b]; the camera of a is copied to b, then they follow each other.
+        Without it, all the viewers: the first one's camera is copied to the others.
         """
         ids = list(viewer_ids) if viewer_ids is not None else None
         return self._post("sync", synced=synced, viewer_ids=ids)
