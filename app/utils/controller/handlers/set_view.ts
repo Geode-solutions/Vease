@@ -58,7 +58,10 @@ function orient(
 }
 
 async function camera(params: CameraMove, viewerId: ViewerId): Promise<Applied> {
-  return { camera: await moveCamera(params, viewerId) };
+  const moved = await moveCamera(params, viewerId);
+  // The camera is already settled by its move: only the linked viewers are left to follow
+  await propagateCamera(viewerId);
+  return { camera: moved };
 }
 
 async function scene(params: SceneSettings, viewerId: ViewerId): Promise<Applied> {

@@ -188,6 +188,14 @@ describe("the view controller handlers", () => {
     expect(propagateCamera).toHaveBeenCalledWith("viewer_1");
   });
 
+  test("camera-view propagates to the linked viewers", async () => {
+    const propagateCamera = vi.spyOn(useViewersStore(), "propagateCamera").mockResolvedValue();
+
+    await view("camera-view", { zoom: ZOOM, viewerId: "viewer_1" });
+
+    expect(propagateCamera).toHaveBeenCalledWith("viewer_1");
+  });
+
   test("camera with only a viewerId needs a camera setting", async () => {
     await expect(view("camera-view", { viewerId: "viewer_1" })).rejects.toThrow(
       "camera needs at least one of",
