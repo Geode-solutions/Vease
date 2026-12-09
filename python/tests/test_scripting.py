@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from helpers import FakeClient, FakeResponse, client_answering
 
+from vease import Vease
 from vease.resources import body
 from vease.resources.data import DataResource
 from vease.resources.export import ExportResource
@@ -14,6 +15,7 @@ from vease.resources.horizon_stack import HorizonStackResource
 from vease.resources.style import StyleResource
 from vease.resources.view import ViewResource
 from vease.resources.viewer import ViewerResource
+from vease.resources.viewers import ViewersResource
 
 DATA_ID = "0123456789abcdef0123456789abcdef"
 OTHER_ID = "fedcba9876543210fedcba9876543210"
@@ -356,4 +358,41 @@ def test_view_camera_sends_vectors_in_camel_case():
                 "files": None,
             },
         )
+    ]
+
+
+def test_viewers_routes_post_their_parameters():
+    client = FakeClient()
+    viewers = ViewersResource(client)
+
+    viewers.sync(True, ["viewer_1", "viewer_2"])
+    viewers.create(synced=True)
+    viewers.count(3)
+
+    assert [call[1:] for call in client.calls] == [
+        (
+            "/viewers/sync",
+            {
+                "json": {"synced": True, "viewerIds": ["viewer_1", "viewer_2"]},
+                "files": None,
+            },
+        ),
+        ("/viewers/create", {"json": {"synced": True}, "files": None}),
+        ("/viewers/count", {"json": {"count": 3}, "files": None}),
+    ]
+
+
+def test_in_viewer_targets_one_viewer():
+    client = FakeClient()
+    vease = Vease(client)  # type: ignore[arg-type]
+    scope = vease.in_viewer("viewer_2")
+
+    scope.view.reset()
+    scope.viewer.state()
+    scope.details(DATA_ID)
+
+    assert client.calls == [
+        ("POST", "/view/reset", {"json": {"viewerId": "viewer_2"}, "files": None}),
+        ("GET", "/viewer/state", {"params": {"viewerId": "viewer_2"}}),
+        ("GET", "/data/details", {"params": {"id": DATA_ID, "viewerId": "viewer_2"}}),
     ]
