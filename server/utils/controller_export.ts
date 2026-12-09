@@ -13,7 +13,9 @@ import { cancelUpload, expectUpload } from "@vease_server/utils/file_transfer";
 const BAD_REQUEST = 400;
 const UPLOAD_URL = "/api/controller/files/upload";
 
-interface ExportFormats {
+// What an export route exports: the browser command that builds the file, and its accepted formats
+interface ExportKind {
+  command: string;
   // What is exported, as said in the errors
   label: string;
   formats: string[];
@@ -24,7 +26,7 @@ function badRequest(message: string): Error {
   return createError({ statusCode: BAD_REQUEST, statusMessage: "Bad Request", message });
 }
 
-function exportFormat({ label, formats, expected }: ExportFormats, filePath: string): string {
+function exportFormat({ label, formats, expected }: ExportKind, filePath: string): string {
   const format = path.extname(filePath).slice(1).toLowerCase();
   if (!formats.includes(format)) {
     throw badRequest(`A ${label} must be exported to a ${expected} file`);
@@ -71,20 +73,19 @@ async function checkTarget(filePath: string, overwrite: boolean): Promise<void> 
 }
 
 // The browser builds the file and uploads it back to the server, which writes it at filePath
-// oxlint-disable-next-line max-params -- Options stay apart from the dispatched command params
+// The overwrite option stays apart from params, which are dispatched to the browser as they are
 async function exportToFile(
   filePath: string,
-  formats: ExportFormats,
-  command: string,
+  kind: ExportKind,
   params: Record<string, unknown>,
   { overwrite = false }: { overwrite?: boolean } = {},
 ): Promise<void> {
-  const format = exportFormat(formats, filePath);
+  const format = exportFormat(kind, filePath);
   await checkTarget(filePath, overwrite);
   const token = expectUpload(filePath, { overwrite });
   try {
     await dispatchCommand(
-      command,
+      kind.command,
       { ...params, format, uploadUrl: `${UPLOAD_URL}?token=${token}` },
       { timeout: LONG_COMMAND_TIMEOUT_MS },
     );
@@ -96,3 +97,4 @@ async function exportToFile(
 }
 
 export { exportToFile };
+export type { ExportKind };

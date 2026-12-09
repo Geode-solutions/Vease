@@ -14,6 +14,7 @@ import path from "node:path";
 
 vi.setConfig({ testTimeout: 10_000 });
 
+const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
 
@@ -165,6 +166,20 @@ describe("file transfer tokens", () => {
       message: `${filePath} is in use or read-only; cannot overwrite it`,
     });
     await expect(fs.readFile(filePath, "utf8")).resolves.toBe("existing");
+    await expect(fs.readdir(directory)).resolves.toStrictEqual(["shot.png"]);
+  });
+
+  test("overwrite of a directory created after the check is a bad request", async () => {
+    const filePath = path.join(directory, "shot.png");
+    const token = expectUpload(filePath, { overwrite: true });
+    await fs.mkdir(filePath);
+    await fs.writeFile(path.join(filePath, "inside.txt"), "inside");
+
+    await expect(completeUpload(token, Buffer.from("new"))).rejects.toMatchObject({
+      statusCode: BAD_REQUEST,
+      message: `${filePath} is not a regular file; cannot overwrite it`,
+    });
+    await expect(fs.readdir(filePath)).resolves.toStrictEqual(["inside.txt"]);
     await expect(fs.readdir(directory)).resolves.toStrictEqual(["shot.png"]);
   });
 

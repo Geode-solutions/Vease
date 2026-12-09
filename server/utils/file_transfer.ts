@@ -18,6 +18,7 @@ interface ExpectedUpload {
 }
 
 const TRANSFER_TOKEN_TTL_MS = 300_000;
+const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
 
@@ -67,8 +68,13 @@ function cancelUpload(token: string): void {
   }
 }
 
-function isAlreadyExistsError(error: unknown): boolean {
-  return error instanceof Error && "code" in error && error.code === "EEXIST";
+function hasErrorCode(error: unknown, ...codes: string[]): boolean {
+  return (
+    error instanceof Error &&
+    "code" in error &&
+    typeof error.code === "string" &&
+    codes.includes(error.code)
+  );
 }
 
 // A failed cleanup must not mask the error that triggered it
@@ -76,13 +82,14 @@ async function removeTempFile(tempPath: string): Promise<void> {
   await fs.rm(tempPath, { force: true }).catch(() => undefined);
 }
 
-// A target locked by another process (Windows) or read-only cannot be renamed over
-function isLockedTargetError(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    "code" in error &&
-    (error.code === "EPERM" || error.code === "EBUSY" || error.code === "EACCES")
-  );
+// Whether a directory or another non-regular file appeared at filePath after the check
+async function isNotRegularFile(filePath: string): Promise<boolean> {
+  try {
+    const stats = await fs.lstat(filePath);
+    return !stats.isFile();
+  } catch {
+    return false;
+  }
 }
 
 // Writes a temp file next to filePath, then renames it over filePath.
@@ -102,7 +109,15 @@ async function replaceFile(filePath: string, data: Buffer): Promise<void> {
     await fs.rename(tempPath, filePath);
   } catch (error) {
     await removeTempFile(tempPath);
-    if (isLockedTargetError(error)) {
+    if (await isNotRegularFile(filePath)) {
+      throw createError({
+        statusCode: BAD_REQUEST,
+        statusMessage: "Bad Request",
+        message: `${filePath} is not a regular file; cannot overwrite it`,
+      });
+    }
+    // A target locked by another process (Windows) or read-only cannot be renamed over
+    if (hasErrorCode(error, "EPERM", "EBUSY", "EACCES")) {
       throw createError({
         statusCode: CONFLICT,
         statusMessage: "Conflict",
@@ -132,7 +147,7 @@ async function completeUpload(token: string, data: Buffer): Promise<void> {
     // "wx" fails if the file appeared since the export was requested, so nothing is ever overwritten
     await fs.writeFile(filePath, data, { flag: "wx" });
   } catch (error) {
-    if (isAlreadyExistsError(error)) {
+    if (hasErrorCode(error, "EEXIST")) {
       throw createError({
         statusCode: CONFLICT,
         statusMessage: "Conflict",
