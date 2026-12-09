@@ -24,6 +24,7 @@ type ToolInput = Parameters<typeof tool.handler>[0];
 
 function toolInput(input: Pick<ToolInput, "filter" | "ids"> & Partial<ToolInput>): ToolInput {
   return {
+    viewerId: undefined,
     remove: undefined,
     factor: undefined,
     slices: undefined,
