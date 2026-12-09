@@ -1,16 +1,11 @@
 // Third party imports
 import type { ReadResourceResult } from "@modelcontextprotocol/sdk/types.js";
-import type { Variables } from "@modelcontextprotocol/sdk/shared/uriTemplate.js";
 import { defineMcpResource } from "@nuxtjs/mcp-toolkit/server";
 
 // Local imports
 import { readControllerResource } from "@vease_server/mcp/utils/controller_resource";
 
-async function readViewer(uri: URL, variables?: Variables): Promise<ReadResourceResult> {
-  const viewerId = variables?.viewerId;
-  if (viewerId !== undefined && typeof viewerId !== "string") {
-    throw new TypeError(`Invalid viewer ID in ${uri.href}`);
-  }
+async function readViewer(uri: URL, viewerId?: string): Promise<ReadResourceResult> {
   const query = viewerId === undefined ? "" : `?${new URLSearchParams({ viewerId })}`;
   const result = await readControllerResource(
     uri,
@@ -29,7 +24,8 @@ export default defineMcpResource({
     "viewer; vease://viewer/{viewerId} reads another one.",
   uri: "vease://viewer",
   metadata: { mimeType: "application/json" },
-  handler: readViewer,
+  // oxlint-disable-next-line require-await -- the handler must return a promise
+  handler: async (uri: URL) => readViewer(uri),
 });
 
 export { readViewer };
