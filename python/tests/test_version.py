@@ -6,7 +6,7 @@ import time
 from typing import Any
 
 import pytest
-from helpers import VersionClient
+from helpers import VersionClient, unreachable
 
 from vease import version
 from vease.client import VeaseError
@@ -124,11 +124,6 @@ def test_no_warning_when_up_to_date_or_turned_off(
 def test_no_warning_when_github_cannot_be_reached(
     released: Any, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ):
-    import requests
-
-    def unreachable(*args: Any, **kwargs: Any) -> Any:
-        raise requests.ConnectionError("offline")
-
     monkeypatch.setattr("vease.installer.find_release", unreachable)
     monkeypatch.delenv(NO_UPDATE_CHECK_ENV)
     released("3.3.0")
