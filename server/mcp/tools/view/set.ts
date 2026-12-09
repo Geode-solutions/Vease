@@ -14,6 +14,7 @@ const ACCEPTED = {
   reset: [],
   focus: ["id", "componentIds"],
   orient: ["orientation"],
+  look_at: ["direction", "center", "viewUp", "id", "componentIds", "viewAngle"],
   save: ["name"],
   restore: ["positionId"],
   camera: ["position", "focalPoint", "viewUp", "viewAngle", "azimuth", "elevation", "roll", "zoom"],
@@ -28,9 +29,18 @@ export default defineMcpTool({
     "vease://data for the data IDs. Every action returns once the view is final, ready for an " +
     "export screenshot. Actions: reset (fit everything), focus (needs id; componentIds, model " +
     "component geode ids, narrows the focus), orient (needs orientation: xplus, xminus, yplus, " +
-    "yminus, zplus or zminus), camera (see below), save (needs name; saves the current camera " +
-    "and returns the saved positions), restore (needs positionId of a saved position) and scene " +
-    "(at least one of zScaling, backgroundColor, axes, grid).\n" +
+    "yminus, zplus or zminus), look_at (see below), camera (see below), save (needs name; " +
+    "saves the current camera and returns the saved positions), restore (needs positionId of a " +
+    "saved position) and scene (at least one of zScaling, backgroundColor, axes, grid).\n" +
+    "look_at looks at a point from a direction. center (the point), direction and viewUp are " +
+    "data coordinates [x, y, z], as data details report them, whatever the z scaling. " +
+    "direction (needs it) is taken as a surface normal: the camera looks face-on at the plane " +
+    "it is normal to, from the side it points to. With z scaling, the camera is not exactly on " +
+    "the data-space ray center + t*direction. Give center, or id to fit that data " +
+    "(componentIds, model component geode ids, fits those components), or both; with id " +
+    "alone, the point is the center of the data. viewAngle in degrees. It returns the " +
+    "resulting camera in scene coordinates (z multiplied by the z scaling), like vease://viewer " +
+    "and the camera action.\n" +
     "camera sets position, focalPoint, viewUp (world [x, y, z]) and viewAngle (degrees), then " +
     "applies the relative moves, in degrees around the focal point: azimuth (turn around the " +
     "view up axis), elevation (raise the camera, >0 looks down more, or lower it), roll (rotate the image), and zoom (factor: 2 " +
@@ -38,27 +48,33 @@ export default defineMcpTool({
     "of geological data, start from reset or focus, then e.g. azimuth 30 and elevation 30.",
   inputSchema: {
     action: z
-      .enum(["reset", "focus", "orient", "camera", "save", "restore", "scene"])
+      .enum(["reset", "focus", "orient", "look_at", "camera", "save", "restore", "scene"])
       .describe("What to do with the view"),
-    id: dataId.optional().describe("Data to focus on; for focus"),
+    id: dataId.optional().describe("Data to focus on; for focus and look_at"),
     componentIds: componentIds
       .optional()
-      .describe("Model component geode ids to focus on; for focus on a model"),
+      .describe("Model component geode ids to focus on; for focus and look_at on a model"),
     orientation: z
       .enum(["xplus", "xminus", "yplus", "yminus", "zplus", "zminus"])
       .optional()
       .describe("Axis the camera looks along; for orient"),
     name: z.string().min(1).optional().describe("Name of the camera position; for save"),
     positionId: z.number().int().optional().describe("ID of a saved camera position; for restore"),
+    center: point3.optional().describe("Point to look at, data coordinates [x, y, z]; for look_at"),
+    direction: point3
+      .optional()
+      .describe("Surface normal on the camera side, data coordinates [x, y, z]; for look_at"),
     position: point3.optional().describe("Camera position [x, y, z]; for camera"),
     focalPoint: point3.optional().describe("Point the camera looks at [x, y, z]; for camera"),
-    viewUp: point3.optional().describe("Direction shown as up [x, y, z]; for camera"),
+    viewUp: point3
+      .optional()
+      .describe("Direction shown as up [x, y, z]; for camera, and look_at in data coordinates"),
     viewAngle: z
       .number()
       .gt(0)
       .lt(FLAT_VIEW_ANGLE)
       .optional()
-      .describe("Vertical view angle in degrees, default 30; for camera"),
+      .describe("Vertical view angle in degrees, default 30; for camera and look_at"),
     azimuth: z.number().optional().describe("Degrees to turn around the view up axis; for camera"),
     elevation: z
       .number()

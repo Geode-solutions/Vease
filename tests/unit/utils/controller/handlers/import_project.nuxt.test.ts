@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { importProject } from "@ogw_front/composables/project_manager";
-import { importedFile } from "@vease_tests/utils/controller_transfers";
+import { importedFile } from "@vease_tests/utils/project_import_harness";
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
-import { runCommand } from "@vease_tests/utils/controller_handlers";
+import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import { useAppStore } from "@ogw_front/stores/app";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -37,7 +37,10 @@ describe("the import-project controller handler", () => {
 
   test("imports the downloaded project", async () => {
     await expect(
-      runCommand("import-project", { downloadUrl: DOWNLOAD_URL, filename: "scene.vease" }),
+      runControllerCommand("import-project", {
+        downloadUrl: DOWNLOAD_URL,
+        filename: "scene.vease",
+      }),
     ).resolves.toStrictEqual({});
 
     expect(fetchMock).toHaveBeenCalledWith(`${APP_BASE_URL}${DOWNLOAD_URL}`, {
@@ -51,7 +54,10 @@ describe("the import-project controller handler", () => {
     vi.mocked(importProject).mockRejectedValue(new Error("Uploaded file must be a .vease"));
 
     await expect(
-      runCommand("import-project", { downloadUrl: DOWNLOAD_URL, filename: "scene.vease" }),
+      runControllerCommand("import-project", {
+        downloadUrl: DOWNLOAD_URL,
+        filename: "scene.vease",
+      }),
     ).rejects.toThrow("Uploaded file must be a .vease");
   });
 });

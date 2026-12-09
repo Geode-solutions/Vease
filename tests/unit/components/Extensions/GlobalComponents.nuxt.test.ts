@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import GlobalComponents from "@vease/components/Extensions/GlobalComponents.vue";
-import { mockGlobalComponents } from "@vease_tests/utils/extensions_harness";
+import { mockGlobalComponents } from "@vease_tests/utils/app_store_mocks";
 import { mountWithPlugins } from "@vease_tests/utils";
 import type { useAppStore } from "@ogw_front/stores/app";
 

@@ -13,7 +13,7 @@ import {
   registerLinuxDesktopEntry,
   windowIconPath,
 } from "~~/utils/desktop_icon";
-import { desktopFile, iconFile, setProcessValue } from "@vease_tests/utils/desktop_harness";
+import { desktopFile, iconFile, setProcessValue } from "@vease_tests/utils/desktop_main_harness";
 
 vi.setConfig({ testTimeout: 10_000 });
 

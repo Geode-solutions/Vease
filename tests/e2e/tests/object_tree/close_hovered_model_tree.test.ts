@@ -1,12 +1,12 @@
 // Node imports
 
 // Third party imports
-import { getModelTreeBoxes, hoverNextToCloseButton } from "@vease_tests/utils/model_tree_boxes";
+import { expect } from "@playwright/test";
 
 // Local imports
+import { getModelTreeBoxes, hoverNextToCloseButton } from "@vease_tests/utils/object_tree";
 import { brepGeodeObjectType } from "#ogw_e2e/constants.js";
 import { expandGeodeObjectType } from "#ogw_e2e/object_trees/main_object_tree.js";
-import { expect } from "@playwright/test";
 import { loadVeaseTestDatas } from "@vease_tests/utils/load";
 import { moveMouseOutOfTheWay } from "#ogw_e2e/app_interaction.js";
 import { test } from "@vease_tests/utils/fixtures";

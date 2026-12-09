@@ -1,20 +1,20 @@
 // Node imports
 
 // Third party imports
-import { beforeAllTimeout, brepGeodeObjectType } from "#ogw_e2e/constants.js";
+import { expect } from "@playwright/test";
 
 // Local imports
+import { beforeAllTimeout, brepGeodeObjectType } from "#ogw_e2e/constants.js";
 import { confirmAssign, selectCrs } from "#ogw_e2e/crs.js";
 import { exportProject, importProject } from "@vease_tests/utils/project_interaction";
 import { navigateToDataManagerPage, navigateToViewerPage } from "@vease_tests/utils/navigate";
-import { openMeshMenu, toggleModelCorners } from "@vease_tests/utils/project_menus";
+import { openMeshMenu, toggleModelCorners } from "@vease_tests/utils/object_tree";
 import {
   setMeshEdgesColor,
   setMeshEdgesWidth,
   setMeshPolygonsVertexAttribute,
 } from "#ogw_e2e/data/index.js";
 import { expandMainObjectTree } from "#ogw_e2e/object_trees/main_object_tree.js";
-import { expect } from "@playwright/test";
 import { loadVeaseTestDatas } from "@vease_tests/utils/load";
 import { moveMouseOutOfTheWay } from "#ogw_e2e/app_interaction.js";
 import { openCrsByButton } from "@vease_tests/utils/crs";

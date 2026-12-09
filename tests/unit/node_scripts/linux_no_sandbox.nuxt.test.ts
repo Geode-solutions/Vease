@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 // Local imports
 import linuxNoSandbox from "~~/node_scripts/linux_no_sandbox.js";
-import { runVease } from "@vease_tests/utils/desktop_harness";
+import { runVease } from "@vease_tests/utils/linux_no_sandbox_harness";
 
 const EXECUTABLE_MODE = 0o755;
 // Stands for the Electron binary: prints the arguments it receives, one per line

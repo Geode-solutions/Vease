@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ago } from "@vease_tests/utils/dates";
+import { ago } from "@vease_tests/utils/date_harness";
 import { formatRelativeTime } from "@vease/utils/format_date";
 
 vi.setConfig({ testTimeout: 10_000 });

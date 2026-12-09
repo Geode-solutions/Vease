@@ -1,4 +1,11 @@
 // Node imports
+import fs from "node:fs";
+import path from "node:path";
+
+// Third party imports
+import { expect } from "@playwright/test";
+
+// Local imports
 import {
   activityRows,
   firstVisibleRowId,
@@ -8,14 +15,7 @@ import {
   unseenErrorsBadge,
 } from "@vease_tests/utils/activity";
 import { closeFeedbackSnackbar, moveMouseOutOfTheWay } from "#ogw_e2e/viewer_interaction.js";
-
-// Third party imports
-import { expect } from "@playwright/test";
-
-// Local imports
-import fs from "node:fs";
 import { loadVeaseTestDatas } from "@vease_tests/utils/load";
-import path from "node:path";
 import { resetCamera } from "#ogw_e2e/camera_interaction.js";
 import { test } from "@vease_tests/utils/fixtures";
 import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";

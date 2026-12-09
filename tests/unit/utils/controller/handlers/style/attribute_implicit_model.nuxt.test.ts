@@ -1,20 +1,20 @@
 import {
   DEPTH,
   MODEL,
+  answerAttributes,
+  answerComponents,
   colorOne,
   createStores,
-  implicitModelItem,
-  registerModel,
   setupStores,
   styleSetter,
 } from "@vease_tests/unit/utils/controller/handlers/style/fixtures";
-import { answerAttributes, answerComponents } from "@vease_tests/utils/controller_handlers";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type {
   getBackStore,
   getDataStyleStore,
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
+import { implicitModelItem, registerModel } from "@vease_tests/utils/implicit_model_harness";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import type { useDataStore } from "@ogw_front/stores/data";
@@ -47,8 +47,8 @@ describe("implicit model attribute colormap default", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     setupStores(stores);
-    answerComponents(stores.dataStore.getMeshComponentGeodeIds, { Surface: ["s1", "s2"] });
-    answerAttributes(stores.request, {
+    answerComponents(stores, { Surface: ["s1", "s2"] });
+    answerAttributes(stores, {
       [backSchemas.model_component_vertex_attribute_names.$id]: [IMPLICIT_ATTRIBUTE, DEPTH],
     });
   });

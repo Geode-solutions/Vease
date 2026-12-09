@@ -1,19 +1,19 @@
 // Node imports
+import fs from "node:fs";
+import path from "node:path";
+
+// Third party imports
+import { expect } from "@playwright/test";
+
+// Local imports
 import {
   type AttributeSummary,
-  HTTP_OK,
+  type DataSummary,
   appServerBaseUrl,
   controllerUrl,
   expectOk,
   findPolygonAttribute,
 } from "@vease_tests/utils/controller_api";
-import { expect } from "@playwright/test";
-
-// Third party imports
-import fs from "node:fs";
-
-// Local imports
-import path from "node:path";
 import { test } from "@vease_tests/utils/fixtures";
 import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";
 
@@ -22,17 +22,13 @@ const __dirname = import.meta.dirname;
 const inputFilename = "test.og_psf3d";
 const polygonAttributeName = "test_polygon";
 const polygonsColor = "#ff0000";
+const HTTP_OK = 200;
 const SUBSCRIBE_TIMEOUT = 30_000;
 const POLL_FAST = 500;
 const POLL_MEDIUM = 1000;
 const POLL_SLOW = 2000;
 const SUBSCRIBE_POLL_INTERVALS = [POLL_FAST, POLL_MEDIUM, POLL_SLOW];
 const SETTLE_TIMEOUT = 15_000;
-
-interface DataSummary {
-  id: string;
-  name: string;
-}
 
 test.use({ suiteId: import.meta.url });
 
@@ -89,6 +85,14 @@ test("controller drives the app", async ({ window }) => {
       { data: { ids: [dataId], name: attribute.name } },
     ),
   );
+  const lookAt = await expectOk<{ camera: { focalPoint: number[] } }>(
+    await window.request.post(controllerUrl(baseUrl, "view/look_at"), {
+      data: { id: dataId, direction: [0, 0, 1] },
+    }),
+  );
+
+  expect(lookAt.response.camera.focalPoint).toHaveLength(3);
+
   await expectOk(
     await window.request.post(controllerUrl(baseUrl, "view/orient"), {
       data: { orientation: "zplus" },

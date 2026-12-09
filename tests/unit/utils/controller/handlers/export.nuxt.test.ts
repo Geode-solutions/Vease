@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { screenshotRequest, upload } from "@vease_tests/utils/controller_transfers";
+import { screenshotRequest, upload } from "@vease_tests/utils/controller_handler_calls";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { fetchRaw } from "@ogw_shared/utils/fetch_raw";
 import fileDownload from "js-file-download";
 import { getBackStore } from "@vease/utils/external_stores";
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
-import { runCommand } from "@vease_tests/utils/controller_handlers";
+import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -67,7 +67,7 @@ describe("the export controller handlers", () => {
 
   test("uploads the screenshot blob", async () => {
     await expect(
-      runCommand("export-screenshot", {
+      runControllerCommand("export-screenshot", {
         format: "png",
         includeBackground: false,
         uploadUrl: UPLOAD_URL,
@@ -90,7 +90,7 @@ describe("the export controller handlers", () => {
   });
 
   test("keeps the background by default", async () => {
-    await runCommand("export-screenshot", { format: "png", uploadUrl: UPLOAD_URL });
+    await runControllerCommand("export-screenshot", { format: "png", uploadUrl: UPLOAD_URL });
 
     expect(screenshotRequest(viewerStore.request)).toMatchObject({
       params: { include_background: true },
@@ -98,7 +98,7 @@ describe("the export controller handlers", () => {
   });
 
   test("forces the background for jpg", async () => {
-    await runCommand("export-screenshot", {
+    await runControllerCommand("export-screenshot", {
       format: "jpg",
       includeBackground: false,
       uploadUrl: UPLOAD_URL,
@@ -112,9 +112,9 @@ describe("the export controller handlers", () => {
   test("uploads the project archive without downloading it", async () => {
     const schema = back_schemas.opengeodeweb_back.export_project;
 
-    await expect(runCommand("export-project", { uploadUrl: UPLOAD_URL })).resolves.toStrictEqual(
-      {},
-    );
+    await expect(
+      runControllerCommand("export-project", { uploadUrl: UPLOAD_URL }),
+    ).resolves.toStrictEqual({});
 
     expect(fetchRaw).toHaveBeenCalledWith({
       route: schema.$id,
@@ -134,7 +134,7 @@ describe("the export controller handlers", () => {
   test("rejects an unexpected project archive", async () => {
     vi.mocked(fetchRaw).mockResolvedValue({ unexpected: true });
 
-    await expect(runCommand("export-project", { uploadUrl: UPLOAD_URL })).rejects.toThrow(
+    await expect(runControllerCommand("export-project", { uploadUrl: UPLOAD_URL })).rejects.toThrow(
       "Unexpected export_project response type",
     );
     expect(fetchMock).not.toHaveBeenCalled();

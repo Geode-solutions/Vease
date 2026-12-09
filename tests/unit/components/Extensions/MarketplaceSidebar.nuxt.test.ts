@@ -4,7 +4,7 @@ import type GlassCardComponent from "@ogw_front/components/GlassCard.vue";
 import type { MarketplaceExtension } from "@vease/types/marketplace_extension";
 import MarketplaceSidebar from "@vease/components/Extensions/MarketplaceSidebar.vue";
 import { VListItem } from "vuetify/components";
-import { mockInstalledExtensions } from "@vease_tests/utils/extensions_harness";
+import { mockInstalledExtensions } from "@vease_tests/utils/app_store_mocks";
 import type { useAppStore } from "@ogw_front/stores/app";
 
 vi.setConfig({ testTimeout: 10_000 });

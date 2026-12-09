@@ -1,6 +1,6 @@
 import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { fill, submitButton } from "@vease_tests/utils/wrapper_queries";
+import { fill, submitButton } from "@vease_tests/utils/form_harness";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import CreateHorizonStack from "@vease/components/tools/CreateHorizonStack.vue";
 import { createHorizonStack } from "@vease/utils/controller/handlers/horizon_stack";

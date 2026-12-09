@@ -31,16 +31,22 @@ function stubCreateObjectStores(
   return vi.spyOn(useViewerStore(), "request").mockResolvedValue(undefined);
 }
 
-// A paste of the given text, with the preventDefault it calls
+// The stub only implements the members the paste handler reads
+function isClipboardEvent(stub: object): stub is ClipboardEvent {
+  return "clipboardData" in stub && "preventDefault" in stub;
+}
+
 function makePasteEvent(text: string): { event: ClipboardEvent; preventDefault: Mock<() => void> } {
   const preventDefault = vi.fn<() => void>();
   const eventStub = {
     clipboardData: { getData: (): string => text },
     preventDefault,
   };
+  if (!isClipboardEvent(eventStub)) {
+    throw new Error("The paste event stub is not a ClipboardEvent");
+  }
   return {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- partial ClipboardEvent mock for testing paste handling, established repo pattern.
-    event: eventStub as unknown as ClipboardEvent,
+    event: eventStub,
     preventDefault,
   };
 }

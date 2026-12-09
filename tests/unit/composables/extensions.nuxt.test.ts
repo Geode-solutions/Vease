@@ -1,11 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import {
-  mockAppStoreWithLoadedExtensions,
-  mockPlatform,
-} from "@vease_tests/utils/extensions_harness";
 import type Bowser from "bowser";
 import { importExtensionURL } from "@ogw_front/utils/extension";
-import { mockAuth } from "@vease_tests/utils/auth_mocks";
+import { mockAppStoreWithLoadedExtensions } from "@vease_tests/utils/app_store_mocks";
+import { mockAuthComposable } from "@vease_tests/utils/auth_composable_mock";
+import { mockPlatform } from "@vease_tests/utils/platform_mock";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useAPIStore } from "@ogw_front/stores/api";
 import type { useAppStore } from "@ogw_front/stores/app";
@@ -43,7 +41,7 @@ describe("useExtensions composable", () => {
     setupActivePinia();
     mockUser.getIdToken.mockClear();
     mockPlatform("Linux");
-    mockAuth(true, mockUser);
+    mockAuthComposable(true, mockUser);
   });
 
   afterEach(() => {
@@ -52,7 +50,7 @@ describe("useExtensions composable", () => {
 
   describe("allowedExtensions", () => {
     test("returns an empty array when the user is not authenticated", async () => {
-      mockAuth(false, mockUser);
+      mockAuthComposable(false, mockUser);
       const apiStore = useAPIStore();
       const apiSpy = vi.spyOn(apiStore, "request");
 
@@ -102,7 +100,7 @@ describe("useExtensions composable", () => {
 
   describe("downloadExtension", () => {
     test("throws when the user is not authenticated", async () => {
-      mockAuth(false, mockUser);
+      mockAuthComposable(false, mockUser);
       const { downloadExtension } = useExtensions();
 
       await expect(downloadExtension("ext-1")).rejects.toThrow("User not authenticated");

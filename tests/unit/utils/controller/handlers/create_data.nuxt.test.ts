@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { importItem } from "@ogw_front/utils/import_workflow";
-import { runCommand } from "@vease_tests/utils/controller_handlers";
+import { runControllerCommand } from "@vease_tests/utils/controller_command";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -44,7 +44,12 @@ describe("the create-data controller handler", () => {
   });
 
   test("creates a closed curve with a closing edge", async () => {
-    await runCommand("create-data", { kind: "curve", name: "loop", points: SQUARE, closed: true });
+    await runControllerCommand("create-data", {
+      kind: "curve",
+      name: "loop",
+      points: SQUARE,
+      closed: true,
+    });
 
     expect(backStore.request).toHaveBeenCalledWith({
       schema: created.edged_curve,
@@ -62,7 +67,11 @@ describe("the create-data controller handler", () => {
   });
 
   test("creates an open curve without a closing edge", async () => {
-    await runCommand("create-data", { kind: "curve", name: "line", points: SQUARE.slice(0, 3) });
+    await runControllerCommand("create-data", {
+      kind: "curve",
+      name: "line",
+      points: SQUARE.slice(0, 3),
+    });
 
     expect(backStore.request).toHaveBeenCalledWith({
       schema: created.edged_curve,
@@ -78,7 +87,7 @@ describe("the create-data controller handler", () => {
   });
 
   test("creates a surface with one polygon", async () => {
-    await runCommand("create-data", { kind: "surface", name: "quad", points: SQUARE });
+    await runControllerCommand("create-data", { kind: "surface", name: "quad", points: SQUARE });
 
     expect(backStore.request).toHaveBeenCalledWith({
       schema: created.polygonal_surface,
@@ -87,7 +96,7 @@ describe("the create-data controller handler", () => {
   });
 
   test("creates a point", async () => {
-    await runCommand("create-data", { kind: "point", name: "p", points: [[1, 2, 3]] });
+    await runControllerCommand("create-data", { kind: "point", name: "p", points: [[1, 2, 3]] });
 
     expect(backStore.request).toHaveBeenCalledWith({
       schema: created.point_set,
@@ -97,21 +106,29 @@ describe("the create-data controller handler", () => {
 
   test("rejects a surface with 2 points", async () => {
     await expect(
-      runCommand("create-data", { kind: "surface", name: "bad", points: SQUARE.slice(0, 2) }),
+      runControllerCommand("create-data", {
+        kind: "surface",
+        name: "bad",
+        points: SQUARE.slice(0, 2),
+      }),
     ).rejects.toThrow(/at least 3 points/u);
     expect(backStore.request).not.toHaveBeenCalled();
   });
 
   test("rejects a curve with 1 point", async () => {
     await expect(
-      runCommand("create-data", { kind: "curve", name: "bad", points: SQUARE.slice(0, 1) }),
+      runControllerCommand("create-data", {
+        kind: "curve",
+        name: "bad",
+        points: SQUARE.slice(0, 1),
+      }),
     ).rejects.toThrow(/at least 2 points/u);
     expect(hybridViewerStore.remoteRender).not.toHaveBeenCalled();
   });
 
   test("imports the created item and renders once", async () => {
     await expect(
-      runCommand("create-data", { kind: "curve", name: "loop", points: SQUARE }),
+      runControllerCommand("create-data", { kind: "curve", name: "loop", points: SQUARE }),
     ).resolves.toStrictEqual({ id: ITEM.id, name: ITEM.name });
     expect(importItem).toHaveBeenCalledWith(ITEM);
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import SideBar from "@vease/components/Layout/SideBar.vue";
-import { mockAuth } from "@vease_tests/utils/auth_mocks";
+import { mockAuthComposable } from "@vease_tests/utils/auth_composable_mock";
 import { mountSideBar } from "@vease_tests/utils/side_bar_harness";
 import { navigateTo } from "#app/composables/router";
 import { setupActivePinia } from "@vease_tests/utils";
@@ -26,7 +26,7 @@ vi.mock(import("@vease/composables/auth"), () => ({
 describe("sidebar component", () => {
   beforeEach(() => {
     setupActivePinia();
-    mockAuth(false);
+    mockAuthComposable(false);
   });
 
   test("renders top navigation buttons", () => {
@@ -109,14 +109,14 @@ describe("sidebar component", () => {
   });
 
   test("displays account title when authenticated", () => {
-    mockAuth(true);
+    mockAuthComposable(true);
     const wrapper = mountSideBar();
 
     expect(wrapper.html()).toContain("ph-user");
   });
 
   test("displays login title when not authenticated", () => {
-    mockAuth(false);
+    mockAuthComposable(false);
     const wrapper = mountSideBar();
 
     expect(wrapper.html()).toContain("ph-key");

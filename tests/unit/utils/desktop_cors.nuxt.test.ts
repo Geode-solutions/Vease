@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { mergedHeader } from "@vease_tests/utils/desktop_harness";
+import { mergedHeader } from "@vease_tests/utils/desktop_main_harness";
 import { withWildcardCors } from "~~/utils/desktop_cors";
 
 vi.setConfig({ testTimeout: 10_000 });

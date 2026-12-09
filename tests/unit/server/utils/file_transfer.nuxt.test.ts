@@ -9,7 +9,7 @@ import {
 } from "@vease_server/utils/file_transfer";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import fs from "node:fs/promises";
-import { ioError } from "@vease_tests/utils/server_utils";
+import { ioError } from "@vease_tests/utils/fs_errors";
 import os from "node:os";
 import path from "node:path";
 

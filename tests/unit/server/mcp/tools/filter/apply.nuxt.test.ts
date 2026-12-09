@@ -6,7 +6,7 @@ import {
   stubControllerFetch,
 } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
 import { fakeMcpRequestExtra, identityMcpToolDefinition } from "@vease_tests/utils/server_utils";
-import { applyFilterInput } from "@vease_tests/unit/server/mcp/tools/tool_inputs";
+import { filterApplyToolInput } from "@vease_tests/utils/mcp_tool_inputs";
 import tool from "@vease_server/mcp/tools/filter/apply";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -53,7 +53,7 @@ describe("apply-filter MCP tool", () => {
       fetchMock.mockResolvedValue(jsonResponse({ statusCode: 200, response: { ids: [DATA_ID] } }));
 
       const result = await tool.handler(
-        applyFilterInput({ filter, ids: [DATA_ID], ...params }),
+        filterApplyToolInput({ filter, ids: [DATA_ID], ...params }),
         fakeMcpRequestExtra(),
       );
 
@@ -87,7 +87,7 @@ describe("apply-filter MCP tool", () => {
     "rejects params $filter does not take without calling the controller",
     async ({ filter, params, message }) => {
       const result = await tool.handler(
-        applyFilterInput({ filter, ids: [DATA_ID], ...params }),
+        filterApplyToolInput({ filter, ids: [DATA_ID], ...params }),
         fakeMcpRequestExtra(),
       );
 
@@ -102,7 +102,7 @@ describe("apply-filter MCP tool", () => {
     );
 
     const result = await tool.handler(
-      applyFilterInput({ filter: "slice", ids: [DATA_ID] }),
+      filterApplyToolInput({ filter: "slice", ids: [DATA_ID] }),
       fakeMcpRequestExtra(),
     );
 

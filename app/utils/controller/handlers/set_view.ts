@@ -1,7 +1,5 @@
 // Third party imports
-import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
-import { useDataStore } from "@ogw_front/stores/data";
 
 // Local imports
 import {
@@ -16,12 +14,11 @@ import {
   listCameraPositions,
 } from "@vease/utils/controller/handlers/viewer_state";
 import { type SceneSettings, applyScene } from "@vease/utils/controller/handlers/set_view_scene";
-import { getDataItem, resolveComponentIds } from "@vease/utils/controller/targets";
+import { lookAt, viewerBlockIds } from "@vease/utils/controller/handlers/set_view_look_at";
 import type { CameraOrientationKey } from "@ogw_internal/stores/hybrid_viewer/camera_helpers";
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
-import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 
 type Applied = Record<string, unknown>;
@@ -33,15 +30,7 @@ function reset(): Applied {
 
 async function focus(params: { id: DataId; componentIds?: ModelComponentId[] }): Promise<Applied> {
   const { id } = params;
-  const item = await getDataItem(id);
-  if (params.componentIds !== undefined && !isModel(item)) {
-    throw new ControllerError("componentIds only applies to models");
-  }
-  let blockIds: ViewerId[] = [];
-  if (params.componentIds !== undefined) {
-    const componentIds = await resolveComponentIds(item, undefined, params.componentIds);
-    blockIds = await useDataStore().getMeshComponentsViewerIds(id, componentIds);
-  }
+  const blockIds = await viewerBlockIds(id, params.componentIds);
   await getHybridViewerStore().focusCameraOnObject(id, blockIds);
   return { id };
 }
@@ -115,9 +104,20 @@ function viewCommand(
 const resetView = viewCommand(reset, { movesCamera: true });
 const focusView = viewCommand(focus, { movesCamera: true });
 const orientView = viewCommand(orient, { movesCamera: true });
+// The look at command settles the camera itself, to return the final one
+const lookAtView = viewCommand(lookAt);
 const saveView = viewCommand(save);
 const restoreView = viewCommand(restore, { movesCamera: true });
 const cameraView = viewCommand(camera);
 const setScene = viewCommand(scene);
 
-export { cameraView, focusView, orientView, resetView, restoreView, saveView, setScene };
+export {
+  cameraView,
+  focusView,
+  lookAtView,
+  orientView,
+  resetView,
+  restoreView,
+  saveView,
+  setScene,
+};

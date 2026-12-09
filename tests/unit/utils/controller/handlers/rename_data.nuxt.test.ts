@@ -2,7 +2,7 @@ import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { renameData } from "@vease/utils/data_actions";
-import { runCommand } from "@vease_tests/utils/controller_handlers";
+import { runControllerCommand } from "@vease_tests/utils/controller_command";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -47,7 +47,7 @@ describe("the rename-data controller handler", () => {
 
   test("renames without rendering", async () => {
     await expect(
-      runCommand("rename-data", { id: ITEM.data_id, name: "renamed" }),
+      runControllerCommand("rename-data", { id: ITEM.data_id, name: "renamed" }),
     ).resolves.toStrictEqual({
       id: ITEM.data_id,
       name: "renamed",
@@ -59,9 +59,9 @@ describe("the rename-data controller handler", () => {
   test("rejects an unknown id", async () => {
     dataStore.item.mockRejectedValue(new Error("Item not found: nope"));
 
-    await expect(runCommand("rename-data", { id: "nope", name: "renamed" })).rejects.toThrow(
-      'No data with id "nope"',
-    );
+    await expect(
+      runControllerCommand("rename-data", { id: "nope", name: "renamed" }),
+    ).rejects.toThrow('No data with id "nope"');
     expect(renameData).not.toHaveBeenCalled();
   });
 });

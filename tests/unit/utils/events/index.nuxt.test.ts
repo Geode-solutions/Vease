@@ -1,7 +1,4 @@
-import {
-  type EventSourceState,
-  getEventSourceState,
-} from "@vease_tests/utils/event_source_harness";
+import { type EventSourceState, getEventSourceState } from "@vease_tests/utils/event_source_mock";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import { connectToEventSource } from "@vease/utils/events/index";
@@ -24,6 +21,7 @@ const eventSourceStateHolder = vi.hoisted((): { current: EventSourceState | unde
 
 vi.mock(import("@vueuse/core"), async (importOriginal) => {
   const actual = await importOriginal();
+  const eventSourceMock = await import("@vease_tests/utils/event_source_mock");
   eventSourceStateHolder.current = {
     event: ref<string | undefined>(undefined),
     data: ref<string | undefined>(undefined),
@@ -33,7 +31,7 @@ vi.mock(import("@vueuse/core"), async (importOriginal) => {
   const mocked = {
     ...actual,
     useEventSource: vi.fn<() => EventSourceState>(() =>
-      getEventSourceState(eventSourceStateHolder),
+      eventSourceMock.getEventSourceState(eventSourceStateHolder),
     ),
   };
   // `useEventSource`'s real signature is a generic overload set; the mock only

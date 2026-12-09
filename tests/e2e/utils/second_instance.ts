@@ -1,44 +1,67 @@
 // Third party imports
-import type { Page } from "@playwright/test";
+import { type Page, expect } from "@playwright/test";
 
 // Local imports
-import { runDesktopBuild } from "./navigate_desktop";
+import { expandMainObjectTree } from "#ogw_e2e/object_trees/main_object_tree.js";
+import { runDesktopBuild } from "@vease_tests/utils/navigate_desktop";
 
-// A user opening Vease twice: a second desktop app, or a second browser tab on the same app
+// A second Vease instance opened by a suite: a second desktop app, or a second browser tab
+interface SecondInstance {
+  close: (() => Promise<void>) | undefined;
+  window: Page | undefined;
+}
 
-let closeSecondApp: (() => Promise<void>) | undefined = undefined;
-let secondWindow: Page | undefined = undefined;
+function createSecondInstance(): SecondInstance {
+  return { close: undefined, window: undefined };
+}
 
 // Desktop: both instances share the same config folder (the worker one, set in process.env by the fixture)
-async function openSecondApp(mode: string, window: Page): Promise<Page> {
+async function openSecondApp(mode: string, window: Page, instance: SecondInstance): Promise<Page> {
   if (mode === "DESKTOP") {
     const { electronApp, firstWindow } = await runDesktopBuild();
-    closeSecondApp = async (): Promise<void> => {
+    instance.close = async (): Promise<void> => {
       await electronApp.close();
     };
-    secondWindow = firstWindow;
     return firstWindow;
   }
   const page = await window.context().newPage();
   await page.goto(window.url());
-  closeSecondApp = async (): Promise<void> => {
+  instance.close = async (): Promise<void> => {
     await page.close();
   };
-  secondWindow = page;
   return page;
 }
 
-async function closeSecond(): Promise<void> {
-  await closeSecondApp?.();
-  closeSecondApp = undefined;
-  secondWindow = undefined;
+async function closeSecond(instance: SecondInstance): Promise<void> {
+  await instance.close?.();
+  instance.close = undefined;
+  instance.window = undefined;
 }
 
-function getSecondWindow(): Page {
-  if (!secondWindow) {
+function getSecondWindow(instance: SecondInstance): Page {
+  if (!instance.window) {
     throw new Error("Second instance is not running");
   }
-  return secondWindow;
+  return instance.window;
 }
 
-export { closeSecond, getSecondWindow, openSecondApp };
+async function expectOnlyGeodeObjectType(
+  window: Page,
+  shownType: string,
+  hiddenType: string,
+): Promise<void> {
+  await expandMainObjectTree(window);
+  const treeRows = window.getByTestId("mainObjectTree").getByTestId("treeRowWrapper");
+
+  await expect(treeRows.filter({ hasText: shownType }).first()).toBeVisible();
+  await expect(treeRows.filter({ hasText: hiddenType })).toHaveCount(0);
+}
+
+export {
+  closeSecond,
+  createSecondInstance,
+  expectOnlyGeodeObjectType,
+  getSecondWindow,
+  openSecondApp,
+};
+export type { SecondInstance };

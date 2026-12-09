@@ -7,16 +7,14 @@ import {
   PRESSURE,
   TIME_STEP,
   TIME_STEP_INDEX,
+  answerAttributes,
+  answerComponents,
   colorOne,
   createStores,
+  runCommand,
   setupStores,
   styleSetter,
 } from "@vease_tests/unit/utils/controller/handlers/style/fixtures";
-import {
-  answerAttributes,
-  answerComponents,
-  runCommand,
-} from "@vease_tests/utils/controller_handlers";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type {
   getBackStore,
@@ -99,10 +97,10 @@ describe("the style/model attribute controller commands", () => {
     vi.clearAllMocks();
     setupStores(stores);
     answerComponents(
-      stores.dataStore.getMeshComponentGeodeIds,
+      stores,
       Object.fromEntries(COMPONENTS.map(({ type, geodeIds }) => [type, geodeIds])),
     );
-    answerAttributes(stores.request, {
+    answerAttributes(stores, {
       [backSchemas.model_component_polyhedron_attribute_names.$id]: [DEPTH, PRESSURE],
     });
   });
@@ -118,8 +116,8 @@ describe("the style/model attribute controller commands", () => {
 
   test.each(MODEL_CASES)(
     "$command colors every $target by its $kind attribute",
-    async ({ command, schemaId, setter, activate, target, kind, geodeIds }) => {
-      answerAttributes(stores.request, { [schemaId]: [DEPTH] });
+    async ({ command, schemaId, setter: attributeSetter, activate, target, kind, geodeIds }) => {
+      answerAttributes(stores, { [schemaId]: [DEPTH] });
 
       await expect(colorOne(command, { id: MODEL.data_id, name: "depth" })).resolves.toStrictEqual({
         id: MODEL.data_id,
@@ -131,19 +129,25 @@ describe("the style/model attribute controller commands", () => {
         minimum: 0,
         maximum: DEPTH_MAX,
       });
-      expect(styleSetter(stores, setter)).toHaveBeenCalledExactlyOnceWith(MODEL.data_id, geodeIds, {
-        name: "depth",
-        item: 0,
-        minimum: 0,
-        maximum: DEPTH_MAX,
-        colorMap: "batlow",
-      });
+      expect(styleSetter(stores, attributeSetter)).toHaveBeenCalledExactlyOnceWith(
+        MODEL.data_id,
+        geodeIds,
+        {
+          name: "depth",
+          item: 0,
+          minimum: 0,
+          maximum: DEPTH_MAX,
+          colorMap: "batlow",
+        },
+      );
       expect(styleSetter(stores, activate)).toHaveBeenCalledExactlyOnceWith(
         MODEL.data_id,
         geodeIds,
         kind,
       );
-      expect(styleSetter(stores, activate)).toHaveBeenCalledAfter(styleSetter(stores, setter));
+      expect(styleSetter(stores, activate)).toHaveBeenCalledAfter(
+        styleSetter(stores, attributeSetter),
+      );
       expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
     },
   );

@@ -22,4 +22,4 @@ function dateCellText(createdAt: Date): string {
   return wrapper.find('[data-testid="dateCell"]').text();
 }
 
-export { dateCellText };
+export { dateCellText, itemCreatedAt };

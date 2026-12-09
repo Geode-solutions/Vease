@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { loadFile, loadLaunchFiles, waitForAppReady } from "~~/utils/launch_files";
-import { loadResponse } from "@vease_tests/utils/desktop_harness";
+import { loadResponse } from "@vease_tests/utils/desktop_main_harness";
 
 vi.setConfig({ testTimeout: 10_000 });
 

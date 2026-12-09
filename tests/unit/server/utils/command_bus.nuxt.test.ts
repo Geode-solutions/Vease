@@ -11,7 +11,7 @@ import {
 } from "@vease_server/utils/command_bus";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createSink, pushedCommand, pushedRequestId } from "@vease_tests/utils/command_bus_harness";
-import { rejectionOf } from "@vease_tests/utils/promises";
+import { rejectionOf } from "@vease_tests/utils/promise_harness";
 
 vi.setConfig({ testTimeout: 10_000 });
 

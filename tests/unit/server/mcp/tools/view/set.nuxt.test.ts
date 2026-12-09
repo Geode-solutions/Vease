@@ -6,8 +6,8 @@ import {
   stubControllerFetch,
 } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
 import { fakeMcpRequestExtra, identityMcpToolDefinition } from "@vease_tests/utils/server_utils";
-import { setViewInput } from "@vease_tests/unit/server/mcp/tools/tool_inputs";
 import tool from "@vease_server/mcp/tools/view/set";
+import { viewSetToolInput } from "@vease_tests/utils/mcp_tool_inputs";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -51,6 +51,23 @@ describe("set-view MCP tool", () => {
     },
     { action: "restore" as const, params: { positionId: POSITION_ID } },
     {
+      action: "look_at" as const,
+      params: {
+        center: [1, 2, 3] as [number, number, number],
+        direction: [0, 0, 1] as [number, number, number],
+        viewUp: [0, 1, 0] as [number, number, number],
+        viewAngle: 30,
+      },
+    },
+    {
+      action: "look_at" as const,
+      params: {
+        id: DATA_ID,
+        componentIds: ["corner-1"],
+        direction: [1, 0, 0] as [number, number, number],
+      },
+    },
+    {
       action: "scene" as const,
       params: { zScaling: Z_SCALING, backgroundColor: "#202020", axes: true, grid: false },
     },
@@ -59,7 +76,10 @@ describe("set-view MCP tool", () => {
     async ({ action, params }) => {
       fetchMock.mockResolvedValue(jsonResponse({ statusCode: 200, response: { action } }));
 
-      const result = await tool.handler(setViewInput({ action, ...params }), fakeMcpRequestExtra());
+      const result = await tool.handler(
+        viewSetToolInput({ action, ...params }),
+        fakeMcpRequestExtra(),
+      );
 
       expect(sentRequest(fetchMock)).toStrictEqual({
         url: controllerUrl(`view/${action}`),
@@ -88,6 +108,19 @@ describe("set-view MCP tool", () => {
       message: "Error setting view: azimuth cannot be given to orient",
     },
     {
+      action: "look_at" as const,
+      params: {
+        center: [0, 0, 0] as [number, number, number],
+        position: [1, 1, 1] as [number, number, number],
+      },
+      message: "Error setting view: position cannot be given to look_at",
+    },
+    {
+      action: "camera" as const,
+      params: { direction: [0, 0, 1] as [number, number, number] },
+      message: "Error setting view: direction cannot be given to camera",
+    },
+    {
       action: "scene" as const,
       params: { name: "top", positionId: POSITION_ID, axes: true },
       message: "Error setting view: name, positionId cannot be given to scene",
@@ -95,7 +128,10 @@ describe("set-view MCP tool", () => {
   ])(
     "rejects params $action does not take without calling the controller",
     async ({ action, params, message }) => {
-      const result = await tool.handler(setViewInput({ action, ...params }), fakeMcpRequestExtra());
+      const result = await tool.handler(
+        viewSetToolInput({ action, ...params }),
+        fakeMcpRequestExtra(),
+      );
 
       expect(result).toBe(message);
       expect(fetchMock).not.toHaveBeenCalled();
@@ -108,7 +144,7 @@ describe("set-view MCP tool", () => {
     );
 
     const result = await tool.handler(
-      setViewInput({ action: "restore", positionId: POSITION_ID }),
+      viewSetToolInput({ action: "restore", positionId: POSITION_ID }),
       fakeMcpRequestExtra(),
     );
 

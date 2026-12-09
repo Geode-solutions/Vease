@@ -7,20 +7,16 @@ import TopBar from "@vease/components/Layout/TopBar.vue";
 import { getInfraStore } from "@vease/utils/external_stores";
 import { mountWithPlugins } from "@vease_tests/utils";
 
-// Requires the test file to vi.mock @vease/utils/external_stores
+// Requires the test file to vi.mock the external stores
 function mockInfraStore(connected = true): void {
-  const infraStoreStub = {
+  vi.mocked(getInfraStore, { partial: true }).mockReturnValue({
     microservices_connected: connected,
     microservices_busy: false,
     microservices: [],
-    register_microservice: vi.fn<() => void>(),
-    unregister_microservice: vi.fn<() => void>(),
-    create_connection: vi.fn<() => Promise<void>>(),
-  };
-  vi.mocked(getInfraStore).mockReturnValue(
-    // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for casting a plain mock object to a Pinia store return type
-    infraStoreStub as unknown as ReturnType<typeof getInfraStore>,
-  );
+    register_microservice: vi.fn<ReturnType<typeof getInfraStore>["register_microservice"]>(),
+    unregister_microservice: vi.fn<ReturnType<typeof getInfraStore>["unregister_microservice"]>(),
+    create_connection: vi.fn<ReturnType<typeof getInfraStore>["create_connection"]>(),
+  });
 }
 
 function mountTopBar(): ReturnType<typeof mountWithPlugins> {

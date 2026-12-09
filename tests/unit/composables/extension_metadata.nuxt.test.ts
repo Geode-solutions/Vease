@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { parseNull } from "@vease_tests/utils/auth_harness";
+import { parseNull } from "@vease_tests/utils/null_value";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useExtensionMetadata } from "@vease/composables/extension_metadata";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";

@@ -6,7 +6,7 @@ import {
   stubControllerFetch,
 } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
 import { fakeMcpRequestExtra, identityMcpToolDefinition } from "@vease_tests/utils/server_utils";
-import { manageDataInput } from "@vease_tests/unit/server/mcp/tools/tool_inputs";
+import { dataManageToolInput } from "@vease_tests/utils/mcp_tool_inputs";
 import tool from "@vease_server/mcp/tools/data/manage";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -40,7 +40,7 @@ describe("manage-data MCP tool", () => {
     );
 
     const result = await tool.handler(
-      manageDataInput({
+      dataManageToolInput({
         action: "create",
         kind: "curve",
         name: "path",
@@ -63,7 +63,7 @@ describe("manage-data MCP tool", () => {
     fetchMock.mockResolvedValue(jsonResponse({ statusCode: 200, response: { id: DATA_ID } }));
 
     await tool.handler(
-      manageDataInput({ action: "rename", ids: [DATA_ID], name: "renamed" }),
+      dataManageToolInput({ action: "rename", ids: [DATA_ID], name: "renamed" }),
       fakeMcpRequestExtra(),
     );
 
@@ -79,7 +79,7 @@ describe("manage-data MCP tool", () => {
     );
 
     const result = await tool.handler(
-      manageDataInput({ action: "delete", ids: [DATA_ID, OTHER_ID] }),
+      dataManageToolInput({ action: "delete", ids: [DATA_ID, OTHER_ID] }),
       fakeMcpRequestExtra(),
     );
 
@@ -95,7 +95,7 @@ describe("manage-data MCP tool", () => {
     { case: "no id", ids: undefined },
   ])("rejects a rename with $case without calling the controller", async ({ ids }) => {
     const result = await tool.handler(
-      manageDataInput({ action: "rename", ids, name: "renamed" }),
+      dataManageToolInput({ action: "rename", ids, name: "renamed" }),
       fakeMcpRequestExtra(),
     );
 
@@ -126,7 +126,7 @@ describe("manage-data MCP tool", () => {
       message: "Error managing data: ids cannot be given to create",
     },
   ])("rejects $reason without calling the controller", async ({ input, message }) => {
-    const result = await tool.handler(manageDataInput(input), fakeMcpRequestExtra());
+    const result = await tool.handler(dataManageToolInput(input), fakeMcpRequestExtra());
 
     expect(result).toBe(message);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -138,7 +138,7 @@ describe("manage-data MCP tool", () => {
     );
 
     const result = await tool.handler(
-      manageDataInput({ action: "delete", ids: [DATA_ID] }),
+      dataManageToolInput({ action: "delete", ids: [DATA_ID] }),
       fakeMcpRequestExtra(),
     );
 

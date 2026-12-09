@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { User } from "firebase/auth";
-import { resetAuthPageState } from "@vease_tests/utils/auth_mocks";
+import { resetAuthPageState } from "@vease_tests/utils/auth_page_harness";
 import { useAuth } from "@vease/composables/auth";
 
 vi.setConfig({ testTimeout: 10_000 });

@@ -1,6 +1,7 @@
 // Third party imports
 import { type Mock, vi } from "vitest";
 import type { ToolExecutionOptions } from "ai";
+import type { createMCPClient } from "@ai-sdk/mcp";
 
 // Local imports
 import type { getChatTools, readDataContext } from "@vease_server/utils/llm";
@@ -30,6 +31,8 @@ interface ReadResourceTool {
   description: string;
   execute: (input: { uri: string }, options: ToolExecutionOptions<undefined>) => Promise<string>;
 }
+
+type McpClient = Awaited<ReturnType<typeof createMCPClient>>;
 
 function fakeClient({
   resources = [],
@@ -63,22 +66,41 @@ function dataClient(): FakeClient {
   });
 }
 
+// The http transport config carries the url
+function transportUrl(transport: unknown): string {
+  if (
+    typeof transport !== "object" ||
+    transport === null ||
+    !("url" in transport) ||
+    typeof transport.url !== "string"
+  ) {
+    throw new Error("The MCP transport has no url");
+  }
+  return transport.url;
+}
+
+// The fake client only implements the members the chat uses
+function isMcpClient(client: FakeClient): client is FakeClient & McpClient {
+  return "tools" in client && "readResource" in client;
+}
+
 async function loadLlm(
   clients: Record<string, FakeClient>,
   extensionPorts = false,
 ): Promise<LlmModule> {
   vi.resetModules();
   const mcp = await import("@ai-sdk/mcp");
-  // oxlint-disable-next-line require-await -- mockImplementation must return a promise, like the real client factory
   vi.mocked(mcp.createMCPClient).mockImplementation(async ({ transport }) => {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- the http transport config carries the url
-    const { url } = transport as { url: string };
+    await Promise.resolve();
+    const url = transportUrl(transport);
     const client = clients[url];
     if (client === undefined) {
       throw new Error(`unreachable ${url}`);
     }
-    // oxlint-disable-next-line no-unsafe-type-assertion -- the fake client only implements the members the chat uses
-    return client as unknown as Awaited<ReturnType<typeof mcp.createMCPClient>>;
+    if (!isMcpClient(client)) {
+      throw new Error(`not an MCP client ${url}`);
+    }
+    return client;
   });
   const config = await import("@ogw_server/utils/server_config");
   vi.mocked(config.getAppBaseUrl).mockReturnValue("http://localhost:3000");
@@ -90,12 +112,26 @@ async function loadLlm(
   return import("@vease_server/utils/llm");
 }
 
-async function readResourceTool(
-  llm: Awaited<ReturnType<typeof loadLlm>>,
-): Promise<ReadResourceTool> {
+// The synthetic tool is built by createReadResourceTool with exactly this shape
+function isReadResourceTool(tool: unknown): tool is ReadResourceTool {
+  return (
+    typeof tool === "object" &&
+    tool !== null &&
+    "description" in tool &&
+    typeof tool.description === "string" &&
+    "execute" in tool &&
+    typeof tool.execute === "function"
+  );
+}
+
+async function readResourceTool(llm: LlmModule): Promise<ReadResourceTool> {
   const tools = await llm.getChatTools();
-  // oxlint-disable-next-line no-unsafe-type-assertion -- the synthetic tool is built by createReadResourceTool with exactly this shape
-  return tools["read-resource"] as unknown as ReadResourceTool;
+  const tool = tools["read-resource"];
+  if (!isReadResourceTool(tool)) {
+    throw new Error("The chat tools have no read-resource tool");
+  }
+  return tool;
 }
 
 export { MODELING_PORT, dataClient, fakeClient, loadLlm, readResourceTool };
+export type { FakeClient };

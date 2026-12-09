@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { gate, isPending } from "@vease_tests/utils/promises";
+import { gate, isPending } from "@vease_tests/utils/promise_harness";
 import { trackImport, waitForImport } from "@vease/utils/controller/pending_imports";
 import { controllerHandlers } from "@vease/utils/controller/index";
 
