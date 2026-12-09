@@ -1,0 +1,33 @@
+{
+  "route": "/sync",
+  "methods": ["POST"],
+  "type": "object",
+  "properties": {
+    "synced": {
+      "type": "boolean"
+    },
+    "viewerIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^viewer_[0-9]+$"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true
+    }
+  },
+  "required": ["synced"],
+  "additionalProperties": false,
+  "response": {
+    "type": "object",
+    "properties": {
+      "statusCode": {
+        "type": "integer"
+      },
+      "response": {}
+    },
+    "required": ["statusCode", "response"],
+    "additionalProperties": false
+  }
+}

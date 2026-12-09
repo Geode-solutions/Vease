@@ -219,6 +219,10 @@
               "type": "string",
               "minLength": 32,
               "maxLength": 32
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": ["id"],
@@ -323,6 +327,10 @@
             },
             "includeBackground": {
               "type": "boolean"
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": ["filePath"],
@@ -475,6 +483,10 @@
             },
             "maximum": {
               "type": "number"
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": ["ids"],
@@ -526,6 +538,10 @@
                 "required": ["axis", "index"],
                 "additionalProperties": false
               }
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": ["ids"],
@@ -563,6 +579,10 @@
             "factor": {
               "type": "number",
               "minimum": 0
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": ["ids"],
@@ -600,6 +620,10 @@
             "factor": {
               "type": "number",
               "minimum": 0
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": ["ids"],
@@ -659,6 +683,10 @@
                 "required": ["origin", "normal"],
                 "additionalProperties": false
               }
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": ["ids"],
@@ -827,6 +855,10 @@
               },
               "visibility": {
                 "type": "boolean"
+              },
+              "viewerId": {
+                "type": "string",
+                "pattern": "^viewer_[0-9]+$"
               }
             },
             "required": ["ids", "visibility"],
@@ -862,6 +894,10 @@
                 "type": "number",
                 "minimum": 0,
                 "maximum": 1
+              },
+              "viewerId": {
+                "type": "string",
+                "pattern": "^viewer_[0-9]+$"
               }
             },
             "required": ["ids", "opacity"],
@@ -921,6 +957,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -955,6 +995,10 @@
                 },
                 "visibility": {
                   "type": "boolean"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "visibility"],
@@ -989,6 +1033,10 @@
                 "coloring": {
                   "type": "string",
                   "enum": ["constant", "textures"]
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "coloring"],
@@ -1023,6 +1071,10 @@
                 "color": {
                   "type": "string",
                   "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "color"],
@@ -1079,6 +1131,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -1138,6 +1194,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -1173,6 +1233,10 @@
                 "width": {
                   "type": "number",
                   "exclusiveMinimum": 0
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "width"],
@@ -1206,6 +1270,10 @@
                 },
                 "visibility": {
                   "type": "boolean"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "visibility"],
@@ -1240,6 +1308,10 @@
                 "color": {
                   "type": "string",
                   "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "color"],
@@ -1296,6 +1368,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -1332,6 +1408,10 @@
                 },
                 "visibility": {
                   "type": "boolean"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "visibility"],
@@ -1366,6 +1446,10 @@
                 "size": {
                   "type": "number",
                   "exclusiveMinimum": 0
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "size"],
@@ -1400,6 +1484,10 @@
                 "color": {
                   "type": "string",
                   "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "color"],
@@ -1456,6 +1544,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -1515,6 +1607,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -1549,6 +1645,10 @@
                 },
                 "visibility": {
                   "type": "boolean"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "visibility"],
@@ -1583,6 +1683,10 @@
                 "coloring": {
                   "type": "string",
                   "enum": ["constant", "textures"]
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "coloring"],
@@ -1617,6 +1721,10 @@
                 "color": {
                   "type": "string",
                   "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "color"],
@@ -1673,6 +1781,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -1732,6 +1844,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -1766,6 +1882,10 @@
                 },
                 "visibility": {
                   "type": "boolean"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "visibility"],
@@ -1800,6 +1920,10 @@
                 "color": {
                   "type": "string",
                   "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "color"],
@@ -1856,6 +1980,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -1891,6 +2019,10 @@
               },
               "visibility": {
                 "type": "boolean"
+              },
+              "viewerId": {
+                "type": "string",
+                "pattern": "^viewer_[0-9]+$"
               }
             },
             "required": ["ids", "visibility"],
@@ -1925,6 +2057,10 @@
               "color": {
                 "type": "string",
                 "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+              },
+              "viewerId": {
+                "type": "string",
+                "pattern": "^viewer_[0-9]+$"
               }
             },
             "required": ["ids", "color"],
@@ -1991,6 +2127,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -2032,6 +2172,10 @@
                 },
                 "visibility": {
                   "type": "boolean"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "visibility"],
@@ -2073,6 +2217,10 @@
                 "coloring": {
                   "type": "string",
                   "enum": ["constant", "random"]
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "coloring"],
@@ -2114,6 +2262,10 @@
                 "color": {
                   "type": "string",
                   "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "color"],
@@ -2177,6 +2329,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -2220,6 +2376,10 @@
                 },
                 "visibility": {
                   "type": "boolean"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "visibility"],
@@ -2261,6 +2421,10 @@
                 "coloring": {
                   "type": "string",
                   "enum": ["constant", "random"]
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "coloring"],
@@ -2302,6 +2466,10 @@
                 "color": {
                   "type": "string",
                   "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "color"],
@@ -2365,6 +2533,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -2401,6 +2573,10 @@
                 },
                 "visibility": {
                   "type": "boolean"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "visibility"],
@@ -2466,6 +2642,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -2507,6 +2687,10 @@
                 },
                 "visibility": {
                   "type": "boolean"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "visibility"],
@@ -2548,6 +2732,10 @@
                 "coloring": {
                   "type": "string",
                   "enum": ["constant", "random"]
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "coloring"],
@@ -2589,6 +2777,10 @@
                 "color": {
                   "type": "string",
                   "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "color"],
@@ -2652,6 +2844,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -2688,6 +2884,10 @@
                 },
                 "visibility": {
                   "type": "boolean"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "visibility"],
@@ -2722,6 +2922,10 @@
                 "size": {
                   "type": "number",
                   "exclusiveMinimum": 0
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "size"],
@@ -2756,6 +2960,10 @@
               },
               "visibility": {
                 "type": "boolean"
+              },
+              "viewerId": {
+                "type": "string",
+                "pattern": "^viewer_[0-9]+$"
               }
             },
             "required": ["ids", "visibility"],
@@ -2820,6 +3028,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -2861,6 +3073,10 @@
                 },
                 "visibility": {
                   "type": "boolean"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "visibility"],
@@ -2902,6 +3118,10 @@
                 "coloring": {
                   "type": "string",
                   "enum": ["constant", "random"]
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "coloring"],
@@ -2943,6 +3163,10 @@
                 "color": {
                   "type": "string",
                   "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                },
+                "viewerId": {
+                  "type": "string",
+                  "pattern": "^viewer_[0-9]+$"
                 }
               },
               "required": ["ids", "color"],
@@ -3006,6 +3230,10 @@
                   "noDataColor": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                  },
+                  "viewerId": {
+                    "type": "string",
+                    "pattern": "^viewer_[0-9]+$"
                   }
                 },
                 "required": ["ids", "name"],
@@ -3046,6 +3274,10 @@
             },
             "grid": {
               "type": "boolean"
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": [],
@@ -3071,6 +3303,10 @@
             "name": {
               "type": "string",
               "minLength": 1
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": ["name"],
@@ -3095,6 +3331,10 @@
           "properties": {
             "positionId": {
               "type": "integer"
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": ["positionId"],
@@ -3116,7 +3356,12 @@
           "route": "/reset",
           "methods": ["POST"],
           "type": "object",
-          "properties": {},
+          "properties": {
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
+            }
+          },
           "required": [],
           "additionalProperties": false,
           "response": {
@@ -3140,6 +3385,10 @@
             "orientation": {
               "type": "string",
               "enum": ["xplus", "xminus", "yplus", "yminus", "zplus", "zminus"]
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": ["orientation"],
@@ -3173,6 +3422,10 @@
                 "type": "string"
               },
               "minItems": 1
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": ["id"],
@@ -3236,6 +3489,10 @@
             "zoom": {
               "type": "number",
               "exclusiveMinimum": 0
+            },
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
             }
           },
           "required": [],
@@ -3259,8 +3516,148 @@
           "route": "/state",
           "methods": ["GET"],
           "type": "object",
+          "properties": {
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "response": {
+            "type": "object",
+            "properties": {
+              "statusCode": {
+                "type": "integer"
+              },
+              "response": {}
+            },
+            "required": ["statusCode", "response"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "viewers": {
+        "sync": {
+          "$id": "api/controller/viewers/sync",
+          "route": "/sync",
+          "methods": ["POST"],
+          "type": "object",
+          "properties": {
+            "synced": {
+              "type": "boolean"
+            },
+            "viewerIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^viewer_[0-9]+$"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": ["synced"],
+          "additionalProperties": false,
+          "response": {
+            "type": "object",
+            "properties": {
+              "statusCode": {
+                "type": "integer"
+              },
+              "response": {}
+            },
+            "required": ["statusCode", "response"],
+            "additionalProperties": false
+          }
+        },
+        "list": {
+          "$id": "api/controller/viewers/list",
+          "route": "/list",
+          "methods": ["GET"],
+          "type": "object",
           "properties": {},
           "required": [],
+          "additionalProperties": false,
+          "response": {
+            "type": "object",
+            "properties": {
+              "statusCode": {
+                "type": "integer"
+              },
+              "response": {}
+            },
+            "required": ["statusCode", "response"],
+            "additionalProperties": false
+          }
+        },
+        "create": {
+          "$id": "api/controller/viewers/create",
+          "route": "/create",
+          "methods": ["POST"],
+          "type": "object",
+          "properties": {
+            "sourceId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
+            },
+            "synced": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "response": {
+            "type": "object",
+            "properties": {
+              "statusCode": {
+                "type": "integer"
+              },
+              "response": {}
+            },
+            "required": ["statusCode", "response"],
+            "additionalProperties": false
+          }
+        },
+        "count": {
+          "$id": "api/controller/viewers/count",
+          "route": "/count",
+          "methods": ["POST"],
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            }
+          },
+          "required": ["count"],
+          "additionalProperties": false,
+          "response": {
+            "type": "object",
+            "properties": {
+              "statusCode": {
+                "type": "integer"
+              },
+              "response": {}
+            },
+            "required": ["statusCode", "response"],
+            "additionalProperties": false
+          }
+        },
+        "close": {
+          "$id": "api/controller/viewers/close",
+          "route": "/close",
+          "methods": ["POST"],
+          "type": "object",
+          "properties": {
+            "viewerId": {
+              "type": "string",
+              "pattern": "^viewer_[0-9]+$"
+            }
+          },
+          "required": ["viewerId"],
           "additionalProperties": false,
           "response": {
             "type": "object",
