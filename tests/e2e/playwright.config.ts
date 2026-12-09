@@ -66,8 +66,6 @@ const cloudExpect = {
 export default defineConfig<{ mode: string }>({
   expect: defaultExpect,
   testDir: "./tests",
-  // TEMPORARY, revert before merge: CI runs only the suites failing on feat/component_light_viewables
-  grep: /opengeodeweb_front\.test\.ts (?:light_view_switch|crs) /u,
   fullyParallel: true,
   workers,
   forbidOnly: Boolean(process.env.CI),
