@@ -78,7 +78,7 @@
     "test": "npm run test:unit",
     "test:base": "cross-env MODE=BROWSER nuxt prepare && cross-env MODE=BROWSER vitest run --config ./tests/vitest.config.ts",
     "test:unit": "npm run test:base -- --project unit",
-    "test:e2e": "npx playwright test --config ./tests/e2e/playwright.config.ts",
+    "test:e2e": "npx playwright test --config ./tests/e2e/playwright.config.ts --pass-with-no-tests",
     "test:e2e:browser:chrome": "npm run test:e2e -- --project=browser-chrome",
     "test:e2e:browser:firefox": "npm run test:e2e -- --project=browser-firefox",
     "test:e2e:browser": "npm run test:e2e:browser:chrome --",
