@@ -59,7 +59,6 @@ const IMAGES: DataItem[] = [
   },
 ];
 
-const TWO_VIEWERS = 2;
 const DEPTH_MAX = 10;
 const OTHER_DEPTH_MAX = 20;
 const CUSTOM_MIN = 2;
@@ -68,6 +67,7 @@ const EXPLODE_FACTOR = 0.5;
 const DEFAULT_EXPLODE_FACTOR = 0.2;
 const SHRINK_FACTOR = 0.6;
 const MIDDLE_TIME = 0.5;
+const ONCE = 1;
 const DEFAULT_SHRINK_FACTOR = 0.8;
 const MAX_I = 4;
 const MAX_J = 5;
@@ -181,17 +181,17 @@ describe("the filter controller handlers", () => {
     expect(hybridViewerStore.remoteRender).not.toHaveBeenCalled();
   });
 
-  test("shrinks in every viewer", async () => {
+  test("shrinks in the named viewer only", async () => {
     useViewersStore().viewers = [
       { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
       { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
     ];
 
-    await applyFilter("apply-shrink", { ids: [MESH.data_id] });
+    await applyFilter("apply-shrink", { ids: [MESH.data_id], viewerId: "viewer_2" });
 
-    expect(getHybridViewerStore).toHaveBeenCalledWith("viewer_1");
     expect(getHybridViewerStore).toHaveBeenCalledWith("viewer_2");
-    expect(hybridViewerStore.setShrink).toHaveBeenCalledTimes(TWO_VIEWERS);
+    expect(getHybridViewerStore).not.toHaveBeenCalledWith("viewer_1");
+    expect(hybridViewerStore.setShrink).toHaveBeenCalledTimes(ONCE);
   });
 
   test("shrinks several data with the given factor", async () => {

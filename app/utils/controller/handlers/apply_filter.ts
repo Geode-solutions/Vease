@@ -2,7 +2,6 @@
 import { attributeArrayName, getAttributeRange } from "@ogw_front/utils/attributes";
 import type { SliceAxis } from "@ogw_front/utils/slice";
 import type { ViewerId } from "@ogw_front/stores/viewers";
-import { requireInEveryViewer } from "@ogw_front/utils/every_viewer";
 
 // Local imports
 import type {
@@ -15,6 +14,7 @@ import { type AttributeKind, getDataItem } from "@vease/utils/controller/targets
 import { ControllerError, need } from "@vease/utils/controller/errors";
 import { type FoundAttribute, findAttribute } from "@vease/utils/controller/attributes";
 import { checkRange, resolveItem } from "@vease/utils/controller/attribute_range";
+import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
 import type { Coordinates } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { FilterFactor } from "@ogw_front/types/ui";
@@ -168,20 +168,17 @@ async function threshold(
   return { attribute: name, location: first.kind, ...bounds };
 }
 
-// Every filter command checks all its ids exist before touching the viewer
+// Every filter command checks all its ids exist before touching one viewer, the named one or the first
 function filterCommand(filter: FilterHandler): (params: unknown) => Promise<Applied> {
   return async (params) => {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
-    const request = params as ApplyFilterParams;
+    const { viewerId: named, params: request } = splitViewer<ApplyFilterParams>(params);
     await Promise.all(
       request.ids.map(async (dataId) => {
         await getDataItem(dataId);
       }),
     );
-    const applied = await requireInEveryViewer(async (viewerId) => {
-      const result = await filter(request, getHybridViewerStore(viewerId), viewerId);
-      return result;
-    });
+    const viewerId = targetViewer(named);
+    const applied = await filter(request, getHybridViewerStore(viewerId), viewerId);
     return { ids: request.ids, ...applied };
   };
 }

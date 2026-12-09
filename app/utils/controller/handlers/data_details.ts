@@ -24,12 +24,12 @@ import {
   modelAttributeSources,
 } from "@vease/utils/controller/attributes";
 import { isImage, isMesh } from "@ogw_front/utils/viewer_object_type";
+import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { ViewerId } from "@ogw_front/stores/viewers";
 import { getDataStyleStore } from "@vease/utils/external_stores";
-import { requireFirstViewerId } from "@ogw_front/utils/every_viewer";
 
 interface TargetsDescription {
   targets: TargetName[];
@@ -123,13 +123,14 @@ async function describe(
 }
 
 async function dataDetails(params: unknown): Promise<unknown> {
-  if (!isDetailsParams(params)) {
+  const { viewerId: named, params: request } = splitViewer<unknown>(params);
+  if (!isDetailsParams(request)) {
     throw new ControllerError("data-details expects the id of a loaded data");
   }
-  const item = await getDataItem(params.id);
+  const item = await getDataItem(request.id);
   const { data_id, name, geode_object_type, viewer_object_type } = item;
-  // The viewers are described by the first one
-  const viewerId = requireFirstViewerId();
+  // The data is described in one viewer, the named one or the first
+  const viewerId = targetViewer(named);
   const description = await describe(item, viewerId);
   return {
     id: data_id,

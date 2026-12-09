@@ -40,7 +40,6 @@ vi.mock(import("@vease/utils/external_stores"), () => ({
 
 // 2 image, 16 mesh, 16 model and 16 attribute routes
 const STYLE_COMMAND_COUNT = 50;
-const TWO_VIEWERS = 2;
 
 describe("the style commands", () => {
   const stores = createStores();
@@ -75,7 +74,7 @@ describe("the style commands", () => {
     expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledAfter(setMeshColor);
   });
 
-  test("styles and renders every viewer", async () => {
+  test("styles the first viewer only by default", async () => {
     useViewersStore().viewers = [
       { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
       { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
@@ -84,8 +83,24 @@ describe("the style commands", () => {
     await runCommand("style/mesh/color", { ids: [MESH.data_id], color: ORANGE_HEX });
 
     expect(getDataStyleStore).toHaveBeenCalledWith("viewer_1");
+    expect(getDataStyleStore).not.toHaveBeenCalledWith("viewer_2");
+    expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
+  });
+
+  test("styles the named viewer only", async () => {
+    useViewersStore().viewers = [
+      { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
+      { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
+    ];
+
+    await runCommand("style/mesh/color", {
+      ids: [MESH.data_id],
+      color: ORANGE_HEX,
+      viewerId: "viewer_2",
+    });
+
     expect(getDataStyleStore).toHaveBeenCalledWith("viewer_2");
-    expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(TWO_VIEWERS);
+    expect(getDataStyleStore).not.toHaveBeenCalledWith("viewer_1");
   });
 
   test("reports the data it could not style and keeps the others", async () => {

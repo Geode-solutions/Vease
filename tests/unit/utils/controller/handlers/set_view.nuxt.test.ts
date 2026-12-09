@@ -46,7 +46,6 @@ const IMAGE: DataItem = {
 };
 
 const ONCE = 1;
-const TWO_VIEWERS = 2;
 const Z_SCALING = 3;
 const ORANGE = { red: 255, green: 136, blue: 0 };
 const FIRST_BLOCK_ID = 7;
@@ -149,16 +148,50 @@ describe("the view controller handlers", () => {
     expect(hybridViewerStore.resetCamera).toHaveBeenCalledTimes(ONCE);
   });
 
-  test("reset acts on every viewer", async () => {
+  test("reset acts on the first viewer only by default", async () => {
     useViewersStore().viewers = [
       { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
       { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
     ];
 
+    await view("reset-view", {});
+
+    expect(getHybridViewerStore).toHaveBeenCalledWith("viewer_1");
+    expect(getHybridViewerStore).not.toHaveBeenCalledWith("viewer_2");
+    expect(hybridViewerStore.resetCamera).toHaveBeenCalledTimes(ONCE);
+  });
+
+  test("reset acts on the named viewer only", async () => {
+    useViewersStore().viewers = [
+      { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
+      { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
+    ];
+
+    await view("reset-view", { viewerId: "viewer_2" });
+
+    expect(getHybridViewerStore).toHaveBeenCalledWith("viewer_2");
+    expect(getHybridViewerStore).not.toHaveBeenCalledWith("viewer_1");
+    expect(hybridViewerStore.resetCamera).toHaveBeenCalledTimes(ONCE);
+  });
+
+  test("reset rejects an unknown viewer", async () => {
+    await expect(view("reset-view", { viewerId: "viewer_9" })).rejects.toThrow(
+      'Unknown viewer "viewer_9"; open viewers: viewer_1',
+    );
+  });
+
+  test("a camera move propagates to the linked viewers", async () => {
+    const propagateCamera = vi.spyOn(useViewersStore(), "propagateCamera").mockResolvedValue();
+
     await view("reset-view");
 
-    expect(hybridViewerStore.resetCamera).toHaveBeenCalledTimes(TWO_VIEWERS);
-    expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(TWO_VIEWERS);
+    expect(propagateCamera).toHaveBeenCalledWith("viewer_1");
+  });
+
+  test("camera with only a viewerId needs a camera setting", async () => {
+    await expect(view("camera-view", { viewerId: "viewer_1" })).rejects.toThrow(
+      "camera needs at least one of",
+    );
   });
 
   test("reset rejects when no viewer is open", async () => {

@@ -1,4 +1,5 @@
 // Third party imports
+import type { ViewerId } from "@ogw_front/stores/viewers";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { fetchRaw } from "@ogw_shared/utils/fetch_raw";
 import { useAppStore } from "@ogw_front/stores/app";
@@ -6,11 +7,11 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
+import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { Url } from "@ogw_front/types/files";
 import { appServerUrl } from "@vease/utils/app_server_url";
 import { getBackStore } from "@vease/utils/external_stores";
-import { requireFirstViewerId } from "@ogw_front/utils/every_viewer";
 
 type ScreenshotFormat = "png" | "jpg";
 
@@ -38,11 +39,15 @@ function isFileDownloadData(
   );
 }
 
-async function screenshotBlob(format: ScreenshotFormat, includeBackground = true): Promise<Blob> {
+async function screenshotBlob(
+  viewerId: ViewerId,
+  format: ScreenshotFormat,
+  includeBackground = true,
+): Promise<Blob> {
   const response: unknown = await useViewerStore().request({
     schema: viewer_schemas.opengeodeweb_viewer.viewer.take_screenshot,
     params: {
-      viewer_id: requireFirstViewerId(),
+      viewer_id: viewerId,
       filename: SCREENSHOT_FILENAME,
       output_extension: format,
       include_background: format === "jpg" ? true : includeBackground,
@@ -75,9 +80,9 @@ async function projectBlob(): Promise<Blob> {
 }
 
 async function exportScreenshot(params: unknown): Promise<Record<string, never>> {
-  // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
-  const { format, includeBackground, uploadUrl } = params as ExportScreenshotParams;
-  const blob = await screenshotBlob(format, includeBackground);
+  const { viewerId, params: request } = splitViewer<ExportScreenshotParams>(params);
+  const { format, includeBackground, uploadUrl } = request;
+  const blob = await screenshotBlob(targetViewer(viewerId), format, includeBackground);
   await $fetch(appServerUrl(uploadUrl), { method: "POST", body: blob });
   return {};
 }

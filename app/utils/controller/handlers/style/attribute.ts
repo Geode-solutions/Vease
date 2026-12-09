@@ -1,5 +1,4 @@
 // Third party imports
-import { requireInEveryViewer } from "@ogw_front/utils/every_viewer";
 
 // Local imports
 import {
@@ -26,6 +25,7 @@ import {
   requestedTimeStepIndex,
   seriesTimeStepIndex,
 } from "@vease/utils/controller/handlers/style/time_step";
+import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
 import type { ControllerHandler } from "@vease/utils/controller/index";
 import type { ViewerId } from "@ogw_front/stores/viewers";
 import { attributeInput } from "@vease/utils/controller/handlers/style/attribute_input";
@@ -82,38 +82,36 @@ function attributeCommand(
   location: AttributeKind,
 ): ControllerHandler {
   return async (params): Promise<ColorByAttributeResult> => {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
-    const { ids, name, ...request } = params as AttributeRouteParams;
+    const { viewerId: named, params: route } = splitViewer<AttributeRouteParams>(params);
+    const { ids, name, ...request } = route;
     checkComponentIdsOwner(ids, request.componentIds);
-    const result = await requireInEveryViewer(async (viewerId) => {
-      const {
-        ids: colored,
-        results,
-        failed,
-      } = await forEachData(ids, async (dataId) => {
-        const item = await getDataItem(dataId);
-        if (isModelComponentTarget(target)) {
-          checkModel(item);
-        } else {
-          checkMesh(viewerId, item, target);
-        }
-        const coloring = await colorItemByAttribute(
-          {
-            ...request,
-            id: dataId,
-            geodeObjectType: item.geode_object_type,
-            attribute: name,
-            target,
-            location,
-          },
-          viewerId,
-        );
-        return coloring;
-      });
-      await getHybridViewerStore(viewerId).remoteRender();
-      return withFailed({ ids: colored, attributes: results }, failed);
+    const viewerId = targetViewer(named);
+    const {
+      ids: colored,
+      results,
+      failed,
+    } = await forEachData(ids, async (dataId) => {
+      const item = await getDataItem(dataId);
+      if (isModelComponentTarget(target)) {
+        checkModel(item);
+      } else {
+        checkMesh(viewerId, item, target);
+      }
+      const coloring = await colorItemByAttribute(
+        {
+          ...request,
+          id: dataId,
+          geodeObjectType: item.geode_object_type,
+          attribute: name,
+          target,
+          location,
+        },
+        viewerId,
+      );
+      return coloring;
     });
-    return result;
+    await getHybridViewerStore(viewerId).remoteRender();
+    return withFailed({ ids: colored, attributes: results }, failed);
   };
 }
 

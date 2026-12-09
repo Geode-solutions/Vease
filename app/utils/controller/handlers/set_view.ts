@@ -7,7 +7,7 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { type CameraMove, moveCamera, settleCamera } from "@vease/utils/controller/camera";
 import { type SceneSettings, applyScene } from "@vease/utils/controller/handlers/set_view_scene";
 import { getDataItem, resolveComponentIds } from "@vease/utils/controller/targets";
-import { requireFirstViewerId, requireInEveryViewer } from "@ogw_front/utils/every_viewer";
+import { propagateCamera, splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
 import {
   restoreCameraPosition,
   saveCameraPosition,
@@ -22,8 +22,6 @@ import { getHybridViewerStore } from "@vease/utils/external_stores";
 type Applied = Record<string, unknown>;
 
 interface ViewCommandOptions {
-  // The command reads the first viewer only, e.g. to save its camera
-  firstViewerOnly?: boolean;
   // A camera move waits until the remote viewer has the final camera, ready for a screenshot
   movesCamera?: boolean;
 }
@@ -66,29 +64,27 @@ async function camera(params: CameraMove, viewerId: ViewerId): Promise<Applied> 
 async function scene(params: SceneSettings, viewerId: ViewerId): Promise<Applied> {
   const { zScaling, backgroundColor, axes, grid } = params;
   const applied = await applyScene({ zScaling, backgroundColor, axes, grid }, viewerId);
+  if (zScaling !== undefined) {
+    // Linked viewers take the z scaling along with the camera
+    await propagateCamera(viewerId);
+  }
   return applied;
 }
 
-// Every view command renders once its change is applied, in every viewer unless it reads the first one
+// Every view command runs in one viewer, the named one or the first, and renders once its change is applied
 function viewCommand(
   action: (params: never, viewerId: ViewerId) => Applied | Promise<Applied>,
-  { firstViewerOnly = false, movesCamera = false }: ViewCommandOptions = {},
+  { movesCamera = false }: ViewCommandOptions = {},
 ): (params: unknown) => Promise<Applied> {
-  return async (params) => {
-    async function run(viewerId: ViewerId): Promise<Applied> {
-      // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema of the action
-      const applied = await action(params as never, viewerId);
-      if (movesCamera) {
-        await settleCamera(viewerId);
-      }
-      await getHybridViewerStore(viewerId).remoteRender();
-      return applied;
+  return async (request) => {
+    const { viewerId: named, params } = splitViewer<never>(request);
+    const viewerId = targetViewer(named);
+    const applied = await action(params, viewerId);
+    if (movesCamera) {
+      await settleCamera(viewerId);
+      await propagateCamera(viewerId);
     }
-    if (firstViewerOnly) {
-      const applied = await run(requireFirstViewerId());
-      return applied;
-    }
-    const applied = await requireInEveryViewer(run);
+    await getHybridViewerStore(viewerId).remoteRender();
     return applied;
   };
 }
@@ -96,7 +92,7 @@ function viewCommand(
 const resetView = viewCommand(reset, { movesCamera: true });
 const focusView = viewCommand(focus, { movesCamera: true });
 const orientView = viewCommand(orient, { movesCamera: true });
-const saveView = viewCommand(saveCameraPosition, { firstViewerOnly: true });
+const saveView = viewCommand(saveCameraPosition);
 const restoreView = viewCommand(restoreCameraPosition, { movesCamera: true });
 const cameraView = viewCommand(camera);
 const setScene = viewCommand(scene);
