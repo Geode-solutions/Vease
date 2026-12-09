@@ -66,11 +66,8 @@ async function camera(params: CameraMove, viewerId: ViewerId): Promise<Applied> 
 
 async function scene(params: SceneSettings, viewerId: ViewerId): Promise<Applied> {
   const { zScaling, backgroundColor, axes, grid } = params;
+  // Setting the z scaling already carries the camera to the linked viewers
   const applied = await applyScene({ zScaling, backgroundColor, axes, grid }, viewerId);
-  if (zScaling !== undefined) {
-    // Linked viewers take the z scaling along with the camera
-    await propagateCamera(viewerId);
-  }
   return applied;
 }
 
