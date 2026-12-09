@@ -79,6 +79,7 @@ class ViewerClient:
         self.viewer_id = viewer_id
 
     def get(self, path: str, params: dict[str, Any] | None = None) -> Any:
+        """GET path, with this viewer's id in the query of a per-viewer route."""
         if _is_scoped(path):
             params = {**(params or {}), "viewerId": self.viewer_id}
         return self.client.get(path, params=params)
@@ -89,6 +90,7 @@ class ViewerClient:
         json: dict[str, Any] | None = None,
         files: dict[str, Any] | None = None,
     ) -> Any:
+        """POST to path, with this viewer's id in the body of a per-viewer route."""
         if _is_scoped(path):
             json = {**(json or {}), "viewerId": self.viewer_id}
         return self.client.post(path, json=json, files=files)
