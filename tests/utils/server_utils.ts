@@ -135,22 +135,6 @@ function errResult(message: string): { ok: false; message: string } {
 }
 /* oxlint-enable eslint/id-length */
 
-interface FakeResponseOptions extends Pick<Response, "ok"> {
-  statusText?: string;
-  json: () => Promise<unknown>;
-}
-
-// A fetch Response reduced to the members callControllerApi reads
-function fakeFetchResponse(options: FakeResponseOptions): Response {
-  // oxlint-disable-next-line no-unsafe-type-assertion -- mock only implements the `ok`/`statusText`/`json` members callControllerApi reads, not the full Response shape
-  return options as unknown as Response;
-}
-
-// The error a failed disk write throws
-function ioError(): Error {
-  return Object.assign(new Error("EIO: i/o error, write"), { code: "EIO" });
-}
-
 export {
   createMockEvent,
   eventWithBody,
@@ -161,6 +145,4 @@ export {
   handleWithStatus,
   okResult,
   errResult,
-  fakeFetchResponse,
-  ioError,
 };
