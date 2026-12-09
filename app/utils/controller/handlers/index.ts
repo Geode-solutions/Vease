@@ -17,6 +17,13 @@ import {
   setScene,
 } from "@vease/utils/controller/handlers/set_view";
 import {
+  closeViewer,
+  createViewer,
+  listViewers,
+  setViewerCount,
+  syncViewers,
+} from "@vease/utils/controller/handlers/viewers";
+import {
   createHorizonStack,
   horizonStackInfo,
 } from "@vease/utils/controller/handlers/horizon_stack";
@@ -37,6 +44,11 @@ const commandHandlers: Record<string, ControllerHandler> = {
   "list-data": listData,
   "data-details": dataDetails,
   "viewer-state": viewerState,
+  "list-viewers": listViewers,
+  "create-viewer": createViewer,
+  "close-viewer": closeViewer,
+  "set-viewer-count": setViewerCount,
+  "sync-viewers": syncViewers,
   "import-project": importProjectFile,
   "await-data": awaitData,
   "create-data": createData,
