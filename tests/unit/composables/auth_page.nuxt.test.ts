@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { User } from "firebase/auth";
+import { resetAuthPageState } from "@vease_tests/utils/auth_mocks";
 import { useAuth } from "@vease/composables/auth";
-import { useAuthPage } from "@vease/composables/auth_page";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -13,22 +13,6 @@ type UseAuthReturn = ReturnType<typeof useAuth>;
 const loginMock = vi.fn<UseAuthReturn["login"]>();
 const registerMock = vi.fn<UseAuthReturn["register"]>();
 const resetPasswordMock = vi.fn<UseAuthReturn["resetPassword"]>();
-
-// The composable's refs are module-level singletons; every test resets them.
-function resetAuthPageState(): ReturnType<typeof useAuthPage> {
-  const authPage = useAuthPage();
-  authPage.isLogin.value = true;
-  authPage.loading.value = false;
-  authPage.error.value = "";
-  authPage.successMessage.value = "";
-  authPage.email.value = "";
-  authPage.password.value = "";
-  authPage.confirmPassword.value = "";
-  authPage.showForgotPassword.value = false;
-  authPage.forgotPasswordEmail.value = "";
-  authPage.forgotPasswordLoading.value = false;
-  return authPage;
-}
 
 describe("useAuthPage composable", () => {
   beforeEach(() => {

@@ -1,8 +1,8 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { controllerHandlers } from "@vease/utils/controller/index";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { renameData } from "@vease/utils/data_actions";
+import { runCommand } from "@vease_tests/utils/controller_handlers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -31,11 +31,6 @@ const ITEM: DataItem = {
 const dataStore = { item: vi.fn<(id: string) => Promise<DataItem>>() };
 const hybridViewerStore = { remoteRender: vi.fn<() => Promise<void>>() };
 
-async function rename(params: Record<string, unknown>): Promise<unknown> {
-  const result = await controllerHandlers["rename-data"]?.(params);
-  return result;
-}
-
 describe("the rename-data controller handler", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -51,7 +46,9 @@ describe("the rename-data controller handler", () => {
   });
 
   test("renames without rendering", async () => {
-    await expect(rename({ id: ITEM.data_id, name: "renamed" })).resolves.toStrictEqual({
+    await expect(
+      runCommand("rename-data", { id: ITEM.data_id, name: "renamed" }),
+    ).resolves.toStrictEqual({
       id: ITEM.data_id,
       name: "renamed",
     });
@@ -62,7 +59,9 @@ describe("the rename-data controller handler", () => {
   test("rejects an unknown id", async () => {
     dataStore.item.mockRejectedValue(new Error("Item not found: nope"));
 
-    await expect(rename({ id: "nope", name: "renamed" })).rejects.toThrow('No data with id "nope"');
+    await expect(runCommand("rename-data", { id: "nope", name: "renamed" })).rejects.toThrow(
+      'No data with id "nope"',
+    );
     expect(renameData).not.toHaveBeenCalled();
   });
 });

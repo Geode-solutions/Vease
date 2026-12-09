@@ -10,7 +10,6 @@ import {
   ORANGE_HEX,
   OTHER_MESH,
   createStores,
-  runCommand,
   setupStores,
   styleSetter,
 } from "@vease_tests/unit/utils/controller/handlers/style/fixtures";
@@ -23,6 +22,7 @@ import type {
 } from "@vease/utils/external_stores";
 import { STYLE_COMMANDS } from "@vease/utils/controller/handlers/style/index";
 import { controllerHandlers } from "@vease/utils/controller/index";
+import { runCommand } from "@vease_tests/utils/controller_handlers";
 import type { useDataStore } from "@ogw_front/stores/data";
 
 vi.setConfig({ testTimeout: 10_000 });

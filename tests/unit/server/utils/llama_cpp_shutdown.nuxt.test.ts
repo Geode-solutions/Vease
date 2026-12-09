@@ -5,6 +5,7 @@ import {
   type LlamaCppModule,
   TEST_PORT,
   createFakeDirent,
+  currentModule,
   loadLlamaCppModule,
   mockReaddirEntries,
 } from "@vease_tests/utils/llama_cpp_harness";
@@ -73,15 +74,8 @@ describe("server/utils/llama_cpp shutdown and extraction", () => {
     state.current = await loadLlamaCppModule();
   });
 
-  function current(): LlamaCppModule {
-    if (!state.current) {
-      throw new Error("llama_cpp module was not loaded");
-    }
-    return state.current;
-  }
-
   test("stopLlamaServer kills the running child and clears the status", async () => {
-    const { llamaCpp, spawnedChildren } = current();
+    const { llamaCpp, spawnedChildren } = currentModule(state);
 
     const handle = await llamaCpp.runLlamaServer({ model: "custom-model" });
     llamaCpp.stopLlamaServer();
@@ -93,7 +87,7 @@ describe("server/utils/llama_cpp shutdown and extraction", () => {
   });
 
   test("starts a new server after the previous one was stopped", async () => {
-    const { llamaCpp, spawnedChildren } = current();
+    const { llamaCpp, spawnedChildren } = currentModule(state);
 
     await llamaCpp.runLlamaServer({ model: "custom-model" });
     llamaCpp.stopLlamaServer();
@@ -105,12 +99,12 @@ describe("server/utils/llama_cpp shutdown and extraction", () => {
 
   test("stopLlamaServer is a no-op when nothing is running", () => {
     expect(() => {
-      current().llamaCpp.stopLlamaServer();
+      currentModule(state).llamaCpp.stopLlamaServer();
     }).not.toThrow();
   });
 
   test("clears the running server when the child process exits on its own", async () => {
-    const { llamaCpp, spawnedChildren } = current();
+    const { llamaCpp, spawnedChildren } = currentModule(state);
 
     await llamaCpp.runLlamaServer({ model: "custom-model" });
     spawnedChildren[0]?.emit("exit", 1);
@@ -121,7 +115,7 @@ describe("server/utils/llama_cpp shutdown and extraction", () => {
   test.runIf(process.platform !== "win32")(
     "extracts the bundled archive and makes it executable when no cached executable is found yet",
     async () => {
-      const { llamaCpp } = current();
+      const { llamaCpp } = currentModule(state);
       vi.mocked(existsSync).mockReturnValue(false);
       mockReaddirEntries([createFakeDirent(EXECUTABLE_NAME, false)]);
 
@@ -146,7 +140,7 @@ describe("server/utils/llama_cpp shutdown and extraction", () => {
   test.runIf(process.platform === "win32")(
     "extracts the bundled archive without chmod when no cached executable is found yet",
     async () => {
-      const { llamaCpp } = current();
+      const { llamaCpp } = currentModule(state);
       vi.mocked(existsSync).mockReturnValue(false);
       mockReaddirEntries([createFakeDirent(EXECUTABLE_NAME, false)]);
 

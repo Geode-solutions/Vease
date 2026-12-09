@@ -2,6 +2,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { loadFile, loadLaunchFiles, waitForAppReady } from "~~/utils/launch_files";
+import { loadResponse } from "@vease_tests/utils/desktop_harness";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -25,12 +26,6 @@ vi.mock(import("node:fs"), async (importOriginal) => {
   // oxlint-disable-next-line no-unsafe-type-assertion -- mock only implements the members this codebase calls, not node:fs's full overload set
   return mocked as unknown as typeof actual;
 });
-
-function loadResponse(): Response {
-  return Response.json({
-    response: { data: [{ id: "id", name: "name", geode_object_type: "BRep" }] },
-  });
-}
 
 describe("launch files (electron main process) utils", () => {
   describe("waitForAppReady()", () => {

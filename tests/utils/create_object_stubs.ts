@@ -1,4 +1,4 @@
-import { type MockInstance, vi } from "vitest";
+import { type Mock, type MockInstance, vi } from "vitest";
 import { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -31,4 +31,18 @@ function stubCreateObjectStores(
   return vi.spyOn(useViewerStore(), "request").mockResolvedValue(undefined);
 }
 
-export { createObjectSchema, stubCreateObjectStores };
+// A paste of the given text, with the preventDefault it calls
+function makePasteEvent(text: string): { event: ClipboardEvent; preventDefault: Mock<() => void> } {
+  const preventDefault = vi.fn<() => void>();
+  const eventStub = {
+    clipboardData: { getData: (): string => text },
+    preventDefault,
+  };
+  return {
+    // oxlint-disable-next-line no-unsafe-type-assertion -- partial ClipboardEvent mock for testing paste handling, established repo pattern.
+    event: eventStub as unknown as ClipboardEvent,
+    preventDefault,
+  };
+}
+
+export { createObjectSchema, makePasteEvent, stubCreateObjectStores };

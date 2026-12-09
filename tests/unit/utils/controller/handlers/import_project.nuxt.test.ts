@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { controllerHandlers } from "@vease/utils/controller/index";
 import { importProject } from "@ogw_front/composables/project_manager";
+import { importedFile } from "@vease_tests/utils/controller_transfers";
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
+import { runCommand } from "@vease_tests/utils/controller_handlers";
 import { useAppStore } from "@ogw_front/stores/app";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -25,19 +26,6 @@ const PROJECT_CONTENT = "PK\u0003\u0004project";
 const DOWNLOAD_URL = "/api/controller/files/download?token=import-token";
 const APP_BASE_URL = "https://session.a.run.app:443/server";
 
-async function importProjectCommand(params: Record<string, unknown>): Promise<unknown> {
-  const result = await controllerHandlers["import-project"]?.(params);
-  return result;
-}
-
-function importedFile(): File {
-  const [file] = vi.mocked(importProject).mock.calls[0] ?? [];
-  if (file === undefined) {
-    throw new Error("importProject was not called");
-  }
-  return file;
-}
-
 describe("the import-project controller handler", () => {
   beforeEach(() => {
     fetchMock.mockResolvedValue(new Blob([PROJECT_CONTENT]));
@@ -49,7 +37,7 @@ describe("the import-project controller handler", () => {
 
   test("imports the downloaded project", async () => {
     await expect(
-      importProjectCommand({ downloadUrl: DOWNLOAD_URL, filename: "scene.vease" }),
+      runCommand("import-project", { downloadUrl: DOWNLOAD_URL, filename: "scene.vease" }),
     ).resolves.toStrictEqual({});
 
     expect(fetchMock).toHaveBeenCalledWith(`${APP_BASE_URL}${DOWNLOAD_URL}`, {
@@ -63,7 +51,7 @@ describe("the import-project controller handler", () => {
     vi.mocked(importProject).mockRejectedValue(new Error("Uploaded file must be a .vease"));
 
     await expect(
-      importProjectCommand({ downloadUrl: DOWNLOAD_URL, filename: "scene.vease" }),
+      runCommand("import-project", { downloadUrl: DOWNLOAD_URL, filename: "scene.vease" }),
     ).rejects.toThrow("Uploaded file must be a .vease");
   });
 });

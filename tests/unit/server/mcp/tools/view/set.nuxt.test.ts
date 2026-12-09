@@ -6,6 +6,7 @@ import {
   stubControllerFetch,
 } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
 import { fakeMcpRequestExtra, identityMcpToolDefinition } from "@vease_tests/utils/server_utils";
+import { setViewInput } from "@vease_tests/unit/server/mcp/tools/tool_inputs";
 import tool from "@vease_server/mcp/tools/view/set";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -18,31 +19,6 @@ vi.mock(import("@nuxtjs/mcp-toolkit/server"), () => ({
 const DATA_ID = "0123456789abcdef0123456789abcdef";
 const POSITION_ID = 7;
 const Z_SCALING = 2.5;
-
-type ToolInput = Parameters<typeof tool.handler>[0];
-
-function toolInput(input: Pick<ToolInput, "action"> & Partial<ToolInput>): ToolInput {
-  return {
-    id: undefined,
-    componentIds: undefined,
-    orientation: undefined,
-    name: undefined,
-    positionId: undefined,
-    position: undefined,
-    focalPoint: undefined,
-    viewUp: undefined,
-    viewAngle: undefined,
-    azimuth: undefined,
-    elevation: undefined,
-    roll: undefined,
-    zoom: undefined,
-    zScaling: undefined,
-    backgroundColor: undefined,
-    axes: undefined,
-    grid: undefined,
-    ...input,
-  };
-}
 
 describe("set-view MCP tool", () => {
   const fetchMock = vi.fn<typeof fetch>();
@@ -83,7 +59,7 @@ describe("set-view MCP tool", () => {
     async ({ action, params }) => {
       fetchMock.mockResolvedValue(jsonResponse({ statusCode: 200, response: { action } }));
 
-      const result = await tool.handler(toolInput({ action, ...params }), fakeMcpRequestExtra());
+      const result = await tool.handler(setViewInput({ action, ...params }), fakeMcpRequestExtra());
 
       expect(sentRequest(fetchMock)).toStrictEqual({
         url: controllerUrl(`view/${action}`),
@@ -119,7 +95,7 @@ describe("set-view MCP tool", () => {
   ])(
     "rejects params $action does not take without calling the controller",
     async ({ action, params, message }) => {
-      const result = await tool.handler(toolInput({ action, ...params }), fakeMcpRequestExtra());
+      const result = await tool.handler(setViewInput({ action, ...params }), fakeMcpRequestExtra());
 
       expect(result).toBe(message);
       expect(fetchMock).not.toHaveBeenCalled();
@@ -132,7 +108,7 @@ describe("set-view MCP tool", () => {
     );
 
     const result = await tool.handler(
-      toolInput({ action: "restore", positionId: POSITION_ID }),
+      setViewInput({ action: "restore", positionId: POSITION_ID }),
       fakeMcpRequestExtra(),
     );
 

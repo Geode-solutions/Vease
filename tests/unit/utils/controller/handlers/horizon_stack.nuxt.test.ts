@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { controllerHandlers } from "@vease/utils/controller/index";
 import { getBackStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
+import { runCommand } from "@vease_tests/utils/controller_handlers";
 import { stratigraphicColumn } from "@vease/utils/controller/handlers/horizon_stack";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -28,11 +28,6 @@ const INFO = {
 
 const backStore = { request: vi.fn<(options: unknown) => Promise<unknown>>() };
 
-async function run(command: string, params: Record<string, unknown>): Promise<unknown> {
-  const result = await controllerHandlers[command]?.(params);
-  return result;
-}
-
 describe("the horizon stack controller handlers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -45,7 +40,7 @@ describe("the horizon stack controller handlers", () => {
 
   test("create-horizon-stack creates the stack and imports it", async () => {
     await expect(
-      run("create-horizon-stack", {
+      runCommand("create-horizon-stack", {
         name: "stack",
         horizons: ["Top", "Bottom"],
         unit_names: ["A", "B", "C"],
@@ -60,7 +55,7 @@ describe("the horizon stack controller handlers", () => {
   });
 
   test("create-horizon-stack sends no unit names when none are given", async () => {
-    await run("create-horizon-stack", { name: "stack", horizons: ["Top"] });
+    await runCommand("create-horizon-stack", { name: "stack", horizons: ["Top"] });
 
     expect(backStore.request).toHaveBeenCalledWith({
       schema: schemas.create.horizon_stack,
@@ -70,7 +65,7 @@ describe("the horizon stack controller handlers", () => {
 
   test("create-horizon-stack rejects a unit count that does not match the horizons", async () => {
     await expect(
-      run("create-horizon-stack", { name: "stack", horizons: ["Top"], unit_names: ["A"] }),
+      runCommand("create-horizon-stack", { name: "stack", horizons: ["Top"], unit_names: ["A"] }),
     ).rejects.toThrow(/1 horizons need 2 unit names, got 1/u);
     expect(backStore.request).not.toHaveBeenCalled();
   });
@@ -78,7 +73,7 @@ describe("the horizon stack controller handlers", () => {
   test("horizon-stack-info returns the stack read by the back", async () => {
     backStore.request.mockResolvedValue(INFO);
 
-    await expect(run("horizon-stack-info", { id: STACK_ID })).resolves.toStrictEqual(INFO);
+    await expect(runCommand("horizon-stack-info", { id: STACK_ID })).resolves.toStrictEqual(INFO);
     expect(backStore.request).toHaveBeenCalledWith({
       schema: schemas.horizon_stack_info,
       params: { id: STACK_ID },

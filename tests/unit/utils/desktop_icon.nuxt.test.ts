@@ -13,6 +13,7 @@ import {
   registerLinuxDesktopEntry,
   windowIconPath,
 } from "~~/utils/desktop_icon";
+import { desktopFile, iconFile, setProcessValue } from "@vease_tests/utils/desktop_harness";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -52,21 +53,10 @@ const originalResourcesPath = process.resourcesPath;
 const originalExecPath = process.execPath;
 const originalEnv = { ...process.env };
 
-function setProcessValue(key: "execPath" | "platform" | "resourcesPath", value: string): void {
-  Object.defineProperty(process, key, { value, configurable: true });
-}
-
 describe("desktop icon (electron main process) utils", () => {
   let tmpDir = "";
   let dataHome = "";
   let resourcesPath = "";
-
-  function desktopFile(): string {
-    return path.join(dataHome, "applications", "vease.desktop");
-  }
-  function iconFile(): string {
-    return /^Icon=(?<icon>.*)$/mu.exec(fs.readFileSync(desktopFile(), "utf8"))?.groups?.icon ?? "";
-  }
 
   beforeEach(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "vease-icon-"));
@@ -157,15 +147,15 @@ describe("desktop icon (electron main process) utils", () => {
       process.env.APPIMAGE = APPIMAGE;
       await registerLinuxDesktopEntry();
 
-      const content = fs.readFileSync(desktopFile(), "utf8");
+      const content = fs.readFileSync(desktopFile(dataHome), "utf8");
 
       expect(content).toContain(`Exec="${APPIMAGE}" --no-sandbox %U`);
-      expect(fs.readFileSync(iconFile())).toStrictEqual(
+      expect(fs.readFileSync(iconFile(dataHome))).toStrictEqual(
         fs.readFileSync(path.join(PROJECT_ROOT, "public", "256x256.png")),
       );
       expect(spawnMock).toHaveBeenCalledWith(
         "update-desktop-database",
-        [path.dirname(desktopFile())],
+        [path.dirname(desktopFile(dataHome))],
         { stdio: "ignore" },
       );
     });
@@ -175,7 +165,9 @@ describe("desktop icon (electron main process) utils", () => {
       setProcessValue("execPath", "/opt/Vease/vease");
       await registerLinuxDesktopEntry();
 
-      expect(fs.readFileSync(desktopFile(), "utf8")).toContain('Exec="/opt/Vease/vease" %U');
+      expect(fs.readFileSync(desktopFile(dataHome), "utf8")).toContain(
+        'Exec="/opt/Vease/vease" %U',
+      );
     });
 
     test("updates an entry pointing at an older package location", async () => {
@@ -184,7 +176,7 @@ describe("desktop icon (electron main process) utils", () => {
       process.env.APPIMAGE = "/new/Vease.AppImage";
       await registerLinuxDesktopEntry();
 
-      const content = fs.readFileSync(desktopFile(), "utf8");
+      const content = fs.readFileSync(desktopFile(dataHome), "utf8");
 
       expect(content).toContain('Exec="/new/Vease.AppImage" --no-sandbox %U');
       expect(content).not.toContain("/old/");
@@ -192,7 +184,7 @@ describe("desktop icon (electron main process) utils", () => {
 
     test("points the entry at a new icon file when the shipped logo changes", async () => {
       await registerLinuxDesktopEntry();
-      const oldIcon = iconFile();
+      const oldIcon = iconFile(dataHome);
       // Older versions wrote the icon under a fixed name
       fs.writeFileSync(path.join(path.dirname(oldIcon), "vease.png"), "legacy");
       const newLogo = Buffer.from("new logo");
@@ -200,22 +192,24 @@ describe("desktop icon (electron main process) utils", () => {
       await registerLinuxDesktopEntry();
 
       // Shells cache icons by path: only a new path makes them show the new logo
-      expect(iconFile()).not.toBe(oldIcon);
-      expect(fs.readFileSync(iconFile())).toStrictEqual(newLogo);
-      expect(fs.readdirSync(path.dirname(oldIcon))).toStrictEqual([path.basename(iconFile())]);
+      expect(iconFile(dataHome)).not.toBe(oldIcon);
+      expect(fs.readFileSync(iconFile(dataHome))).toStrictEqual(newLogo);
+      expect(fs.readdirSync(path.dirname(oldIcon))).toStrictEqual([
+        path.basename(iconFile(dataHome)),
+      ]);
     });
 
     test("does not rewrite files already up to date", async () => {
       await registerLinuxDesktopEntry();
       const past = new Date("2020-01-01T00:00:00Z");
-      fs.utimesSync(desktopFile(), past, past);
-      fs.utimesSync(iconFile(), past, past);
+      fs.utimesSync(desktopFile(dataHome), past, past);
+      fs.utimesSync(iconFile(dataHome), past, past);
       spawnMock.mockClear();
 
       await registerLinuxDesktopEntry();
 
-      expect(fs.statSync(desktopFile()).mtime).toStrictEqual(past);
-      expect(fs.statSync(iconFile()).mtime).toStrictEqual(past);
+      expect(fs.statSync(desktopFile(dataHome)).mtime).toStrictEqual(past);
+      expect(fs.statSync(iconFile(dataHome)).mtime).toStrictEqual(past);
       expect(spawnMock).not.toHaveBeenCalled();
     });
 
@@ -230,11 +224,11 @@ describe("desktop icon (electron main process) utils", () => {
     });
 
     test("leaves a vease.desktop entry it did not create untouched", async () => {
-      fs.mkdirSync(path.dirname(desktopFile()), { recursive: true });
-      fs.writeFileSync(desktopFile(), "[Desktop Entry]\nName=Custom\n");
+      fs.mkdirSync(path.dirname(desktopFile(dataHome)), { recursive: true });
+      fs.writeFileSync(desktopFile(dataHome), "[Desktop Entry]\nName=Custom\n");
       await registerLinuxDesktopEntry();
 
-      expect(fs.readFileSync(desktopFile(), "utf8")).toBe("[Desktop Entry]\nName=Custom\n");
+      expect(fs.readFileSync(desktopFile(dataHome), "utf8")).toBe("[Desktop Entry]\nName=Custom\n");
     });
 
     test("falls back to ~/.local/share when XDG_DATA_HOME is unset", async () => {

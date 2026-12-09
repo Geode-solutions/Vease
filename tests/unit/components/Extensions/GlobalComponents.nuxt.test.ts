@@ -1,20 +1,14 @@
 import { describe, expect, test, vi } from "vitest";
 import GlobalComponents from "@vease/components/Extensions/GlobalComponents.vue";
+import { mockGlobalComponents } from "@vease_tests/utils/extensions_harness";
 import { mountWithPlugins } from "@vease_tests/utils";
-import { useAppStore } from "@ogw_front/stores/app";
+import type { useAppStore } from "@ogw_front/stores/app";
 
 vi.setConfig({ testTimeout: 10_000 });
 
 vi.mock(import("@ogw_front/stores/app"), () => ({
   useAppStore: vi.fn<typeof useAppStore>(),
 }));
-
-function mockGlobalComponents(globalComponents: Map<string, Map<string, unknown>>): void {
-  vi.mocked(useAppStore).mockReturnValue(
-    // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial Pinia store, see tests/unit/server/utils/data_file.nuxt.test.ts
-    { globalComponents } as unknown as ReturnType<typeof useAppStore>,
-  );
-}
 
 describe("the GlobalComponents component", () => {
   test("renders no elements when no extension registered a global component", () => {

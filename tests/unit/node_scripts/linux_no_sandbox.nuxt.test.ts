@@ -1,5 +1,4 @@
 // Node imports
-import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -9,16 +8,13 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 // Local imports
 import linuxNoSandbox from "~~/node_scripts/linux_no_sandbox.js";
+import { runVease } from "@vease_tests/utils/desktop_harness";
 
 const EXECUTABLE_MODE = 0o755;
 // Stands for the Electron binary: prints the arguments it receives, one per line
 const ECHO_ARGS = '#!/bin/sh\nprintf "%s\\n" "$@"\n';
 
 let appOutDir = "";
-
-function runVease(...args: string[]): string[] {
-  return execFileSync(path.join(appOutDir, "vease"), args, { encoding: "utf8" }).trim().split("\n");
-}
 
 describe("linux no-sandbox wrapper", () => {
   beforeEach(async () => {
@@ -43,7 +39,7 @@ describe("linux no-sandbox wrapper", () => {
         packager: { executableName: "vease" },
       });
 
-      expect(runVease("model.og_brep")).toStrictEqual(["--no-sandbox", "model.og_brep"]);
+      expect(runVease(appOutDir, "model.og_brep")).toStrictEqual(["--no-sandbox", "model.og_brep"]);
       await expect(fs.readFile(path.join(appOutDir, "vease.bin"), "utf8")).resolves.toBe(ECHO_ARGS);
     },
   );

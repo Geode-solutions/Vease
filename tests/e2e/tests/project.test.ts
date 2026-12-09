@@ -1,34 +1,22 @@
 // Node imports
 
 // Third party imports
-import { type Page, expect } from "@playwright/test";
+import { beforeAllTimeout, brepGeodeObjectType } from "#ogw_e2e/constants.js";
 
 // Local imports
-import {
-  beforeAllTimeout,
-  brepGeodeObjectType,
-  defaultDataName,
-  polygonalSurfaceGeodeObjectType,
-} from "#ogw_e2e/constants.js";
-import { closeAllMenus, moveMouseOutOfTheWay } from "#ogw_e2e/app_interaction.js";
 import { confirmAssign, selectCrs } from "#ogw_e2e/crs.js";
-import {
-  expandMainObjectTree,
-  openDataContextMenu,
-} from "#ogw_e2e/object_trees/main_object_tree.js";
 import { exportProject, importProject } from "@vease_tests/utils/project_interaction";
-import {
-  getModelComponentsObjectTree,
-  openModelComponentsTree,
-  toggleModelTreeRow,
-} from "#ogw_e2e/object_trees/model_components_object_tree.js";
 import { navigateToDataManagerPage, navigateToViewerPage } from "@vease_tests/utils/navigate";
+import { openMeshMenu, toggleModelCorners } from "@vease_tests/utils/project_menus";
 import {
   setMeshEdgesColor,
   setMeshEdgesWidth,
   setMeshPolygonsVertexAttribute,
 } from "#ogw_e2e/data/index.js";
+import { expandMainObjectTree } from "#ogw_e2e/object_trees/main_object_tree.js";
+import { expect } from "@playwright/test";
 import { loadVeaseTestDatas } from "@vease_tests/utils/load";
+import { moveMouseOutOfTheWay } from "#ogw_e2e/app_interaction.js";
 import { openCrsByButton } from "@vease_tests/utils/crs";
 import { test } from "@vease_tests/utils/fixtures";
 
@@ -49,20 +37,6 @@ test.describe.configure({ mode: "serial" });
 // Exported project files are shared between the serial tests below
 let exportedProjectPath = "";
 let modifiedProjectPath = "";
-
-async function openMeshMenu(window: Page): Promise<void> {
-  await closeAllMenus(window);
-  await openDataContextMenu(window, polygonalSurfaceGeodeObjectType, defaultDataName);
-}
-
-async function toggleModelCorners(window: Page): Promise<void> {
-  await closeAllMenus(window);
-  if (!(await getModelComponentsObjectTree(window).first().isVisible())) {
-    await openModelComponentsTree(window, brepGeodeObjectType, defaultDataName);
-  }
-  await toggleModelTreeRow(window, "Corners");
-  await moveMouseOutOfTheWay(window);
-}
 
 test("load mesh and model", async ({ window }) => {
   await loadVeaseTestDatas(window, [meshFilename]);

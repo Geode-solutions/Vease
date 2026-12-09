@@ -1,0 +1,133 @@
+// Third party imports
+import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import { newInstance as newCamera, type vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
+import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
+import { getHybridViewerStore } from "@vease/utils/external_stores";
+import { getTable } from "@ogw_internal/database/database.js";
+import { useViewerStore } from "@ogw_front/stores/viewer";
+import { vi } from "vitest";
+
+// Local imports
+import type { ViewerRequest } from "@vease_tests/utils/controller_handlers";
+
+// Data and store mocks of the view controller handler tests, which vi.mock the data and viewer stores and @vease/utils/external_stores
+
+const MODEL: DataItem = {
+  data_id: "model-1",
+  geode_id: "geode-1",
+  name: "brep",
+  viewer_object_type: "model",
+  geode_object_type: "BRep",
+  visible: true,
+  created_at: "2026-10-09",
+};
+
+const MESH: DataItem = { ...MODEL, data_id: "mesh-1", name: "surface", viewer_object_type: "mesh" };
+
+const IMAGE: DataItem = {
+  ...MODEL,
+  data_id: "image-1",
+  name: "raster",
+  viewer_object_type: "image",
+  geode_object_type: "RasterImage2D",
+};
+
+const ONCE = 1;
+const Z_SCALING = 3;
+const ORANGE = { red: 255, green: 136, blue: 0 };
+const FIRST_VIEWER_ID = 7;
+const SECOND_VIEWER_ID = 8;
+const VIEWER_IDS = [FIRST_VIEWER_ID, SECOND_VIEWER_ID];
+const VIEW_ANGLE = 30;
+const NEAR = 0.1;
+const FAR = 100;
+const CAMERA_OPTIONS: CameraOptions = {
+  focal_point: [0, 0, 0],
+  view_up: [0, 0, 1],
+  position: [1, 1, 1],
+  view_angle: VIEW_ANGLE,
+  clipping_range: [NEAR, FAR],
+  distance: 1,
+};
+
+const dataStore = {
+  item: vi.fn<(id: string) => Promise<DataItem>>(),
+  getMeshComponentsViewerIds: vi.fn<() => Promise<number[]>>(),
+  getMeshComponentGeodeIds: vi.fn<(id: string, type: string) => Promise<string[]>>(),
+};
+const ANIMATION_MS = 100;
+const AZIMUTH = 90;
+const ZOOM = 2;
+const FAR_Y = -10;
+const FAR_POSITION: [number, number, number] = [0, FAR_Y, 0];
+
+const viewerStore = { request: vi.fn<(args: ViewerRequest) => Promise<unknown>>() };
+const camera = newCamera();
+const renderer = {
+  getActiveCamera: (): vtkCamera => camera,
+  resetCameraClippingRange: vi.fn<() => void>(),
+};
+const localRenderWindow = { render: vi.fn<() => void>() };
+const renderWindow = {
+  getRenderer: (): typeof renderer => renderer,
+  getRenderWindow: (): typeof localRenderWindow => localRenderWindow,
+};
+const hybridViewerStore = {
+  resetCamera: vi.fn<() => void>(),
+  focusCameraOnObject: vi.fn<() => Promise<void>>(),
+  setCameraOrientation: vi.fn<() => void>(),
+  setCamera: vi.fn<() => void>(),
+  setZScaling: vi.fn<() => Promise<void>>(),
+  setBackgroundColor: vi.fn<(color: typeof ORANGE) => Promise<void>>(),
+  remoteRender: vi.fn<() => Promise<void>>(),
+  camera_options: CAMERA_OPTIONS,
+  is_moving: false,
+  genericRenderWindow: { value: renderWindow as object | undefined },
+};
+
+async function setupViewStores(): Promise<void> {
+  vi.clearAllMocks();
+  /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
+  vi.mocked(getHybridViewerStore).mockReturnValue(
+    hybridViewerStore as unknown as ReturnType<typeof getHybridViewerStore>,
+  );
+  vi.mocked(useDataStore).mockReturnValue(dataStore as unknown as ReturnType<typeof useDataStore>);
+  vi.mocked(useViewerStore).mockReturnValue(
+    viewerStore as unknown as ReturnType<typeof useViewerStore>,
+  );
+  /* oxlint-enable no-unsafe-type-assertion */
+  dataStore.item.mockResolvedValue(MODEL);
+  dataStore.getMeshComponentsViewerIds.mockResolvedValue(VIEWER_IDS);
+  dataStore.getMeshComponentGeodeIds.mockImplementation(async (_id, type) => {
+    await Promise.resolve();
+    return { Block: ["block-a", "block-b"], Surface: ["surface-a"] }[type] ?? [];
+  });
+  hybridViewerStore.genericRenderWindow.value = renderWindow;
+  hybridViewerStore.is_moving = false;
+  viewerStore.request.mockResolvedValue({});
+  camera.set({ position: [0, 0, 1], focalPoint: [0, 0, 0], viewUp: [0, 1, 0], viewAngle: 30 });
+  await getTable("camera_positions").clear();
+}
+
+export {
+  ANIMATION_MS,
+  AZIMUTH,
+  CAMERA_OPTIONS,
+  FAR_POSITION,
+  IMAGE,
+  MESH,
+  MODEL,
+  ONCE,
+  ORANGE,
+  VIEWER_IDS,
+  VIEW_ANGLE,
+  ZOOM,
+  Z_SCALING,
+  camera,
+  dataStore,
+  hybridViewerStore,
+  localRenderWindow,
+  renderer,
+  setupViewStores,
+  viewerStore,
+};

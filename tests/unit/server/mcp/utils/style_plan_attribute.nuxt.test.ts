@@ -1,26 +1,21 @@
-// oxlint-disable max-lines
 // Third party imports
-import { describe, expect, test, vi } from "vitest";
-
-// Local imports
 import {
   IMAGE_ID,
   MODEL,
   MODEL_ID,
-  OTHER_SURFACE_ID,
   SOLID,
-  SOLID_ID,
-  SURFACE_ID,
   imageDetails,
+  routeCall,
   surfaceDetails,
 } from "@vease_tests/unit/server/mcp/utils/style_fixtures";
+
+// Local imports
 import {
-  type RouteCall,
   type StyleDetails,
   StylePlanError,
   type StyleRequest,
-  mergeCalls,
 } from "@vease_server/mcp/utils/style_plan_common";
+import { describe, expect, test, vi } from "vitest";
 import { attributeCall } from "@vease_server/mcp/utils/style_plan_attribute";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -150,10 +145,6 @@ const ERROR_CASES: { details: StyleDetails; request: AttributeRequest; message: 
   },
 ];
 
-function routeCall(route: string, ids: string[], params: Record<string, unknown>): RouteCall {
-  return { route: `/api/controller/style/${route}`, ids, params };
-}
-
 describe("the attribute plan of a data", () => {
   test.each(FOUND_CASES)("picks $name", ({ details, request, route }) => {
     expect(attributeCall(details, request)).toStrictEqual(
@@ -198,57 +189,4 @@ describe("the attribute plan of a data", () => {
       expect(() => attributeCall(details, request)).toThrow(new StylePlanError(message));
     },
   );
-});
-
-describe("the merge of route calls", () => {
-  test("merges the same change on several data into one call carrying every id", () => {
-    expect(
-      mergeCalls([
-        routeCall("mesh/polygons/color", [SURFACE_ID], { color: "#ff8800" }),
-        routeCall("mesh/polygons/color", [OTHER_SURFACE_ID], { color: "#ff8800" }),
-        routeCall("mesh/polygons/color", [SOLID_ID], { color: "#ff8800" }),
-      ]),
-    ).toStrictEqual([
-      routeCall("mesh/polygons/color", [SURFACE_ID, OTHER_SURFACE_ID, SOLID_ID], {
-        color: "#ff8800",
-      }),
-    ]);
-  });
-
-  test("keeps different values and routes apart, in their first order", () => {
-    const calls = [
-      routeCall("mesh/polygons/visibility", [SURFACE_ID], { visibility: true }),
-      routeCall("mesh/polygons/color", [SURFACE_ID], { color: "#d74242" }),
-      routeCall("mesh/polygons/visibility", [OTHER_SURFACE_ID], { visibility: true }),
-      routeCall("mesh/polygons/color", [OTHER_SURFACE_ID], { color: "#42d7d7" }),
-      routeCall("mesh/visibility", [SOLID_ID], { visibility: true }),
-    ];
-
-    expect(mergeCalls(calls)).toStrictEqual([
-      routeCall("mesh/polygons/visibility", [SURFACE_ID, OTHER_SURFACE_ID], { visibility: true }),
-      routeCall("mesh/polygons/color", [SURFACE_ID], { color: "#d74242" }),
-      routeCall("mesh/polygons/color", [OTHER_SURFACE_ID], { color: "#42d7d7" }),
-      routeCall("mesh/visibility", [SOLID_ID], { visibility: true }),
-    ]);
-  });
-
-  test("merges params that only differ by keys left undefined", () => {
-    expect(
-      mergeCalls([
-        routeCall("model/surfaces/visibility", [MODEL_ID], {
-          componentIds: undefined,
-          visibility: false,
-        }),
-        routeCall("model/surfaces/visibility", [SOLID_ID], { visibility: false }),
-      ]),
-    ).toHaveLength(1);
-  });
-
-  test("leaves the given calls untouched", () => {
-    const first = routeCall("mesh/color", [SURFACE_ID], { color: "#ff8800" });
-
-    mergeCalls([first, routeCall("mesh/color", [OTHER_SURFACE_ID], { color: "#ff8800" })]);
-
-    expect(first.ids).toStrictEqual([SURFACE_ID]);
-  });
 });

@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import SideBar from "@vease/components/Layout/SideBar.vue";
-import { VLayout } from "vuetify/components";
+import { mockAuth } from "@vease_tests/utils/auth_mocks";
+import { mountSideBar } from "@vease_tests/utils/side_bar_harness";
 import { navigateTo } from "#app/composables/router";
+import { setupActivePinia } from "@vease_tests/utils";
 import { useActivityStore } from "@ogw_front/stores/activity";
-import { useAuth } from "@vease/composables/auth";
+import type { useAuth } from "@vease/composables/auth";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -22,43 +23,10 @@ vi.mock(import("@vease/composables/auth"), () => ({
   useAuth: vi.fn<typeof useAuth>(),
 }));
 
-function mockAuthComposable(isAuthenticated = false): void {
-  // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for casting a plain mock object to a composable's return type
-  vi.mocked(useAuth).mockReturnValue({
-    isUserAuthenticated: computed(() => isAuthenticated),
-    user: ref<unknown>(undefined),
-    logout: vi.fn<() => void>(),
-    autoLogin: vi.fn<() => void>(),
-    register: vi.fn<() => void>(),
-    login: vi.fn<() => void>(),
-    deleteAccount: vi.fn<() => void>(),
-    resetPassword: vi.fn<() => void>(),
-  } as unknown as ReturnType<typeof useAuth>);
-}
-
-function mountSideBar(): ReturnType<typeof mountWithPlugins> {
-  return mountWithPlugins(
-    {
-      components: { SideBar, VLayout },
-      template: "<v-layout><SideBar /></v-layout>",
-    },
-    {
-      global: {
-        stubs: {
-          VTooltip: {
-            template: "<div><slot name='activator' :props='{}' /></div>",
-          },
-        },
-      },
-      attachTo: document.body,
-    },
-  );
-}
-
 describe("sidebar component", () => {
   beforeEach(() => {
     setupActivePinia();
-    mockAuthComposable(false);
+    mockAuth(false);
   });
 
   test("renders top navigation buttons", () => {
@@ -141,14 +109,14 @@ describe("sidebar component", () => {
   });
 
   test("displays account title when authenticated", () => {
-    mockAuthComposable(true);
+    mockAuth(true);
     const wrapper = mountSideBar();
 
     expect(wrapper.html()).toContain("ph-user");
   });
 
   test("displays login title when not authenticated", () => {
-    mockAuthComposable(false);
+    mockAuth(false);
     const wrapper = mountSideBar();
 
     expect(wrapper.html()).toContain("ph-key");
