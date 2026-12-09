@@ -3,9 +3,9 @@ import { defineMcpTool } from "@nuxtjs/mcp-toolkit/server";
 import { z } from "zod";
 
 // Local imports
+import { dataId, viewerId } from "@vease_server/mcp/utils/controller_schemas";
 import { callControllerAction } from "@vease_server/mcp/utils/controller_api";
 import { controllerResponse } from "@vease_server/mcp/utils/controller_response";
-import { dataId } from "@vease_server/mcp/utils/controller_schemas";
 
 const VECTOR_LENGTH = 3;
 
@@ -32,8 +32,12 @@ export default defineMcpTool({
     "normal vectors); threshold needs attribute (searched from the highest-dimension element " +
     "down, location vertex, edge, cell, polygon or polyhedron narrows it) and keeps values " +
     "between minimum and maximum, by default the whole attribute range (on a model it applies to " +
-    "the whole model, not to one component). Set remove to true to undo the filter.",
+    "the whole model, not to one component). Set remove to true to undo the filter. Filters are per viewer (vease://viewers): without " +
+    "viewerId the filter applies to the first viewer.",
   inputSchema: {
+    viewerId: viewerId
+      .optional()
+      .describe("Viewer to act on (vease://viewers); the first viewer when absent"),
     filter: z.enum(["shrink", "explode", "slice", "clip", "threshold"]).describe("Filter to apply"),
     ids: z.array(dataId).min(1).describe("IDs of the data to filter"),
     remove: z.boolean().optional().describe("Remove the filter instead of applying it"),
@@ -54,7 +58,7 @@ export default defineMcpTool({
   },
   handler: async ({ filter, ...params }) => {
     const result = await callControllerAction(`/api/controller/filter/${filter}`, params, {
-      accepted: ["ids", "remove", ...FILTER_PARAMS[filter]],
+      accepted: ["viewerId", "ids", "remove", ...FILTER_PARAMS[filter]],
       context: `to ${filter}`,
       errorPrefix: "Error applying filter",
     });

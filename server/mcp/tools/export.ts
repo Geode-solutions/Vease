@@ -11,9 +11,10 @@ import { z } from "zod";
 
 // Local imports
 import { callControllerAction } from "@vease_server/mcp/utils/controller_api";
+import { viewerId } from "@vease_server/mcp/utils/controller_schemas";
 
 const ACCEPTED = {
-  screenshot: ["filePath", "includeBackground"],
+  screenshot: ["viewerId", "filePath", "includeBackground"],
   project: ["filePath"],
 } as const;
 
@@ -24,6 +25,11 @@ const MIME_TYPES: Record<string, string> = {
 };
 
 const INPUT_SCHEMA = {
+  viewerId: viewerId
+    .optional()
+    .describe(
+      "Viewer to screenshot (vease://viewers), the first viewer when absent; for screenshot",
+    ),
   kind: z.enum(["screenshot", "project"]).describe("What to export"),
   filePath: z
     .string()
@@ -106,7 +112,8 @@ export default defineMcpTool({
     "filePath must be absolute, its directory must exist and the file must not exist yet: " +
     "existing files are never overwritten, choose another path. includeBackground only applies " +
     "to .png screenshots; .jpg always keeps the background. The screenshot has the size of the " +
-    "Vease viewer.",
+    "Vease viewer. With several viewers, a screenshot shows one viewer: the first one unless " +
+    "viewerId is given.",
   inputSchema: INPUT_SCHEMA,
   handler: exportFile,
 });

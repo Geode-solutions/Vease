@@ -3,7 +3,13 @@ import { defineMcpTool } from "@nuxtjs/mcp-toolkit/server";
 import { z } from "zod";
 
 // Local imports
-import { componentIds, dataId, hexColor, point3 } from "@vease_server/mcp/utils/controller_schemas";
+import {
+  componentIds,
+  dataId,
+  hexColor,
+  point3,
+  viewerId,
+} from "@vease_server/mcp/utils/controller_schemas";
 import { callControllerAction } from "@vease_server/mcp/utils/controller_api";
 import { controllerResponse } from "@vease_server/mcp/utils/controller_response";
 
@@ -11,20 +17,30 @@ import { controllerResponse } from "@vease_server/mcp/utils/controller_response"
 const FLAT_VIEW_ANGLE = 180;
 
 const ACCEPTED = {
-  reset: [],
-  focus: ["id", "componentIds"],
-  orient: ["orientation"],
-  save: ["name"],
-  restore: ["positionId"],
-  camera: ["position", "focalPoint", "viewUp", "viewAngle", "azimuth", "elevation", "roll", "zoom"],
-  scene: ["zScaling", "backgroundColor", "axes", "grid"],
+  reset: ["viewerId"],
+  focus: ["viewerId", "id", "componentIds"],
+  orient: ["viewerId", "orientation"],
+  save: ["viewerId", "name"],
+  restore: ["viewerId", "positionId"],
+  camera: [
+    "viewerId",
+    "position",
+    "focalPoint",
+    "viewUp",
+    "viewAngle",
+    "azimuth",
+    "elevation",
+    "roll",
+    "zoom",
+  ],
+  scene: ["viewerId", "zScaling", "backgroundColor", "axes", "grid"],
 } as const;
 
 export default defineMcpTool({
   name: "set-view",
   description:
     "The required way to move the camera or change the scene of the Vease viewer. Read " +
-    "vease://viewer for the current camera, the saved camera positions and the z scaling, and " +
+    "vease://viewer (or vease://viewer/{viewerId}) for the current camera, the saved camera positions and the z scaling, and " +
     "vease://data for the data IDs. Every action returns once the view is final, ready for an " +
     "export screenshot. Actions: reset (fit everything), focus (needs id; componentIds, model " +
     "component geode ids, narrows the focus), orient (needs orientation: xplus, xminus, yplus, " +
@@ -35,8 +51,14 @@ export default defineMcpTool({
     "applies the relative moves, in degrees around the focal point: azimuth (turn around the " +
     "view up axis), elevation (raise the camera, >0 looks down more, or lower it), roll (rotate the image), and zoom (factor: 2 " +
     "twice closer, 0.5 twice farther). It returns the resulting camera. For an oblique 3D view " +
-    "of geological data, start from reset or focus, then e.g. azimuth 30 and elevation 30.",
+    "of geological data, start from reset or focus, then e.g. azimuth 30 and elevation 30.\n" +
+    "Vease shows up to 4 viewers (vease://viewers) with the same data: the camera, z scaling " +
+    "and scene are per viewer, except that linked viewers share the camera. Without viewerId " +
+    "the command acts on the first viewer.",
   inputSchema: {
+    viewerId: viewerId
+      .optional()
+      .describe("Viewer to act on (vease://viewers); the first viewer when absent"),
     action: z
       .enum(["reset", "focus", "orient", "camera", "save", "restore", "scene"])
       .describe("What to do with the view"),

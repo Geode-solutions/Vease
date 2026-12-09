@@ -13,6 +13,7 @@ import {
   detailsReads,
   fakeController,
   imageDetails,
+  requestUrl,
   routeRequests,
   surfaceDetails,
 } from "@vease_tests/unit/server/mcp/utils/style_fixtures";
@@ -109,6 +110,22 @@ describe("the style run", () => {
       { route: "style/mesh/polygons/color", body: { ids: [SURFACE_ID], color: "#ff8800" } },
     ]);
     expect(result).toBe(styleUpdated({ ids: [SURFACE_ID], applied: ["color"] }));
+  });
+
+  test("reads the details and posts the route call for the viewer given", async () => {
+    await runStyle([SURFACE_ID], { viewerId: "viewer_2", visibility: false });
+
+    const viewerIds = fetchMock.mock.calls
+      .map(([input]) => requestUrl(input).searchParams.get("viewerId"))
+      .filter((viewerId) => viewerId !== null);
+
+    expect(viewerIds).toStrictEqual(["viewer_2"]);
+    expect(routeRequests(fetchMock)).toStrictEqual([
+      {
+        route: "style/mesh/visibility",
+        body: { viewerId: "viewer_2", ids: [SURFACE_ID], visibility: false },
+      },
+    ]);
   });
 
   test("sends one route call carrying every id for the same change", async () => {

@@ -155,6 +155,7 @@ export {
   detailsReads,
   fakeController,
   imageDetails,
+  requestUrl,
   routeRequests,
   surfaceDetails,
 };
