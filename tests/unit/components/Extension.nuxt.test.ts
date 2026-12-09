@@ -1,7 +1,3 @@
-import type {
-  Extension as ExtensionMetadataSource,
-  useExtensionMetadata,
-} from "@vease/composables/extension_metadata";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { defineComponent, nextTick } from "vue";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
@@ -11,6 +7,7 @@ import type { ToolDefinition } from "@vease/stores/user_interface";
 import type { formatRelativeTime } from "@vease/utils/format_date";
 import { importExtensionFile } from "@ogw_front/utils/extension";
 import { useAppStore } from "@ogw_front/stores/app";
+import type { useExtensionMetadata } from "@vease/composables/extension_metadata";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -49,48 +46,40 @@ vi.mock(import("@vease/utils/format_date"), () => ({
   formatRelativeTime: vi.fn<typeof formatRelativeTime>().mockReturnValue("2 hours ago"),
 }));
 
-function extensionStringField(
-  ext: ExtensionMetadataSource,
-  key: "name" | "description" | "version",
-): string | undefined {
-  const value = ext[key];
-  return typeof value === "string" ? value : undefined;
-}
-
-function isToolDefinitionArray(value: unknown): value is ToolDefinition[] {
-  return Array.isArray(value);
-}
-
-vi.mock(import("@vease/composables/extension_metadata"), () => ({
-  useExtensionMetadata: vi.fn<typeof useExtensionMetadata>().mockReturnValue({
-    getExtensionName: (ext) => {
-      if (!ext) {
-        return "";
-      }
-      return extensionStringField(ext, "name") ?? ext.id ?? "";
-    },
-    getExtensionDescription: (ext) => {
-      if (!ext) {
-        return "";
-      }
-      return extensionStringField(ext, "description") ?? "";
-    },
-    getExtensionVersion: (ext) => {
-      if (!ext) {
-        return "";
-      }
-      return extensionStringField(ext, "version") ?? "";
-    },
-    getExtensionTools: (ext) => {
-      const tools = ext?.tools;
-      return isToolDefinitionArray(tools) ? tools : [];
-    },
-    getExtensionToolsCount: (ext) => {
-      const tools = ext?.tools;
-      return isToolDefinitionArray(tools) ? tools.length : 0;
-    },
-  }),
-}));
+vi.mock(import("@vease/composables/extension_metadata"), async () => {
+  const { extensionStringField, isToolDefinitionArray } =
+    await import("@vease_tests/utils/extension_metadata_fields");
+  return {
+    useExtensionMetadata: vi.fn<typeof useExtensionMetadata>().mockReturnValue({
+      getExtensionName: (ext) => {
+        if (!ext) {
+          return "";
+        }
+        return extensionStringField(ext, "name") ?? ext.id ?? "";
+      },
+      getExtensionDescription: (ext) => {
+        if (!ext) {
+          return "";
+        }
+        return extensionStringField(ext, "description") ?? "";
+      },
+      getExtensionVersion: (ext) => {
+        if (!ext) {
+          return "";
+        }
+        return extensionStringField(ext, "version") ?? "";
+      },
+      getExtensionTools: (ext) => {
+        const tools = ext?.tools;
+        return isToolDefinitionArray(tools) ? tools : [];
+      },
+      getExtensionToolsCount: (ext) => {
+        const tools = ext?.tools;
+        return isToolDefinitionArray(tools) ? tools.length : 0;
+      },
+    }),
+  };
+});
 
 vi.mock(import("@ogw_front/stores/app"), () => ({
   useAppStore: vi.fn<typeof useAppStore>(),

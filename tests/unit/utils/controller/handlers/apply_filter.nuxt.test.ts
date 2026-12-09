@@ -2,12 +2,17 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import {
+  depthOnMeshOnly,
+  depthOnPolygonsOfMeshAndVerticesOfOther,
+  depthUpToPerData,
+} from "@vease_tests/utils/request_answers";
+import {
   getBackStore,
   getDataStyleStore,
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
-import { controllerHandlers } from "@vease/utils/controller/index";
+import { runControllerCommand } from "@vease_tests/utils/controller_command";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -92,23 +97,6 @@ const DEPTH_ON: Record<string, string> = {
   [OTHER.data_id]: VERTEX_SCHEMA_ID,
 };
 
-async function depthUpToPerData({ params }: RequestArgs): Promise<unknown> {
-  await Promise.resolve();
-  return { attributes: [{ ...DEPTH, max_value: DEPTH_UP_TO[String(params?.id)] }] };
-}
-
-async function depthOnMeshOnly({ params }: RequestArgs): Promise<unknown> {
-  await Promise.resolve();
-  return { attributes: [DEPTH].filter(() => params?.id === MESH.data_id) };
-}
-
-async function depthOnPolygonsOfMeshAndVerticesOfOther({
-  schema,
-  params,
-}: RequestArgs): Promise<unknown> {
-  await Promise.resolve();
-  return { attributes: [DEPTH].filter(() => DEPTH_ON[String(params?.id)] === schema.$id) };
-}
 const dataStore = { item: vi.fn<(id: string) => Promise<DataItem>>() };
 const hybridViewerStore = {
   setShrink: vi.fn<() => Promise<void>>(),
@@ -119,11 +107,6 @@ const hybridViewerStore = {
   remoteRender: vi.fn<() => Promise<void>>(),
 };
 const styleStore = { getStyle: vi.fn<(id: string) => Record<string, unknown>>() };
-
-async function applyFilter(command: string, params: Record<string, unknown>): Promise<unknown> {
-  const result = await controllerHandlers[command]?.(params);
-  return result;
-}
 
 describe("the filter controller handlers", () => {
   beforeEach(() => {
@@ -169,7 +152,9 @@ describe("the filter controller handlers", () => {
   });
 
   test("shrinks with the default factor", async () => {
-    await expect(applyFilter("apply-shrink", { ids: [MESH.data_id] })).resolves.toStrictEqual({
+    await expect(
+      runControllerCommand("apply-shrink", { ids: [MESH.data_id] }),
+    ).resolves.toStrictEqual({
       ids: [MESH.data_id],
       factor: DEFAULT_SHRINK_FACTOR,
     });
@@ -178,7 +163,7 @@ describe("the filter controller handlers", () => {
   });
 
   test("shrinks several data with the given factor", async () => {
-    await applyFilter("apply-shrink", {
+    await runControllerCommand("apply-shrink", {
       ids: [MESH.data_id, OTHER.data_id],
       factor: SHRINK_FACTOR,
     });
@@ -190,15 +175,15 @@ describe("the filter controller handlers", () => {
   });
 
   test("removing a shrink restores factor 1", async () => {
-    await applyFilter("apply-shrink", { ids: [MESH.data_id], remove: true });
+    await runControllerCommand("apply-shrink", { ids: [MESH.data_id], remove: true });
 
     expect(hybridViewerStore.setShrink).toHaveBeenCalledWith([MESH.data_id], 1);
   });
 
   test("explodes with the default factor, or restores 0 when removing", async () => {
-    await applyFilter("apply-explode", { ids: [MESH.data_id] });
-    await applyFilter("apply-explode", { ids: [MESH.data_id], remove: true });
-    await applyFilter("apply-explode", { ids: [MESH.data_id], factor: EXPLODE_FACTOR });
+    await runControllerCommand("apply-explode", { ids: [MESH.data_id] });
+    await runControllerCommand("apply-explode", { ids: [MESH.data_id], remove: true });
+    await runControllerCommand("apply-explode", { ids: [MESH.data_id], factor: EXPLODE_FACTOR });
 
     expect(hybridViewerStore.setExplode).toHaveBeenNthCalledWith(
       1,
@@ -213,7 +198,7 @@ describe("the filter controller handlers", () => {
     const slices = [{ axis: 2, index: 1 }];
 
     await expect(
-      applyFilter("apply-slice", { ids: [MESH.data_id], slices }),
+      runControllerCommand("apply-slice", { ids: [MESH.data_id], slices }),
     ).resolves.toStrictEqual({
       ids: [MESH.data_id],
       maxIndices: MAX_INDICES,
@@ -222,30 +207,30 @@ describe("the filter controller handlers", () => {
   });
 
   test("slices need slices unless removing", async () => {
-    await expect(applyFilter("apply-slice", { ids: [MESH.data_id] })).rejects.toThrow(
+    await expect(runControllerCommand("apply-slice", { ids: [MESH.data_id] })).rejects.toThrow(
       "slice needs slices",
     );
     expect(hybridViewerStore.setSlice).not.toHaveBeenCalled();
 
-    await applyFilter("apply-slice", { ids: [MESH.data_id], remove: true });
+    await runControllerCommand("apply-slice", { ids: [MESH.data_id], remove: true });
 
     expect(hybridViewerStore.setSlice).toHaveBeenCalledWith([MESH.data_id], []);
   });
 
   test("clips with planes, or clears them when removing", async () => {
-    await applyFilter("apply-clip", { ids: [MESH.data_id], planes: PLANES });
-    await applyFilter("apply-clip", { ids: [MESH.data_id], remove: true });
+    await runControllerCommand("apply-clip", { ids: [MESH.data_id], planes: PLANES });
+    await runControllerCommand("apply-clip", { ids: [MESH.data_id], remove: true });
 
     expect(hybridViewerStore.setClippingPlanes).toHaveBeenNthCalledWith(1, [MESH.data_id], PLANES);
     expect(hybridViewerStore.setClippingPlanes).toHaveBeenNthCalledWith(2, [MESH.data_id], []);
-    await expect(applyFilter("apply-clip", { ids: [MESH.data_id] })).rejects.toThrow(
+    await expect(runControllerCommand("apply-clip", { ids: [MESH.data_id] })).rejects.toThrow(
       "clip needs planes",
     );
   });
 
   test("thresholds with the attribute range by default", async () => {
     await expect(
-      applyFilter("apply-threshold", { ids: [MESH.data_id], attribute: "depth" }),
+      runControllerCommand("apply-threshold", { ids: [MESH.data_id], attribute: "depth" }),
     ).resolves.toStrictEqual({
       ids: [MESH.data_id],
       attribute: "depth",
@@ -271,7 +256,7 @@ describe("the filter controller handlers", () => {
   test("thresholds a vertex attribute with the given range", async () => {
     request.mockResolvedValue({ attributes: [DEPTH] });
 
-    await applyFilter("apply-threshold", {
+    await runControllerCommand("apply-threshold", {
       ids: [MESH.data_id],
       attribute: "depth",
       location: "point",
@@ -299,7 +284,11 @@ describe("the filter controller handlers", () => {
       request.mockResolvedValue({ attributes: [DEPTH] });
 
       await expect(
-        applyFilter("apply-threshold", { ids: [MESH.data_id], attribute: "depth", location }),
+        runControllerCommand("apply-threshold", {
+          ids: [MESH.data_id],
+          attribute: "depth",
+          location,
+        }),
       ).resolves.toMatchObject({ location: "vertex" });
       expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
         [MESH.data_id],
@@ -312,7 +301,7 @@ describe("the filter controller handlers", () => {
     request.mockResolvedValue({ attributes: [DEPTH] });
 
     await expect(
-      applyFilter("apply-threshold", {
+      runControllerCommand("apply-threshold", {
         ids: [MESH.data_id],
         attribute: "depth",
         location: "polygon",
@@ -331,12 +320,16 @@ describe("the filter controller handlers", () => {
     });
 
     await expect(
-      applyFilter("apply-threshold", { ids: [MESH.data_id], attribute: "depth", location: "cell" }),
+      runControllerCommand("apply-threshold", {
+        ids: [MESH.data_id],
+        attribute: "depth",
+        location: "cell",
+      }),
     ).rejects.toThrow('Attribute "depth" not found');
   });
 
   test("thresholds a time series on its first step array", async () => {
-    await applyFilter("apply-threshold", { ids: [MESH.data_id], attribute: "pressure" });
+    await runControllerCommand("apply-threshold", { ids: [MESH.data_id], attribute: "pressure" });
 
     expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
       [MESH.data_id],
@@ -345,10 +338,13 @@ describe("the filter controller handlers", () => {
   });
 
   test("thresholds several data over the range they span together", async () => {
-    request.mockImplementation(depthUpToPerData);
+    request.mockImplementation(depthUpToPerData(DEPTH, DEPTH_UP_TO));
 
     await expect(
-      applyFilter("apply-threshold", { ids: [MESH.data_id, OTHER.data_id], attribute: "depth" }),
+      runControllerCommand("apply-threshold", {
+        ids: [MESH.data_id, OTHER.data_id],
+        attribute: "depth",
+      }),
     ).resolves.toMatchObject({ minimum: 0, maximum: OTHER_DEPTH_MAX });
     expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
       [MESH.data_id, OTHER.data_id],
@@ -357,50 +353,63 @@ describe("the filter controller handlers", () => {
   });
 
   test("threshold rejects an id that lacks the attribute", async () => {
-    request.mockImplementation(depthOnMeshOnly);
+    request.mockImplementation(depthOnMeshOnly(DEPTH, MESH.data_id));
 
     await expect(
-      applyFilter("apply-threshold", { ids: [MESH.data_id, OTHER.data_id], attribute: "depth" }),
+      runControllerCommand("apply-threshold", {
+        ids: [MESH.data_id, OTHER.data_id],
+        attribute: "depth",
+      }),
     ).rejects.toThrow(`Attribute "depth" not found on "${OTHER.name}"`);
     expect(hybridViewerStore.setThreshold).not.toHaveBeenCalled();
   });
 
   test.each(IMAGES)("threshold rejects the image $name, which has no attributes", async (image) => {
     await expect(
-      applyFilter("apply-threshold", { ids: [MESH.data_id, image.data_id], attribute: "depth" }),
+      runControllerCommand("apply-threshold", {
+        ids: [MESH.data_id, image.data_id],
+        attribute: "depth",
+      }),
     ).rejects.toThrow(`"${image.name}" is an image: images have no attributes`);
     expect(request.mock.calls.map(([{ params }]) => params?.id)).not.toContain(image.data_id);
     expect(hybridViewerStore.setThreshold).not.toHaveBeenCalled();
   });
 
   test("threshold rejects data holding the attribute on points and on cells", async () => {
-    request.mockImplementation(depthOnPolygonsOfMeshAndVerticesOfOther);
+    request.mockImplementation(depthOnPolygonsOfMeshAndVerticesOfOther(DEPTH, DEPTH_ON));
 
     await expect(
-      applyFilter("apply-threshold", { ids: [MESH.data_id, OTHER.data_id], attribute: "depth" }),
+      runControllerCommand("apply-threshold", {
+        ids: [MESH.data_id, OTHER.data_id],
+        attribute: "depth",
+      }),
     ).rejects.toThrow('"depth" is on points for some data and on cells for others');
     expect(hybridViewerStore.setThreshold).not.toHaveBeenCalled();
   });
 
   test("threshold needs an attribute unless removing, and removing clears it", async () => {
-    await expect(applyFilter("apply-threshold", { ids: [MESH.data_id] })).rejects.toThrow(
+    await expect(runControllerCommand("apply-threshold", { ids: [MESH.data_id] })).rejects.toThrow(
       "threshold needs attribute",
     );
 
-    await applyFilter("apply-threshold", { ids: [MESH.data_id], remove: true });
+    await runControllerCommand("apply-threshold", { ids: [MESH.data_id], remove: true });
 
     expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith([MESH.data_id], []);
   });
 
   test("threshold needs both minimum and maximum, or neither", async () => {
     await expect(
-      applyFilter("apply-threshold", { ids: [MESH.data_id], attribute: "depth", minimum: 1 }),
+      runControllerCommand("apply-threshold", {
+        ids: [MESH.data_id],
+        attribute: "depth",
+        minimum: 1,
+      }),
     ).rejects.toThrow("Give both minimum and maximum");
   });
 
   test("threshold rejects a minimum greater than the maximum", async () => {
     await expect(
-      applyFilter("apply-threshold", {
+      runControllerCommand("apply-threshold", {
         ids: [MESH.data_id],
         attribute: "depth",
         minimum: CUSTOM_MAX,
@@ -411,9 +420,9 @@ describe("the filter controller handlers", () => {
   });
 
   test("rejects an unknown id", async () => {
-    await expect(applyFilter("apply-shrink", { ids: [MESH.data_id, "nope"] })).rejects.toThrow(
-      'No data with id "nope"',
-    );
+    await expect(
+      runControllerCommand("apply-shrink", { ids: [MESH.data_id, "nope"] }),
+    ).rejects.toThrow('No data with id "nope"');
     expect(hybridViewerStore.setShrink).not.toHaveBeenCalled();
   });
 });
