@@ -1,6 +1,9 @@
 // Geode Solutions brand identity (brand book 2025): palette and the two Vuetify themes built on it.
 // Imported by nuxt.config.ts, so it must stay free of Nuxt/Vue runtime imports (type imports are erased).
-import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
+import type {
+  ColorRGB,
+  ColorRGBA,
+} from "@geode/opengeodeweb-viewer/schema_types";
 import type { HighlightColors } from "@ogw_front/utils/highlight_colors";
 
 const BRAND_COLORS = {
@@ -107,16 +110,33 @@ const VIEWER_SCENE_COLORS: { background: ColorRGBA; text: ColorRGBA } = {
   text: { red: 31, green: 46, blue: 51, alpha: 1 },
 };
 
-// The highlight of the 3D viewer: Orange (#F48830), the single accent (the Import button), for what is highlighted;
-// For a whole model, Orange surfaces, Anthracite (#1E1E1E) lines and Auburn (#47250A) corners, Auburn also
-// Outlining a picked cell. Literal channels: this file stays free of runtime imports
-const VIEWER_ORANGE = { red: 244, green: 136, blue: 48 };
-const VIEWER_AUBURN = { red: 71, green: 37, blue: 10 };
+const HEX_RADIX = 16;
+const RED_START = 1;
+const GREEN_START = 3;
+const BLUE_START = 5;
+const CHANNEL_LENGTH = 2;
+
+function hexChannel(hex: string, start: number): number {
+  return Number.parseInt(hex.slice(start, start + CHANNEL_LENGTH), HEX_RADIX);
+}
+
+function hexToRgb(hex: string): ColorRGB {
+  return {
+    red: hexChannel(hex, RED_START),
+    green: hexChannel(hex, GREEN_START),
+    blue: hexChannel(hex, BLUE_START),
+  };
+}
+
+// The highlight of the 3D viewer: Orange, the single accent (the Import button), for what is highlighted;
+// For a whole model, Orange surfaces, Anthracite lines and Auburn corners, Auburn also outlining a picked cell
+const VIEWER_ORANGE = hexToRgb(BRAND_COLORS.orange);
+const VIEWER_AUBURN = hexToRgb(BRAND_COLORS.auburn);
 const VIEWER_HIGHLIGHT_COLORS: HighlightColors = {
   color: VIEWER_ORANGE,
   outline_color: VIEWER_AUBURN,
   surfaces_color: VIEWER_ORANGE,
-  lines_color: { red: 30, green: 30, blue: 30 },
+  lines_color: hexToRgb(BRAND_COLORS.anthracite),
   corners_color: VIEWER_AUBURN,
 };
 
