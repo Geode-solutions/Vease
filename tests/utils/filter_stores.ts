@@ -10,7 +10,7 @@ import { vi } from "vitest";
 
 // Local imports
 import { DEPTH, MESH, OTHER } from "@vease_tests/utils/filter_fixtures";
-import type { RequestArgs } from "@vease_tests/utils/controller_handlers";
+import type { RequestArgs } from "@vease_tests/utils/request_answers";
 
 // Store mocks of the filter controller handler tests, which vi.mock @ogw_front/stores/data and @vease/utils/external_stores
 

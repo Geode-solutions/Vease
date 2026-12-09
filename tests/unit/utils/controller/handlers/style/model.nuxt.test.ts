@@ -4,11 +4,12 @@ import {
   ONCE,
   ORANGE,
   ORANGE_HEX,
+  answerComponents,
   createStores,
+  runCommand,
   setupStores,
   styleSetter,
 } from "@vease_tests/unit/utils/controller/handlers/style/fixtures";
-import { answerComponents, runCommand } from "@vease_tests/utils/controller_handlers";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type {
   getBackStore,
@@ -105,7 +106,7 @@ describe("the style/model controller commands", () => {
     vi.clearAllMocks();
     setupStores(stores);
     answerComponents(
-      stores.dataStore.getMeshComponentGeodeIds,
+      stores,
       Object.fromEntries(COMPONENTS.map(({ type, geodeIds }) => [type, geodeIds])),
     );
   });
@@ -190,7 +191,7 @@ describe("the style/model controller commands", () => {
   });
 
   test("rejects a model without component of the target type", async () => {
-    answerComponents(stores.dataStore.getMeshComponentGeodeIds, { Surface: ["s1"] });
+    answerComponents(stores, { Surface: ["s1"] });
 
     await expect(
       runCommand("style/model/blocks/visibility", { ids: [MODEL.data_id], visibility: true }),

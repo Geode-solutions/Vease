@@ -4,7 +4,7 @@ import { getBackStore, getDataStyleStore } from "@vease/utils/external_stores";
 import { vi } from "vitest";
 
 // Local imports
-import type { RequestArgs } from "@vease_tests/utils/controller_handlers";
+import type { RequestArgs } from "@vease_tests/utils/request_answers";
 
 // Data and store mocks of the data-details tests, which vi.mock @ogw_front/stores/data and @vease/utils/external_stores
 

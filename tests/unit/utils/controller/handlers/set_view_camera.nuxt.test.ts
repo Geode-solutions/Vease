@@ -13,8 +13,9 @@ import {
   viewerStore,
 } from "@vease_tests/utils/view_fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { runCommand, sentCameras } from "@vease_tests/utils/controller_handlers";
 import type { getHybridViewerStore } from "@vease/utils/external_stores";
+import { runControllerCommand } from "@vease_tests/utils/controller_command";
+import { sentCameras } from "@vease_tests/utils/controller_handler_calls";
 import type { useDataStore } from "@ogw_front/stores/data";
 import type { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -52,7 +53,7 @@ describe("the view controller handlers", () => {
       }, ANIMATION_MS);
     });
 
-    await runCommand("orient-view", { orientation: "zplus" });
+    await runControllerCommand("orient-view", { orientation: "zplus" });
 
     expect(movingWhenSent).toStrictEqual([false]);
     expect(sentCameras(viewerStore.request)).toStrictEqual([
@@ -64,7 +65,11 @@ describe("the view controller handlers", () => {
   const SIDE_VIEW = { position: [0, -1, 0], focalPoint: [0, 0, 0], viewUp: [0, 0, 1] };
 
   test("camera places the camera, then moves it around the focal point", async () => {
-    const result = await runCommand("camera-view", { ...SIDE_VIEW, azimuth: AZIMUTH, zoom: ZOOM });
+    const result = await runControllerCommand("camera-view", {
+      ...SIDE_VIEW,
+      azimuth: AZIMUTH,
+      zoom: ZOOM,
+    });
 
     expect(camera.getPosition()[0]).toBeCloseTo(1);
     expect(camera.getPosition()[1]).toBeCloseTo(0);
@@ -75,7 +80,7 @@ describe("the view controller handlers", () => {
   });
 
   test("camera renders and sends the final camera to the remote viewer", async () => {
-    await runCommand("camera-view", { ...SIDE_VIEW, azimuth: AZIMUTH });
+    await runControllerCommand("camera-view", { ...SIDE_VIEW, azimuth: AZIMUTH });
 
     expect(sentCameras(viewerStore.request)).toStrictEqual([
       expect.objectContaining({ position: camera.getPosition() }),
@@ -86,20 +91,24 @@ describe("the view controller handlers", () => {
   });
 
   test("camera needs at least one setting", async () => {
-    await expect(runCommand("camera-view", {})).rejects.toThrow(/camera needs at least one of/u);
+    await expect(runControllerCommand("camera-view", {})).rejects.toThrow(
+      /camera needs at least one of/u,
+    );
     expect(sentCameras(viewerStore.request)).toHaveLength(0);
   });
 
   test("camera needs the viewer to be shown", async () => {
     hybridViewerStore.genericRenderWindow.value = undefined;
 
-    await expect(runCommand("camera-view", { azimuth: AZIMUTH })).rejects.toThrow(
+    await expect(runControllerCommand("camera-view", { azimuth: AZIMUTH })).rejects.toThrow(
       /open the 3D view/u,
     );
   });
 
   test("orient sets the camera orientation", async () => {
-    await expect(runCommand("orient-view", { orientation: "zplus" })).resolves.toStrictEqual({
+    await expect(
+      runControllerCommand("orient-view", { orientation: "zplus" }),
+    ).resolves.toStrictEqual({
       orientation: "zplus",
     });
     expect(hybridViewerStore.setCameraOrientation).toHaveBeenCalledWith("zplus");

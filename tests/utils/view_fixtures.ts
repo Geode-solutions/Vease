@@ -8,7 +8,7 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 import { vi } from "vitest";
 
 // Local imports
-import type { ViewerRequest } from "@vease_tests/utils/controller_handlers";
+import type { ViewerRequest } from "@vease_tests/utils/controller_handler_calls";
 
 // Data and store mocks of the view controller handler tests, which vi.mock the data and viewer stores and @vease/utils/external_stores
 
@@ -60,6 +60,17 @@ const AZIMUTH = 90;
 const ZOOM = 2;
 const FAR_Y = -10;
 const FAR_POSITION: [number, number, number] = [0, FAR_Y, 0];
+const CENTER: [number, number, number] = [1, 2, 3];
+const NORMAL: [number, number, number] = [0, 0, 1];
+const NORTH: [number, number, number] = [0, 1, 0];
+const LOOK_AT_DISTANCE = 10;
+const FINAL_CAMERA_OPTIONS: CameraOptions = {
+  ...CAMERA_OPTIONS,
+  focal_point: CENTER,
+  position: [CENTER[0], CENTER[1], CENTER[2] + LOOK_AT_DISTANCE],
+  view_up: NORTH,
+  distance: LOOK_AT_DISTANCE,
+};
 
 const viewerStore = { request: vi.fn<(args: ViewerRequest) => Promise<unknown>>() };
 const camera = newCamera();
@@ -76,6 +87,7 @@ const hybridViewerStore = {
   resetCamera: vi.fn<() => void>(),
   focusCameraOnObject: vi.fn<() => Promise<void>>(),
   setCameraOrientation: vi.fn<() => void>(),
+  lookAt: vi.fn<(options: Record<string, unknown>) => Promise<void>>(),
   setCamera: vi.fn<() => void>(),
   setZScaling: vi.fn<() => Promise<void>>(),
   setBackgroundColor: vi.fn<(color: typeof ORANGE) => Promise<void>>(),
@@ -104,6 +116,7 @@ async function setupViewStores(): Promise<void> {
   });
   hybridViewerStore.genericRenderWindow.value = renderWindow;
   hybridViewerStore.is_moving = false;
+  hybridViewerStore.camera_options = CAMERA_OPTIONS;
   viewerStore.request.mockResolvedValue({});
   camera.set({ position: [0, 0, 1], focalPoint: [0, 0, 0], viewUp: [0, 1, 0], viewAngle: 30 });
   await getTable("camera_positions").clear();
@@ -113,10 +126,14 @@ export {
   ANIMATION_MS,
   AZIMUTH,
   CAMERA_OPTIONS,
+  CENTER,
   FAR_POSITION,
+  FINAL_CAMERA_OPTIONS,
   IMAGE,
   MESH,
   MODEL,
+  NORMAL,
+  NORTH,
   ONCE,
   ORANGE,
   VIEWER_IDS,

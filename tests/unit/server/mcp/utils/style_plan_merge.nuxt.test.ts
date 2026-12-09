@@ -4,8 +4,8 @@ import {
   OTHER_SURFACE_ID,
   SOLID_ID,
   SURFACE_ID,
-  routeCall,
 } from "@vease_tests/unit/server/mcp/utils/style_fixtures";
+import { routeCall } from "@vease_tests/utils/mcp_style_harness";
 
 // Local imports
 import { describe, expect, test, vi } from "vitest";

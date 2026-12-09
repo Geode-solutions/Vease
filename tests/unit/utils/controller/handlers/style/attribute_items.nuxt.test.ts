@@ -5,12 +5,13 @@ import {
   PRESSURE,
   TIME_STEP,
   TIME_STEP_INDEX,
+  answerAttributes,
   colorOne,
   createStores,
+  runCommand,
   setupStores,
   styleSetter,
 } from "@vease_tests/unit/utils/controller/handlers/style/fixtures";
-import { answerAttributes, runCommand } from "@vease_tests/utils/controller_handlers";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type {
   getBackStore,
@@ -56,7 +57,7 @@ describe("the style/mesh attribute controller commands", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     setupStores(stores);
-    answerAttributes(stores.request, {
+    answerAttributes(stores, {
       [backSchemas.polygon_attribute_names.$id]: [DEPTH, VELOCITY, PRESSURE],
     });
   });
@@ -136,7 +137,7 @@ describe("the style/mesh attribute controller commands", () => {
   });
 
   test("colors mesh polygons by a vertex attribute through the vertex setters", async () => {
-    answerAttributes(stores.request, { [backSchemas.vertex_attribute_names.$id]: [PRESSURE] });
+    answerAttributes(stores, { [backSchemas.vertex_attribute_names.$id]: [PRESSURE] });
 
     await colorOne(VERTEX_COMMAND, { id: MESH.data_id, name: "pressure", timeStep: TIME_STEP });
 

@@ -6,7 +6,7 @@ import type {
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
 import { hybridViewerStore, request, setupFilterStores } from "@vease_tests/utils/filter_stores";
-import { runCommand } from "@vease_tests/utils/controller_handlers";
+import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import type { useDataStore } from "@ogw_front/stores/data";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -31,7 +31,7 @@ describe("the filter controller handlers", () => {
 
   test("thresholds with the attribute range by default", async () => {
     await expect(
-      runCommand("apply-threshold", { ids: [MESH.data_id], attribute: "depth" }),
+      runControllerCommand("apply-threshold", { ids: [MESH.data_id], attribute: "depth" }),
     ).resolves.toStrictEqual({
       ids: [MESH.data_id],
       attribute: "depth",
@@ -57,7 +57,7 @@ describe("the filter controller handlers", () => {
   test("thresholds a vertex attribute with the given range", async () => {
     request.mockResolvedValue({ attributes: [DEPTH] });
 
-    await runCommand("apply-threshold", {
+    await runControllerCommand("apply-threshold", {
       ids: [MESH.data_id],
       attribute: "depth",
       location: "point",
@@ -85,7 +85,11 @@ describe("the filter controller handlers", () => {
       request.mockResolvedValue({ attributes: [DEPTH] });
 
       await expect(
-        runCommand("apply-threshold", { ids: [MESH.data_id], attribute: "depth", location }),
+        runControllerCommand("apply-threshold", {
+          ids: [MESH.data_id],
+          attribute: "depth",
+          location,
+        }),
       ).resolves.toMatchObject({ location: "vertex" });
       expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
         [MESH.data_id],
@@ -98,7 +102,7 @@ describe("the filter controller handlers", () => {
     request.mockResolvedValue({ attributes: [DEPTH] });
 
     await expect(
-      runCommand("apply-threshold", {
+      runControllerCommand("apply-threshold", {
         ids: [MESH.data_id],
         attribute: "depth",
         location: "polygon",
@@ -117,12 +121,16 @@ describe("the filter controller handlers", () => {
     });
 
     await expect(
-      runCommand("apply-threshold", { ids: [MESH.data_id], attribute: "depth", location: "cell" }),
+      runControllerCommand("apply-threshold", {
+        ids: [MESH.data_id],
+        attribute: "depth",
+        location: "cell",
+      }),
     ).rejects.toThrow('Attribute "depth" not found');
   });
 
   test("thresholds a time series on its first step array", async () => {
-    await runCommand("apply-threshold", { ids: [MESH.data_id], attribute: "pressure" });
+    await runControllerCommand("apply-threshold", { ids: [MESH.data_id], attribute: "pressure" });
 
     expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
       [MESH.data_id],

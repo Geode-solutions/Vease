@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { errResult, fakeFetchResponse, okResult } from "@vease_tests/utils/server_utils";
+import { errResult, okResult } from "@vease_tests/utils/server_utils";
 import { callControllerAction } from "@vease_server/mcp/utils/controller_api";
+import { fakeFetchResponse } from "@vease_tests/utils/fetch_response";
 import { getAppBaseUrl } from "@ogw_server/utils/server_config";
 
 vi.setConfig({ testTimeout: 10_000 });

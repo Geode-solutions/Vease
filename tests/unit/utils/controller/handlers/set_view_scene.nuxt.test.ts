@@ -10,7 +10,7 @@ import {
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { getHybridViewerStore } from "@vease/utils/external_stores";
 import { getTable } from "@ogw_internal/database/database.js";
-import { runCommand } from "@vease_tests/utils/controller_handlers";
+import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import type { useDataStore } from "@ogw_front/stores/data";
 import type { useViewerStore } from "@ogw_front/stores/viewer";
@@ -35,7 +35,7 @@ describe("the view controller handlers", () => {
   });
 
   test("save stores the current camera and returns the saved positions", async () => {
-    const result = await runCommand("save-view", { name: "top" });
+    const result = await runControllerCommand("save-view", { name: "top" });
 
     const [saved] = await getTable<{ id: number; name: string }>("camera_positions").toArray();
 
@@ -49,7 +49,9 @@ describe("the view controller handlers", () => {
     await useCameraManagerStore().saveCameraPosition("top", CAMERA_OPTIONS);
     const [saved] = await getTable<{ id: number }>("camera_positions").toArray();
 
-    await expect(runCommand("restore-view", { positionId: saved?.id })).resolves.toStrictEqual({
+    await expect(
+      runControllerCommand("restore-view", { positionId: saved?.id }),
+    ).resolves.toStrictEqual({
       positionId: saved?.id,
       name: "top",
     });
@@ -62,7 +64,7 @@ describe("the view controller handlers", () => {
     hybridViewerStore.genericRenderWindow.value = undefined;
     viewerStore.request.mockResolvedValue({});
 
-    await runCommand("restore-view", { positionId: saved?.id });
+    await runControllerCommand("restore-view", { positionId: saved?.id });
 
     expect(hybridViewerStore.setCamera).not.toHaveBeenCalled();
     expect(viewerStore.request).toHaveBeenCalledTimes(ONCE);
@@ -71,22 +73,24 @@ describe("the view controller handlers", () => {
   test("restore lists saved positions when the id is unknown", async () => {
     await useCameraManagerStore().saveCameraPosition("top", CAMERA_OPTIONS);
 
-    await expect(runCommand("restore-view", { positionId: 999 })).rejects.toThrow(
+    await expect(runControllerCommand("restore-view", { positionId: 999 })).rejects.toThrow(
       /No camera position 999.*top/u,
     );
     expect(hybridViewerStore.setCamera).not.toHaveBeenCalled();
   });
 
   test("scene sets the z scaling and renders", async () => {
-    await expect(runCommand("set-scene", { zScaling: Z_SCALING })).resolves.toStrictEqual({
-      zScaling: Z_SCALING,
-    });
+    await expect(runControllerCommand("set-scene", { zScaling: Z_SCALING })).resolves.toStrictEqual(
+      {
+        zScaling: Z_SCALING,
+      },
+    );
     expect(hybridViewerStore.setZScaling).toHaveBeenCalledWith(Z_SCALING);
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });
 
   test("scene sets the background of both renderers from hex", async () => {
-    await runCommand("set-scene", { backgroundColor: "#ff8800" });
+    await runControllerCommand("set-scene", { backgroundColor: "#ff8800" });
 
     expect(hybridViewerStore.setBackgroundColor).toHaveBeenCalledWith(ORANGE);
     expect(viewerStore.request).not.toHaveBeenCalled();
@@ -95,7 +99,7 @@ describe("the view controller handlers", () => {
   test("scene sets the background through the viewer when there is no render window", async () => {
     hybridViewerStore.genericRenderWindow.value = undefined;
 
-    await runCommand("set-scene", { backgroundColor: "#ff8800" });
+    await runControllerCommand("set-scene", { backgroundColor: "#ff8800" });
 
     expect(hybridViewerStore.setBackgroundColor).not.toHaveBeenCalled();
     expect(viewerStore.request).toHaveBeenCalledWith(
@@ -104,7 +108,7 @@ describe("the view controller handlers", () => {
   });
 
   test("scene toggles axes and grid", async () => {
-    await runCommand("set-scene", { axes: true, grid: false });
+    await runControllerCommand("set-scene", { axes: true, grid: false });
 
     expect(viewerStore.request).toHaveBeenCalledWith(
       expect.objectContaining({ params: { visibility: true } }),
@@ -115,7 +119,7 @@ describe("the view controller handlers", () => {
   });
 
   test("scene needs at least one setting", async () => {
-    await expect(runCommand("set-scene", {})).rejects.toThrow(
+    await expect(runControllerCommand("set-scene", {})).rejects.toThrow(
       "scene needs zScaling, backgroundColor, axes or grid",
     );
     expect(hybridViewerStore.remoteRender).not.toHaveBeenCalled();

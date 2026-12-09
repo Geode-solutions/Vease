@@ -9,7 +9,7 @@ import {
   request,
   setupAttributeLookup,
 } from "@vease_tests/utils/attribute_lookup_fixtures";
-import { answerAttributes, answerComponents } from "@vease_tests/utils/controller_handlers";
+import { answerAttributes, answerComponents } from "@vease_tests/utils/request_answers";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { getBackStore, getDataStyleStore } from "@vease/utils/external_stores";
 import { ControllerError } from "@vease/utils/controller/errors";

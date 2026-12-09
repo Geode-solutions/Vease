@@ -1,4 +1,4 @@
-import { FakeEventSource, latest } from "@vease_tests/utils/controller_client";
+import { FakeEventSource, latest } from "@vease_tests/utils/controller_client_harness";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { connectControllerClient, controllerHandlers } from "@vease/utils/controller/index";
 import { createError, readBody } from "h3";

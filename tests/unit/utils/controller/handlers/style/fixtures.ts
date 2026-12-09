@@ -1,21 +1,21 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { type Mock, vi } from "vitest";
 import {
-  type RequestArgs,
-  answerComponents,
-  runCommand,
-} from "@vease_tests/utils/controller_handlers";
-import {
   getBackStore,
   getDataStyleStore,
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
-import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import { controllerHandlers } from "@vease/utils/controller/index";
 
 // The test files mock @ogw_front/stores/data and @vease/utils/external_stores; these helpers fill the mocks
 
 type StoreMethod = Mock<(...args: unknown[]) => unknown>;
 type StyleStoreMock = Record<string, StoreMethod>;
+
+interface RequestArgs {
+  schema: { $id: string };
+  params?: Record<string, unknown>;
+}
 
 interface Stores {
   // The methods behind styleStore, made as the tests read them
@@ -112,6 +112,13 @@ function createStores(): Stores {
   };
 }
 
+function answerComponents(stores: Stores, geodeIdsByType: Record<string, string[]>): void {
+  stores.dataStore.getMeshComponentGeodeIds.mockImplementation(async (_id, type) => {
+    await Promise.resolve();
+    return geodeIdsByType[type] ?? [];
+  });
+}
+
 // Resets the stores for a test: the mesh has points and polygons, the model surfaces s1 and s2
 function setupStores(stores: Stores): void {
   for (const name of Object.keys(stores.styleMethods)) {
@@ -146,7 +153,14 @@ function setupStores(stores: Stores): void {
     return item;
   });
   stores.styleStore.getStyle?.mockReturnValue({ visibility: true, points: {}, polygons: {} });
-  answerComponents(stores.dataStore.getMeshComponentGeodeIds, { Surface: ["s1", "s2"] });
+  answerComponents(stores, { Surface: ["s1", "s2"] });
+}
+
+function answerAttributes(stores: Stores, attributesBySchemaId: Record<string, unknown[]>): void {
+  stores.request.mockImplementation(async ({ schema }) => {
+    await Promise.resolve();
+    return { attributes: attributesBySchemaId[schema.$id] ?? [] };
+  });
 }
 
 function styleSetter(stores: Stores, name: string): StoreMethod {
@@ -157,18 +171,13 @@ function styleSetter(stores: Stores, name: string): StoreMethod {
   return setter;
 }
 
-// A model of the given implicit type, with its own id and name
-function implicitModelItem(geodeObjectType: GeodeObjectType): DataItem {
-  return {
-    ...MODEL,
-    data_id: `model-${geodeObjectType}`,
-    name: geodeObjectType,
-    geode_object_type: geodeObjectType,
-  };
-}
-
-function registerModel(stores: Stores, modelItem: DataItem): void {
-  stores.dataStore.item.mockResolvedValue(modelItem);
+async function runCommand(command: string, params: Record<string, unknown>): Promise<unknown> {
+  const handler = controllerHandlers[command];
+  if (handler === undefined) {
+    throw new Error(`No controller command ${command}`);
+  }
+  const result = await handler(params);
+  return result;
 }
 
 // Colors one data by attribute and returns what was applied to it
@@ -198,10 +207,11 @@ export {
   PRESSURE,
   TIME_STEP,
   TIME_STEP_INDEX,
+  answerAttributes,
+  answerComponents,
   colorOne,
   createStores,
-  implicitModelItem,
-  registerModel,
+  runCommand,
   setupStores,
   styleSetter,
 };

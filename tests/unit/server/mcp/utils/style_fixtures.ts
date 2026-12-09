@@ -1,9 +1,9 @@
 // Third party imports
-import type { RouteCall, StyleDetails } from "@vease_server/mcp/utils/style_plan_common";
+import type { Mock } from "vitest";
 
 // Local imports
 import { controllerUrl, jsonResponse } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
-import type { Mock } from "vitest";
+import type { StyleDetails } from "@vease_server/mcp/utils/style_plan_common";
 
 interface IdsBody {
   ids: string[];
@@ -141,24 +141,6 @@ function detailsReads(fetchMock: Mock<typeof fetch>): string[] {
     .map((url) => url.searchParams.get("id") ?? "");
 }
 
-// The color sent to a style route, empty when it sent none
-function sentColor({ body }: { body: unknown }): string {
-  if (typeof body === "object" && body !== null && "color" in body) {
-    return String(body.color);
-  }
-  return "";
-}
-
-// The call a style plan makes to a route under /api/controller/style
-function routeCall(route: string, ids: string[], params: Record<string, unknown>): RouteCall {
-  return { route: `/api/controller/style/${route}`, ids, params };
-}
-
-// The answer of the style run once every route call succeeded
-function styleUpdated(response: Record<string, unknown>): string {
-  return `Style updated: ${JSON.stringify(response)}`;
-}
-
 export {
   IMAGE_ID,
   MODEL,
@@ -173,9 +155,6 @@ export {
   detailsReads,
   fakeController,
   imageDetails,
-  routeCall,
   routeRequests,
-  sentColor,
-  styleUpdated,
   surfaceDetails,
 };

@@ -2,9 +2,6 @@
 import type { DataItem } from "@ogw_front/stores/data";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 
-// Local imports
-import type { RequestArgs } from "@vease_tests/utils/controller_handlers";
-
 // Data and back answers of the filter controller handler tests
 
 const backSchemas = back_schemas.opengeodeweb_back;
@@ -35,32 +32,4 @@ const DEPTH_ON: Record<string, string> = {
   [OTHER.data_id]: VERTEX_SCHEMA_ID,
 };
 
-async function depthUpToPerData({ params }: RequestArgs): Promise<unknown> {
-  await Promise.resolve();
-  return { attributes: [{ ...DEPTH, max_value: DEPTH_UP_TO[String(params?.id)] }] };
-}
-
-async function depthOnMeshOnly({ params }: RequestArgs): Promise<unknown> {
-  await Promise.resolve();
-  return { attributes: [DEPTH].filter(() => params?.id === MESH.data_id) };
-}
-
-async function depthOnPolygonsOfMeshAndVerticesOfOther({
-  schema,
-  params,
-}: RequestArgs): Promise<unknown> {
-  await Promise.resolve();
-  return { attributes: [DEPTH].filter(() => DEPTH_ON[String(params?.id)] === schema.$id) };
-}
-
-export {
-  DEPTH,
-  DEPTH_MAX,
-  MESH,
-  OTHER,
-  OTHER_DEPTH_MAX,
-  VERTEX_SCHEMA_ID,
-  depthOnMeshOnly,
-  depthOnPolygonsOfMeshAndVerticesOfOther,
-  depthUpToPerData,
-};
+export { DEPTH, DEPTH_MAX, DEPTH_ON, DEPTH_UP_TO, MESH, OTHER, OTHER_DEPTH_MAX, VERTEX_SCHEMA_ID };

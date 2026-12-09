@@ -4,8 +4,8 @@ import {
   MODEL,
   MODEL_ID,
   imageDetails,
-  routeCall,
 } from "@vease_tests/unit/server/mcp/utils/style_fixtures";
+import { routeCall } from "@vease_tests/utils/mcp_style_harness";
 
 // Local imports
 import { type StyleRequest, givenProperties } from "@vease_server/mcp/utils/style_plan_common";

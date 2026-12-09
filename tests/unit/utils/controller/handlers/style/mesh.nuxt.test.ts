@@ -5,6 +5,7 @@ import {
   ORANGE,
   ORANGE_HEX,
   createStores,
+  runCommand,
   setupStores,
   styleSetter,
 } from "@vease_tests/unit/utils/controller/handlers/style/fixtures";
@@ -15,7 +16,6 @@ import type {
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
 import { MESH_STYLE_COMMANDS } from "@vease/utils/controller/handlers/style/mesh";
-import { runCommand } from "@vease_tests/utils/controller_handlers";
 import { setDataVisibility } from "@vease/utils/data_actions";
 import type { useDataStore } from "@ogw_front/stores/data";
 

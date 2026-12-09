@@ -1,18 +1,17 @@
-// oxlint-disable max-lines
-import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import {
+  MAX_INDICES,
+  hybridViewerStore,
+  setupFilterStores,
+} from "@vease_tests/utils/filter_stores";
+import { MESH, OTHER } from "@vease_tests/utils/filter_fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import {
-  depthOnMeshOnly,
-  depthOnPolygonsOfMeshAndVerticesOfOther,
-  depthUpToPerData,
-} from "@vease_tests/utils/request_answers";
-import {
+import type {
   getBackStore,
   getDataStyleStore,
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
-import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
+import type { useDataStore } from "@ogw_front/stores/data";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -26,129 +25,17 @@ vi.mock(import("@vease/utils/external_stores"), () => ({
   getHybridViewerStore: vi.fn<typeof getHybridViewerStore>(),
 }));
 
-interface RequestArgs {
-  schema: { $id: string };
-  params?: Record<string, unknown>;
-}
-
-const backSchemas = back_schemas.opengeodeweb_back;
-
-const MESH: DataItem = {
-  data_id: "mesh-1",
-  geode_id: "geode-1",
-  name: "surface",
-  viewer_object_type: "mesh",
-  geode_object_type: "PolygonalSurface3D",
-  visible: true,
-  created_at: "2026-10-09",
-};
-
-const VERTEX_SCHEMA_ID = backSchemas.vertex_attribute_names.$id;
-const OTHER: DataItem = { ...MESH, data_id: "mesh-2", name: "other" };
-const IMAGES: DataItem[] = [
-  {
-    ...MESH,
-    data_id: "image-1",
-    name: "raster",
-    viewer_object_type: "image",
-    geode_object_type: "RasterImage2D",
-  },
-  {
-    ...MESH,
-    data_id: "image-2",
-    name: "volume",
-    viewer_object_type: "image",
-    geode_object_type: "RasterImage3D",
-  },
-];
-
-const DEPTH_MAX = 10;
-const OTHER_DEPTH_MAX = 20;
-const CUSTOM_MIN = 2;
-const CUSTOM_MAX = 4;
 const EXPLODE_FACTOR = 0.5;
 const DEFAULT_EXPLODE_FACTOR = 0.2;
 const SHRINK_FACTOR = 0.6;
-const MIDDLE_TIME = 0.5;
+
 const DEFAULT_SHRINK_FACTOR = 0.8;
-const MAX_I = 4;
-const MAX_J = 5;
-const MAX_K = 6;
-const MAX_INDICES: [number, number, number] = [MAX_I, MAX_J, MAX_K];
-const DEPTH = { attribute_name: "depth", nb_items: 1, min_value: 0, max_value: DEPTH_MAX };
-const PRESSURE = {
-  attribute_name: "pressure",
-  nb_items: 1,
-  min_value: 0,
-  max_value: 1,
-  time_steps: [0, MIDDLE_TIME, 1],
-};
+
 const PLANES = [{ origin: [0, 0, 0], normal: [0, 0, 1] }];
-
-const request = vi.fn<(args: RequestArgs) => Promise<unknown>>();
-
-// Back answers for thresholds over several data, keyed by data id then by attribute schema
-const DEPTH_UP_TO: Record<string, number> = {
-  [MESH.data_id]: DEPTH_MAX,
-  [OTHER.data_id]: OTHER_DEPTH_MAX,
-};
-const DEPTH_ON: Record<string, string> = {
-  [MESH.data_id]: backSchemas.polygon_attribute_names.$id,
-  [OTHER.data_id]: VERTEX_SCHEMA_ID,
-};
-
-const dataStore = { item: vi.fn<(id: string) => Promise<DataItem>>() };
-const hybridViewerStore = {
-  setShrink: vi.fn<() => Promise<void>>(),
-  setExplode: vi.fn<() => Promise<void>>(),
-  setSlice: vi.fn<() => Promise<[number, number, number]>>(),
-  setClippingPlanes: vi.fn<() => Promise<void>>(),
-  setThreshold: vi.fn<() => Promise<void>>(),
-  remoteRender: vi.fn<() => Promise<void>>(),
-};
-const styleStore = { getStyle: vi.fn<(id: string) => Record<string, unknown>>() };
 
 describe("the filter controller handlers", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
-    vi.mocked(getDataStyleStore).mockReturnValue(
-      styleStore as unknown as ReturnType<typeof getDataStyleStore>,
-    );
-    vi.mocked(getHybridViewerStore).mockReturnValue(
-      hybridViewerStore as unknown as ReturnType<typeof getHybridViewerStore>,
-    );
-    vi.mocked(getBackStore).mockReturnValue({
-      request,
-    } as unknown as ReturnType<typeof getBackStore>);
-    vi.mocked(useDataStore).mockReturnValue(
-      dataStore as unknown as ReturnType<typeof useDataStore>,
-    );
-    /* oxlint-enable no-unsafe-type-assertion */
-    dataStore.item.mockImplementation(async (id) => {
-      await Promise.resolve();
-      if (id === MESH.data_id) {
-        return MESH;
-      }
-      if (id === OTHER.data_id) {
-        return OTHER;
-      }
-      const image = IMAGES.find(({ data_id }) => data_id === id);
-      if (image !== undefined) {
-        return image;
-      }
-      throw new Error(`Item not found: ${id}`);
-    });
-    styleStore.getStyle.mockReturnValue({ visibility: true, points: {}, polygons: {} });
-    hybridViewerStore.setSlice.mockResolvedValue(MAX_INDICES);
-    request.mockImplementation(async ({ schema }) => {
-      await Promise.resolve();
-      return {
-        attributes: [DEPTH, PRESSURE].filter(
-          () => schema.$id === backSchemas.polygon_attribute_names.$id,
-        ),
-      };
-    });
+    setupFilterStores();
   });
 
   test("shrinks with the default factor", async () => {
@@ -226,197 +113,6 @@ describe("the filter controller handlers", () => {
     await expect(runControllerCommand("apply-clip", { ids: [MESH.data_id] })).rejects.toThrow(
       "clip needs planes",
     );
-  });
-
-  test("thresholds with the attribute range by default", async () => {
-    await expect(
-      runControllerCommand("apply-threshold", { ids: [MESH.data_id], attribute: "depth" }),
-    ).resolves.toStrictEqual({
-      ids: [MESH.data_id],
-      attribute: "depth",
-      location: "polygon",
-      item: 0,
-      minimum: 0,
-      maximum: DEPTH_MAX,
-    });
-    expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
-      [MESH.data_id],
-      [
-        {
-          name: "depth",
-          location: "cell",
-          item: 0,
-          minimum: 0,
-          maximum: DEPTH_MAX,
-        },
-      ],
-    );
-  });
-
-  test("thresholds a vertex attribute with the given range", async () => {
-    request.mockResolvedValue({ attributes: [DEPTH] });
-
-    await runControllerCommand("apply-threshold", {
-      ids: [MESH.data_id],
-      attribute: "depth",
-      location: "point",
-      minimum: CUSTOM_MIN,
-      maximum: CUSTOM_MAX,
-    });
-
-    expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
-      [MESH.data_id],
-      [
-        {
-          name: "depth",
-          location: "point",
-          item: 0,
-          minimum: CUSTOM_MIN,
-          maximum: CUSTOM_MAX,
-        },
-      ],
-    );
-  });
-
-  test.each(["vertex", "point"])(
-    "thresholds a vertex attribute on points with location %s",
-    async (location) => {
-      request.mockResolvedValue({ attributes: [DEPTH] });
-
-      await expect(
-        runControllerCommand("apply-threshold", {
-          ids: [MESH.data_id],
-          attribute: "depth",
-          location,
-        }),
-      ).resolves.toMatchObject({ location: "vertex" });
-      expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
-        [MESH.data_id],
-        [expect.objectContaining({ location: "point" })],
-      );
-    },
-  );
-
-  test("thresholds a polygon attribute on cells with location polygon", async () => {
-    request.mockResolvedValue({ attributes: [DEPTH] });
-
-    await expect(
-      runControllerCommand("apply-threshold", {
-        ids: [MESH.data_id],
-        attribute: "depth",
-        location: "polygon",
-      }),
-    ).resolves.toMatchObject({ location: "polygon" });
-    expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
-      [MESH.data_id],
-      [expect.objectContaining({ location: "cell" })],
-    );
-  });
-
-  test("a cell threshold does not match a vertex attribute", async () => {
-    request.mockImplementation(async ({ schema }) => {
-      await Promise.resolve();
-      return { attributes: [DEPTH].filter(() => schema.$id === VERTEX_SCHEMA_ID) };
-    });
-
-    await expect(
-      runControllerCommand("apply-threshold", {
-        ids: [MESH.data_id],
-        attribute: "depth",
-        location: "cell",
-      }),
-    ).rejects.toThrow('Attribute "depth" not found');
-  });
-
-  test("thresholds a time series on its first step array", async () => {
-    await runControllerCommand("apply-threshold", { ids: [MESH.data_id], attribute: "pressure" });
-
-    expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
-      [MESH.data_id],
-      [expect.objectContaining({ name: "pressure@0" })],
-    );
-  });
-
-  test("thresholds several data over the range they span together", async () => {
-    request.mockImplementation(depthUpToPerData(DEPTH, DEPTH_UP_TO));
-
-    await expect(
-      runControllerCommand("apply-threshold", {
-        ids: [MESH.data_id, OTHER.data_id],
-        attribute: "depth",
-      }),
-    ).resolves.toMatchObject({ minimum: 0, maximum: OTHER_DEPTH_MAX });
-    expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
-      [MESH.data_id, OTHER.data_id],
-      [expect.objectContaining({ minimum: 0, maximum: OTHER_DEPTH_MAX })],
-    );
-  });
-
-  test("threshold rejects an id that lacks the attribute", async () => {
-    request.mockImplementation(depthOnMeshOnly(DEPTH, MESH.data_id));
-
-    await expect(
-      runControllerCommand("apply-threshold", {
-        ids: [MESH.data_id, OTHER.data_id],
-        attribute: "depth",
-      }),
-    ).rejects.toThrow(`Attribute "depth" not found on "${OTHER.name}"`);
-    expect(hybridViewerStore.setThreshold).not.toHaveBeenCalled();
-  });
-
-  test.each(IMAGES)("threshold rejects the image $name, which has no attributes", async (image) => {
-    await expect(
-      runControllerCommand("apply-threshold", {
-        ids: [MESH.data_id, image.data_id],
-        attribute: "depth",
-      }),
-    ).rejects.toThrow(`"${image.name}" is an image: images have no attributes`);
-    expect(request.mock.calls.map(([{ params }]) => params?.id)).not.toContain(image.data_id);
-    expect(hybridViewerStore.setThreshold).not.toHaveBeenCalled();
-  });
-
-  test("threshold rejects data holding the attribute on points and on cells", async () => {
-    request.mockImplementation(depthOnPolygonsOfMeshAndVerticesOfOther(DEPTH, DEPTH_ON));
-
-    await expect(
-      runControllerCommand("apply-threshold", {
-        ids: [MESH.data_id, OTHER.data_id],
-        attribute: "depth",
-      }),
-    ).rejects.toThrow('"depth" is on points for some data and on cells for others');
-    expect(hybridViewerStore.setThreshold).not.toHaveBeenCalled();
-  });
-
-  test("threshold needs an attribute unless removing, and removing clears it", async () => {
-    await expect(runControllerCommand("apply-threshold", { ids: [MESH.data_id] })).rejects.toThrow(
-      "threshold needs attribute",
-    );
-
-    await runControllerCommand("apply-threshold", { ids: [MESH.data_id], remove: true });
-
-    expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith([MESH.data_id], []);
-  });
-
-  test("threshold needs both minimum and maximum, or neither", async () => {
-    await expect(
-      runControllerCommand("apply-threshold", {
-        ids: [MESH.data_id],
-        attribute: "depth",
-        minimum: 1,
-      }),
-    ).rejects.toThrow("Give both minimum and maximum");
-  });
-
-  test("threshold rejects a minimum greater than the maximum", async () => {
-    await expect(
-      runControllerCommand("apply-threshold", {
-        ids: [MESH.data_id],
-        attribute: "depth",
-        minimum: CUSTOM_MAX,
-        maximum: CUSTOM_MIN,
-      }),
-    ).rejects.toThrow(`minimum (${CUSTOM_MAX}) is greater than maximum (${CUSTOM_MIN})`);
-    expect(hybridViewerStore.setThreshold).not.toHaveBeenCalled();
   });
 
   test("rejects an unknown id", async () => {

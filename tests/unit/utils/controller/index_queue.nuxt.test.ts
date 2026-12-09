@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   commandMessage,
-  holdUntilReleased,
+  createHeldHandler,
   noop,
-  releaseHeldHandler,
-} from "@vease_tests/utils/controller_client";
+} from "@vease_tests/utils/controller_client_harness";
 import { controllerHandlers, handleCommandMessage } from "@vease/utils/controller/index";
 import { createError, readBody } from "h3";
 import { appServerUrl } from "@vease/utils/app_server_url";
@@ -17,6 +16,8 @@ vi.setConfig({ testTimeout: 10_000 });
 vi.mock(import("@vease/utils/app_server_url"), () => ({
   appServerUrl: vi.fn<(route: string) => string>(),
 }));
+
+const heldHandler = createHeldHandler();
 
 describe("controller client", () => {
   let failNextReply = false;
@@ -48,7 +49,7 @@ describe("controller client", () => {
   });
 
   test("executes queued commands sequentially", async () => {
-    const handlerA = vi.fn<() => Promise<unknown>>().mockImplementation(holdUntilReleased);
+    const handlerA = vi.fn<() => Promise<unknown>>().mockImplementation(heldHandler.hold);
     const handlerB = vi.fn<() => Promise<unknown>>().mockResolvedValue("b");
     controllerHandlers.first = handlerA;
     controllerHandlers.second = handlerB;
@@ -61,7 +62,7 @@ describe("controller client", () => {
 
     expect(handlerB).not.toHaveBeenCalled();
 
-    releaseHeldHandler();
+    heldHandler.release();
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledTimes(2);
     });
@@ -75,7 +76,7 @@ describe("controller client", () => {
   });
 
   test("runs await-data beside the queue", async () => {
-    const handlerA = vi.fn<() => Promise<unknown>>().mockImplementation(holdUntilReleased);
+    const handlerA = vi.fn<() => Promise<unknown>>().mockImplementation(heldHandler.hold);
     const awaitData = vi.fn<() => Promise<unknown>>().mockResolvedValue({ id: "x" });
     controllerHandlers.first = handlerA;
     controllerHandlers["await-data"] = awaitData;
@@ -93,7 +94,7 @@ describe("controller client", () => {
       result: { id: "x" },
     });
 
-    releaseHeldHandler();
+    heldHandler.release();
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledTimes(2);
     });

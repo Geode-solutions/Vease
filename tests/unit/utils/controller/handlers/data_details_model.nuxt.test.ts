@@ -13,7 +13,7 @@ import {
   request,
   setupDataDetailsStores,
 } from "@vease_tests/utils/data_details_fixtures";
-import { answerAttributes, requestedSchemaIds } from "@vease_tests/utils/controller_handlers";
+import { answerAttributes, requestedSchemaIds } from "@vease_tests/utils/request_answers";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { getBackStore, getDataStyleStore } from "@vease/utils/external_stores";
 import { ControllerError } from "@vease/utils/controller/errors";

@@ -8,9 +8,9 @@ import {
   fakeController,
   imageDetails,
   routeRequests,
-  styleUpdated,
   surfaceDetails,
 } from "@vease_tests/unit/server/mcp/utils/style_fixtures";
+import { styleUpdated } from "@vease_tests/utils/mcp_style_harness";
 
 // Local imports
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
