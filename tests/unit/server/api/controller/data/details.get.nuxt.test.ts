@@ -36,6 +36,21 @@ describe("the GET /api/controller/data/details endpoint", () => {
     expect(dispatchCommand).toHaveBeenCalledWith("data-details", { id: DATA_ID });
   });
 
+  test("forwards the viewerId to data-details", async () => {
+    vi.mocked(dispatchCommand).mockResolvedValue({});
+    const event = createMockEvent({
+      method: "GET",
+      url: `/api/controller/data/details?id=${DATA_ID}&viewerId=viewer_2`,
+    });
+
+    await handler(event);
+
+    expect(dispatchCommand).toHaveBeenCalledWith("data-details", {
+      id: DATA_ID,
+      viewerId: "viewer_2",
+    });
+  });
+
   test("details rejects an id that is not 32 chars", async () => {
     const event = detailsEvent("too-short");
 
