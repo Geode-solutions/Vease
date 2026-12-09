@@ -32,6 +32,10 @@
         "required": ["axis", "index"],
         "additionalProperties": false
       }
+    },
+    "viewerId": {
+      "type": "string",
+      "pattern": "^viewer_[0-9]+$"
     }
   },
   "required": ["ids"],

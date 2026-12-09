@@ -40,6 +40,7 @@ function toolInput(input: Pick<ToolInput, "action"> & Partial<ToolInput>): ToolI
     backgroundColor: undefined,
     axes: undefined,
     grid: undefined,
+    viewerId: undefined,
     ...input,
   };
 }
@@ -94,6 +95,17 @@ describe("set-view MCP tool", () => {
       expect(result).toBe(`View updated (${action}): {"action":"${action}"}`);
     },
   );
+
+  test("sends the viewerId to the controller", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ statusCode: 200, response: {} }));
+
+    await tool.handler(toolInput({ action: "reset", viewerId: "viewer_2" }), fakeMcpRequestExtra());
+
+    expect(sentRequest(fetchMock)).toMatchObject({
+      url: controllerUrl("view/reset"),
+      body: { viewerId: "viewer_2" },
+    });
+  });
 
   test.each([
     {

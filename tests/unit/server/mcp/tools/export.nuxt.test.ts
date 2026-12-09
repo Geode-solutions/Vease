@@ -64,7 +64,7 @@ describe("export MCP tool", () => {
     writesTheExport("png bytes");
 
     const result = await tool.handler(
-      { kind: "screenshot", filePath, includeBackground: false },
+      { viewerId: undefined, kind: "screenshot", filePath, includeBackground: false },
       fakeMcpRequestExtra(),
     );
 
@@ -93,7 +93,12 @@ describe("export MCP tool", () => {
     writesTheExport("jpg bytes");
 
     const result = await tool.handler(
-      { kind: "screenshot", filePath: undefined, includeBackground: undefined },
+      {
+        viewerId: undefined,
+        kind: "screenshot",
+        filePath: undefined,
+        includeBackground: undefined,
+      },
       fakeMcpRequestExtra(),
     );
 
@@ -116,7 +121,7 @@ describe("export MCP tool", () => {
 
   test("rejects a project export without filePath", async () => {
     const result = await tool.handler(
-      { kind: "project", filePath: undefined, includeBackground: undefined },
+      { viewerId: undefined, kind: "project", filePath: undefined, includeBackground: undefined },
       fakeMcpRequestExtra(),
     );
 
@@ -130,7 +135,12 @@ describe("export MCP tool", () => {
     );
 
     const result = await tool.handler(
-      { kind: "project", filePath: "/tmp/scene.vease", includeBackground: undefined },
+      {
+        viewerId: undefined,
+        kind: "project",
+        filePath: "/tmp/scene.vease",
+        includeBackground: undefined,
+      },
       fakeMcpRequestExtra(),
     );
 
@@ -143,7 +153,12 @@ describe("export MCP tool", () => {
 
   test("rejects includeBackground on a project export without calling the controller", async () => {
     const result = await tool.handler(
-      { kind: "project", filePath: "/tmp/scene.vease", includeBackground: true },
+      {
+        viewerId: undefined,
+        kind: "project",
+        filePath: "/tmp/scene.vease",
+        includeBackground: true,
+      },
       fakeMcpRequestExtra(),
     );
 
@@ -160,7 +175,12 @@ describe("export MCP tool", () => {
     );
 
     const result = await tool.handler(
-      { kind: "screenshot", filePath: "/tmp/shot.png", includeBackground: undefined },
+      {
+        viewerId: undefined,
+        kind: "screenshot",
+        filePath: "/tmp/shot.png",
+        includeBackground: undefined,
+      },
       fakeMcpRequestExtra(),
     );
 

@@ -6,6 +6,7 @@ import { ControllerError } from "@vease/utils/controller/errors";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import { consola } from "consola";
 import { controllerHandlers } from "@vease/utils/controller/index";
+import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -75,11 +76,11 @@ const MODEL_COMPONENTS = [
     geode_id: "c1",
     title: "Corner 1",
     category: "Corner",
-    viewer_id: 1,
+    block_id: 1,
     is_active: true,
   },
-  { id: "s1", geode_id: "s1", title: "Top", category: "Surface", viewer_id: 2, is_active: true },
-  { id: "s2", geode_id: "s2", title: "Bottom", category: "Surface", viewer_id: 3, is_active: true },
+  { id: "s1", geode_id: "s1", title: "Top", category: "Surface", block_id: 2, is_active: true },
+  { id: "s2", geode_id: "s2", title: "Bottom", category: "Surface", block_id: 3, is_active: true },
 ];
 
 const request = vi.fn<(args: RequestArgs) => Promise<unknown>>();
@@ -124,6 +125,7 @@ function requestedSchemaIds(): string[] {
 describe("the data-details controller handler", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    openViewer();
     /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking a partial store */
     vi.mocked(useDataStore).mockReturnValue({
       item,
@@ -330,7 +332,7 @@ describe("the data-details controller handler", () => {
         geode_id: "b1",
         title: "Top boundary",
         category: "ModelBoundary",
-        viewer_id: 9,
+        block_id: 9,
         is_active: true,
       },
     ]);

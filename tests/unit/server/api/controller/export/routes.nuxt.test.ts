@@ -66,6 +66,18 @@ describe("the POST /api/controller/export/* endpoints", () => {
     );
   });
 
+  test("export/screenshot forwards the viewerId", async () => {
+    const filePath = path.join(directory, "shot.png");
+
+    await screenshot(eventWithBody({ filePath, viewerId: "viewer_2" }));
+
+    expect(dispatchCommand).toHaveBeenCalledWith(
+      "export-screenshot",
+      { includeBackground: undefined, viewerId: "viewer_2", format: "png", uploadUrl: UPLOAD_URL },
+      { timeout: LONG_COMMAND_TIMEOUT_MS },
+    );
+  });
+
   test("export/screenshot rejects a path that is not png/jpg", async () => {
     const event = eventWithBody({ filePath: path.join(directory, "shot.vease") });
 

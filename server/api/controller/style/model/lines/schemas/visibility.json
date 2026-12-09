@@ -21,6 +21,10 @@
     },
     "visibility": {
       "type": "boolean"
+    },
+    "viewerId": {
+      "type": "string",
+      "pattern": "^viewer_[0-9]+$"
     }
   },
   "required": ["ids", "visibility"],

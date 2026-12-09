@@ -40,6 +40,8 @@ Entry points (help() on each gives its parameters and what it returns):
     vease.viewer         state: camera, saved positions, z scaling
     vease.export         screenshot, project
     vease.horizon_stack  create, info
+    vease.viewers        list, create, close, count, sync: up to 4 viewers of the same data
+    vease.in_viewer(id)  .style, .view, .filter, .viewer, details, screenshot of one viewer
 
 Every call raises VeaseError (status_code, message) when Vease refuses it.
 """
@@ -68,6 +70,7 @@ from .resources.horizon_stack import HorizonStackResource
 from .resources.style import StyleResource
 from .resources.view import ViewResource
 from .resources.viewer import ViewerResource
+from .resources.viewers import ViewerScope, ViewersResource
 from .session import running_session
 from .version import (
     VersionMismatchError,
@@ -93,7 +96,7 @@ __all__ = [
 
 
 class Vease:
-    """Entry point: vease.data, .style, .view, .filter, .viewer, .export and .horizon_stack.
+    """Entry point: vease.data, .style, .view, .filter, .viewer, .export, .horizon_stack and .viewers.
 
     Get one with Vease.connect() (a running Vease) or Vease.launch() (start one).
     """
@@ -108,7 +111,12 @@ class Vease:
         self.filter = FilterResource(client)
         self.viewer = ViewerResource(client)
         self.export = ExportResource(client)
+        self.viewers = ViewersResource(client)
         self.horizon_stack = HorizonStackResource(client)
+
+    def in_viewer(self, viewer_id: str) -> ViewerScope:
+        """Script one viewer ("viewer_2"): .style, .view, .filter, .viewer, details, screenshot."""
+        return ViewerScope(self.client, viewer_id)
 
     @classmethod
     def connect(

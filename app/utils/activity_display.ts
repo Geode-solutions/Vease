@@ -1,4 +1,5 @@
 import type { Milliseconds, Timestamp } from "@ogw_front/types/time";
+import type { ViewerId, ViewerRecord } from "@ogw_internal/stores/viewers/types";
 import type { ActivityEntry } from "@ogw_front/stores/activity";
 import type { MicroserviceId } from "@ogw_front/types/identifiers";
 import type { Route } from "@ogw_front/types/server";
@@ -73,6 +74,19 @@ function sortSources(sources: Iterable<MicroserviceId>): MicroserviceId[] {
   });
 }
 
+// A closed viewer is no longer listed: its requests show its id
+function viewerLabel(viewerId: ViewerId, viewers: readonly ViewerRecord[]): string {
+  return viewers.find((viewer) => viewer.id === viewerId)?.name ?? viewerId;
+}
+
+// The open viewers first, in their order; the closed ones after, by id
+function sortViewers(viewerIds: Iterable<ViewerId>, order: readonly ViewerId[]): ViewerId[] {
+  const unique = [...new Set(viewerIds)];
+  const open = order.filter((viewerId) => unique.includes(viewerId));
+  const closed = unique.filter((viewerId) => !order.includes(viewerId)).toSorted();
+  return [...open, ...closed];
+}
+
 function matchesSearch(entry: ActivityEntry, search: SearchQuery): boolean {
   const needle = search.trim().toLowerCase();
   if (needle === "") {
@@ -93,4 +107,6 @@ export {
   routeParts,
   shortRoute,
   sortSources,
+  sortViewers,
+  viewerLabel,
 };

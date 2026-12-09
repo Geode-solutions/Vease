@@ -1,0 +1,27 @@
+{
+  "route": "/create",
+  "methods": ["POST"],
+  "type": "object",
+  "properties": {
+    "sourceId": {
+      "type": "string",
+      "pattern": "^viewer_[0-9]+$"
+    },
+    "synced": {
+      "type": "boolean"
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "response": {
+    "type": "object",
+    "properties": {
+      "statusCode": {
+        "type": "integer"
+      },
+      "response": {}
+    },
+    "required": ["statusCode", "response"],
+    "additionalProperties": false
+  }
+}

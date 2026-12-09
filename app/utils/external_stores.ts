@@ -4,6 +4,7 @@ import type { MicroserviceId } from "@ogw_front/types/identifiers";
 import type { MicroserviceStatus } from "@ogw_front/utils/status";
 import type { PackageVersion } from "@ogw_front/types/server";
 import type { Url } from "@ogw_front/types/files";
+import type { ViewerId } from "@ogw_front/stores/viewers";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -38,8 +39,10 @@ interface HybridViewerStoreExtra {
   removeItem: (id: DataId) => unknown;
 }
 
-function getHybridViewerStore(): ReturnType<typeof useHybridViewerStore> & HybridViewerStoreExtra {
-  return useHybridViewerStore();
+function getHybridViewerStore(
+  viewerId: ViewerId,
+): ReturnType<typeof useHybridViewerStore> & HybridViewerStoreExtra {
+  return useHybridViewerStore(viewerId);
 }
 
 interface MicroserviceStore {
@@ -73,8 +76,10 @@ interface DataStyleStoreExtra {
   setVisibility: (id: DataId, visible: boolean, item?: unknown) => unknown;
 }
 
-function getDataStyleStore(): ReturnType<typeof useDataStyleStore> & DataStyleStoreExtra {
-  return useDataStyleStore();
+function getDataStyleStore(
+  viewerId: ViewerId,
+): ReturnType<typeof useDataStyleStore> & DataStyleStoreExtra {
+  return useDataStyleStore(viewerId);
 }
 
 export type {

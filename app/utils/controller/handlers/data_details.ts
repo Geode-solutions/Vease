@@ -1,7 +1,16 @@
 // Third party imports
 import {
-  type AttributeKind,
-  type BackAttribute,
+  type AttributeSummary,
+  summarizeSources,
+} from "@vease/utils/controller/handlers/data_details_attributes";
+import {
+  type ComponentSummary,
+  componentStyle,
+  describeCollectionComponents,
+} from "@vease/utils/controller/handlers/data_details_components";
+import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import type { GeodeImageType, GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import {
   MODEL_COMPONENT_TARGETS,
   MODEL_COMPONENT_TYPE,
   type ModelWholeTarget,
@@ -9,55 +18,18 @@ import {
   getDataItem,
   meshTargetsOf,
 } from "@vease/utils/controller/targets";
-import type {
-  AttributeName,
-  AttributeRangeMaximum,
-  AttributeRangeMinimum,
-} from "@geode/opengeodeweb-viewer/schema_types";
-import type { AttributeTimeValue, ColoringType } from "@ogw_front/types/attribute";
-import type { Count, CssColor } from "@ogw_front/types/ui";
-import { type DataItem, useDataStore } from "@ogw_front/stores/data";
-import type { GeodeIdentified, ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
-import type { GeodeImageType, GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import type { ModelComponentName, ModelComponentType } from "@ogw_front/types/model";
 import {
-  type SourceAttributes,
   fetchSourceAttributes,
   meshAttributeSources,
   modelAttributeSources,
 } from "@vease/utils/controller/attributes";
-import { isColorRGBA, rgbaToHex } from "@vease/utils/controller/color";
 import { isImage, isMesh } from "@ogw_front/utils/viewer_object_type";
+import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { getAttributeRange } from "@ogw_front/utils/attributes";
+import type { ModelId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_front/stores/viewers";
 import { getDataStyleStore } from "@vease/utils/external_stores";
-
-interface AttributeSummary {
-  target: TargetName;
-  location: AttributeKind;
-  name: AttributeName;
-  nb_items: Count;
-  min: AttributeRangeMinimum;
-  max: AttributeRangeMaximum;
-  time_steps?: AttributeTimeValue[];
-}
-
-// What a script needs to check its own changes; the store keeps more (attribute configs)
-interface ComponentStyleSummary {
-  visibility?: boolean;
-  coloring?: ColoringType;
-  color?: CssColor;
-}
-
-// A mesh component (corner, line, surface, block) carries its style,
-// A collection component the geode ids of the components it holds
-interface ComponentSummary extends GeodeIdentified {
-  name: ModelComponentName;
-  type: ModelComponentType;
-  style?: ComponentStyleSummary;
-  items?: ModelComponentId[];
-}
 
 interface TargetsDescription {
   targets: TargetName[];
@@ -86,26 +58,6 @@ function isDetailsParams(params: unknown): params is { id: DataId } {
   );
 }
 
-function summarizeAttribute(
-  target: TargetName,
-  location: AttributeKind,
-  attribute: BackAttribute,
-): AttributeSummary {
-  const { min, max } = getAttributeRange(attribute, 0);
-  const { attribute_name: name, nb_items, time_steps } = attribute;
-  const summary: AttributeSummary = { target, location, name, nb_items, min, max };
-  if (time_steps !== undefined && time_steps.length > 0) {
-    summary.time_steps = time_steps;
-  }
-  return summary;
-}
-
-function summarizeSources(sourceAttributes: SourceAttributes[]): AttributeSummary[] {
-  return sourceAttributes.flatMap(({ source, attributes }) =>
-    attributes.map((attribute) => summarizeAttribute(source.target, source.kind, attribute)),
-  );
-}
-
 // An image is only styled as a whole and carries no attributes: the back is not asked for them
 function describeImage({ name, geode_object_type }: DataItem): ImageDescription {
   if (!isImageType(geode_object_type)) {
@@ -114,8 +66,11 @@ function describeImage({ name, geode_object_type }: DataItem): ImageDescription 
   return { dimension: IMAGE_DIMENSION[geode_object_type], targets: [], attributes: [] };
 }
 
-async function describeMesh({ data_id, geode_object_type }: DataItem): Promise<TargetsDescription> {
-  const targets = meshTargetsOf(data_id);
+async function describeMesh(
+  { data_id, geode_object_type }: DataItem,
+  viewerId: ViewerId,
+): Promise<TargetsDescription> {
+  const targets = meshTargetsOf(data_id, viewerId);
   const sourceAttributes = await fetchSourceAttributes(
     data_id,
     meshAttributeSources(geode_object_type, targets),
@@ -123,38 +78,7 @@ async function describeMesh({ data_id, geode_object_type }: DataItem): Promise<T
   return { targets, attributes: summarizeSources(sourceAttributes) };
 }
 
-// Visibility, color and coloring are kept per component.
-// The style of the model only holds the defaults of each component type.
-function componentStyle(modelId: ModelId, componentId: ModelComponentId): ComponentStyleSummary {
-  const { visibility, coloring } = getDataStyleStore().getComponentStyle(modelId, componentId);
-  const summary: ComponentStyleSummary = {};
-  if (typeof visibility === "boolean") {
-    summary.visibility = visibility;
-  }
-  if (typeof coloring === "object" && coloring !== null) {
-    if ("active" in coloring && typeof coloring.active === "string") {
-      summary.coloring = coloring.active;
-    }
-    if ("constant" in coloring && isColorRGBA(coloring.constant)) {
-      summary.color = rgbaToHex(coloring.constant);
-    }
-  }
-  return summary;
-}
-
-async function describeCollectionComponents(modelId: ModelId): Promise<ComponentSummary[]> {
-  const byType = await useDataStore().fetchAllCollectionComponents(modelId);
-  return Object.values(byType)
-    .flat()
-    .map(({ geode_id, title, category, children }) => ({
-      geode_id,
-      name: title,
-      type: category,
-      items: children.map((child) => child.geode_id),
-    }));
-}
-
-async function describeModel(modelId: ModelId): Promise<TargetsDescription> {
+async function describeModel(modelId: ModelId, viewerId: ViewerId): Promise<TargetsDescription> {
   // The store lists the collection components too: they are described with their items
   const meshComponentTypes = new Set<string>(Object.values(MODEL_COMPONENT_TYPE));
   const storedComponents = await useDataStore().getAllMeshComponents(modelId);
@@ -164,7 +88,7 @@ async function describeModel(modelId: ModelId): Promise<TargetsDescription> {
       geode_id,
       name: title,
       type: category,
-      style: componentStyle(modelId, geode_id),
+      style: componentStyle(modelId, geode_id, viewerId),
     }));
   const componentTargets = MODEL_COMPONENT_TARGETS.map((target) => ({
     target,
@@ -183,32 +107,38 @@ async function describeModel(modelId: ModelId): Promise<TargetsDescription> {
   };
 }
 
-async function describe(item: DataItem): Promise<TargetsDescription | ImageDescription> {
+async function describe(
+  item: DataItem,
+  viewerId: ViewerId,
+): Promise<TargetsDescription | ImageDescription> {
   if (isImage(item)) {
     return describeImage(item);
   }
   if (isMesh(item)) {
-    const description = await describeMesh(item);
+    const description = await describeMesh(item, viewerId);
     return description;
   }
-  const description = await describeModel(item.data_id);
+  const description = await describeModel(item.data_id, viewerId);
   return description;
 }
 
 async function dataDetails(params: unknown): Promise<unknown> {
-  if (!isDetailsParams(params)) {
+  const { viewerId: named, params: request } = splitViewer<unknown>(params);
+  if (!isDetailsParams(request)) {
     throw new ControllerError("data-details expects the id of a loaded data");
   }
-  const item = await getDataItem(params.id);
+  const item = await getDataItem(request.id);
   const { data_id, name, geode_object_type, viewer_object_type } = item;
-  const description = await describe(item);
+  // The data is described in one viewer, the named one or the first
+  const viewerId = targetViewer(named);
+  const description = await describe(item, viewerId);
   return {
     id: data_id,
     name,
     geode_object_type,
     viewer_object_type,
     ...description,
-    style: getDataStyleStore().getStyle(data_id),
+    style: getDataStyleStore(viewerId).getStyle(data_id),
   };
 }
 

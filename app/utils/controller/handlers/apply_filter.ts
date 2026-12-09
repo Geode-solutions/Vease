@@ -1,6 +1,7 @@
 // Third party imports
 import { attributeArrayName, getAttributeRange } from "@ogw_front/utils/attributes";
 import type { SliceAxis } from "@ogw_front/utils/slice";
+import type { ViewerId } from "@ogw_front/stores/viewers";
 
 // Local imports
 import type {
@@ -13,6 +14,7 @@ import { type AttributeKind, getDataItem } from "@vease/utils/controller/targets
 import { ControllerError, need } from "@vease/utils/controller/errors";
 import { type FoundAttribute, findAttribute } from "@vease/utils/controller/attributes";
 import { checkRange, resolveItem } from "@vease/utils/controller/attribute_range";
+import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
 import type { Coordinates } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { FilterFactor } from "@ogw_front/types/ui";
@@ -53,7 +55,11 @@ const THRESHOLD_LOCATIONS: Record<ThresholdLocation, AttributeKind | AttributeKi
 };
 
 type Applied = Record<string, unknown>;
-type FilterHandler = (params: ApplyFilterParams, store: HybridViewerStore) => Promise<Applied>;
+type FilterHandler = (
+  params: ApplyFilterParams,
+  store: HybridViewerStore,
+  viewerId: ViewerId,
+) => Promise<Applied>;
 
 async function shrink(params: ApplyFilterParams, store: HybridViewerStore): Promise<Applied> {
   const factor =
@@ -125,7 +131,11 @@ function defaultRange(
   };
 }
 
-async function threshold(params: ApplyFilterParams, store: HybridViewerStore): Promise<Applied> {
+async function threshold(
+  params: ApplyFilterParams,
+  store: HybridViewerStore,
+  viewerId: ViewerId,
+): Promise<Applied> {
   const { ids, minimum, maximum } = params;
   if (params.remove === true) {
     await store.setThreshold(ids, []);
@@ -136,7 +146,7 @@ async function threshold(params: ApplyFilterParams, store: HybridViewerStore): P
   const location = params.location === undefined ? undefined : THRESHOLD_LOCATIONS[params.location];
   const founds = await Promise.all(
     ids.map(async (dataId) => {
-      const found = await findAttribute({ id: dataId, name, location });
+      const found = await findAttribute({ id: dataId, name, location }, viewerId);
       return found;
     }),
   );
@@ -158,17 +168,17 @@ async function threshold(params: ApplyFilterParams, store: HybridViewerStore): P
   return { attribute: name, location: first.kind, ...bounds };
 }
 
-// Every filter command checks all its ids exist before touching the viewer
+// Every filter command checks all its ids exist before touching one viewer, the named one or the first
 function filterCommand(filter: FilterHandler): (params: unknown) => Promise<Applied> {
   return async (params) => {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
-    const request = params as ApplyFilterParams;
+    const { viewerId: named, params: request } = splitViewer<ApplyFilterParams>(params);
     await Promise.all(
       request.ids.map(async (dataId) => {
         await getDataItem(dataId);
       }),
     );
-    const applied = await filter(request, getHybridViewerStore());
+    const viewerId = targetViewer(named);
+    const applied = await filter(request, getHybridViewerStore(viewerId), viewerId);
     return { ids: request.ids, ...applied };
   };
 }

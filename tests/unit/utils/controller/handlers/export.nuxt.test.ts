@@ -5,6 +5,7 @@ import { fetchRaw } from "@ogw_shared/utils/fetch_raw";
 import fileDownload from "js-file-download";
 import { getBackStore } from "@vease/utils/external_stores";
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
+import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -74,6 +75,7 @@ function screenshotRequest(): unknown {
 describe("the export controller handlers", () => {
   beforeEach(() => {
     fetchMock.mockResolvedValue({ statusCode: 200, response: {} });
+    openViewer();
     /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
     vi.mocked(useViewerStore).mockReturnValue(
       viewerStore as unknown as ReturnType<typeof useViewerStore>,
@@ -96,6 +98,7 @@ describe("the export controller handlers", () => {
     expect(viewerStore.request).toHaveBeenCalledWith({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.take_screenshot,
       params: {
+        viewer_id: "viewer_1",
         filename: "controller_screenshot",
         output_extension: "png",
         include_background: false,

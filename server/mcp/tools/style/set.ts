@@ -8,6 +8,7 @@ import {
   dataId,
   hexColor,
   styleTarget,
+  viewerId,
 } from "@vease_server/mcp/utils/controller_schemas";
 import { runStyle } from "@vease_server/mcp/utils/style_run";
 
@@ -34,8 +35,13 @@ export default defineMcpTool({
     "and maximum to override it), the current colormap or batlow (implicit for " +
     "geode_implicit_attribute on ImplicitStructuralModel and ImplicitCrossSection); colormap " +
     "names come from vease://colormaps. timeStep is one of the attribute time_steps values; " +
-    "without it a time series keeps its current step, or shows the first one.",
+    "without it a time series keeps its current step, or shows the first one.\n" +
+    "Styles are per viewer (vease://viewers): without viewerId the style applies to the first " +
+    "viewer, and the targets and attributes are read from that viewer.",
   inputSchema: {
+    viewerId: viewerId
+      .optional()
+      .describe("Viewer to act on (vease://viewers); the first viewer when absent"),
     ids: z.array(dataId).min(1).describe("IDs of the images, meshes or models to style"),
     target: styleTarget
       .optional()

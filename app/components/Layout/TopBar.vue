@@ -4,6 +4,7 @@ import BrandMark from "@vease/components/Layout/BrandMark.vue";
 import ColorThemeToggle from "@vease/components/Layout/ColorThemeToggle.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import { Status } from "@ogw_front/utils/status";
+import ViewersLayoutSwitcher from "@ogw_front/components/Viewers/ViewersLayoutSwitcher.vue";
 import { getInfraStore } from "@vease/utils/external_stores";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
@@ -83,6 +84,7 @@ function onImportFileSelected(event): void {
 
     <!-- Action Buttons -->
     <div class="d-flex align-center ga-3">
+      <ViewersLayoutSwitcher class="mr-2" />
       <ColorThemeToggle />
       <v-btn
         data-testid="layoutImportButton"

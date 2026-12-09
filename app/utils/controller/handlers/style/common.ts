@@ -1,30 +1,37 @@
 // Third party imports
 import type { DataItem } from "@ogw_front/stores/data";
+import type { ViewerId } from "@ogw_front/stores/viewers";
 
 // Local imports
 import { type MeshElement, getDataItem, meshTargetsOf } from "@vease/utils/controller/targets";
 import { forEachData, withFailed } from "@vease/utils/controller/for_each_data";
 import { getDataStyleStore, getHybridViewerStore } from "@vease/utils/external_stores";
+import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { ControllerHandler } from "@vease/utils/controller/index";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 
 type StyleStore = ReturnType<typeof getDataStyleStore>;
 // Each style command declares its own params, validated by its route schema
-type StyleApply = (store: StyleStore, item: DataItem, params: never) => Promise<unknown>;
+type StyleApply = (
+  store: StyleStore,
+  item: DataItem,
+  params: never,
+  viewerId: ViewerId,
+) => Promise<unknown>;
 
-// Styles every id of the request, renders once and reports the ids that failed
+// Styles every id of the request in one viewer, the named one or the first, renders once and reports the ids that failed
 function styleCommand(apply: StyleApply): ControllerHandler {
   return async (params) => {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
-    const request = params as { ids: DataId[] };
-    const store = getDataStyleStore();
+    const { viewerId: named, params: request } = splitViewer<{ ids: DataId[] }>(params);
+    const viewerId = targetViewer(named);
+    const store = getDataStyleStore(viewerId);
     const { ids, failed } = await forEachData(request.ids, async (dataId) => {
       const item = await getDataItem(dataId);
       // oxlint-disable-next-line no-unsafe-type-assertion -- the apply of a command takes its route params
-      await apply(store, item, request as never);
+      await apply(store, item, request as never, viewerId);
     });
-    await getHybridViewerStore().remoteRender();
+    await getHybridViewerStore(viewerId).remoteRender();
     return withFailed({ ids }, failed);
   };
 }
@@ -46,9 +53,9 @@ function checkImage(item: DataItem): void {
   checkViewerObjectType(item, "image");
 }
 
-function checkMesh(item: DataItem, element?: MeshElement): void {
+function checkMesh(viewerId: ViewerId, item: DataItem, element?: MeshElement): void {
   checkViewerObjectType(item, "mesh");
-  const available = meshTargetsOf(item.data_id);
+  const available = meshTargetsOf(item.data_id, viewerId);
   if (element !== undefined && !available.includes(element)) {
     throw new ControllerError(
       `"${element}" is not available on "${item.name}"; available: ${available.join(", ")}`,

@@ -1,7 +1,9 @@
 // Third party imports
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import type { Vector3 } from "@kitware/vtk.js/types";
+import type { ViewerId } from "@ogw_front/stores/viewers";
 import { getCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera_animation";
+import { isCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera";
 import { promiseTimeout } from "@vueuse/core";
 import { toRaw } from "vue";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -50,41 +52,30 @@ function describeCamera(options: CameraOptions): CameraDescription {
   };
 }
 
-function isCameraOptions(value: unknown): value is CameraOptions {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "position" in value &&
-    "focal_point" in value &&
-    "view_up" in value
-  );
-}
-
-// The camera as the store last saw it; undefined before the viewer showed anything
-// Undefined until the viewer showed something
-function currentCameraOptions(): CameraOptions | undefined {
-  const options: unknown = toRaw(getHybridViewerStore().camera_options);
+// The camera of the viewer as the store last saw it; undefined before the viewer showed anything
+function currentCameraOptions(viewerId: ViewerId): CameraOptions | undefined {
+  const options: Record<string, unknown> = toRaw(getHybridViewerStore(viewerId).camera_options);
   return isCameraOptions(options) ? options : undefined;
 }
 
-function currentCamera(): CameraDescription | undefined {
-  const options = currentCameraOptions();
+function currentCamera(viewerId: ViewerId): CameraDescription | undefined {
+  const options = currentCameraOptions(viewerId);
   if (options === undefined) {
     return undefined;
   }
   return describeCamera(options);
 }
 
-function activeCamera(): vtkCamera {
-  const renderWindow = getHybridViewerStore().genericRenderWindow.value;
+function activeCamera(viewerId: ViewerId): vtkCamera {
+  const renderWindow = getHybridViewerStore(viewerId).genericRenderWindow.value;
   if (renderWindow === undefined) {
     throw new ControllerError("The viewer is not shown yet: open the 3D view first");
   }
   return renderWindow.getRenderer().getActiveCamera();
 }
 
-async function waitCameraIdle(): Promise<void> {
-  const store = getHybridViewerStore();
+async function waitCameraIdle(viewerId: ViewerId): Promise<void> {
+  const store = getHybridViewerStore(viewerId);
   const deadline = Date.now() + IDLE_TIMEOUT_MS;
   while (store.is_moving && Date.now() < deadline) {
     // oxlint-disable-next-line no-await-in-loop -- polling the end of the camera animation
@@ -94,14 +85,14 @@ async function waitCameraIdle(): Promise<void> {
 
 // Camera animations update the remote viewer only when they end, without a way to wait for it.
 // Wait for the end, then send the final camera ourselves so that a later screenshot sees it.
-async function settleCamera(): Promise<void> {
-  if (getHybridViewerStore().genericRenderWindow.value === undefined) {
+async function settleCamera(viewerId: ViewerId): Promise<void> {
+  if (getHybridViewerStore(viewerId).genericRenderWindow.value === undefined) {
     return;
   }
-  await waitCameraIdle();
+  await waitCameraIdle(viewerId);
   await useViewerStore().request({
     schema: viewer_schemas.opengeodeweb_viewer.viewer.update_camera,
-    params: { camera_options: getCameraOptions(activeCamera()) },
+    params: { viewer_id: viewerId, camera_options: getCameraOptions(activeCamera(viewerId)) },
   });
 }
 
@@ -139,25 +130,25 @@ function rotate(camera: vtkCamera, { azimuth, elevation, roll, zoom }: CameraRot
   camera.orthogonalizeViewUp();
 }
 
-function renderLocally(): void {
-  const renderWindow = getHybridViewerStore().genericRenderWindow.value;
+function renderLocally(viewerId: ViewerId): void {
+  const renderWindow = getHybridViewerStore(viewerId).genericRenderWindow.value;
   renderWindow?.getRenderer().resetCameraClippingRange();
   renderWindow?.getRenderWindow().render();
 }
 
 // Absolute settings first, then the relative moves, all around the focal point
-async function moveCamera(move: CameraMove): Promise<CameraDescription> {
+async function moveCamera(move: CameraMove, viewerId: ViewerId): Promise<CameraDescription> {
   if (Object.values(move).every((value) => value === undefined)) {
     throw new ControllerError(
       "camera needs at least one of position, focalPoint, viewUp, viewAngle, azimuth, elevation, roll or zoom",
     );
   }
-  await waitCameraIdle();
-  const camera = activeCamera();
+  await waitCameraIdle(viewerId);
+  const camera = activeCamera(viewerId);
   place(camera, move);
   rotate(camera, move);
-  renderLocally();
-  await settleCamera();
+  renderLocally(viewerId);
+  await settleCamera(viewerId);
   return describeCamera(getCameraOptions(camera));
 }
 

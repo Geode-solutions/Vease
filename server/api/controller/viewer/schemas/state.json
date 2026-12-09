@@ -2,7 +2,12 @@
   "route": "/state",
   "methods": ["GET"],
   "type": "object",
-  "properties": {},
+  "properties": {
+    "viewerId": {
+      "type": "string",
+      "pattern": "^viewer_[0-9]+$"
+    }
+  },
   "required": [],
   "additionalProperties": false,
   "response": {

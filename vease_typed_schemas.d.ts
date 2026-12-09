@@ -66,6 +66,7 @@ export interface ControllerDataListResponse {
 
 export interface ControllerDataDetailsParams {
   id: string;
+  viewerId?: string;
 }
 
 export interface ControllerDataDetailsResponse {
@@ -99,6 +100,7 @@ export interface ControllerDataCreateResponse {
 export interface ControllerExportScreenshotParams {
   filePath: string;
   includeBackground?: boolean;
+  viewerId?: string;
 }
 
 export interface ControllerExportScreenshotResponse {
@@ -151,6 +153,7 @@ export interface ControllerFilterThresholdParams {
   maximum?: number;
   minimum?: number;
   remove?: boolean;
+  viewerId?: string;
 }
 
 export type Location = "vertex" | "edge" | "cell" | "polygon" | "polyhedron" | "point";
@@ -164,6 +167,7 @@ export interface ControllerFilterSliceParams {
   ids: string[];
   remove?: boolean;
   slices?: Slice[];
+  viewerId?: string;
 }
 
 export interface Slice {
@@ -180,6 +184,7 @@ export interface ControllerFilterShrinkParams {
   factor?: number;
   ids: string[];
   remove?: boolean;
+  viewerId?: string;
 }
 
 export interface ControllerFilterShrinkResponse {
@@ -191,6 +196,7 @@ export interface ControllerFilterExplodeParams {
   factor?: number;
   ids: string[];
   remove?: boolean;
+  viewerId?: string;
 }
 
 export interface ControllerFilterExplodeResponse {
@@ -202,6 +208,7 @@ export interface ControllerFilterClipParams {
   ids: string[];
   planes?: Plane[];
   remove?: boolean;
+  viewerId?: string;
 }
 
 export interface Plane {
@@ -258,6 +265,7 @@ export interface ControllerColormapsResponseResponse {
 
 export interface ControllerStyleImageVisibilityParams {
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -269,6 +277,7 @@ export interface ControllerStyleImageVisibilityResponse {
 export interface ControllerStyleImageOpacityParams {
   ids: string[];
   opacity: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleImageOpacityResponse {
@@ -285,6 +294,7 @@ export interface ControllerStyleMeshCellsCellAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshCellsCellAttributeResponse {
@@ -294,6 +304,7 @@ export interface ControllerStyleMeshCellsCellAttributeResponse {
 
 export interface ControllerStyleMeshCellsVisibilityParams {
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -305,6 +316,7 @@ export interface ControllerStyleMeshCellsVisibilityResponse {
 export interface ControllerStyleMeshCellsColoringParams {
   coloring: ControllerStyleMeshCellsColoringParamsColoring;
   ids: string[];
+  viewerId?: string;
 }
 
 export type ControllerStyleMeshCellsColoringParamsColoring = "constant" | "textures";
@@ -317,6 +329,7 @@ export interface ControllerStyleMeshCellsColoringResponse {
 export interface ControllerStyleMeshCellsColorParams {
   color: string;
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshCellsColorResponse {
@@ -333,6 +346,7 @@ export interface ControllerStyleMeshCellsVertexAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshCellsVertexAttributeResponse {
@@ -349,6 +363,7 @@ export interface ControllerStyleMeshEdgesEdgeAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshEdgesEdgeAttributeResponse {
@@ -358,6 +373,7 @@ export interface ControllerStyleMeshEdgesEdgeAttributeResponse {
 
 export interface ControllerStyleMeshEdgesWidthParams {
   ids: string[];
+  viewerId?: string;
   width: number;
 }
 
@@ -368,6 +384,7 @@ export interface ControllerStyleMeshEdgesWidthResponse {
 
 export interface ControllerStyleMeshEdgesVisibilityParams {
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -379,6 +396,7 @@ export interface ControllerStyleMeshEdgesVisibilityResponse {
 export interface ControllerStyleMeshEdgesColorParams {
   color: string;
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshEdgesColorResponse {
@@ -395,6 +413,7 @@ export interface ControllerStyleMeshEdgesVertexAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshEdgesVertexAttributeResponse {
@@ -404,6 +423,7 @@ export interface ControllerStyleMeshEdgesVertexAttributeResponse {
 
 export interface ControllerStyleMeshPointsVisibilityParams {
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -415,6 +435,7 @@ export interface ControllerStyleMeshPointsVisibilityResponse {
 export interface ControllerStyleMeshPointsSizeParams {
   ids: string[];
   size: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshPointsSizeResponse {
@@ -425,6 +446,7 @@ export interface ControllerStyleMeshPointsSizeResponse {
 export interface ControllerStyleMeshPointsColorParams {
   color: string;
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshPointsColorResponse {
@@ -441,6 +463,7 @@ export interface ControllerStyleMeshPointsVertexAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshPointsVertexAttributeResponse {
@@ -457,6 +480,7 @@ export interface ControllerStyleMeshPolygonsPolygonAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolygonsPolygonAttributeResponse {
@@ -466,6 +490,7 @@ export interface ControllerStyleMeshPolygonsPolygonAttributeResponse {
 
 export interface ControllerStyleMeshPolygonsVisibilityParams {
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -477,6 +502,7 @@ export interface ControllerStyleMeshPolygonsVisibilityResponse {
 export interface ControllerStyleMeshPolygonsColoringParams {
   coloring: ControllerStyleMeshCellsColoringParamsColoring;
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolygonsColoringResponse {
@@ -487,6 +513,7 @@ export interface ControllerStyleMeshPolygonsColoringResponse {
 export interface ControllerStyleMeshPolygonsColorParams {
   color: string;
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolygonsColorResponse {
@@ -503,6 +530,7 @@ export interface ControllerStyleMeshPolygonsVertexAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolygonsVertexAttributeResponse {
@@ -519,6 +547,7 @@ export interface ControllerStyleMeshPolyhedraPolyhedronAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolyhedraPolyhedronAttributeResponse {
@@ -528,6 +557,7 @@ export interface ControllerStyleMeshPolyhedraPolyhedronAttributeResponse {
 
 export interface ControllerStyleMeshPolyhedraVisibilityParams {
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -539,6 +569,7 @@ export interface ControllerStyleMeshPolyhedraVisibilityResponse {
 export interface ControllerStyleMeshPolyhedraColorParams {
   color: string;
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolyhedraColorResponse {
@@ -555,6 +586,7 @@ export interface ControllerStyleMeshPolyhedraVertexAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolyhedraVertexAttributeResponse {
@@ -564,6 +596,7 @@ export interface ControllerStyleMeshPolyhedraVertexAttributeResponse {
 
 export interface ControllerStyleMeshVisibilityParams {
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -575,6 +608,7 @@ export interface ControllerStyleMeshVisibilityResponse {
 export interface ControllerStyleMeshColorParams {
   color: string;
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleMeshColorResponse {
@@ -592,6 +626,7 @@ export interface ControllerStyleModelBlocksPolyhedronAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelBlocksPolyhedronAttributeResponse {
@@ -602,6 +637,7 @@ export interface ControllerStyleModelBlocksPolyhedronAttributeResponse {
 export interface ControllerStyleModelBlocksVisibilityParams {
   componentIds?: string[];
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -614,6 +650,7 @@ export interface ControllerStyleModelBlocksColoringParams {
   coloring: ControllerStyleModelBlocksColoringParamsColoring;
   componentIds?: string[];
   ids: string[];
+  viewerId?: string;
 }
 
 export type ControllerStyleModelBlocksColoringParamsColoring = "constant" | "random";
@@ -627,6 +664,7 @@ export interface ControllerStyleModelBlocksColorParams {
   color: string;
   componentIds?: string[];
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelBlocksColorResponse {
@@ -644,6 +682,7 @@ export interface ControllerStyleModelBlocksVertexAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelBlocksVertexAttributeResponse {
@@ -654,6 +693,7 @@ export interface ControllerStyleModelBlocksVertexAttributeResponse {
 export interface ControllerStyleModelCornersVisibilityParams {
   componentIds?: string[];
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -666,6 +706,7 @@ export interface ControllerStyleModelCornersColoringParams {
   coloring: ControllerStyleModelBlocksColoringParamsColoring;
   componentIds?: string[];
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelCornersColoringResponse {
@@ -677,6 +718,7 @@ export interface ControllerStyleModelCornersColorParams {
   color: string;
   componentIds?: string[];
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelCornersColorResponse {
@@ -694,6 +736,7 @@ export interface ControllerStyleModelCornersVertexAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelCornersVertexAttributeResponse {
@@ -703,6 +746,7 @@ export interface ControllerStyleModelCornersVertexAttributeResponse {
 
 export interface ControllerStyleModelEdgesVisibilityParams {
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -721,6 +765,7 @@ export interface ControllerStyleModelLinesEdgeAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelLinesEdgeAttributeResponse {
@@ -731,6 +776,7 @@ export interface ControllerStyleModelLinesEdgeAttributeResponse {
 export interface ControllerStyleModelLinesVisibilityParams {
   componentIds?: string[];
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -743,6 +789,7 @@ export interface ControllerStyleModelLinesColoringParams {
   coloring: ControllerStyleModelBlocksColoringParamsColoring;
   componentIds?: string[];
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelLinesColoringResponse {
@@ -754,6 +801,7 @@ export interface ControllerStyleModelLinesColorParams {
   color: string;
   componentIds?: string[];
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelLinesColorResponse {
@@ -771,6 +819,7 @@ export interface ControllerStyleModelLinesVertexAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelLinesVertexAttributeResponse {
@@ -780,6 +829,7 @@ export interface ControllerStyleModelLinesVertexAttributeResponse {
 
 export interface ControllerStyleModelPointsVisibilityParams {
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -791,6 +841,7 @@ export interface ControllerStyleModelPointsVisibilityResponse {
 export interface ControllerStyleModelPointsSizeParams {
   ids: string[];
   size: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelPointsSizeResponse {
@@ -800,6 +851,7 @@ export interface ControllerStyleModelPointsSizeResponse {
 
 export interface ControllerStyleModelVisibilityParams {
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -818,6 +870,7 @@ export interface ControllerStyleModelSurfacesPolygonAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelSurfacesPolygonAttributeResponse {
@@ -828,6 +881,7 @@ export interface ControllerStyleModelSurfacesPolygonAttributeResponse {
 export interface ControllerStyleModelSurfacesVisibilityParams {
   componentIds?: string[];
   ids: string[];
+  viewerId?: string;
   visibility: boolean;
 }
 
@@ -840,6 +894,7 @@ export interface ControllerStyleModelSurfacesColoringParams {
   coloring: ControllerStyleModelBlocksColoringParamsColoring;
   componentIds?: string[];
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelSurfacesColoringResponse {
@@ -851,6 +906,7 @@ export interface ControllerStyleModelSurfacesColorParams {
   color: string;
   componentIds?: string[];
   ids: string[];
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelSurfacesColorResponse {
@@ -868,6 +924,7 @@ export interface ControllerStyleModelSurfacesVertexAttributeParams {
   name: string;
   noDataColor?: string;
   timeStep?: number;
+  viewerId?: string;
 }
 
 export interface ControllerStyleModelSurfacesVertexAttributeResponse {
@@ -879,6 +936,7 @@ export interface ControllerViewSceneParams {
   axes?: boolean;
   backgroundColor?: string;
   grid?: boolean;
+  viewerId?: string;
   zScaling?: number;
 }
 
@@ -889,6 +947,7 @@ export interface ControllerViewSceneResponse {
 
 export interface ControllerViewSaveParams {
   name: string;
+  viewerId?: string;
 }
 
 export interface ControllerViewSaveResponse {
@@ -898,6 +957,7 @@ export interface ControllerViewSaveResponse {
 
 export interface ControllerViewRestoreParams {
   positionId: number;
+  viewerId?: string;
 }
 
 export interface ControllerViewRestoreResponse {
@@ -905,7 +965,9 @@ export interface ControllerViewRestoreResponse {
   statusCode: number;
 }
 
-export interface ControllerViewResetParams {}
+export interface ControllerViewResetParams {
+  viewerId?: string;
+}
 
 export interface ControllerViewResetResponse {
   response: any;
@@ -914,6 +976,7 @@ export interface ControllerViewResetResponse {
 
 export interface ControllerViewOrientParams {
   orientation: Orientation;
+  viewerId?: string;
 }
 
 export type Orientation = "xplus" | "xminus" | "yplus" | "yminus" | "zplus" | "zminus";
@@ -926,6 +989,7 @@ export interface ControllerViewOrientResponse {
 export interface ControllerViewFocusParams {
   componentIds?: string[];
   id: string;
+  viewerId?: string;
 }
 
 export interface ControllerViewFocusResponse {
@@ -940,6 +1004,7 @@ export interface ControllerViewCameraParams {
   position?: number[];
   roll?: number;
   viewAngle?: number;
+  viewerId?: string;
   viewUp?: number[];
   zoom?: number;
 }
@@ -949,9 +1014,56 @@ export interface ControllerViewCameraResponse {
   statusCode: number;
 }
 
-export interface ControllerViewerStateParams {}
+export interface ControllerViewerStateParams {
+  viewerId?: string;
+}
 
 export interface ControllerViewerStateResponse {
+  response: any;
+  statusCode: number;
+}
+
+export interface ControllerViewersSyncParams {
+  synced: boolean;
+  viewerIds?: string[];
+}
+
+export interface ControllerViewersSyncResponse {
+  response: any;
+  statusCode: number;
+}
+
+export interface ControllerViewersListParams {}
+
+export interface ControllerViewersListResponse {
+  response: any;
+  statusCode: number;
+}
+
+export interface ControllerViewersCreateParams {
+  sourceId?: string;
+  synced?: boolean;
+}
+
+export interface ControllerViewersCreateResponse {
+  response: any;
+  statusCode: number;
+}
+
+export interface ControllerViewersCountParams {
+  count: number;
+}
+
+export interface ControllerViewersCountResponse {
+  response: any;
+  statusCode: number;
+}
+
+export interface ControllerViewersCloseParams {
+  viewerId: string;
+}
+
+export interface ControllerViewersCloseResponse {
   response: any;
   statusCode: number;
 }
@@ -1380,6 +1492,18 @@ export interface Schemas {
       readonly viewer: {
         readonly state: (typeof json)["api"]["controller"]["viewer"]["state"] &
           TypedSchema<ControllerViewerStateParams, ControllerViewerStateResponse>;
+      };
+      readonly viewers: {
+        readonly sync: (typeof json)["api"]["controller"]["viewers"]["sync"] &
+          TypedSchema<ControllerViewersSyncParams, ControllerViewersSyncResponse>;
+        readonly list: (typeof json)["api"]["controller"]["viewers"]["list"] &
+          TypedSchema<ControllerViewersListParams, ControllerViewersListResponse>;
+        readonly create: (typeof json)["api"]["controller"]["viewers"]["create"] &
+          TypedSchema<ControllerViewersCreateParams, ControllerViewersCreateResponse>;
+        readonly count: (typeof json)["api"]["controller"]["viewers"]["count"] &
+          TypedSchema<ControllerViewersCountParams, ControllerViewersCountResponse>;
+        readonly close: (typeof json)["api"]["controller"]["viewers"]["close"] &
+          TypedSchema<ControllerViewersCloseParams, ControllerViewersCloseResponse>;
       };
     };
     readonly llm: {

@@ -65,11 +65,15 @@ function isStyleDetails(value: unknown): value is StyleDetails {
   );
 }
 
-async function readDetails(id: string): Promise<StyleDetails> {
-  const result = await callControllerApi(
-    `/api/controller/data/details?id=${encodeURIComponent(id)}`,
-    { method: "GET", errorPrefix: "Cannot read the data" },
-  );
+async function readDetails(id: string, viewerId: string | undefined): Promise<StyleDetails> {
+  const query = new URLSearchParams({ id });
+  if (viewerId !== undefined) {
+    query.set("viewerId", viewerId);
+  }
+  const result = await callControllerApi(`/api/controller/data/details?${query}`, {
+    method: "GET",
+    errorPrefix: "Cannot read the data",
+  });
   if (!result.ok) {
     throw new StylePlanError(result.message);
   }
@@ -103,7 +107,7 @@ async function planAll(
   const randomColors = distinctHexColors(ids.length);
   const planned = await Promise.allSettled(
     ids.map(async (id, index) => {
-      const details = await readDetails(id);
+      const details = await readDetails(id, request.viewerId);
       return planCalls(details, request, randomColors[index] ?? "#ffffff");
     }),
   );
@@ -128,6 +132,7 @@ function isRouteResponse(
 // Route calls run one after the other: the browser applies its commands in order anyway
 async function runCalls(
   calls: RouteCall[],
+  viewerId: string | undefined,
 ): Promise<{ failed: FailedData[]; attributes: unknown[] }> {
   const failed: FailedData[] = [];
   const attributes: unknown[] = [];
@@ -135,7 +140,7 @@ async function runCalls(
     // oxlint-disable-next-line no-await-in-loop -- the calls must not be reordered
     const result = await callControllerApi(route, {
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ids, ...params }),
+      body: JSON.stringify({ viewerId, ids, ...params }),
       errorPrefix: route.replace("/api/controller/", ""),
     });
     if (result.ok) {
@@ -161,7 +166,7 @@ async function runStyle(ids: string[], request: StyleRequest): Promise<string> {
     return `Error setting style: ${invalid}`;
   }
   const planned = await planAll(ids, request);
-  const ran = await runCalls(planned.calls);
+  const ran = await runCalls(planned.calls, request.viewerId);
   const failed = [...planned.failed, ...ran.failed];
   const failedIds = new Set(failed.map(({ id }) => id));
   const styled = ids.filter((id) => !failedIds.has(id));

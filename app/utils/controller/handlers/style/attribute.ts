@@ -1,7 +1,3 @@
-// Third party imports
-import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
-import { getAttributeRange } from "@ogw_front/utils/attributes";
-
 // Local imports
 import {
   type AttributeColoring,
@@ -12,7 +8,6 @@ import {
 } from "@vease/utils/controller/handlers/style/attribute_coloring";
 import {
   type AttributeKind,
-  type BackAttribute,
   MESH_ELEMENT_ATTRIBUTE_KINDS,
   MODEL_COMPONENT_KINDS,
   type MeshElement,
@@ -22,52 +17,39 @@ import {
   isModelComponentTarget,
 } from "@vease/utils/controller/targets";
 import { checkMesh, checkModel } from "@vease/utils/controller/handlers/style/common";
-import { checkRange, resolveItem } from "@vease/utils/controller/attribute_range";
 import { forEachData, withFailed } from "@vease/utils/controller/for_each_data";
 import { getDataStyleStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import {
   requestedTimeStepIndex,
   seriesTimeStepIndex,
 } from "@vease/utils/controller/handlers/style/time_step";
-import type { AttributeColorMap } from "@ogw_front/types/attribute";
+import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
 import type { ControllerHandler } from "@vease/utils/controller/index";
+import type { ViewerId } from "@ogw_front/stores/viewers";
+import { attributeInput } from "@vease/utils/controller/handlers/style/attribute_input";
 import { bindAttribute } from "@vease/utils/controller/attribute_setters";
+import { checkRange } from "@vease/utils/controller/attribute_range";
 import { findAttribute } from "@vease/utils/controller/attributes";
-import { hexToRgba } from "@vease/utils/controller/color";
 
-function attributeInput(
+async function colorItemByAttribute(
   request: ColorByAttributeParams,
-  attribute: BackAttribute,
-  colorMap: AttributeColorMap,
-): ValidAttributeInput {
-  const item = resolveItem(request.item, attribute);
-  const range = getAttributeRange(attribute, item);
-  const input: ValidAttributeInput = {
-    name: attribute.attribute_name,
-    item,
-    minimum: request.minimum ?? range.min,
-    maximum: request.maximum ?? range.max,
-    colorMap,
-  };
-  if (request.noDataColor !== undefined) {
-    input.no_data_color = hexToRgba(request.noDataColor);
-  }
-  return input;
-}
-
-async function colorItemByAttribute(request: ColorByAttributeParams): Promise<AttributeColoring> {
+  viewerId: ViewerId,
+): Promise<AttributeColoring> {
   const { id, target, componentIds, location } = request;
   checkRange(request.minimum, request.maximum);
-  const found = await findAttribute({
-    id,
-    name: request.attribute,
-    target,
-    location,
-    componentIds,
-  });
+  const found = await findAttribute(
+    {
+      id,
+      name: request.attribute,
+      target,
+      location,
+      componentIds,
+    },
+    viewerId,
+  );
   const { attribute } = found;
   const requestedIndex = requestedTimeStepIndex(request.timeStep, attribute);
-  const binding = bindAttribute(getDataStyleStore(), id, found);
+  const binding = bindAttribute(getDataStyleStore(viewerId), id, found);
   const colormap = resolveColorMap(request, binding, attribute.attribute_name);
   const input = attributeInput(request, attribute, colormap);
   await binding.apply(input);
@@ -98,9 +80,10 @@ function attributeCommand(
   location: AttributeKind,
 ): ControllerHandler {
   return async (params): Promise<ColorByAttributeResult> => {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
-    const { ids, name, ...request } = params as AttributeRouteParams;
+    const { viewerId: named, params: route } = splitViewer<AttributeRouteParams>(params);
+    const { ids, name, ...request } = route;
     checkComponentIdsOwner(ids, request.componentIds);
+    const viewerId = targetViewer(named);
     const {
       ids: colored,
       results,
@@ -110,19 +93,22 @@ function attributeCommand(
       if (isModelComponentTarget(target)) {
         checkModel(item);
       } else {
-        checkMesh(item, target);
+        checkMesh(viewerId, item, target);
       }
-      const coloring = await colorItemByAttribute({
-        ...request,
-        id: dataId,
-        geodeObjectType: item.geode_object_type,
-        attribute: name,
-        target,
-        location,
-      });
+      const coloring = await colorItemByAttribute(
+        {
+          ...request,
+          id: dataId,
+          geodeObjectType: item.geode_object_type,
+          attribute: name,
+          target,
+          location,
+        },
+        viewerId,
+      );
       return coloring;
     });
-    await getHybridViewerStore().remoteRender();
+    await getHybridViewerStore(viewerId).remoteRender();
     return withFailed({ ids: colored, attributes: results }, failed);
   };
 }
