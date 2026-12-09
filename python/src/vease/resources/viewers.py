@@ -58,17 +58,29 @@ class ViewersResource(Resource):
         return self._post("sync", synced=synced, viewer_ids=ids)
 
 
+SCOPED_PREFIXES = ("/view/", "/style/", "/filter/", "/viewer/")
+SCOPED_ROUTES = ("/data/details", "/export/screenshot")
+
+
+def _is_scoped(path: str) -> bool:
+    path = "/" + path.lstrip("/")
+    return path.startswith(SCOPED_PREFIXES) or path in SCOPED_ROUTES
+
+
 class ViewerClient:
-    """A VeaseClient whose requests all target one viewer."""
+    """A VeaseClient whose requests to per-viewer routes target one viewer.
+
+    The other routes (colormaps, data load...) are sent unchanged: they take no viewerId.
+    """
 
     def __init__(self, client: VeaseClient, viewer_id: str):
         self.client = client
         self.viewer_id = viewer_id
 
     def get(self, path: str, params: dict[str, Any] | None = None) -> Any:
-        return self.client.get(
-            path, params={**(params or {}), "viewerId": self.viewer_id}
-        )
+        if _is_scoped(path):
+            params = {**(params or {}), "viewerId": self.viewer_id}
+        return self.client.get(path, params=params)
 
     def post(
         self,
@@ -76,9 +88,9 @@ class ViewerClient:
         json: dict[str, Any] | None = None,
         files: dict[str, Any] | None = None,
     ) -> Any:
-        if files is not None:
-            return self.client.post(path, json=json, files=files)
-        return self.client.post(path, json={**(json or {}), "viewerId": self.viewer_id})
+        if _is_scoped(path):
+            json = {**(json or {}), "viewerId": self.viewer_id}
+        return self.client.post(path, json=json, files=files)
 
 
 class ViewerScope:

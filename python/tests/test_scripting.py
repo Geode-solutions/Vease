@@ -396,3 +396,11 @@ def test_in_viewer_targets_one_viewer():
         ("GET", "/viewer/state", {"params": {"viewerId": "viewer_2"}}),
         ("GET", "/data/details", {"params": {"id": DATA_ID, "viewerId": "viewer_2"}}),
     ]
+
+
+def test_in_viewer_leaves_routes_without_a_viewer_unchanged():
+    client = FakeClient({"categories": {}})
+
+    Vease(client).in_viewer("viewer_2").style.colormaps()  # type: ignore[arg-type]
+
+    assert client.calls == [("GET", "/colormaps", {"params": None})]
