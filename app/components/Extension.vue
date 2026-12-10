@@ -491,8 +491,7 @@ async function removeExtension(): Promise<void> {
         <v-card-text class="px-0 pb-4 text-body-2">
           <div class="text-medium-emphasis mb-3">
             Are you sure you want to delete
-            <span class="font-weight-bold text-high-emphasis">{{ extensionToRemoveName }}</span
-            >?
+            <span class="font-weight-bold text-high-emphasis">{{ extensionToRemoveName }}</span>?
           </div>
           <v-alert type="info" variant="tonal" density="compact" rounded="xl" class="text-caption">
             <template #prepend>
