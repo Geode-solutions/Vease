@@ -94,6 +94,11 @@ const EXT_NAME = "Sample Extension";
 const FILE_INVALID_NAME = "test.txt";
 const FILE_VALID_NAME = "plugin.vext";
 
+interface FailedExtensionFixture {
+  id: string;
+  message: string;
+}
+
 interface LoadedExtensionFixture {
   id: string;
   name: string;
@@ -117,6 +122,7 @@ describe("the Extension component", () => {
       getLoadedExtensions: getLoadedExtensionsMock,
       toggleExtension: toggleExtensionMock,
       unloadExtension: unloadExtensionMock,
+      getFailedExtensions: (): FailedExtensionFixture[] => [],
     };
     vi.mocked(useAppStore).mockReturnValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial Pinia store, see tests/unit/server/utils/data_file.nuxt.test.ts
