@@ -70,7 +70,7 @@ describe("implicit model attribute colormap default", () => {
         colormap: "implicit",
       });
 
-      expect(styleSetter(stores, "setModelSurfacesVertexAttribute")).toHaveBeenCalledWith(
+      expect(styleSetter(stores, "setModelSurfacesRemoteVertexAttribute")).toHaveBeenCalledWith(
         modelItem.data_id,
         ["s1", "s2"],
         {
@@ -102,13 +102,19 @@ describe("implicit model attribute colormap default", () => {
     registerModel(stores, modelItem);
 
     await expect(
-      colorOne(SURFACE_VERTEX_COMMAND, { id: modelItem.data_id, name: "depth" }),
+      colorOne(SURFACE_VERTEX_COMMAND, {
+        id: modelItem.data_id,
+        name: "depth",
+      }),
     ).resolves.toMatchObject({ colormap: "batlow" });
   });
 
   test("keeps batlow for geode_implicit_attribute on a non-implicit model", async () => {
     await expect(
-      colorOne(SURFACE_VERTEX_COMMAND, { id: MODEL.data_id, name: "geode_implicit_attribute" }),
+      colorOne(SURFACE_VERTEX_COMMAND, {
+        id: MODEL.data_id,
+        name: "geode_implicit_attribute",
+      }),
     ).resolves.toMatchObject({ colormap: "batlow" });
   });
 });

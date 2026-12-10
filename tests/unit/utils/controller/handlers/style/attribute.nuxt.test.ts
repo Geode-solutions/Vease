@@ -74,7 +74,7 @@ describe("the style/mesh attribute controller commands", () => {
       minimum: 0,
       maximum: DEPTH_MAX,
     });
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttribute")).toHaveBeenCalledWith(
+    expect(styleSetter(stores, "setMeshPolygonsRemotePolygonAttribute")).toHaveBeenCalledWith(
       MESH.data_id,
       {
         name: "depth",
@@ -84,7 +84,7 @@ describe("the style/mesh attribute controller commands", () => {
         colorMap: "batlow",
       },
     );
-    expect(styleSetter(stores, "setMeshPolygonsActiveColoring")).toHaveBeenCalledWith(
+    expect(styleSetter(stores, "setMeshPolygonsRemoteActiveColoring")).toHaveBeenCalledWith(
       MESH.data_id,
       "polygon",
     );
@@ -95,11 +95,11 @@ describe("the style/mesh attribute controller commands", () => {
       runCommand(POLYGON_COMMAND, { ids: [MESH.data_id, OTHER_MESH.data_id], name: "depth" }),
     ).resolves.toMatchObject({ ids: [MESH.data_id, OTHER_MESH.data_id] });
 
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttribute")).toHaveBeenCalledWith(
+    expect(styleSetter(stores, "setMeshPolygonsRemotePolygonAttribute")).toHaveBeenCalledWith(
       MESH.data_id,
       expect.objectContaining({ name: "depth" }),
     );
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttribute")).toHaveBeenCalledWith(
+    expect(styleSetter(stores, "setMeshPolygonsRemotePolygonAttribute")).toHaveBeenCalledWith(
       OTHER_MESH.data_id,
       expect.objectContaining({ name: "depth" }),
     );
@@ -109,21 +109,23 @@ describe("the style/mesh attribute controller commands", () => {
   test("sets the attribute, then the active coloring, then renders", async () => {
     await colorOne(POLYGON_COMMAND, { id: MESH.data_id, name: "depth" });
 
-    expect(styleSetter(stores, "setMeshPolygonsActiveColoring")).toHaveBeenCalledAfter(
-      styleSetter(stores, "setMeshPolygonsPolygonAttribute"),
+    expect(styleSetter(stores, "setMeshPolygonsRemoteActiveColoring")).toHaveBeenCalledAfter(
+      styleSetter(stores, "setMeshPolygonsRemotePolygonAttribute"),
     );
     expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledAfter(
-      styleSetter(stores, "setMeshPolygonsActiveColoring"),
+      styleSetter(stores, "setMeshPolygonsRemoteActiveColoring"),
     );
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttributeTimeStep")).not.toHaveBeenCalled();
+    expect(
+      styleSetter(stores, "setMeshPolygonsRemotePolygonAttributeTimeStep"),
+    ).not.toHaveBeenCalled();
   });
 
   test("keeps the current colormap of the attribute by default", async () => {
-    styleSetter(stores, "meshPolygonsPolygonAttributeColorMap").mockReturnValue("batlowK");
+    styleSetter(stores, "meshPolygonsRemotePolygonAttributeColorMap").mockReturnValue("batlowK");
 
     await colorOne(POLYGON_COMMAND, { id: MESH.data_id, name: "depth" });
 
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttribute")).toHaveBeenCalledWith(
+    expect(styleSetter(stores, "setMeshPolygonsRemotePolygonAttribute")).toHaveBeenCalledWith(
       MESH.data_id,
       expect.objectContaining({ colorMap: "batlowK" }),
     );
@@ -140,7 +142,7 @@ describe("the style/mesh attribute controller commands", () => {
       noDataColor: ORANGE_HEX,
     });
 
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttribute")).toHaveBeenCalledWith(
+    expect(styleSetter(stores, "setMeshPolygonsRemotePolygonAttribute")).toHaveBeenCalledWith(
       MESH.data_id,
       {
         name: "velocity",
