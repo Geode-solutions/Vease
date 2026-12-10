@@ -11,15 +11,18 @@ import sys
 import textwrap
 import threading
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import pytest
+import requests
 
 from vease import launcher
 from vease.__main__ import main
 from vease.client import VeaseClient, VeaseError
 from vease.installer import apps_dir, asset_name
+from vease.launcher import VeaseProcess
 from vease.resources.style import StyleResource
 
 posix_only = pytest.mark.skipif(
@@ -105,6 +108,38 @@ def run_cli(
     """Runs `python -m vease args`: its exit code and printed JSON."""
     code = main(list(args))
     return code, json.loads(capsys.readouterr().out)
+
+
+def recording_wait_for_url(
+    started: list[VeaseProcess],
+) -> Callable[[VeaseProcess, float], str]:
+    """VeaseProcess._wait_for_url, recording each process into started."""
+    original_wait = VeaseProcess._wait_for_url
+
+    def record(self: VeaseProcess, timeout: float) -> str:
+        started.append(self)
+        return original_wait(self, timeout)
+
+    return record
+
+
+# Launches refused, and Vease or GitHub out of reach
+
+
+class Started(Exception):
+    """Raised instead of starting a Vease."""
+
+
+def refuse(*args: Any) -> None:
+    raise Started
+
+
+def missing(*args: Any) -> str:
+    raise FileNotFoundError
+
+
+def unreachable(*args: Any, **kwargs: Any) -> Any:
+    raise requests.ConnectionError("offline")
 
 
 # The HTTP layer of VeaseClient

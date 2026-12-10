@@ -1,4 +1,3 @@
-// oxlint-disable max-lines
 import {
   MODELING_PORT,
   dataClient,
