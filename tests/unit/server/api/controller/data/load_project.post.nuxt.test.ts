@@ -62,6 +62,7 @@ async function timeOutImport(push: PushMock): Promise<void> {
     expect(push).toHaveBeenCalledTimes(ONCE);
   });
   await vi.advanceTimersByTimeAsync(LONG_COMMAND_TIMEOUT_MS);
+
   await expect(imported).resolves.toMatchObject({ code: INTERNAL_SERVER_ERROR });
 }
 
