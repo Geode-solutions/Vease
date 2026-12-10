@@ -1,0 +1,56 @@
+// Node imports
+import fs from "node:fs";
+import path from "node:path";
+
+// Local imports
+import { LOCAL_STATE_FILE } from "~~/utils/desktop_local_state";
+
+// Chromium merges headers whose names only differ by case into one comma-joined value
+function mergedHeader(headers: Record<string, string[]>, name: string): string {
+  return Object.entries(headers)
+    .filter(([headerName]) => headerName.toLowerCase() === name.toLowerCase())
+    .flatMap(([, values]) => values)
+    .join(", ");
+}
+
+function setProcessValue(key: "execPath" | "platform" | "resourcesPath", value: string): void {
+  Object.defineProperty(process, key, { value, configurable: true });
+}
+
+function desktopFile(dataHome: string): string {
+  return path.join(dataHome, "applications", "vease.desktop");
+}
+
+function iconFile(dataHome: string): string {
+  return (
+    /^Icon=(?<icon>.*)$/mu.exec(fs.readFileSync(desktopFile(dataHome), "utf8"))?.groups?.icon ?? ""
+  );
+}
+
+function localStateContent(encryptedKey?: string): string {
+  const content: Record<string, unknown> = { browser: { enabled_labs_experiments: [] } };
+  if (encryptedKey !== undefined) {
+    content.os_crypt = { encrypted_key: encryptedKey };
+  }
+  return JSON.stringify(content);
+}
+
+function localStateFile(dataPath: string): string {
+  return path.join(dataPath, LOCAL_STATE_FILE);
+}
+
+function loadResponse(): Response {
+  return Response.json({
+    response: { data: [{ id: "id", name: "name", geode_object_type: "BRep" }] },
+  });
+}
+
+export {
+  desktopFile,
+  iconFile,
+  loadResponse,
+  localStateContent,
+  localStateFile,
+  mergedHeader,
+  setProcessValue,
+};

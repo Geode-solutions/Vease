@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createError, getResponseStatus } from "h3";
 import { consola } from "consola";
-import { createMockEvent } from "@vease_tests/utils/server_utils";
 import { dispatchCommand } from "@vease_server/utils/command_bus";
 import handler from "@vease_server/api/controller/data/list.get";
+import { listEvent } from "@vease_tests/utils/controller_route_events";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -13,10 +13,6 @@ vi.mock(import("@vease_server/utils/command_bus"), () => ({
 }));
 
 const SERVICE_UNAVAILABLE = 503;
-
-function listEvent(): ReturnType<typeof createMockEvent> {
-  return createMockEvent({ method: "GET", url: "/api/controller/data/list" });
-}
 
 describe("the GET /api/controller/data/list endpoint", () => {
   beforeEach(() => {

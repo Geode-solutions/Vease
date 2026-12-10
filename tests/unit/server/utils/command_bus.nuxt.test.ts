@@ -2,7 +2,6 @@
 // oxlint-disable eslint/id-length
 import {
   COMMAND_TIMEOUT_MS,
-  type ControllerCommand,
   LONG_COMMAND_TIMEOUT_MS,
   SUBSCRIBER_WAIT_MS,
   dispatchCommand,
@@ -10,38 +9,13 @@ import {
   resolveReply,
   subscribeCommands,
 } from "@vease_server/utils/command_bus";
-import { type Mock, afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { createSink, pushedCommand, pushedRequestId } from "@vease_tests/utils/command_bus_harness";
+import { rejectionOf } from "@vease_tests/utils/promise_harness";
 
 vi.setConfig({ testTimeout: 10_000 });
 
 const SERVICE_UNAVAILABLE = 503;
-
-type PushMock = Mock<(message: string) => void>;
-
-function createSink(): PushMock {
-  return vi.fn<(message: string) => void>();
-}
-
-function pushedCommand(push: PushMock, call = 0): ControllerCommand {
-  const [message] = push.mock.calls[call] ?? [];
-  const command: unknown = JSON.parse(message ?? "{}");
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the bus pushes the JSON of a ControllerCommand
-  return command as ControllerCommand;
-}
-
-// Handles the rejection at once, so that fake timers can run before it is checked
-async function rejectionOf(promise: Promise<unknown>): Promise<unknown> {
-  try {
-    await promise;
-  } catch (error) {
-    return error;
-  }
-  throw new Error("The promise resolved");
-}
-
-function pushedRequestId(push: PushMock): string {
-  return pushedCommand(push).requestId;
-}
 
 describe("command bus", () => {
   beforeEach(() => {

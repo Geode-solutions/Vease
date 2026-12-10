@@ -23,6 +23,7 @@ import {
 import type { StyleRequest } from "@vease_server/mcp/utils/style_plan_common";
 import { distinctHexColors } from "@vease_server/mcp/utils/distinct_colors";
 import { runStyle } from "@vease_server/mcp/utils/style_run";
+import { styleUpdated } from "@vease_tests/utils/mcp_style_harness";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -71,10 +72,6 @@ const REQUEST_ERRORS: { ids: string[]; request: StyleRequest; error: string }[] 
     error: 'Give either a color or coloring "random", not both',
   },
 ];
-
-function styleUpdated(response: Record<string, unknown>): string {
-  return `Style updated: ${JSON.stringify(response)}`;
-}
 
 describe("the style run", () => {
   const fetchMock = vi.fn<typeof fetch>();

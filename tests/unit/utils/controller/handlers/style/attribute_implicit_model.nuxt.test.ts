@@ -8,15 +8,16 @@ import {
   setupStores,
   styleSetter,
 } from "@vease_tests/unit/utils/controller/handlers/style/fixtures";
-import type { DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type {
   getBackStore,
   getDataStyleStore,
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
+import { implicitModelItem, registerModel } from "@vease_tests/utils/implicit_model_harness";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
+import type { useDataStore } from "@ogw_front/stores/data";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -40,25 +41,8 @@ const IMPLICIT_ATTRIBUTE = {
   max_value: IMPLICIT_MAX,
 };
 
-function implicitModelItem(geodeObjectType: GeodeObjectType): DataItem {
-  return {
-    ...MODEL,
-    data_id: `model-${geodeObjectType}`,
-    name: geodeObjectType,
-    geode_object_type: geodeObjectType,
-  };
-}
-
 describe("implicit model attribute colormap default", () => {
   const stores = createStores();
-
-  function setter(name: string): ReturnType<typeof styleSetter> {
-    return styleSetter(stores, name);
-  }
-
-  function registerModel(modelItem: DataItem): void {
-    stores.dataStore.item.mockResolvedValue(modelItem);
-  }
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -73,7 +57,7 @@ describe("implicit model attribute colormap default", () => {
     "uses the implicit colormap for geode_implicit_attribute on %s",
     async (geodeObjectType) => {
       const modelItem = implicitModelItem(geodeObjectType);
-      registerModel(modelItem);
+      registerModel(stores, modelItem);
 
       await expect(
         colorOne(SURFACE_VERTEX_COMMAND, {
@@ -86,7 +70,7 @@ describe("implicit model attribute colormap default", () => {
         colormap: "implicit",
       });
 
-      expect(setter("setModelSurfacesRemoteVertexAttribute")).toHaveBeenCalledWith(
+      expect(styleSetter(stores, "setModelSurfacesRemoteVertexAttribute")).toHaveBeenCalledWith(
         modelItem.data_id,
         ["s1", "s2"],
         {
@@ -102,7 +86,7 @@ describe("implicit model attribute colormap default", () => {
 
   test("allows overriding the implicit colormap with an explicit colormap", async () => {
     const modelItem = implicitModelItem("ImplicitStructuralModel");
-    registerModel(modelItem);
+    registerModel(stores, modelItem);
 
     await expect(
       colorOne(SURFACE_VERTEX_COMMAND, {
@@ -115,16 +99,22 @@ describe("implicit model attribute colormap default", () => {
 
   test("keeps batlow for other attributes on an implicit model", async () => {
     const modelItem = implicitModelItem("ImplicitStructuralModel");
-    registerModel(modelItem);
+    registerModel(stores, modelItem);
 
     await expect(
-      colorOne(SURFACE_VERTEX_COMMAND, { id: modelItem.data_id, name: "depth" }),
+      colorOne(SURFACE_VERTEX_COMMAND, {
+        id: modelItem.data_id,
+        name: "depth",
+      }),
     ).resolves.toMatchObject({ colormap: "batlow" });
   });
 
   test("keeps batlow for geode_implicit_attribute on a non-implicit model", async () => {
     await expect(
-      colorOne(SURFACE_VERTEX_COMMAND, { id: MODEL.data_id, name: "geode_implicit_attribute" }),
+      colorOne(SURFACE_VERTEX_COMMAND, {
+        id: MODEL.data_id,
+        name: "geode_implicit_attribute",
+      }),
     ).resolves.toMatchObject({ colormap: "batlow" });
   });
 });

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { consola } from "consola";
-import { createMockEvent } from "@vease_tests/utils/server_utils";
+import { downloadEvent } from "@vease_tests/utils/controller_route_events";
 import { getResponseStatus } from "h3";
 import handler from "@vease_server/api/controller/files/download.get";
 import { stageDownload } from "@vease_server/utils/file_transfer";
@@ -8,10 +8,6 @@ import { stageDownload } from "@vease_server/utils/file_transfer";
 vi.setConfig({ testTimeout: 10_000 });
 
 const NOT_FOUND = 404;
-
-function downloadEvent(token: string): ReturnType<typeof createMockEvent> {
-  return createMockEvent({ url: `/api/controller/files/download?token=${token}` });
-}
 
 describe("the GET /api/controller/files/download endpoint", () => {
   beforeEach(() => {

@@ -1,4 +1,5 @@
-import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { createMockUiStore, mockViewerStore } from "@vease_tests/utils/drawer_manager_harness";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import type ChatPiP from "@vease/components/chat/ChatPiP.vue";
 import type CreateTools from "@vease/components/CreateTools.vue";
@@ -9,7 +10,6 @@ import type Extension from "@vease/components/Extension.vue";
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
 import type StepImport from "@vease/components/StepImport.vue";
 import type { useUserInterfaceStore } from "@vease/stores/user_interface";
-import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -69,45 +69,6 @@ vi.mock(import("@vease/components/chat/ChatPiP.vue"), () => ({
     template: "<div data-testid='chat-pip-stub'>ChatPiP</div>",
   } as unknown as typeof ChatPiP,
 }));
-
-function mockViewerStore(pickingMode = false): void {
-  useViewerStore().picking_mode = pickingMode;
-}
-
-interface MockUiStore {
-  showStepper: boolean;
-  showCreateTools: boolean;
-  showExtensions: boolean;
-  showDataManagerPiP: boolean;
-  showChatPiP: boolean;
-  droppedFiles: File[];
-  setShowStepper: Mock<(value: boolean) => void>;
-  setShowCreateTools: Mock<(value: boolean) => void>;
-  setShowExtensions: Mock<(value: boolean) => void>;
-  anyOverlayOpen: boolean;
-  closeAllDrawers: Mock<() => void>;
-}
-
-function createMockUiStore(overrides: Partial<MockUiStore> = {}): MockUiStore {
-  const store = {
-    showStepper: false,
-    showCreateTools: false,
-    showExtensions: false,
-    showDataManagerPiP: false,
-    showChatPiP: false,
-    droppedFiles: [] as File[],
-    setShowStepper: vi.fn<(val: boolean) => void>(),
-    setShowCreateTools: vi.fn<(val: boolean) => void>(),
-    setShowExtensions: vi.fn<(val: boolean) => void>(),
-    closeAllDrawers: vi.fn<() => void>(),
-    ...overrides,
-  };
-  // Computed by the real store
-  return {
-    anyOverlayOpen: store.showStepper || store.showCreateTools || store.showExtensions,
-    ...store,
-  };
-}
 
 describe("drawermanager component", () => {
   beforeEach(() => {

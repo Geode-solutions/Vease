@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
-import UpdateSnackbar from "@vease/components/Updater/UpdateSnackbar.vue";
 import { flushPromises } from "@vue/test-utils";
+import { mountSnackbar } from "@vease_tests/utils/update_snackbar_harness";
+import { setupActivePinia } from "@vease_tests/utils";
 import { useUpdaterStore } from "@vease/stores/updater";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -10,10 +10,6 @@ const HALF = 50;
 const BYTES_IN_MEGABYTE = 1_048_576;
 const TOTAL_MEGABYTES = 100;
 const TOTAL_BYTES = TOTAL_MEGABYTES * BYTES_IN_MEGABYTE;
-
-function mountSnackbar(): ReturnType<typeof mountWithPlugins> {
-  return mountWithPlugins(UpdateSnackbar, { attachTo: document.body });
-}
 
 describe("the UpdateSnackbar component", () => {
   beforeEach(() => {
