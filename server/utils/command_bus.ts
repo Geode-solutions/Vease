@@ -25,6 +25,13 @@ interface PendingRequest {
   reject: (error: Error) => void;
   timer: ReturnType<typeof setTimeout>;
   sink: CommandSink;
+  onSettled?: () => void;
+}
+
+interface CommandOptions {
+  timeout?: number;
+  // Called once the browser is done with the command, even after the timeout: the reply came, or the connection was lost
+  onSettled?: () => void;
 }
 
 const COMMAND_TIMEOUT_MS = 30_000;
@@ -68,6 +75,7 @@ function rejectPendingOf(sink: CommandSink): void {
       clearTimeout(request.timer);
       request.reject(connectionLostError(request.command));
       pending.delete(requestId);
+      request.onSettled?.();
     }
   }
 }
@@ -90,16 +98,19 @@ function sendCommand<Result>(
   sink: CommandSink,
   command: string,
   params: unknown,
-  options: { timeout?: number },
+  options: CommandOptions,
 ): Promise<Result> {
-  const { timeout = COMMAND_TIMEOUT_MS } = options;
+  const { timeout = COMMAND_TIMEOUT_MS, onSettled } = options;
   const requestId = crypto.randomUUID();
   const message: ControllerCommand = { requestId, command, params, timeout };
 
   // oxlint-disable-next-line promise/avoid-new -- the promise is settled later by resolveReply or the timeout
   return new Promise<Result>((resolve, reject) => {
     const timer = setTimeout(() => {
-      pending.delete(requestId);
+      // The browser may still run it: a caller waiting for it to settle keeps the request until its late reply
+      if (onSettled === undefined) {
+        pending.delete(requestId);
+      }
       reject(new Error(`Vease did not answer the "${command}" command in time`));
     }, timeout);
     pending.set(requestId, {
@@ -111,10 +122,12 @@ function sendCommand<Result>(
       reject,
       timer,
       sink,
+      onSettled,
     });
     function fail(error: unknown): void {
       clearTimeout(timer);
       pending.delete(requestId);
+      onSettled?.();
       if (error instanceof Error) {
         reject(error);
       } else {
@@ -152,9 +165,15 @@ async function waitForSubscriber(): Promise<CommandSink> {
 async function sendOnceSubscribed<Result>(
   command: string,
   params: unknown,
-  options: { timeout?: number },
+  options: CommandOptions,
 ): Promise<Result> {
-  const sink = await waitForSubscriber();
+  let sink: CommandSink | undefined = undefined;
+  try {
+    sink = await waitForSubscriber();
+  } catch (error) {
+    options.onSettled?.();
+    throw error;
+  }
   const result = await sendCommand<Result>(sink, command, params, options);
   return result;
 }
@@ -164,7 +183,7 @@ async function sendOnceSubscribed<Result>(
 function dispatchCommand<Result = unknown>(
   command: string,
   params: unknown,
-  options: { timeout?: number } = {},
+  options: CommandOptions = {},
 ): Promise<Result> {
   const sink = sinks.at(-1);
   if (sink === undefined) {
@@ -180,20 +199,24 @@ function resolveReply(reply: ControllerReply): void {
   }
   clearTimeout(request.timer);
   pending.delete(reply.requestId);
+  // After the timeout the promise is already rejected: the late reply only settles the request
   if (reply.ok) {
     request.resolve(reply.result);
   } else {
     request.reject(new Error(reply.error));
   }
+  request.onSettled?.();
 }
 
 function resetCommandBus(): void {
   sinks.length = 0;
   wakeSubscriberWaiters();
-  for (const request of pending.values()) {
-    clearTimeout(request.timer);
-  }
+  const requests = [...pending.values()];
   pending.clear();
+  for (const request of requests) {
+    clearTimeout(request.timer);
+    request.onSettled?.();
+  }
 }
 
 export {
@@ -205,4 +228,4 @@ export {
   resolveReply,
   subscribeCommands,
 };
-export type { CommandSink, ControllerCommand, ControllerReply };
+export type { CommandOptions, CommandSink, ControllerCommand, ControllerReply };
