@@ -1,4 +1,12 @@
 // oxlint-disable max-lines
+import {
+  COMMAND_TIMEOUT_MS,
+  FakeEventSource,
+  commandMessage,
+  createHeldHandler,
+  latest,
+  noop,
+} from "@vease_tests/utils/controller_client_harness";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   connectControllerClient,
@@ -18,59 +26,12 @@ vi.mock(import("@vease/utils/app_server_url"), () => ({
 }));
 
 const APP_BASE_URL = "https://session.a.run.app:443/server";
-const COMMAND_TIMEOUT_MS = 60_000;
 const BROWSER_NOW = 1_000_000;
 const FIRST_RETRY_MS = 1000;
 const SECOND_RETRY_MS = 2000;
 const MAX_RETRY_MS = 5000;
 
-function commandMessage(requestId: string, command: string, timeout = COMMAND_TIMEOUT_MS): string {
-  return JSON.stringify({ requestId, command, params: {}, timeout });
-}
-
-class FakeEventSource extends EventTarget {
-  public static readonly CONNECTING = 0;
-  public static readonly OPEN = 1;
-  public static readonly CLOSED = 2;
-  public static readonly instances: FakeEventSource[] = [];
-  public readyState: number = FakeEventSource.CONNECTING;
-  public readonly url: string;
-
-  public constructor(url: string) {
-    super();
-    this.url = url;
-    FakeEventSource.instances.push(this);
-  }
-
-  public fail(readyState: number): void {
-    this.readyState = readyState;
-    this.dispatchEvent(new Event("error"));
-  }
-}
-
-function noop(): void {
-  // Intentionally empty
-}
-
-function latest(): FakeEventSource {
-  const instance = FakeEventSource.instances.at(-1);
-  if (instance === undefined) {
-    throw new Error("no EventSource was opened");
-  }
-  return instance;
-}
-
-let releaseHeldHandler = noop;
-
-// oxlint-disable-next-line eslint/require-await -- the promise is settled by the test
-async function holdUntilReleased(): Promise<unknown> {
-  // oxlint-disable-next-line promise/avoid-new -- a manual gate is the only way to hold a handler open
-  return new Promise((resolve) => {
-    releaseHeldHandler = (): void => {
-      resolve("a");
-    };
-  });
-}
+const heldHandler = createHeldHandler();
 
 describe("controller client", () => {
   let failNextReply = false;
@@ -197,7 +158,7 @@ describe("controller client", () => {
   });
 
   test("executes queued commands sequentially", async () => {
-    const handlerA = vi.fn<() => Promise<unknown>>().mockImplementation(holdUntilReleased);
+    const handlerA = vi.fn<() => Promise<unknown>>().mockImplementation(heldHandler.hold);
     const handlerB = vi.fn<() => Promise<unknown>>().mockResolvedValue("b");
     controllerHandlers.first = handlerA;
     controllerHandlers.second = handlerB;
@@ -210,7 +171,7 @@ describe("controller client", () => {
 
     expect(handlerB).not.toHaveBeenCalled();
 
-    releaseHeldHandler();
+    heldHandler.release();
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledTimes(2);
     });
@@ -224,7 +185,7 @@ describe("controller client", () => {
   });
 
   test("runs await-data beside the queue", async () => {
-    const handlerA = vi.fn<() => Promise<unknown>>().mockImplementation(holdUntilReleased);
+    const handlerA = vi.fn<() => Promise<unknown>>().mockImplementation(heldHandler.hold);
     const awaitData = vi.fn<() => Promise<unknown>>().mockResolvedValue({ id: "x" });
     controllerHandlers.first = handlerA;
     controllerHandlers["await-data"] = awaitData;
@@ -242,7 +203,7 @@ describe("controller client", () => {
       result: { id: "x" },
     });
 
-    releaseHeldHandler();
+    heldHandler.release();
     await vi.waitFor(() => {
       expect(replyMock).toHaveBeenCalledTimes(2);
     });

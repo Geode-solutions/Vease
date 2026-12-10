@@ -1,11 +1,12 @@
 // oxlint-disable max-lines
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import { type ViewerRequest, sentCameras } from "@vease_tests/utils/controller_handler_calls";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { newInstance as newCamera, type vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
-import { controllerHandlers } from "@vease/utils/controller/index";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { getTable } from "@ogw_internal/database/database.js";
+import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -71,11 +72,17 @@ const AZIMUTH = 90;
 const ZOOM = 2;
 const FAR_Y = -10;
 const FAR_POSITION: [number, number, number] = [0, FAR_Y, 0];
-
-interface ViewerRequest {
-  schema: { rpc?: string };
-  params: { camera_options?: unknown };
-}
+const CENTER: [number, number, number] = [1, 2, 3];
+const NORMAL: [number, number, number] = [0, 0, 1];
+const NORTH: [number, number, number] = [0, 1, 0];
+const LOOK_AT_DISTANCE = 10;
+const FINAL_CAMERA_OPTIONS: CameraOptions = {
+  ...CAMERA_OPTIONS,
+  focal_point: CENTER,
+  position: [CENTER[0], CENTER[1], CENTER[2] + LOOK_AT_DISTANCE],
+  view_up: NORTH,
+  distance: LOOK_AT_DISTANCE,
+};
 
 const viewerStore = { request: vi.fn<(args: ViewerRequest) => Promise<unknown>>() };
 const camera = newCamera();
@@ -92,6 +99,7 @@ const hybridViewerStore = {
   resetCamera: vi.fn<() => void>(),
   focusCameraOnObject: vi.fn<() => Promise<void>>(),
   setCameraOrientation: vi.fn<() => void>(),
+  lookAt: vi.fn<(options: Record<string, unknown>) => Promise<void>>(),
   setCamera: vi.fn<() => void>(),
   setZScaling: vi.fn<() => Promise<void>>(),
   setBackgroundColor: vi.fn<(color: typeof ORANGE) => Promise<void>>(),
@@ -100,18 +108,6 @@ const hybridViewerStore = {
   is_moving: false,
   genericRenderWindow: { value: renderWindow as object | undefined },
 };
-
-// The camera options sent to the remote viewer by every update_camera request
-function sentCameras(): unknown[] {
-  return viewerStore.request.mock.calls
-    .filter(([{ schema }]) => schema.rpc === "update_camera")
-    .map(([{ params }]) => params.camera_options);
-}
-
-async function view(command: string, params: Record<string, unknown> = {}): Promise<unknown> {
-  const result = await controllerHandlers[command]?.(params);
-  return result;
-}
 
 describe("the view controller handlers", () => {
   beforeEach(async () => {
@@ -135,24 +131,28 @@ describe("the view controller handlers", () => {
     });
     hybridViewerStore.genericRenderWindow.value = renderWindow;
     hybridViewerStore.is_moving = false;
+    hybridViewerStore.camera_options = CAMERA_OPTIONS;
     viewerStore.request.mockResolvedValue({});
     camera.set({ position: [0, 0, 1], focalPoint: [0, 0, 0], viewUp: [0, 1, 0], viewAngle: 30 });
     await getTable("camera_positions").clear();
   });
 
   test("reset resets the camera", async () => {
-    await expect(view("reset-view")).resolves.toStrictEqual({});
+    await expect(runControllerCommand("reset-view")).resolves.toStrictEqual({});
     expect(hybridViewerStore.resetCamera).toHaveBeenCalledTimes(ONCE);
   });
 
   test("focus focuses the camera on the whole data", async () => {
-    await view("focus-view", { id: MODEL.data_id });
+    await runControllerCommand("focus-view", { id: MODEL.data_id });
 
     expect(hybridViewerStore.focusCameraOnObject).toHaveBeenCalledWith(MODEL.data_id, []);
   });
 
   test("focus converts component geode ids to viewer ids", async () => {
-    await view("focus-view", { id: MODEL.data_id, componentIds: ["block-a", "block-b"] });
+    await runControllerCommand("focus-view", {
+      id: MODEL.data_id,
+      componentIds: ["block-a", "block-b"],
+    });
 
     expect(dataStore.getMeshComponentsViewerIds).toHaveBeenCalledWith(MODEL.data_id, [
       "block-a",
@@ -162,7 +162,10 @@ describe("the view controller handlers", () => {
   });
 
   test("focus accepts components of different types", async () => {
-    await view("focus-view", { id: MODEL.data_id, componentIds: ["surface-a", "block-b"] });
+    await runControllerCommand("focus-view", {
+      id: MODEL.data_id,
+      componentIds: ["surface-a", "block-b"],
+    });
 
     expect(dataStore.getMeshComponentsViewerIds).toHaveBeenCalledWith(MODEL.data_id, [
       "surface-a",
@@ -172,7 +175,7 @@ describe("the view controller handlers", () => {
 
   test("focus rejects component ids the model does not have", async () => {
     await expect(
-      view("focus-view", { id: MODEL.data_id, componentIds: ["block-a", "nope"] }),
+      runControllerCommand("focus-view", { id: MODEL.data_id, componentIds: ["block-a", "nope"] }),
     ).rejects.toThrow(
       `"${MODEL.name}" has no component with geode id nope; read vease://data/${MODEL.data_id} for its components`,
     );
@@ -182,21 +185,23 @@ describe("the view controller handlers", () => {
   test("focus rejects an unknown id", async () => {
     dataStore.item.mockRejectedValue(new Error("Item not found: nope"));
 
-    await expect(view("focus-view", { id: "nope" })).rejects.toThrow('No data with id "nope"');
+    await expect(runControllerCommand("focus-view", { id: "nope" })).rejects.toThrow(
+      'No data with id "nope"',
+    );
   });
 
   test("focus rejects componentIds on a mesh", async () => {
     dataStore.item.mockResolvedValue(MESH);
 
-    await expect(view("focus-view", { id: MESH.data_id, componentIds: ["a"] })).rejects.toThrow(
-      "componentIds only applies to models",
-    );
+    await expect(
+      runControllerCommand("focus-view", { id: MESH.data_id, componentIds: ["a"] }),
+    ).rejects.toThrow("componentIds only applies to models");
   });
 
   test("focus focuses the camera on a whole image", async () => {
     dataStore.item.mockResolvedValue(IMAGE);
 
-    await expect(view("focus-view", { id: IMAGE.data_id })).resolves.toStrictEqual({
+    await expect(runControllerCommand("focus-view", { id: IMAGE.data_id })).resolves.toStrictEqual({
       id: IMAGE.data_id,
     });
     expect(hybridViewerStore.focusCameraOnObject).toHaveBeenCalledWith(IMAGE.data_id, []);
@@ -205,9 +210,9 @@ describe("the view controller handlers", () => {
   test("focus rejects componentIds on an image", async () => {
     dataStore.item.mockResolvedValue(IMAGE);
 
-    await expect(view("focus-view", { id: IMAGE.data_id, componentIds: ["a"] })).rejects.toThrow(
-      "componentIds only applies to models",
-    );
+    await expect(
+      runControllerCommand("focus-view", { id: IMAGE.data_id, componentIds: ["a"] }),
+    ).rejects.toThrow("componentIds only applies to models");
     expect(dataStore.getMeshComponentGeodeIds).not.toHaveBeenCalled();
     expect(hybridViewerStore.focusCameraOnObject).not.toHaveBeenCalled();
   });
@@ -227,17 +232,161 @@ describe("the view controller handlers", () => {
       }, ANIMATION_MS);
     });
 
-    await view("orient-view", { orientation: "zplus" });
+    await runControllerCommand("orient-view", { orientation: "zplus" });
 
     expect(movingWhenSent).toStrictEqual([false]);
-    expect(sentCameras()).toStrictEqual([expect.objectContaining({ position: FAR_POSITION })]);
+    expect(sentCameras(viewerStore.request)).toStrictEqual([
+      expect.objectContaining({ position: FAR_POSITION }),
+    ]);
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
+  });
+
+  test("look_at looks at a center from a direction", async () => {
+    await runControllerCommand("look-at-view", {
+      center: CENTER,
+      direction: NORMAL,
+      viewUp: NORTH,
+      viewAngle: 20,
+    });
+
+    expect(hybridViewerStore.lookAt).toHaveBeenCalledWith({
+      center: CENTER,
+      direction: NORMAL,
+      viewUp: NORTH,
+      viewAngle: 20,
+      blockIds: [],
+    });
+    expect(dataStore.item).not.toHaveBeenCalled();
+  });
+
+  test("look_at fits a data seen from a direction", async () => {
+    await runControllerCommand("look-at-view", { id: MESH.data_id, direction: NORMAL });
+
+    expect(dataStore.item).toHaveBeenCalledWith(MESH.data_id);
+    expect(hybridViewerStore.lookAt).toHaveBeenCalledWith({
+      dataId: MESH.data_id,
+      direction: NORMAL,
+      blockIds: [],
+    });
+  });
+
+  test("look_at fits model components given by geode ids", async () => {
+    await runControllerCommand("look-at-view", {
+      id: MODEL.data_id,
+      componentIds: ["block-a", "block-b"],
+      center: CENTER,
+      direction: NORMAL,
+    });
+
+    expect(dataStore.getMeshComponentsViewerIds).toHaveBeenCalledWith(MODEL.data_id, [
+      "block-a",
+      "block-b",
+    ]);
+    expect(hybridViewerStore.lookAt).toHaveBeenCalledWith({
+      dataId: MODEL.data_id,
+      center: CENTER,
+      direction: NORMAL,
+      blockIds: VIEWER_IDS,
+    });
+  });
+
+  test("look_at needs a center or an id", async () => {
+    await expect(runControllerCommand("look-at-view", { direction: NORMAL })).rejects.toThrow(
+      "look_at needs a center or an id",
+    );
+    expect(hybridViewerStore.lookAt).not.toHaveBeenCalled();
+  });
+
+  test("look_at rejects componentIds without an id", async () => {
+    await expect(
+      runControllerCommand("look-at-view", {
+        center: CENTER,
+        componentIds: ["block-a"],
+        direction: NORMAL,
+      }),
+    ).rejects.toThrow("componentIds needs the id of their model");
+    expect(hybridViewerStore.lookAt).not.toHaveBeenCalled();
+  });
+
+  test("look_at rejects componentIds on a mesh", async () => {
+    dataStore.item.mockResolvedValue(MESH);
+
+    await expect(
+      runControllerCommand("look-at-view", {
+        id: MESH.data_id,
+        componentIds: ["a"],
+        direction: NORMAL,
+      }),
+    ).rejects.toThrow("componentIds only applies to models");
+    expect(hybridViewerStore.lookAt).not.toHaveBeenCalled();
+  });
+
+  test("look_at rejects an unknown id", async () => {
+    dataStore.item.mockRejectedValue(new Error("Item not found: nope"));
+
+    await expect(
+      runControllerCommand("look-at-view", { id: "nope", direction: NORMAL }),
+    ).rejects.toThrow('No data with id "nope"');
+  });
+
+  test("look_at returns the final camera once the remote viewer has it", async () => {
+    const movingWhenSent: boolean[] = [];
+    viewerStore.request.mockImplementation(async () => {
+      movingWhenSent.push(hybridViewerStore.is_moving);
+      await Promise.resolve();
+      return {};
+    });
+    hybridViewerStore.lookAt.mockImplementation(async () => {
+      await Promise.resolve();
+      hybridViewerStore.is_moving = true;
+      setTimeout(() => {
+        hybridViewerStore.camera_options = FINAL_CAMERA_OPTIONS;
+        hybridViewerStore.is_moving = false;
+      }, ANIMATION_MS);
+    });
+
+    const result = await runControllerCommand("look-at-view", {
+      center: CENTER,
+      direction: NORMAL,
+    });
+
+    expect(result).toStrictEqual({
+      camera: {
+        position: FINAL_CAMERA_OPTIONS.position,
+        focalPoint: CENTER,
+        viewUp: NORTH,
+        viewAngle: VIEW_ANGLE,
+        distance: FINAL_CAMERA_OPTIONS.distance,
+      },
+    });
+    expect(movingWhenSent).toStrictEqual([false]);
+    expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
+  });
+
+  test("look_at waits for a running camera animation to end", async () => {
+    const movingWhenCalled: boolean[] = [];
+    hybridViewerStore.lookAt.mockImplementation(async () => {
+      movingWhenCalled.push(hybridViewerStore.is_moving);
+      await Promise.resolve();
+    });
+    hybridViewerStore.is_moving = true;
+    setTimeout(() => {
+      hybridViewerStore.is_moving = false;
+    }, ANIMATION_MS);
+
+    await runControllerCommand("look-at-view", { center: CENTER, direction: NORMAL });
+
+    expect(movingWhenCalled).toStrictEqual([false]);
   });
 
   const SIDE_VIEW = { position: [0, -1, 0], focalPoint: [0, 0, 0], viewUp: [0, 0, 1] };
 
   test("camera places the camera, then moves it around the focal point", async () => {
-    const result = await view("camera-view", { ...SIDE_VIEW, azimuth: AZIMUTH, zoom: ZOOM });
+    const result = await runControllerCommand("camera-view", {
+      ...SIDE_VIEW,
+      azimuth: AZIMUTH,
+      zoom: ZOOM,
+    });
 
     expect(camera.getPosition()[0]).toBeCloseTo(1);
     expect(camera.getPosition()[1]).toBeCloseTo(0);
@@ -248,9 +397,9 @@ describe("the view controller handlers", () => {
   });
 
   test("camera renders and sends the final camera to the remote viewer", async () => {
-    await view("camera-view", { ...SIDE_VIEW, azimuth: AZIMUTH });
+    await runControllerCommand("camera-view", { ...SIDE_VIEW, azimuth: AZIMUTH });
 
-    expect(sentCameras()).toStrictEqual([
+    expect(sentCameras(viewerStore.request)).toStrictEqual([
       expect.objectContaining({ position: camera.getPosition() }),
     ]);
     expect(renderer.resetCameraClippingRange).toHaveBeenCalledTimes(ONCE);
@@ -259,25 +408,31 @@ describe("the view controller handlers", () => {
   });
 
   test("camera needs at least one setting", async () => {
-    await expect(view("camera-view")).rejects.toThrow(/camera needs at least one of/u);
-    expect(sentCameras()).toHaveLength(0);
+    await expect(runControllerCommand("camera-view")).rejects.toThrow(
+      /camera needs at least one of/u,
+    );
+    expect(sentCameras(viewerStore.request)).toHaveLength(0);
   });
 
   test("camera needs the viewer to be shown", async () => {
     hybridViewerStore.genericRenderWindow.value = undefined;
 
-    await expect(view("camera-view", { azimuth: AZIMUTH })).rejects.toThrow(/open the 3D view/u);
+    await expect(runControllerCommand("camera-view", { azimuth: AZIMUTH })).rejects.toThrow(
+      /open the 3D view/u,
+    );
   });
 
   test("orient sets the camera orientation", async () => {
-    await expect(view("orient-view", { orientation: "zplus" })).resolves.toStrictEqual({
+    await expect(
+      runControllerCommand("orient-view", { orientation: "zplus" }),
+    ).resolves.toStrictEqual({
       orientation: "zplus",
     });
     expect(hybridViewerStore.setCameraOrientation).toHaveBeenCalledWith("zplus");
   });
 
   test("save stores the current camera and returns the saved positions", async () => {
-    const result = await view("save-view", { name: "top" });
+    const result = await runControllerCommand("save-view", { name: "top" });
 
     const [saved] = await getTable<{ id: number; name: string }>("camera_positions").toArray();
 
@@ -291,7 +446,9 @@ describe("the view controller handlers", () => {
     await useCameraManagerStore().saveCameraPosition("top", CAMERA_OPTIONS);
     const [saved] = await getTable<{ id: number }>("camera_positions").toArray();
 
-    await expect(view("restore-view", { positionId: saved?.id })).resolves.toStrictEqual({
+    await expect(
+      runControllerCommand("restore-view", { positionId: saved?.id }),
+    ).resolves.toStrictEqual({
       positionId: saved?.id,
       name: "top",
     });
@@ -304,7 +461,7 @@ describe("the view controller handlers", () => {
     hybridViewerStore.genericRenderWindow.value = undefined;
     viewerStore.request.mockResolvedValue({});
 
-    await view("restore-view", { positionId: saved?.id });
+    await runControllerCommand("restore-view", { positionId: saved?.id });
 
     expect(hybridViewerStore.setCamera).not.toHaveBeenCalled();
     expect(viewerStore.request).toHaveBeenCalledTimes(ONCE);
@@ -313,22 +470,24 @@ describe("the view controller handlers", () => {
   test("restore lists saved positions when the id is unknown", async () => {
     await useCameraManagerStore().saveCameraPosition("top", CAMERA_OPTIONS);
 
-    await expect(view("restore-view", { positionId: 999 })).rejects.toThrow(
+    await expect(runControllerCommand("restore-view", { positionId: 999 })).rejects.toThrow(
       /No camera position 999.*top/u,
     );
     expect(hybridViewerStore.setCamera).not.toHaveBeenCalled();
   });
 
   test("scene sets the z scaling and renders", async () => {
-    await expect(view("set-scene", { zScaling: Z_SCALING })).resolves.toStrictEqual({
-      zScaling: Z_SCALING,
-    });
+    await expect(runControllerCommand("set-scene", { zScaling: Z_SCALING })).resolves.toStrictEqual(
+      {
+        zScaling: Z_SCALING,
+      },
+    );
     expect(hybridViewerStore.setZScaling).toHaveBeenCalledWith(Z_SCALING);
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });
 
   test("scene sets the background of both renderers from hex", async () => {
-    await view("set-scene", { backgroundColor: "#ff8800" });
+    await runControllerCommand("set-scene", { backgroundColor: "#ff8800" });
 
     expect(hybridViewerStore.setBackgroundColor).toHaveBeenCalledWith(ORANGE);
     expect(viewerStore.request).not.toHaveBeenCalled();
@@ -337,7 +496,7 @@ describe("the view controller handlers", () => {
   test("scene sets the background through the viewer when there is no render window", async () => {
     hybridViewerStore.genericRenderWindow.value = undefined;
 
-    await view("set-scene", { backgroundColor: "#ff8800" });
+    await runControllerCommand("set-scene", { backgroundColor: "#ff8800" });
 
     expect(hybridViewerStore.setBackgroundColor).not.toHaveBeenCalled();
     expect(viewerStore.request).toHaveBeenCalledWith(
@@ -346,7 +505,7 @@ describe("the view controller handlers", () => {
   });
 
   test("scene toggles axes and grid", async () => {
-    await view("set-scene", { axes: true, grid: false });
+    await runControllerCommand("set-scene", { axes: true, grid: false });
 
     expect(viewerStore.request).toHaveBeenCalledWith(
       expect.objectContaining({ params: { visibility: true } }),
@@ -357,7 +516,7 @@ describe("the view controller handlers", () => {
   });
 
   test("scene needs at least one setting", async () => {
-    await expect(view("set-scene")).rejects.toThrow(
+    await expect(runControllerCommand("set-scene")).rejects.toThrow(
       "scene needs zScaling, backgroundColor, axes or grid",
     );
     expect(hybridViewerStore.remoteRender).not.toHaveBeenCalled();

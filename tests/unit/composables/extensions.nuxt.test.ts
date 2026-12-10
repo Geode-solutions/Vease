@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import Bowser from "bowser";
+import type Bowser from "bowser";
 import { importExtensionURL } from "@ogw_front/utils/extension";
+import { mockAppStoreWithLoadedExtensions } from "@vease_tests/utils/app_store_mocks";
+import { mockAuthComposable } from "@vease_tests/utils/auth_composable_mock";
+import { mockPlatform } from "@vease_tests/utils/platform_mock";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useAPIStore } from "@ogw_front/stores/api";
-import { useAppStore } from "@ogw_front/stores/app";
-import { useAuth } from "@vease/composables/auth";
+import type { useAppStore } from "@ogw_front/stores/app";
+import type { useAuth } from "@vease/composables/auth";
 import { useExtensions } from "@vease/composables/extensions";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -33,51 +36,12 @@ type ApiRequestArgs = Parameters<ReturnType<typeof useAPIStore>["request"]>[0];
 
 const mockUser = { getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue("token-123") };
 
-function mockAuth(authenticated: boolean): void {
-  const authStoreStub = {
-    isUserAuthenticated: computed(() => authenticated),
-    user: ref(authenticated ? mockUser : undefined),
-    autoLogin: vi.fn<() => Promise<void>>(),
-    deleteAccount: vi.fn<(password: string) => Promise<void>>(),
-    register: vi.fn<(email: string, password: string) => Promise<unknown>>(),
-    login: vi.fn<(email: string, password: string) => Promise<unknown>>(),
-    logout: vi.fn<() => Promise<void>>(),
-    resetPassword: vi.fn<(email: string) => Promise<unknown>>(),
-  };
-  vi.mocked(useAuth).mockReturnValue(
-    // oxlint-disable-next-line no-unsafe-type-assertion -- simplified mock cast to full composable return type, established repo pattern.
-    authStoreStub as unknown as ReturnType<typeof useAuth>,
-  );
-}
-
-function mockPlatform(osName: string): void {
-  const parserStub = {
-    getOS: (): { name: string } => ({ name: osName }),
-  };
-  vi.mocked(Bowser.getParser).mockReturnValue(
-    // oxlint-disable-next-line no-unsafe-type-assertion -- simplified mock cast to full return type, established repo pattern.
-    parserStub as unknown as ReturnType<typeof Bowser.getParser>,
-  );
-}
-
-function mockAppStoreWithLoadedExtensions(
-  loadedExtensions: { id: string; metadata: unknown }[],
-): void {
-  const appStoreStub = {
-    getLoadedExtensions: vi.fn<() => typeof loadedExtensions>().mockReturnValue(loadedExtensions),
-  };
-  vi.mocked(useAppStore).mockReturnValue(
-    // oxlint-disable-next-line no-unsafe-type-assertion -- simplified mock cast to full store return type, established repo pattern.
-    appStoreStub as unknown as ReturnType<typeof useAppStore>,
-  );
-}
-
 describe("useExtensions composable", () => {
   beforeEach(() => {
     setupActivePinia();
     mockUser.getIdToken.mockClear();
     mockPlatform("Linux");
-    mockAuth(true);
+    mockAuthComposable(true, mockUser);
   });
 
   afterEach(() => {
@@ -86,7 +50,7 @@ describe("useExtensions composable", () => {
 
   describe("allowedExtensions", () => {
     test("returns an empty array when the user is not authenticated", async () => {
-      mockAuth(false);
+      mockAuthComposable(false, mockUser);
       const apiStore = useAPIStore();
       const apiSpy = vi.spyOn(apiStore, "request");
 
@@ -136,7 +100,7 @@ describe("useExtensions composable", () => {
 
   describe("downloadExtension", () => {
     test("throws when the user is not authenticated", async () => {
-      mockAuth(false);
+      mockAuthComposable(false, mockUser);
       const { downloadExtension } = useExtensions();
 
       await expect(downloadExtension("ext-1")).rejects.toThrow("User not authenticated");

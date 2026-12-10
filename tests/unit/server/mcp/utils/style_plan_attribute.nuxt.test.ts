@@ -15,13 +15,13 @@ import {
   surfaceDetails,
 } from "@vease_tests/unit/server/mcp/utils/style_fixtures";
 import {
-  type RouteCall,
   type StyleDetails,
   StylePlanError,
   type StyleRequest,
   mergeCalls,
 } from "@vease_server/mcp/utils/style_plan_common";
 import { attributeCall } from "@vease_server/mcp/utils/style_plan_attribute";
+import { routeCall } from "@vease_tests/utils/mcp_style_harness";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -149,10 +149,6 @@ const ERROR_CASES: { details: StyleDetails; request: AttributeRequest; message: 
     message: 'Attribute "depth" not found on "surface". Available: none',
   },
 ];
-
-function routeCall(route: string, ids: string[], params: Record<string, unknown>): RouteCall {
-  return { route: `/api/controller/style/${route}`, ids, params };
-}
 
 describe("the attribute plan of a data", () => {
   test.each(FOUND_CASES)("picks $name", ({ details, request, route }) => {

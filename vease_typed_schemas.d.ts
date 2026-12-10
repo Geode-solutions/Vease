@@ -925,6 +925,20 @@ export interface ControllerViewOrientResponse {
   statusCode: number;
 }
 
+export interface ControllerViewLookAtParams {
+  center?: number[];
+  componentIds?: string[];
+  direction: number[];
+  id?: string;
+  viewAngle?: number;
+  viewUp?: number[];
+}
+
+export interface ControllerViewLookAtResponse {
+  response: any;
+  statusCode: number;
+}
+
 export interface ControllerViewFocusParams {
   componentIds?: string[];
   id: string;
@@ -1374,6 +1388,8 @@ export interface Schemas {
           TypedSchema<ControllerViewResetParams, ControllerViewResetResponse>;
         readonly orient: (typeof json)["api"]["controller"]["view"]["orient"] &
           TypedSchema<ControllerViewOrientParams, ControllerViewOrientResponse>;
+        readonly look_at: (typeof json)["api"]["controller"]["view"]["look_at"] &
+          TypedSchema<ControllerViewLookAtParams, ControllerViewLookAtResponse>;
         readonly focus: (typeof json)["api"]["controller"]["view"]["focus"] &
           TypedSchema<ControllerViewFocusParams, ControllerViewFocusResponse>;
         readonly camera: (typeof json)["api"]["controller"]["view"]["camera"] &

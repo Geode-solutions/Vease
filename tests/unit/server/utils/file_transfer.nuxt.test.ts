@@ -9,6 +9,7 @@ import {
 } from "@vease_server/utils/file_transfer";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import fs from "node:fs/promises";
+import { ioError } from "@vease_tests/utils/fs_errors";
 import os from "node:os";
 import path from "node:path";
 
@@ -17,10 +18,6 @@ vi.setConfig({ testTimeout: 10_000 });
 const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
-
-function ioError(): Error {
-  return Object.assign(new Error("EIO: i/o error, write"), { code: "EIO" });
-}
 
 describe("file transfer tokens", () => {
   let directory = "";

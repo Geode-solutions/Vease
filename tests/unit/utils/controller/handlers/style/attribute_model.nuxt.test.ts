@@ -93,10 +93,6 @@ const MODEL_CASES = COMPONENTS.flatMap(({ target, name, kinds, geodeIds }) =>
 describe("the style/model attribute controller commands", () => {
   const stores = createStores();
 
-  function setter(name: string): ReturnType<typeof styleSetter> {
-    return styleSetter(stores, name);
-  }
-
   beforeEach(() => {
     vi.clearAllMocks();
     setupStores(stores);
@@ -133,15 +129,25 @@ describe("the style/model attribute controller commands", () => {
         minimum: 0,
         maximum: DEPTH_MAX,
       });
-      expect(setter(attributeSetter)).toHaveBeenCalledExactlyOnceWith(MODEL.data_id, geodeIds, {
-        name: "depth",
-        item: 0,
-        minimum: 0,
-        maximum: DEPTH_MAX,
-        colorMap: "batlow",
-      });
-      expect(setter(activate)).toHaveBeenCalledExactlyOnceWith(MODEL.data_id, geodeIds, kind);
-      expect(setter(activate)).toHaveBeenCalledAfter(setter(attributeSetter));
+      expect(styleSetter(stores, attributeSetter)).toHaveBeenCalledExactlyOnceWith(
+        MODEL.data_id,
+        geodeIds,
+        {
+          name: "depth",
+          item: 0,
+          minimum: 0,
+          maximum: DEPTH_MAX,
+          colorMap: "batlow",
+        },
+      );
+      expect(styleSetter(stores, activate)).toHaveBeenCalledExactlyOnceWith(
+        MODEL.data_id,
+        geodeIds,
+        kind,
+      );
+      expect(styleSetter(stores, activate)).toHaveBeenCalledAfter(
+        styleSetter(stores, attributeSetter),
+      );
       expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
     },
   );
@@ -161,17 +167,17 @@ describe("the style/model attribute controller commands", () => {
       timeStep: TIME_STEP,
     });
 
-    expect(setter("setModelBlocksPolyhedronAttribute")).toHaveBeenCalledWith(
+    expect(styleSetter(stores, "setModelBlocksPolyhedronAttribute")).toHaveBeenCalledWith(
       MODEL.data_id,
       ["b2"],
       expect.objectContaining({ name: "pressure" }),
     );
-    expect(setter("setModelBlocksPolyhedronAttributeTimeStep")).toHaveBeenCalledWith(
+    expect(styleSetter(stores, "setModelBlocksPolyhedronAttributeTimeStep")).toHaveBeenCalledWith(
       MODEL.data_id,
       ["b2"],
       TIME_STEP_INDEX,
     );
-    expect(setter("setModelBlocksActiveColoring")).toHaveBeenCalledWith(
+    expect(styleSetter(stores, "setModelBlocksActiveColoring")).toHaveBeenCalledWith(
       MODEL.data_id,
       ["b2"],
       "polyhedron",
@@ -188,7 +194,7 @@ describe("the style/model attribute controller commands", () => {
     await expect(
       colorOne(BLOCK_COMMAND, { id: MODEL.data_id, componentIds: ["s1"], name: "depth" }),
     ).rejects.toThrow(`"brep" has no blocks with geode id s1`);
-    expect(setter("setModelBlocksPolyhedronAttribute")).not.toHaveBeenCalled();
+    expect(styleSetter(stores, "setModelBlocksPolyhedronAttribute")).not.toHaveBeenCalled();
   });
 
   test("rejects componentIds with several ids before styling any", async () => {
@@ -200,7 +206,7 @@ describe("the style/model attribute controller commands", () => {
       }),
     ).rejects.toThrow("componentIds belong to one model: give a single id with them");
     expect(stores.request).not.toHaveBeenCalled();
-    expect(setter("setModelBlocksPolyhedronAttribute")).not.toHaveBeenCalled();
+    expect(styleSetter(stores, "setModelBlocksPolyhedronAttribute")).not.toHaveBeenCalled();
     expect(stores.hybridViewerStore.remoteRender).not.toHaveBeenCalled();
   });
 });
