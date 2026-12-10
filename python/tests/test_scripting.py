@@ -326,6 +326,36 @@ def test_export_project_sends_an_absolute_path():
     )
 
 
+def test_export_screenshot_sends_overwrite_when_asked():
+    client = FakeClient({"filePath": "/abs/shot.png"})
+
+    ExportResource(client).screenshot("shot.png", overwrite=True)
+
+    assert client.calls[0] == (
+        "POST",
+        "/export/screenshot",
+        {
+            "json": {"filePath": os.path.abspath("shot.png"), "overwrite": True},
+            "files": None,
+        },
+    )
+
+
+def test_export_project_sends_overwrite_when_asked():
+    client = FakeClient({"filePath": "/abs/project.vease"})
+
+    ExportResource(client).project("project.vease", overwrite=True)
+
+    assert client.calls[0] == (
+        "POST",
+        "/export/project",
+        {
+            "json": {"filePath": os.path.abspath("project.vease"), "overwrite": True},
+            "files": None,
+        },
+    )
+
+
 def test_viewer_state_reads_the_state():
     state = {"zScaling": 1, "cameraPositions": [], "orientations": ["zplus"]}
     client = FakeClient(state)

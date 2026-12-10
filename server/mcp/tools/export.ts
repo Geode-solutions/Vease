@@ -13,8 +13,8 @@ import { z } from "zod";
 import { callControllerAction } from "@vease_server/mcp/utils/controller_api";
 
 const ACCEPTED = {
-  screenshot: ["filePath", "includeBackground"],
-  project: ["filePath"],
+  screenshot: ["filePath", "includeBackground", "overwrite"],
+  project: ["filePath", "overwrite"],
 } as const;
 
 const MIME_TYPES: Record<string, string> = {
@@ -37,6 +37,10 @@ const INPUT_SCHEMA = {
     .boolean()
     .optional()
     .describe("Keep the viewer background in a .png screenshot; defaults to true"),
+  overwrite: z
+    .boolean()
+    .optional()
+    .describe("Replace filePath if it already exists as a regular file; defaults to false"),
 };
 
 type ExportParams = z.infer<z.ZodObject<typeof INPUT_SCHEMA>>;
@@ -103,10 +107,10 @@ export default defineMcpTool({
     "and adjust it with set-view and set-style before taking another one. Without filePath the " +
     "image is only returned (as a JPEG); with filePath it is also saved there (.png or .jpg).\n" +
     "project: saves a .vease file, reloadable with load-file; needs filePath.\n" +
-    "filePath must be absolute, its directory must exist and the file must not exist yet: " +
-    "existing files are never overwritten, choose another path. includeBackground only applies " +
-    "to .png screenshots; .jpg always keeps the background. The screenshot has the size of the " +
-    "Vease viewer.",
+    "filePath must be absolute and its directory must exist. An existing file is not " +
+    "overwritten unless overwrite is true: otherwise choose another path. includeBackground " +
+    "only applies to .png screenshots; .jpg always keeps the background. The screenshot has the " +
+    "size of the Vease viewer.",
   inputSchema: INPUT_SCHEMA,
   handler: exportFile,
 });

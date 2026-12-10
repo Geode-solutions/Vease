@@ -15,6 +15,7 @@ import path from "node:path";
 
 vi.setConfig({ testTimeout: 10_000 });
 
+const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
 
@@ -102,6 +103,94 @@ describe("file transfer tokens", () => {
 
     await expect(completeUpload(token, Buffer.from("bytes"))).rejects.toThrow("EIO");
     await expect(fs.access(filePath)).rejects.toThrow("ENOENT");
+  });
+
+  test("overwrite replaces an existing file", async () => {
+    const filePath = path.join(directory, "shot.png");
+    await fs.writeFile(filePath, "existing");
+    const token = expectUpload(filePath, { overwrite: true });
+
+    await completeUpload(token, Buffer.from("new"));
+
+    await expect(fs.readFile(filePath, "utf8")).resolves.toBe("new");
+    await expect(fs.readdir(directory)).resolves.toStrictEqual(["shot.png"]);
+  });
+
+  test("overwrite creates a missing file", async () => {
+    const filePath = path.join(directory, "shot.png");
+    const token = expectUpload(filePath, { overwrite: true });
+
+    await completeUpload(token, Buffer.from("new"));
+
+    await expect(fs.readFile(filePath, "utf8")).resolves.toBe("new");
+  });
+
+  test("a failed overwrite write leaves the original intact and no temp file", async () => {
+    const filePath = path.join(directory, "shot.png");
+    await fs.writeFile(filePath, "existing");
+    const token = expectUpload(filePath, { overwrite: true });
+    vi.spyOn(fs, "writeFile").mockImplementationOnce(async (target) => {
+      await fs.appendFile(target, "partial");
+      throw ioError();
+    });
+
+    await expect(completeUpload(token, Buffer.from("new"))).rejects.toThrow("EIO");
+    await expect(fs.readFile(filePath, "utf8")).resolves.toBe("existing");
+    await expect(fs.readdir(directory)).resolves.toStrictEqual(["shot.png"]);
+  });
+
+  test("a failed overwrite rename leaves the original intact and no temp file", async () => {
+    const filePath = path.join(directory, "shot.png");
+    await fs.writeFile(filePath, "existing");
+    const token = expectUpload(filePath, { overwrite: true });
+    vi.spyOn(fs, "rename").mockRejectedValueOnce(ioError());
+
+    await expect(completeUpload(token, Buffer.from("new"))).rejects.toThrow("EIO");
+    await expect(fs.readFile(filePath, "utf8")).resolves.toBe("existing");
+    await expect(fs.readdir(directory)).resolves.toStrictEqual(["shot.png"]);
+  });
+
+  test("overwrite of a busy file is a conflict and leaves the original intact", async () => {
+    const filePath = path.join(directory, "shot.png");
+    await fs.writeFile(filePath, "existing");
+    const token = expectUpload(filePath, { overwrite: true });
+    vi.spyOn(fs, "rename").mockRejectedValueOnce(
+      Object.assign(new Error("EBUSY: resource busy or locked, rename"), { code: "EBUSY" }),
+    );
+
+    await expect(completeUpload(token, Buffer.from("new"))).rejects.toMatchObject({
+      statusCode: CONFLICT,
+      message: `${filePath} is in use or read-only; cannot overwrite it`,
+    });
+    await expect(fs.readFile(filePath, "utf8")).resolves.toBe("existing");
+    await expect(fs.readdir(directory)).resolves.toStrictEqual(["shot.png"]);
+  });
+
+  test("overwrite of a directory created after the check is a bad request", async () => {
+    const filePath = path.join(directory, "shot.png");
+    const token = expectUpload(filePath, { overwrite: true });
+    await fs.mkdir(filePath);
+    await fs.writeFile(path.join(filePath, "inside.txt"), "inside");
+
+    await expect(completeUpload(token, Buffer.from("new"))).rejects.toMatchObject({
+      statusCode: BAD_REQUEST,
+      message: `${filePath} is not a regular file; cannot overwrite it`,
+    });
+    await expect(fs.readdir(filePath)).resolves.toStrictEqual(["inside.txt"]);
+    await expect(fs.readdir(directory)).resolves.toStrictEqual(["shot.png"]);
+  });
+
+  test("a failed temp file cleanup does not mask the overwrite error", async () => {
+    const filePath = path.join(directory, "shot.png");
+    await fs.writeFile(filePath, "existing");
+    const token = expectUpload(filePath, { overwrite: true });
+    vi.spyOn(fs, "rename").mockRejectedValueOnce(ioError());
+    vi.spyOn(fs, "rm").mockRejectedValueOnce(
+      Object.assign(new Error("EPERM: operation not permitted, rm"), { code: "EPERM" }),
+    );
+
+    await expect(completeUpload(token, Buffer.from("new"))).rejects.toThrow("EIO");
+    await expect(fs.readFile(filePath, "utf8")).resolves.toBe("existing");
   });
 
   test("cancels an upload token", async () => {

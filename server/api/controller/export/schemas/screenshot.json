@@ -9,6 +9,9 @@
     },
     "includeBackground": {
       "type": "boolean"
+    },
+    "overwrite": {
+      "type": "boolean"
     }
   },
   "required": ["filePath"],

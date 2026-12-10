@@ -31,6 +31,7 @@ describe("export MCP tool", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   test("saves a screenshot to filePath and returns its image", async () => {
@@ -39,7 +40,7 @@ describe("export MCP tool", () => {
     writesTheExport(fetchMock, "png bytes");
 
     const result = await tool.handler(
-      { kind: "screenshot", filePath, includeBackground: false },
+      { kind: "screenshot", filePath, includeBackground: false, overwrite: undefined },
       fakeMcpRequestExtra(),
     );
 
@@ -68,7 +69,12 @@ describe("export MCP tool", () => {
     writesTheExport(fetchMock, "jpg bytes");
 
     const result = await tool.handler(
-      { kind: "screenshot", filePath: undefined, includeBackground: undefined },
+      {
+        kind: "screenshot",
+        filePath: undefined,
+        includeBackground: undefined,
+        overwrite: undefined,
+      },
       fakeMcpRequestExtra(),
     );
 
@@ -91,7 +97,7 @@ describe("export MCP tool", () => {
 
   test("rejects a project export without filePath", async () => {
     const result = await tool.handler(
-      { kind: "project", filePath: undefined, includeBackground: undefined },
+      { kind: "project", filePath: undefined, includeBackground: undefined, overwrite: undefined },
       fakeMcpRequestExtra(),
     );
 
@@ -105,7 +111,12 @@ describe("export MCP tool", () => {
     );
 
     const result = await tool.handler(
-      { kind: "project", filePath: "/tmp/scene.vease", includeBackground: undefined },
+      {
+        kind: "project",
+        filePath: "/tmp/scene.vease",
+        includeBackground: undefined,
+        overwrite: undefined,
+      },
       fakeMcpRequestExtra(),
     );
 
@@ -118,12 +129,63 @@ describe("export MCP tool", () => {
 
   test("rejects includeBackground on a project export without calling the controller", async () => {
     const result = await tool.handler(
-      { kind: "project", filePath: "/tmp/scene.vease", includeBackground: true },
+      {
+        kind: "project",
+        filePath: "/tmp/scene.vease",
+        includeBackground: true,
+        overwrite: undefined,
+      },
       fakeMcpRequestExtra(),
     );
 
     expect(result).toBe("Error exporting: includeBackground cannot be given to a project export");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("forwards overwrite on a screenshot", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ statusCode: 200, response: { filePath: "/tmp/shot.png" } }),
+    );
+    vi.spyOn(fs, "readFile").mockResolvedValueOnce(Buffer.from("png bytes"));
+
+    await tool.handler(
+      {
+        kind: "screenshot",
+        filePath: "/tmp/shot.png",
+        includeBackground: undefined,
+        overwrite: true,
+      },
+      fakeMcpRequestExtra(),
+    );
+
+    expect(sentRequest(fetchMock)).toMatchObject({
+      url: controllerUrl("export/screenshot"),
+      body: { filePath: "/tmp/shot.png", overwrite: true },
+    });
+  });
+
+  test("forwards overwrite on a project", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ statusCode: 200, response: { filePath: "/tmp/scene.vease" } }),
+    );
+
+    const result = await tool.handler(
+      {
+        kind: "project",
+        filePath: "/tmp/scene.vease",
+        includeBackground: undefined,
+        overwrite: true,
+      },
+      fakeMcpRequestExtra(),
+    );
+
+    expect(sentRequest(fetchMock)).toStrictEqual({
+      url: controllerUrl("export/project"),
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: { filePath: "/tmp/scene.vease", overwrite: true },
+    });
+    expect(result).toBe("Exported the project to /tmp/scene.vease");
   });
 
   test("forwards the controller error", async () => {
@@ -135,7 +197,12 @@ describe("export MCP tool", () => {
     );
 
     const result = await tool.handler(
-      { kind: "screenshot", filePath: "/tmp/shot.png", includeBackground: undefined },
+      {
+        kind: "screenshot",
+        filePath: "/tmp/shot.png",
+        includeBackground: undefined,
+        overwrite: undefined,
+      },
       fakeMcpRequestExtra(),
     );
 
