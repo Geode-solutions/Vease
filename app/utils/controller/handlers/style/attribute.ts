@@ -1,5 +1,5 @@
 // Third party imports
-import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
+import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
 
 // Local imports

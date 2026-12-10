@@ -7,7 +7,6 @@ import path from "node:path";
 
 // Third party imports
 import { type Browser, type Page, expect } from "@playwright/test";
-import kill from "kill-port";
 
 import { runBrowser } from "@geode/opengeodeweb-front/server/utils/scripts.js";
 
@@ -51,8 +50,8 @@ async function signInAndSaveSession(browser: Browser): Promise<void> {
 
 async function signInBrowserAndSaveSession(browser: Browser): Promise<void> {
   getUserCredentials();
-  const nuxtPort = await runBrowser("preview:browser");
-  const appUrl = `http://localhost:${nuxtPort}`;
+  const { port, stop } = await runBrowser("preview:browser");
+  const appUrl = `http://localhost:${port}`;
   const page = await newBrowserPage(browser);
   try {
     await page.goto(appUrl);
@@ -60,7 +59,7 @@ async function signInBrowserAndSaveSession(browser: Browser): Promise<void> {
     await saveSession(page, "browser");
   } finally {
     await page.context().close();
-    await kill(nuxtPort);
+    await stop();
   }
 }
 

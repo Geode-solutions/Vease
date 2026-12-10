@@ -6,15 +6,6 @@ import { vi } from "vitest";
 
 const mockUserRef = ref<unknown>(undefined);
 
-// Avoids the `null` literal (lint) while still exercising useFirebaseAuth's `null` branch.
-function parseNull(): null {
-  const value: unknown = JSON.parse("null");
-  if (value !== null) {
-    throw new Error("Expected JSON.parse to return null");
-  }
-  return value;
-}
-
 // To call in beforeEach. Requires the test file to vi.mock firebase/auth and vuefire.
 function resetAuthMocks(mockUser: unknown): void {
   setupActivePinia();
@@ -28,4 +19,4 @@ function resetAuthMocks(mockUser: unknown): void {
   vi.spyOn(EmailAuthProvider, "credential");
 }
 
-export { mockUserRef, parseNull, resetAuthMocks };
+export { mockUserRef, resetAuthMocks };

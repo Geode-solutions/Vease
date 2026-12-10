@@ -326,6 +326,36 @@ def test_export_project_sends_an_absolute_path():
     )
 
 
+def test_export_screenshot_sends_overwrite_when_asked():
+    client = FakeClient({"filePath": "/abs/shot.png"})
+
+    ExportResource(client).screenshot("shot.png", overwrite=True)
+
+    assert client.calls[0] == (
+        "POST",
+        "/export/screenshot",
+        {
+            "json": {"filePath": os.path.abspath("shot.png"), "overwrite": True},
+            "files": None,
+        },
+    )
+
+
+def test_export_project_sends_overwrite_when_asked():
+    client = FakeClient({"filePath": "/abs/project.vease"})
+
+    ExportResource(client).project("project.vease", overwrite=True)
+
+    assert client.calls[0] == (
+        "POST",
+        "/export/project",
+        {
+            "json": {"filePath": os.path.abspath("project.vease"), "overwrite": True},
+            "files": None,
+        },
+    )
+
+
 def test_viewer_state_reads_the_state():
     state = {"zScaling": 1, "cameraPositions": [], "orientations": ["zplus"]}
     client = FakeClient(state)
@@ -356,4 +386,23 @@ def test_view_camera_sends_vectors_in_camel_case():
                 "files": None,
             },
         )
+    ]
+
+
+def test_view_look_at_fits_a_data_seen_along_a_direction():
+    client = FakeClient()
+    view = ViewResource(client)
+
+    view.look_at((0, 0, 1), center=(1, 2, 3), view_up=[0, 1, 0], view_angle=20)
+    view.look_at([1, 0, 0], id=DATA_ID, component_ids=["s1"])
+
+    assert [call[1] for call in client.calls] == ["/view/look_at", "/view/look_at"]
+    assert [call[2]["json"] for call in client.calls] == [
+        {
+            "direction": [0, 0, 1],
+            "center": [1, 2, 3],
+            "viewUp": [0, 1, 0],
+            "viewAngle": 20,
+        },
+        {"direction": [1, 0, 0], "id": DATA_ID, "componentIds": ["s1"]},
     ]

@@ -1,9 +1,10 @@
 // Local imports
+import { type ExportKind, exportToFile } from "@vease_server/utils/controller_export";
 import { defineTypedEventHandler } from "@ogw_server/utils/typed_handler";
-import { exportToFile } from "@vease_server/utils/controller_export";
 import schemas from "vease/vease_typed_schemas.js";
 
-const SCREENSHOT_FORMATS = {
+const SCREENSHOT: ExportKind = {
+  command: "export-screenshot",
   label: "screenshot",
   formats: ["png", "jpg"],
   expected: ".png or .jpg",
@@ -11,8 +12,8 @@ const SCREENSHOT_FORMATS = {
 
 export default defineTypedEventHandler(
   schemas.api.controller.export.screenshot,
-  async ({ filePath, includeBackground }) => {
-    await exportToFile(filePath, SCREENSHOT_FORMATS, "export-screenshot", { includeBackground });
+  async ({ filePath, includeBackground, overwrite }) => {
+    await exportToFile(filePath, SCREENSHOT, { includeBackground }, { overwrite });
     return { statusCode: 200, response: { filePath } };
   },
 );

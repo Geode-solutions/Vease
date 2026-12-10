@@ -2,7 +2,6 @@
 import { type Browser, type Page, expect } from "@playwright/test";
 import type { ElectronApplication } from "playwright";
 import { consola } from "consola";
-import kill from "kill-port";
 
 import { runBrowser } from "@geode/opengeodeweb-front/server/utils/scripts.js";
 
@@ -18,8 +17,8 @@ async function openBrowserApp(
   browser: Browser,
 ): Promise<{ window: Page; cleanup: () => Promise<void> }> {
   savedSessionPath("browser");
-  const nuxtPort = await runBrowser("preview:browser");
-  const appUrl = `http://localhost:${nuxtPort}`;
+  const { port, stop } = await runBrowser("preview:browser");
+  const appUrl = `http://localhost:${port}`;
   const page = await newBrowserPage(browser, savedBrowserSession(appUrl));
   try {
     await page.goto(appUrl);
@@ -34,7 +33,7 @@ async function openBrowserApp(
   } catch (error) {
     await page.close();
     await browser.close();
-    await kill(nuxtPort);
+    await stop();
     throw error;
   }
 
@@ -43,7 +42,7 @@ async function openBrowserApp(
     cleanup: async (): Promise<void> => {
       await page.close();
       await browser.close();
-      await kill(nuxtPort);
+      await stop();
     },
   };
 }

@@ -3,11 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 // Third party imports
-import { searchForWorkspaceRoot } from "vite";
+import { defaultClientConditions, searchForWorkspaceRoot } from "vite";
 
 // Local imports
 import { DARK_THEME_NAME, LIGHT_THEME_NAME, darkTheme, lightTheme } from "./app/utils/brand_themes";
 import { FIREBASE_PROJECT_ID } from "./shared/firebase";
+import { sourceConditions } from "./utils/source_conditions";
 import package_json from "./package.json" with { type: "json" };
 
 const __dirname = import.meta.dirname;
@@ -119,6 +120,8 @@ export default defineNuxtConfig({
       {
         // Main-Process entry file of the Electron App.
         entry: "electron/main.ts",
+        // Merged with the "node" condition of vite-plugin-electron
+        vite: { resolve: { conditions: sourceConditions() } },
       },
       {
         entry: "electron/preload.ts",
@@ -198,12 +201,12 @@ export default defineNuxtConfig({
   css: ["@vease/assets/css/main.css"],
 
   vite: {
+    resolve: {
+      conditions: [...sourceConditions(), ...defaultClientConditions],
+    },
     server: {
       fs: {
         allow: [searchForWorkspaceRoot(process.cwd())],
-      },
-      watch: {
-        ignored: ["**"],
       },
     },
     optimizeDeps: {

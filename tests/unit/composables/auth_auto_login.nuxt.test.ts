@@ -1,8 +1,9 @@
 import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
 import { type UserCredential, signInWithEmailAndPassword, type signOut } from "firebase/auth";
 import { getCurrentUser, type useFirebaseAuth } from "vuefire";
-import { mockUserRef, parseNull, resetAuthMocks } from "@vease_tests/utils/auth_harness";
+import { mockUserRef, resetAuthMocks } from "@vease_tests/utils/auth_harness";
 import { appMode } from "@ogw_shared/app_mode";
+import { parseNull } from "@vease_tests/utils/null_value";
 import { useAuth } from "@vease/composables/auth";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
