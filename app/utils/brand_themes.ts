@@ -1,9 +1,6 @@
 // Geode Solutions brand identity (brand book 2025): palette and the two Vuetify themes built on it.
 // Imported by nuxt.config.ts, so it must stay free of Nuxt/Vue runtime imports (type imports are erased).
-import type {
-  ColorRGB,
-  ColorRGBA,
-} from "@geode/opengeodeweb-viewer/schema_types";
+import type { ColorRGB, ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { HighlightColors } from "@ogw_front/utils/highlight_colors";
 
 const BRAND_COLORS = {
