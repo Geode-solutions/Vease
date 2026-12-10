@@ -1,8 +1,23 @@
 <script setup lang="ts">
 import AuthDeleteAccountDialog from "@vease/components/Auth/DeleteAccountDialog.vue";
+import LoadAppButton from "@ogw_front/components/LoadAppButton.vue";
+import { Status } from "@ogw_front/utils/status";
 import { useAuth } from "@vease/composables/auth";
+import { useInfraStore } from "@ogw_front/stores/infra";
+
+interface Props {
+  // Shown by the app launcher, before the app is created
+  showLoadButton?: boolean;
+}
+const { showLoadButton = false } = defineProps<Props>();
+
+interface Emits {
+  loadApp: [];
+}
+const emit = defineEmits<Emits>();
 
 const { logout, user } = useAuth();
+const infraStore = useInfraStore();
 const showDeleteAccount = ref(false);
 </script>
 
@@ -21,11 +36,14 @@ const showDeleteAccount = ref(false);
             </p>
           </v-col>
           <v-col cols="12" class="pa-0">
-            <p class="text-h5 text-center font-weight-bold" style="word-break: break-all">
+            <p class="text-h5 text-center font-weight-bold text-no-wrap">
               {{ user?.email }}
             </p>
           </v-col>
         </v-row>
+        <div v-if="showLoadButton" class="d-flex justify-center mb-6">
+          <LoadAppButton @click="emit('loadApp')" />
+        </div>
         <v-row class="pa-0">
           <v-col cols="12" class="pa-0">
             <v-btn
@@ -41,7 +59,7 @@ const showDeleteAccount = ref(false);
             </v-btn>
           </v-col>
         </v-row>
-        <v-row class="pa-0">
+        <v-row v-if="infraStore.status === Status.CREATED" class="pa-0">
           <v-btn
             text="Back to Viewer"
             variant="text"

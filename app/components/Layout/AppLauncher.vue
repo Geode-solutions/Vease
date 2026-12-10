@@ -38,7 +38,7 @@ useUsage();
 <template>
   <!-- NuxtPage is always rendered (Nuxt warns otherwise): the page itself only mounts once the infra is created.
   The island clips its content for the viewer: the launcher scrolls instead, so a short window still reaches
-  The load button under the account card -->
+  The load button of the account card -->
   <NuxtPage v-slot="{ Component }">
     <div
       v-if="infraStore.status != Status.CREATED"
@@ -52,9 +52,10 @@ useUsage();
         :auth-token="authToken"
         require-auth
         :is-auth-pending="isAutoLoginPending"
+        load-button-in-auth-slot
       >
-        <template #auth>
-          <AuthWrapper />
+        <template #auth="{ showLoadButton, loadApp }">
+          <AuthWrapper :show-load-button="showLoadButton" @load-app="loadApp" />
         </template>
       </Launcher>
     </div>
