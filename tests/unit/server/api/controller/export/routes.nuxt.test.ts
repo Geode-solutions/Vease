@@ -46,7 +46,7 @@ describe("the POST /api/controller/export/* endpoints", () => {
     await expect(
       screenshot(eventWithBody({ filePath, includeBackground: false })),
     ).resolves.toStrictEqual({ statusCode: 200, response: { filePath } });
-    expect(expectUpload).toHaveBeenCalledWith(filePath);
+    expect(expectUpload).toHaveBeenCalledWith(filePath, { overwrite: false });
     expect(dispatchCommand).toHaveBeenCalledWith(
       "export-screenshot",
       { includeBackground: false, format: "png", uploadUrl: UPLOAD_URL },
@@ -111,6 +111,48 @@ describe("the POST /api/controller/export/* endpoints", () => {
     const event = eventWithBody({
       filePath: path.join(directory, "scene.vease"),
       includeBackground: true,
+    });
+
+    await expect(project(event)).resolves.toMatchObject({ code: BAD_REQUEST });
+    expect(dispatchCommand).not.toHaveBeenCalled();
+  });
+
+  test("export/screenshot accepts overwrite without dispatching it", async () => {
+    const filePath = path.join(directory, "shot.png");
+    await fs.writeFile(filePath, "existing");
+
+    await expect(screenshot(eventWithBody({ filePath, overwrite: true }))).resolves.toStrictEqual({
+      statusCode: 200,
+      response: { filePath },
+    });
+    expect(expectUpload).toHaveBeenCalledWith(filePath, { overwrite: true });
+    expect(dispatchCommand).toHaveBeenCalledWith(
+      "export-screenshot",
+      { includeBackground: undefined, format: "png", uploadUrl: UPLOAD_URL },
+      { timeout: LONG_COMMAND_TIMEOUT_MS },
+    );
+  });
+
+  test("export/project accepts overwrite without dispatching it", async () => {
+    const filePath = path.join(directory, "scene.vease");
+    await fs.writeFile(filePath, "existing");
+
+    await expect(project(eventWithBody({ filePath, overwrite: true }))).resolves.toStrictEqual({
+      statusCode: 200,
+      response: { filePath },
+    });
+    expect(expectUpload).toHaveBeenCalledWith(filePath, { overwrite: true });
+    expect(dispatchCommand).toHaveBeenCalledWith(
+      "export-project",
+      { format: "vease", uploadUrl: UPLOAD_URL },
+      { timeout: LONG_COMMAND_TIMEOUT_MS },
+    );
+  });
+
+  test("export/project rejects a non-boolean overwrite with 400", async () => {
+    const event = eventWithBody({
+      filePath: path.join(directory, "scene.vease"),
+      overwrite: "yes",
     });
 
     await expect(project(event)).resolves.toMatchObject({ code: BAD_REQUEST });

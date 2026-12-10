@@ -6,6 +6,9 @@
     "filePath": {
       "type": "string",
       "minLength": 1
+    },
+    "overwrite": {
+      "type": "boolean"
     }
   },
   "required": ["filePath"],

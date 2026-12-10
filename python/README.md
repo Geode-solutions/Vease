@@ -118,6 +118,11 @@ vease.view.reset()
 vease.view.camera(azimuth=30, elevation=30)
 vease.export.screenshot("/abs/path/view.png")
 
+# Exports refuse an existing file: pass overwrite=True to replace it
+# (the directory must exist; a directory or symlink at the path is still refused)
+vease.export.screenshot("/abs/path/view.png", overwrite=True)
+vease.export.project("/abs/path/session.vease", overwrite=True)
+
 # Face a surface: center, direction and view_up are data coordinates, as data.details()
 # reports them. direction is a surface normal: the camera looks face-on at the plane it is
 # normal to, from the side it points to. With z scaling, the camera is not exactly on the
