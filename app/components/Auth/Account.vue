@@ -35,8 +35,9 @@ const showDeleteAccount = ref(false);
               Logged as
             </p>
           </v-col>
-          <v-col cols="12" class="pa-0">
-            <p class="text-h5 text-center font-weight-bold text-no-wrap">
+          <!-- Flex centering: a long email overflows the card evenly on both sides, where text-center pushes it right -->
+          <v-col cols="12" class="pa-0 d-flex justify-center">
+            <p class="text-h5 font-weight-bold text-no-wrap">
               {{ user?.email }}
             </p>
           </v-col>

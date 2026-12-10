@@ -46,6 +46,7 @@ useUsage();
       data-testid="launcherScroll"
     >
       <Launcher
+        class="launcher-centered"
         app-name="Vease"
         :logo="logo"
         :isUserAuthenticated="isUserAuthenticated"
@@ -68,5 +69,13 @@ useUsage();
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+}
+
+/* At least the height of the island, not exactly it: the account card sits in the middle of the page, and a short
+   window still scrolls to the top of the card instead of cutting it off */
+.launcher-centered {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
 }
 </style>
