@@ -57,42 +57,44 @@ const SETTER_CASES: SetterCase[] = [
   {
     command: "style/mesh/color",
     params: { color: ORANGE_HEX },
-    calls: [["setMeshColor", MESH.data_id, ORANGE]],
+    calls: [["setMeshRemoteColor", MESH.data_id, ORANGE]],
   },
   ...ELEMENTS.flatMap(({ element, setter }) => [
     {
       command: `style/mesh/${element}/visibility`,
       params: { visibility: false },
-      calls: [[`setMesh${setter}Visibility`, MESH.data_id, false]] satisfies SetterCase["calls"],
+      calls: [
+        [`setMesh${setter}RemoteVisibility`, MESH.data_id, false],
+      ] satisfies SetterCase["calls"],
     },
     {
       command: `style/mesh/${element}/color`,
       params: { color: ORANGE_HEX },
       calls: [
-        [`setMesh${setter}Color`, MESH.data_id, ORANGE],
-        [`setMesh${setter}ActiveColoring`, MESH.data_id, "constant"],
+        [`setMesh${setter}RemoteColor`, MESH.data_id, ORANGE],
+        [`setMesh${setter}RemoteActiveColoring`, MESH.data_id, "constant"],
       ] satisfies SetterCase["calls"],
     },
   ]),
   {
     command: "style/mesh/points/size",
     params: { size: POINT_SIZE },
-    calls: [["setMeshPointsSize", MESH.data_id, POINT_SIZE]],
+    calls: [["setMeshPointsRemoteSize", MESH.data_id, POINT_SIZE]],
   },
   {
     command: "style/mesh/edges/width",
     params: { width: EDGE_WIDTH },
-    calls: [["setMeshEdgesWidth", MESH.data_id, EDGE_WIDTH]],
+    calls: [["setMeshEdgesRemoteWidth", MESH.data_id, EDGE_WIDTH]],
   },
   {
     command: "style/mesh/cells/coloring",
     params: { coloring: "textures" },
-    calls: [["setMeshCellsActiveColoring", MESH.data_id, "textures"]],
+    calls: [["setMeshCellsRemoteActiveColoring", MESH.data_id, "textures"]],
   },
   {
     command: "style/mesh/polygons/coloring",
     params: { coloring: "constant" },
-    calls: [["setMeshPolygonsActiveColoring", MESH.data_id, "constant"]],
+    calls: [["setMeshPolygonsRemoteActiveColoring", MESH.data_id, "constant"]],
   },
 ];
 
@@ -131,7 +133,7 @@ describe("the style/mesh controller commands", () => {
     ).resolves.toStrictEqual({ ids: [MESH.data_id] });
 
     expect(setDataVisibility).toHaveBeenCalledExactlyOnceWith(MESH.data_id, false);
-    expect(styleSetter(stores, "setMeshVisibility")).not.toHaveBeenCalled();
+    expect(styleSetter(stores, "setMeshRemoteVisibility")).not.toHaveBeenCalled();
     expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });
 
@@ -154,11 +156,11 @@ describe("the style/mesh controller commands", () => {
     async ({ element, setter }) => {
       await runCommand(`style/mesh/${element}/color`, { ids: [MESH.data_id], color: ORANGE_HEX });
 
-      expect(styleSetter(stores, `setMesh${setter}ActiveColoring`)).toHaveBeenCalledAfter(
-        styleSetter(stores, `setMesh${setter}Color`),
+      expect(styleSetter(stores, `setMesh${setter}RemoteActiveColoring`)).toHaveBeenCalledAfter(
+        styleSetter(stores, `setMesh${setter}RemoteColor`),
       );
       expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledAfter(
-        styleSetter(stores, `setMesh${setter}ActiveColoring`),
+        styleSetter(stores, `setMesh${setter}RemoteActiveColoring`),
       );
     },
   );

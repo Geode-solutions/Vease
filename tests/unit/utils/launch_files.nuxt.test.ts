@@ -2,7 +2,8 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { loadFile, loadLaunchFiles, waitForAppReady } from "~~/utils/launch_files";
-import { loadResponse } from "@vease_tests/utils/desktop_main_harness";
+import { loadResponse, projectResponse } from "@vease_tests/utils/desktop_main_harness";
+import { consola } from "consola";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -73,7 +74,21 @@ describe("launch files (electron main process) utils", () => {
       ];
       fetchMock.mockResolvedValueOnce(Response.json({ response: { data: items } }));
 
-      await expect(loadFile(BASE_URL, "/data/two.ts")).resolves.toStrictEqual(items);
+      await expect(loadFile(BASE_URL, "/data/two.ts")).resolves.toStrictEqual({ data: items });
+    });
+
+    test("returns the opened project", async () => {
+      fetchMock.mockResolvedValueOnce(projectResponse());
+
+      await expect(loadFile(BASE_URL, "/data/scene.vease")).resolves.toStrictEqual({
+        project: "scene.vease",
+      });
+    });
+
+    test("throws on an unexpected answer", async () => {
+      fetchMock.mockResolvedValueOnce(Response.json({ response: {} }));
+
+      await expect(loadFile(BASE_URL, "/data/a.vtu")).rejects.toThrow("Unexpected load response");
     });
   });
 
@@ -88,6 +103,9 @@ describe("launch files (electron main process) utils", () => {
       mocks.statSync.mockImplementation((filePath) => ({
         isFile: (): boolean => !filePath.includes("missing"),
       }));
+      vi.spyOn(consola, "success").mockReturnValue(undefined);
+      vi.spyOn(consola, "warn").mockReturnValue(undefined);
+      vi.spyOn(consola, "error").mockReturnValue(undefined);
     });
 
     afterEach(() => {
@@ -134,6 +152,93 @@ describe("launch files (electron main process) utils", () => {
       expect(fetchMock).not.toHaveBeenCalled();
 
       vi.useRealTimers();
+    });
+
+    test("warns about the extra projects even when the app is never ready", async () => {
+      mocks.getIsAppReady.mockRejectedValue(new Error("App not ready"));
+      vi.useFakeTimers();
+
+      const loading = loadLaunchFiles(BASE_URL, ["one.vease", "two.vease"]);
+      await vi.runAllTimersAsync();
+      await loading;
+
+      expect(consola.warn).toHaveBeenCalledWith(
+        `[Electron] Skipping ${path.resolve("/launch", "two.vease")}: only one .vease project can be opened`,
+      );
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      vi.useRealTimers();
+    });
+
+    test("opens the project before the data files", async () => {
+      fetchMock
+        .mockResolvedValueOnce(projectResponse())
+        .mockResolvedValueOnce(loadResponse())
+        .mockResolvedValueOnce(loadResponse());
+
+      await loadLaunchFiles(BASE_URL, ["a.vtu", "scene.vease", "b.vtu"]);
+
+      expect(mocks.openAsBlob.mock.calls).toStrictEqual([
+        [path.resolve("/launch", "scene.vease")],
+        [path.resolve("/launch", "a.vtu")],
+        [path.resolve("/launch", "b.vtu")],
+      ]);
+      expect(consola.success).toHaveBeenCalledWith(
+        `[Electron] Opened project ${path.resolve("/launch", "scene.vease")}`,
+      );
+      expect(consola.error).not.toHaveBeenCalled();
+    });
+
+    test("opens only the first project", async () => {
+      fetchMock
+        .mockResolvedValueOnce(projectResponse("one.vease"))
+        .mockResolvedValueOnce(loadResponse());
+
+      await loadLaunchFiles(BASE_URL, ["one.vease", "two.vease", "a.vtu"]);
+
+      expect(mocks.openAsBlob.mock.calls).toStrictEqual([
+        [path.resolve("/launch", "one.vease")],
+        [path.resolve("/launch", "a.vtu")],
+      ]);
+      expect(consola.warn).toHaveBeenCalledWith(
+        `[Electron] Skipping ${path.resolve("/launch", "two.vease")}: only one .vease project can be opened`,
+      );
+    });
+
+    test("recognizes a project whatever the extension case", async () => {
+      fetchMock
+        .mockResolvedValueOnce(projectResponse("SCENE.VEASE"))
+        .mockResolvedValueOnce(loadResponse());
+
+      await loadLaunchFiles(BASE_URL, ["a.vtu", "SCENE.VEASE"]);
+
+      expect(mocks.openAsBlob.mock.calls[0]).toStrictEqual([
+        path.resolve("/launch", "SCENE.VEASE"),
+      ]);
+    });
+
+    test("recognizes a project file named .vease", async () => {
+      fetchMock
+        .mockResolvedValueOnce(projectResponse(".vease"))
+        .mockResolvedValueOnce(loadResponse());
+
+      await loadLaunchFiles(BASE_URL, ["a.vtu", ".vease"]);
+
+      expect(mocks.openAsBlob.mock.calls[0]).toStrictEqual([path.resolve("/launch", ".vease")]);
+    });
+
+    test("loads the data files when the project fails to open", async () => {
+      fetchMock
+        .mockResolvedValueOnce(new Response("Import failed", { status: 500 }))
+        .mockResolvedValueOnce(loadResponse());
+
+      await loadLaunchFiles(BASE_URL, ["scene.vease", "a.vtu"]);
+
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(consola.error).toHaveBeenCalledExactlyOnceWith(
+        `[Electron] Failed to load ${path.resolve("/launch", "scene.vease")}`,
+        expect.any(Error),
+      );
     });
 
     test("does nothing without an existing file", async () => {

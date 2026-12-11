@@ -25,29 +25,32 @@ interface MeshElementSetters {
 /* oxlint-disable typescript/promise-function-async -- thin forwards to the store setters, which are already async */
 const MESH_ELEMENT_SETTERS: Record<MeshElement, MeshElementSetters> = {
   points: {
-    visibility: (store, meshId, value) => store.setMeshPointsVisibility(meshId, value),
-    color: (store, meshId, value) => store.setMeshPointsColor(meshId, value),
-    constantColoring: (store, meshId) => store.setMeshPointsActiveColoring(meshId, "constant"),
+    visibility: (store, meshId, value) => store.setMeshPointsRemoteVisibility(meshId, value),
+    color: (store, meshId, value) => store.setMeshPointsRemoteColor(meshId, value),
+    constantColoring: (store, meshId) =>
+      store.setMeshPointsRemoteActiveColoring(meshId, "constant"),
   },
   edges: {
-    visibility: (store, meshId, value) => store.setMeshEdgesVisibility(meshId, value),
-    color: (store, meshId, value) => store.setMeshEdgesColor(meshId, value),
-    constantColoring: (store, meshId) => store.setMeshEdgesActiveColoring(meshId, "constant"),
+    visibility: (store, meshId, value) => store.setMeshEdgesRemoteVisibility(meshId, value),
+    color: (store, meshId, value) => store.setMeshEdgesRemoteColor(meshId, value),
+    constantColoring: (store, meshId) => store.setMeshEdgesRemoteActiveColoring(meshId, "constant"),
   },
   cells: {
-    visibility: (store, meshId, value) => store.setMeshCellsVisibility(meshId, value),
-    color: (store, meshId, value) => store.setMeshCellsColor(meshId, value),
-    constantColoring: (store, meshId) => store.setMeshCellsActiveColoring(meshId, "constant"),
+    visibility: (store, meshId, value) => store.setMeshCellsRemoteVisibility(meshId, value),
+    color: (store, meshId, value) => store.setMeshCellsRemoteColor(meshId, value),
+    constantColoring: (store, meshId) => store.setMeshCellsRemoteActiveColoring(meshId, "constant"),
   },
   polygons: {
-    visibility: (store, meshId, value) => store.setMeshPolygonsVisibility(meshId, value),
-    color: (store, meshId, value) => store.setMeshPolygonsColor(meshId, value),
-    constantColoring: (store, meshId) => store.setMeshPolygonsActiveColoring(meshId, "constant"),
+    visibility: (store, meshId, value) => store.setMeshPolygonsRemoteVisibility(meshId, value),
+    color: (store, meshId, value) => store.setMeshPolygonsRemoteColor(meshId, value),
+    constantColoring: (store, meshId) =>
+      store.setMeshPolygonsRemoteActiveColoring(meshId, "constant"),
   },
   polyhedra: {
-    visibility: (store, meshId, value) => store.setMeshPolyhedraVisibility(meshId, value),
-    color: (store, meshId, value) => store.setMeshPolyhedraColor(meshId, value),
-    constantColoring: (store, meshId) => store.setMeshPolyhedraActiveColoring(meshId, "constant"),
+    visibility: (store, meshId, value) => store.setMeshPolyhedraRemoteVisibility(meshId, value),
+    color: (store, meshId, value) => store.setMeshPolyhedraRemoteColor(meshId, value),
+    constantColoring: (store, meshId) =>
+      store.setMeshPolyhedraRemoteActiveColoring(meshId, "constant"),
   },
 };
 /* oxlint-enable typescript/promise-function-async */
@@ -84,29 +87,29 @@ const MESH_STYLE_COMMANDS: Record<string, ControllerHandler> = {
   ),
   "style/mesh/color": styleCommand(async (store, item, { color }: { color: CssColor }) => {
     checkMesh(item);
-    await store.setMeshColor(item.data_id, hexToRgba(color));
+    await store.setMeshRemoteColor(item.data_id, hexToRgba(color));
   }),
   ...Object.fromEntries(
     MESH_ELEMENTS.flatMap((element) => Object.entries(elementCommands(element))),
   ),
   "style/mesh/points/size": styleCommand(async (store, item, { size }: { size: PointSize }) => {
     checkMesh(item, "points");
-    await store.setMeshPointsSize(item.data_id, size);
+    await store.setMeshPointsRemoteSize(item.data_id, size);
   }),
   "style/mesh/edges/width": styleCommand(async (store, item, { width }: { width: EdgeWidth }) => {
     checkMesh(item, "edges");
-    await store.setMeshEdgesWidth(item.data_id, width);
+    await store.setMeshEdgesRemoteWidth(item.data_id, width);
   }),
   "style/mesh/cells/coloring": styleCommand(
     async (store, item, { coloring }: { coloring: "constant" | "textures" }) => {
       checkMesh(item, "cells");
-      await store.setMeshCellsActiveColoring(item.data_id, coloring);
+      await store.setMeshCellsRemoteActiveColoring(item.data_id, coloring);
     },
   ),
   "style/mesh/polygons/coloring": styleCommand(
     async (store, item, { coloring }: { coloring: "constant" | "textures" }) => {
       checkMesh(item, "polygons");
-      await store.setMeshPolygonsActiveColoring(item.data_id, coloring);
+      await store.setMeshPolygonsRemoteActiveColoring(item.data_id, coloring);
     },
   ),
 };
