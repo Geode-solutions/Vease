@@ -4,6 +4,7 @@ import { FIREBASE_PROJECT_ID } from "#shared/firebase";
 import { consola } from "consola";
 import { createMockEvent } from "@vease_tests/utils/server_utils";
 import { getResponseStatus } from "h3";
+import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import requireUser from "@vease_server/middleware/require_user";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -19,6 +20,10 @@ vi.mock(import("jose"), () => ({
   // oxlint-disable-next-line no-unsafe-type-assertion -- a mock only takes jwtVerify's last overload, the one the middleware calls
   jwtVerify: vi.fn<typeof jwtVerify>() as unknown as typeof jwtVerify,
 }));
+
+// The build-time login switch, on as in every shipped build unless a test turns it off
+const { appConfig } = vi.hoisted(() => ({ appConfig: { vease: { requireLogin: true } } }));
+mockNuxtImport("useAppConfig", () => (): typeof appConfig => appConfig);
 
 const NOT_HANDLED = 200;
 const UNAUTHORIZED = 401;
@@ -55,14 +60,16 @@ describe("the require_user server middleware", () => {
     vi.spyOn(consola, "warn").mockReturnValue(undefined);
     vi.mocked(jwtVerify).mockReset();
     vi.mocked(jwtVerify).mockResolvedValue(verifiedPayload(true));
+    appConfig.vease.requireLogin = true;
   });
 
-  test("fetches Google's public keys once, when the module loads", () => {
+  test("fetches Google's public keys once, when the module loads, and caches them for an hour", () => {
     expect(vi.mocked(createRemoteJWKSet).mock.calls).toStrictEqual([
       [
         new URL(
           "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
         ),
+        { cacheMaxAge: 3_600_000 },
       ],
     ]);
   });
@@ -133,6 +140,15 @@ describe("the require_user server middleware", () => {
   });
 
   test.each(UNGUARDED_ROUTES)("does not check the token on %s", async (route) => {
+    const event = requestEvent(route);
+
+    await expect(requireUser(event)).resolves.toBeUndefined();
+    expect(getResponseStatus(event)).toBe(NOT_HANDLED);
+    expect(jwtVerify).not.toHaveBeenCalled();
+  });
+
+  test.each(SPAWNING_ROUTES)("lets %s through without a token when login is off", async (route) => {
+    appConfig.vease.requireLogin = false;
     const event = requestEvent(route);
 
     await expect(requireUser(event)).resolves.toBeUndefined();

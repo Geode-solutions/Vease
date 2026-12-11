@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { computed, ref } from "vue";
 import { flushPromises } from "@vue/test-utils";
+import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 
 // Local imports
 import {
@@ -19,6 +20,10 @@ import type { useExtensions } from "@vease/composables/extensions";
 import { useUsage } from "@vease/composables/usage";
 
 vi.setConfig({ testTimeout: 10_000 });
+
+// The build-time login switch, on as in every shipped build unless a test turns it off
+const { appConfig } = vi.hoisted(() => ({ appConfig: { vease: { requireLogin: true } } }));
+mockNuxtImport("useAppConfig", () => (): typeof appConfig => appConfig);
 
 vi.mock(import("@vease/utils/external_stores"), () => ({
   getInfraStore: vi.fn<typeof getInfraStore>(),
@@ -42,6 +47,7 @@ describe("app launcher", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     setupActivePinia();
+    appConfig.vease.requireLogin = true;
   });
 
   test("shows the launcher inside NuxtPage until the infra is created", () => {
@@ -73,6 +79,14 @@ describe("app launcher", () => {
       isAuthPending: true,
       isUserAuthenticated: false,
     });
+  });
+
+  test("launches without login when login is off", () => {
+    appConfig.vease.requireLogin = false;
+    mockAppLauncherDependencies(Status.NOT_CREATED);
+    const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
+
+    expect(wrapper.findComponent(LAUNCHER_STUB).props("requireAuth")).toBe(false);
   });
 
   test("reports the usage session of the launch", () => {

@@ -21,6 +21,9 @@ if (isCI) {
   // Reaches the spawned Nitro server through process.env: the app logs plain text instead of styled consola output
   process.env.NUXT_PUBLIC_PLAIN_LOGS = "true";
 }
+// A browser build only requires the login on CI (see requireLogin in nuxt.config.ts): locally it is not signed in
+const SIGN_IN_BROWSER = ["sign-in-browser"];
+const browserDependencies = isCI ? SIGN_IN_BROWSER : [];
 const retries = isCI ? CI_RETRIES : 0;
 const workers = isCI ? CI_WORKERS : undefined;
 const maxFailures = isCI ? CI_MAX_FAILURES : undefined;
@@ -114,7 +117,7 @@ export default defineConfig<{ mode: string }>({
     {
       name: "browser-chrome",
       testMatch,
-      dependencies: ["sign-in-browser"],
+      dependencies: browserDependencies,
       timeout: TIMEOUTS.browser,
       retries,
       use: {
@@ -127,7 +130,7 @@ export default defineConfig<{ mode: string }>({
     {
       name: "browser-firefox",
       testMatch,
-      dependencies: ["sign-in-browser"],
+      dependencies: browserDependencies,
       timeout: TIMEOUTS.browser,
       retries,
       use: {

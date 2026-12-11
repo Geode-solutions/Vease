@@ -67,8 +67,15 @@ function nitroIgnoreConfig(): string[] {
 
 const DESKTOP_MODULES = ["nuxt-electron"];
 
+// Login is required, except in a browser build made outside CI: the browser mode is never shipped,
+// It only serves local dev and tests. Decided at build time, so no variable can lift it from a release.
+const requireLogin = !(process.env.MODE === "BROWSER" && !process.env.CI);
+
 // oxlint-disable-next-line import/no-default-export
 export default defineNuxtConfig({
+  appConfig: {
+    vease: { requireLogin },
+  },
   runtimeConfig: {
     public: {
       VERSION: package_json.version,

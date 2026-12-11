@@ -16,8 +16,10 @@ const FIREBASE_KEYS_URL = new URL(
 );
 const FIREBASE_ISSUER = `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`;
 
-// Google's public keys are fetched on the first check, then cached for every later one
-const firebaseKeys = createRemoteJWKSet(FIREBASE_KEYS_URL);
+// Google's public keys are fetched on the first check, then cached for an hour.
+// A token signed with a key not in the cache fetches them again, at most every 30 s.
+const KEYS_CACHE_MAX_AGE = 3_600_000;
+const firebaseKeys = createRemoteJWKSet(FIREBASE_KEYS_URL, { cacheMaxAge: KEYS_CACHE_MAX_AGE });
 
 // The routes that spawn processes on the user's machine: the app server, the viewer and the extensions.
 // Kill is left out, the desktop app calls it without a token when it shuts down.
@@ -66,7 +68,7 @@ function unauthorized(event: H3Event, description: string): ErrorResponse {
 
 // Same body as the typed routes' errors, so the client reads it the same way
 export default defineEventHandler(async (event): Promise<ErrorResponse | undefined> => {
-  if (!GUARDED_ROUTES.has(routePath(event))) {
+  if (!useAppConfig().vease.requireLogin || !GUARDED_ROUTES.has(routePath(event))) {
     return undefined;
   }
   const token = bearerToken(event);

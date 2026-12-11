@@ -57,6 +57,11 @@ function savedSessionPath(mode: SessionMode = "cloud"): string {
   return targetPath;
 }
 
+// A browser build only requires the login on CI (see requireLogin in nuxt.config.ts): locally there is no session
+function browserNeedsSession(): boolean {
+  return Boolean(process.env.CI);
+}
+
 // Browser mode starts a fresh preview server on a random localhost port per suite: remap the saved IndexedDB origin
 function savedBrowserSession(targetOrigin: string): ContextStorageState {
   const raw: unknown = JSON.parse(fs.readFileSync(savedSessionPath("browser"), "utf8"));
@@ -69,5 +74,20 @@ function savedBrowserSession(targetOrigin: string): ContextStorageState {
   return raw;
 }
 
-export { isRecord, saveSession, savedBrowserSession, savedSessionPath, sessionPath };
+// The signed-in session of a browser test, none where the build skips the login
+function browserSession(targetOrigin: string): ContextStorageState | undefined {
+  if (!browserNeedsSession()) {
+    return undefined;
+  }
+  return savedBrowserSession(targetOrigin);
+}
+
+export {
+  browserNeedsSession,
+  browserSession,
+  isRecord,
+  saveSession,
+  savedSessionPath,
+  sessionPath,
+};
 export type { SessionMode };

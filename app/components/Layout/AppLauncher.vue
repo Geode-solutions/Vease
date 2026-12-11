@@ -11,6 +11,7 @@ import { useExtensions } from "@vease/composables/extensions";
 import { useUsage } from "@vease/composables/usage";
 
 const infraStore = getInfraStore();
+const { requireLogin } = useAppConfig().vease;
 const { updateExtensions } = useExtensions();
 const { isUserAuthenticated, isAutoLoginPending, user } = useAuth();
 const { isDark } = useColorTheme();
@@ -51,7 +52,7 @@ useUsage();
         :logo="logo"
         :isUserAuthenticated="isUserAuthenticated"
         :auth-token="authToken"
-        require-auth
+        :require-auth="requireLogin"
         :is-auth-pending="isAutoLoginPending"
         load-button-in-auth-slot
       >
