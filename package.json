@@ -122,8 +122,7 @@
     "electron-playwright-helpers": "1.7.1",
     "nuxt-electron": "0.7.0",
     "oxlint": "latest",
-    "oxlint-tsgolint": "latest",
-    "pinia": "4.0.2"
+    "oxlint-tsgolint": "latest"
   },
   "overrides": {
     "cross-spawn": "7.0.6"
