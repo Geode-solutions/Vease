@@ -7,7 +7,7 @@ import { runBrowser } from "@geode/opengeodeweb-front/server/utils/scripts.js";
 
 // Local imports
 import { MILLISECONDS, WAIT_TIMES } from "./navigate_config";
-import { browserNeedsSession, browserSession, savedSessionPath } from "./navigate_session";
+import { atOrigin, savedBrowserSession } from "./navigate_session";
 import { newBrowserPage } from "./navigate_page";
 import { openCloudApp } from "./navigate_cloud";
 import { runDesktopBuild } from "./navigate_desktop";
@@ -16,12 +16,10 @@ import { waitForAppReady } from "./navigate_ready";
 async function openBrowserApp(
   browser: Browser,
 ): Promise<{ window: Page; cleanup: () => Promise<void> }> {
-  if (browserNeedsSession()) {
-    savedSessionPath("browser");
-  }
+  const savedSession = savedBrowserSession();
   const { port, stop } = await runBrowser("preview:browser");
   const appUrl = `http://localhost:${port}`;
-  const page = await newBrowserPage(browser, browserSession(appUrl));
+  const page = await newBrowserPage(browser, atOrigin(savedSession, appUrl));
   try {
     await page.goto(appUrl);
     consola.info("Navigated to", page.url());

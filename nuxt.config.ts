@@ -69,6 +69,8 @@ const DESKTOP_MODULES = ["nuxt-electron"];
 
 // Login is required, except in a browser build made outside CI: the browser mode is never shipped,
 // It only serves local dev and tests. Decided at build time, so no variable can lift it from a release.
+// The browser e2e tests read $CI the same way to know whether to sign in (browserNeedsSession in
+// tests/e2e/utils/navigate_session.ts): build and run them with the same $CI.
 const requireLogin = !(process.env.MODE === "BROWSER" && !process.env.CI);
 
 // oxlint-disable-next-line import/no-default-export

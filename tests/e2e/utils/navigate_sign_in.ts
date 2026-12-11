@@ -28,6 +28,11 @@ function getUserCredentials(): UserCredentials {
   return { email, password };
 }
 
+// Fails before a setup starts the app, rather than once it waits on the sign-in form
+function assertUserCredentials(): void {
+  getUserCredentials();
+}
+
 async function fillAndSubmitSignIn(page: Page): Promise<void> {
   const { email, password } = getUserCredentials();
   await page.getByTestId("eMailInput").getByRole("textbox").fill(email);
@@ -36,4 +41,4 @@ async function fillAndSubmitSignIn(page: Page): Promise<void> {
   await page.getByTestId("signInButton").click();
 }
 
-export { fillAndSubmitSignIn, getUserCredentials };
+export { assertUserCredentials, fillAndSubmitSignIn, getUserCredentials };

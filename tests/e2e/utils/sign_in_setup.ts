@@ -11,8 +11,8 @@ import { type Browser, type Page, expect } from "@playwright/test";
 import { runBrowser } from "@geode/opengeodeweb-front/server/utils/scripts.js";
 
 // Local imports
+import { assertUserCredentials, fillAndSubmitSignIn } from "./navigate_sign_in";
 import { cloudAppUrl, navigateToCloudApp } from "./navigate_cloud";
-import { fillAndSubmitSignIn, getUserCredentials } from "./navigate_sign_in";
 import { WAIT_TIMES } from "./navigate_config";
 import { newBrowserPage } from "./navigate_page";
 import { runDesktopBuild } from "./navigate_desktop";
@@ -37,7 +37,7 @@ async function signInToBrowserApp(page: Page): Promise<void> {
 }
 
 async function signInAndSaveSession(browser: Browser): Promise<void> {
-  getUserCredentials();
+  assertUserCredentials();
   const page = await newBrowserPage(browser);
   try {
     await navigateToCloudApp(page, cloudAppUrl());
@@ -49,7 +49,7 @@ async function signInAndSaveSession(browser: Browser): Promise<void> {
 }
 
 async function signInBrowserAndSaveSession(browser: Browser): Promise<void> {
-  getUserCredentials();
+  assertUserCredentials();
   const { port, stop } = await runBrowser("preview:browser");
   const appUrl = `http://localhost:${port}`;
   const page = await newBrowserPage(browser);
@@ -64,7 +64,7 @@ async function signInBrowserAndSaveSession(browser: Browser): Promise<void> {
 }
 
 async function signInDesktopAndSaveSession(): Promise<void> {
-  getUserCredentials();
+  assertUserCredentials();
   const previousUserData = process.env.VEASE_E2E_USER_DATA;
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "vease-desktop-setup-"));
   process.env.VEASE_E2E_USER_DATA = userDataDir;
