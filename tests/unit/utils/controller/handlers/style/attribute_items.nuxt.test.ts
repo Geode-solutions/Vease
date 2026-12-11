@@ -65,7 +65,7 @@ describe("the style/mesh attribute controller commands", () => {
   test("defaults the range to the range of the item", async () => {
     await colorOne(POLYGON_COMMAND, { id: MESH.data_id, name: "velocity", item: 1 });
 
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttribute")).toHaveBeenCalledWith(
+    expect(styleSetter(stores, "setMeshPolygonsRemotePolygonAttribute")).toHaveBeenCalledWith(
       MESH.data_id,
       expect.objectContaining({ minimum: VELOCITY_Y_MIN, maximum: VELOCITY_Y_MAX }),
     );
@@ -89,34 +89,34 @@ describe("the style/mesh attribute controller commands", () => {
     },
   ])("rejects $error", async ({ params, error }) => {
     await expect(colorOne(POLYGON_COMMAND, { id: MESH.data_id, ...params })).rejects.toThrow(error);
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttribute")).not.toHaveBeenCalled();
+    expect(styleSetter(stores, "setMeshPolygonsRemotePolygonAttribute")).not.toHaveBeenCalled();
     expect(stores.hybridViewerStore.remoteRender).not.toHaveBeenCalled();
   });
 
   test("keeps the stored step of a time series without timeStep", async () => {
-    styleSetter(stores, "meshPolygonsPolygonAttributeTimeStep").mockReturnValue(
+    styleSetter(stores, "meshPolygonsRemotePolygonAttributeTimeStep").mockReturnValue(
       LAST_TIME_STEP_INDEX,
     );
 
     await expect(
       colorOne(POLYGON_COMMAND, { id: MESH.data_id, name: "pressure" }),
     ).resolves.toMatchObject({ timeStep: 1 });
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttributeTimeStep")).toHaveBeenCalledWith(
-      MESH.data_id,
-      LAST_TIME_STEP_INDEX,
-    );
+    expect(
+      styleSetter(stores, "setMeshPolygonsRemotePolygonAttributeTimeStep"),
+    ).toHaveBeenCalledWith(MESH.data_id, LAST_TIME_STEP_INDEX);
   });
 
   test("shows the first step of a time series without a valid stored step", async () => {
-    styleSetter(stores, "meshPolygonsPolygonAttributeTimeStep").mockReturnValue(VELOCITY_ITEMS);
+    styleSetter(stores, "meshPolygonsRemotePolygonAttributeTimeStep").mockReturnValue(
+      VELOCITY_ITEMS,
+    );
 
     await expect(
       colorOne(POLYGON_COMMAND, { id: MESH.data_id, name: "pressure" }),
     ).resolves.toMatchObject({ timeStep: 0 });
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttributeTimeStep")).toHaveBeenCalledWith(
-      MESH.data_id,
-      0,
-    );
+    expect(
+      styleSetter(stores, "setMeshPolygonsRemotePolygonAttributeTimeStep"),
+    ).toHaveBeenCalledWith(MESH.data_id, 0);
   });
 
   test("applies a time step that exists", async () => {
@@ -124,15 +124,14 @@ describe("the style/mesh attribute controller commands", () => {
       colorOne(POLYGON_COMMAND, { id: MESH.data_id, name: "pressure", timeStep: TIME_STEP }),
     ).resolves.toMatchObject({ timeStep: TIME_STEP });
 
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttributeTimeStep")).toHaveBeenCalledWith(
-      MESH.data_id,
-      TIME_STEP_INDEX,
-    );
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttributeTimeStep")).toHaveBeenCalledAfter(
-      styleSetter(stores, "setMeshPolygonsPolygonAttribute"),
-    );
-    expect(styleSetter(stores, "setMeshPolygonsActiveColoring")).toHaveBeenCalledAfter(
-      styleSetter(stores, "setMeshPolygonsPolygonAttributeTimeStep"),
+    expect(
+      styleSetter(stores, "setMeshPolygonsRemotePolygonAttributeTimeStep"),
+    ).toHaveBeenCalledWith(MESH.data_id, TIME_STEP_INDEX);
+    expect(
+      styleSetter(stores, "setMeshPolygonsRemotePolygonAttributeTimeStep"),
+    ).toHaveBeenCalledAfter(styleSetter(stores, "setMeshPolygonsRemotePolygonAttribute"));
+    expect(styleSetter(stores, "setMeshPolygonsRemoteActiveColoring")).toHaveBeenCalledAfter(
+      styleSetter(stores, "setMeshPolygonsRemotePolygonAttributeTimeStep"),
     );
   });
 
@@ -141,7 +140,7 @@ describe("the style/mesh attribute controller commands", () => {
 
     await colorOne(VERTEX_COMMAND, { id: MESH.data_id, name: "pressure", timeStep: TIME_STEP });
 
-    expect(styleSetter(stores, "setMeshPolygonsVertexAttribute")).toHaveBeenCalledWith(
+    expect(styleSetter(stores, "setMeshPolygonsRemoteVertexAttribute")).toHaveBeenCalledWith(
       MESH.data_id,
       {
         name: "pressure",
@@ -151,11 +150,10 @@ describe("the style/mesh attribute controller commands", () => {
         colorMap: "batlow",
       },
     );
-    expect(styleSetter(stores, "setMeshPolygonsVertexAttributeTimeStep")).toHaveBeenCalledWith(
-      MESH.data_id,
-      TIME_STEP_INDEX,
-    );
-    expect(styleSetter(stores, "setMeshPolygonsActiveColoring")).toHaveBeenCalledWith(
+    expect(
+      styleSetter(stores, "setMeshPolygonsRemoteVertexAttributeTimeStep"),
+    ).toHaveBeenCalledWith(MESH.data_id, TIME_STEP_INDEX);
+    expect(styleSetter(stores, "setMeshPolygonsRemoteActiveColoring")).toHaveBeenCalledWith(
       MESH.data_id,
       "vertex",
     );
@@ -165,7 +163,7 @@ describe("the style/mesh attribute controller commands", () => {
     await expect(colorOne(VERTEX_COMMAND, { id: MESH.data_id, name: "depth" })).rejects.toThrow(
       'Attribute "depth" not found on "surface". Available: polygons/polygon: depth, velocity, pressure',
     );
-    expect(styleSetter(stores, "setMeshPolygonsPolygonAttribute")).not.toHaveBeenCalled();
+    expect(styleSetter(stores, "setMeshPolygonsRemotePolygonAttribute")).not.toHaveBeenCalled();
   });
 
   test("rejects an element the mesh does not have", async () => {
