@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CLOUD_UNAVAILABLE_MESSAGE } from "@vease/utils/chat_provider";
+import { CLOUD_UNAVAILABLE_MESSAGE } from "@vease/utils/chat_messages";
 import ChatMessage from "@vease/components/chat/ChatMessage.vue";
 import ResizablePiP from "@vease/components/Layout/ResizablePiP.vue";
 import { useAuth } from "@vease/composables/auth";
