@@ -7,17 +7,20 @@ import cloud_api_schemas, {
 } from "@geode/cloud-api/cloud_api_typed_schemas.js";
 import { Status } from "@ogw_front/utils/status";
 import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
-import { appMode } from "@ogw_shared/app_mode";
 import { fetchSchema } from "@ogw_shared/utils/fetch_schema";
 import { useAuth } from "@vease/composables/auth";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 type UsageMode = UsageSessionParams["mode"];
 
+// The modes the Cloud API records, from its schema
+const USAGE_MODES: readonly string[] =
+  cloud_api_schemas.cloud_api.usage.session.properties.mode.enum;
+
 const UNKNOWN_PLATFORM = "unknown";
 
 function isUsageMode(mode: string): mode is UsageMode {
-  return Object.values(appMode).includes(mode);
+  return USAGE_MODES.includes(mode);
 }
 
 function getPlatform(): string {
