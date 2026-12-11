@@ -45,6 +45,10 @@ function loadResponse(): Response {
   });
 }
 
+function projectResponse(filename = "scene.vease"): Response {
+  return Response.json({ statusCode: 200, response: { project: filename } });
+}
+
 export {
   desktopFile,
   iconFile,
@@ -52,5 +56,6 @@ export {
   localStateContent,
   localStateFile,
   mergedHeader,
+  projectResponse,
   setProcessValue,
 };
