@@ -6,16 +6,13 @@ import path from "node:path";
 import type { Page } from "@playwright/test";
 
 // Local imports
+import {
+  type DesktopAuthSession,
+  FIREBASE_DB_NAME,
+  FIREBASE_STORE_NAME,
+} from "@vease_electron/desktop_auth_session";
 import { sessionPath } from "./navigate_session";
 
-interface DesktopAuthSession {
-  dbVersion: number;
-  records: unknown[];
-  localStorage: [string, string][];
-}
-
-const FIREBASE_DB_NAME = "firebaseLocalStorageDb";
-const FIREBASE_STORE_NAME = "firebaseLocalStorage";
 const DEFAULT_DB_VERSION = 1;
 
 function desktopSessionPath(): string {

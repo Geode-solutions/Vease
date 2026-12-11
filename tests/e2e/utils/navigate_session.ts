@@ -10,16 +10,15 @@ import path from "node:path";
 // Third party imports
 import type { BrowserContextOptions, Page } from "@playwright/test";
 
+// Local imports
+import { isRecord } from "@vease_electron/desktop_auth_session";
+
 type SessionMode = "cloud" | "browser" | "desktop";
 type ContextStorageState = Exclude<BrowserContextOptions["storageState"], string | undefined>;
 
 // Outside playwright-report (uploaded by CI) and gitignored: holds the Firebase refresh token
 function sessionPath(mode: SessionMode): string {
   return path.join(import.meta.dirname, "..", ".auth", `${mode}.json`);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 function isStorageState(value: unknown): value is ContextStorageState {
@@ -85,7 +84,6 @@ function browserSession(targetOrigin: string): ContextStorageState | undefined {
 export {
   browserNeedsSession,
   browserSession,
-  isRecord,
   saveSession,
   savedSessionPath,
   sessionPath,

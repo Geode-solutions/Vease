@@ -26,6 +26,8 @@
     ".build/utils/browser_console.js",
     "utils/desktop_local_state.ts",
     ".build/utils/desktop_local_state.js",
+    "electron/desktop_auth_session.ts",
+    ".build/electron/desktop_auth_session.js",
     "vease_schemas.json",
     "vease_typed_schemas.js",
     "vease_typed_schemas.d.ts"

@@ -28,12 +28,13 @@ if (
 }
 const ownPackageName = packageJson.name;
 
-// `@vease_tests/*` and `@vease_utils/*` are tsconfig path aliases understood by Playwright's
+// `@vease_tests/*`, `@vease_utils/*` and `@vease_electron/*` are tsconfig path aliases understood by Playwright's
 // Own TS loader at dev time, but rolldown doesn't read tsconfig paths, so it would otherwise
 // Leave these specifiers untouched as unresolvable bare imports in the compiled output.
 const TSCONFIG_ALIASES: readonly { prefix: string; root: string }[] = [
   { prefix: "@vease_tests/", root: "tests/e2e" },
   { prefix: "@vease_utils/", root: "utils" },
+  { prefix: "@vease_electron/", root: "electron" },
 ];
 
 function isExternal(id: string): boolean {

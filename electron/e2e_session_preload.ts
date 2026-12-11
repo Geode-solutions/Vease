@@ -1,38 +1,9 @@
-interface DesktopAuthSession {
-  dbVersion: number;
-  records: unknown[];
-  localStorage: [string, string][];
-}
-
-const FIREBASE_DB_NAME = "firebaseLocalStorageDb";
-const FIREBASE_STORE_NAME = "firebaseLocalStorage";
-const FIREBASE_KEY_PATH = "fbase_key";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function isLocalStorageEntry(value: unknown): value is [string, string] {
-  return (
-    Array.isArray(value) &&
-    value.length === 2 &&
-    typeof value[0] === "string" &&
-    typeof value[1] === "string"
-  );
-}
-
-function isDesktopAuthSession(value: unknown): value is DesktopAuthSession {
-  return (
-    isRecord(value) &&
-    "dbVersion" in value &&
-    typeof value.dbVersion === "number" &&
-    "records" in value &&
-    Array.isArray(value.records) &&
-    "localStorage" in value &&
-    Array.isArray(value.localStorage) &&
-    value.localStorage.every((entry) => isLocalStorageEntry(entry))
-  );
-}
+import {
+  FIREBASE_DB_NAME,
+  FIREBASE_KEY_PATH,
+  FIREBASE_STORE_NAME,
+  isDesktopAuthSession,
+} from "./desktop_auth_session";
 
 function writeRecords(objectStore: IDBObjectStore, records: unknown[]): void {
   for (const record of records) {
