@@ -9,9 +9,10 @@ import {
   signInWithEmailAndPassword,
   signOut,
 } from "firebase/auth";
+import { getCurrentUser, useFirebaseAuth } from "vuefire";
+import { FirebaseError } from "firebase/app";
 import { appMode } from "@ogw_shared/app_mode";
 import { consola } from "consola";
-import { useFirebaseAuth } from "vuefire";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 // Local imports
@@ -30,6 +31,22 @@ interface DesktopElectronAPI {
     error?: Message;
   }>;
   delete_credentials: () => Promise<{ success: boolean; error?: Message }>;
+  reject_credentials: () => Promise<{ success: boolean; error?: Message }>;
+}
+
+// The Firebase errors of a wrong email or password: any other failure (network, unverified email)
+// Keeps the credentials for the next launch
+const REFUSED_CREDENTIALS_CODES = new Set([
+  "auth/invalid-credential",
+  "auth/invalid-login-credentials",
+  "auth/invalid-email",
+  "auth/user-disabled",
+  "auth/user-not-found",
+  "auth/wrong-password",
+]);
+
+function areCredentialsRefused(error: unknown): boolean {
+  return error instanceof FirebaseError && REFUSED_CREDENTIALS_CODES.has(error.code);
 }
 
 function hasDesktopElectronAPI(
@@ -49,6 +66,7 @@ function getDesktopElectronAPI(): DesktopElectronAPI {
 interface UseAuthReturn {
   user: ReturnType<typeof useCurrentUser>;
   isUserAuthenticated: ComputedRef<boolean>;
+  isAutoLoginPending: Ref<boolean>;
   autoLogin: () => Promise<void>;
   deleteAccount: (password: Password) => Promise<void>;
   register: (email: Email, password: Password) => Promise<User>;
@@ -68,7 +86,10 @@ function useAuth(): UseAuthReturn {
   const APIStore = useAPIStore();
   const infraStore = useInfraStore();
 
-  const isUserAuthenticated = computed(() => Boolean(user.value));
+  // A verified user only: login() signs in before checking the email, and that window must not launch the app
+  const isUserAuthenticated = computed(() => user.value?.emailVerified === true);
+  // True while autoLogin restores the session: the launcher waits instead of showing the login form
+  const isAutoLoginPending = useState("auth_auto_login_pending", () => false);
 
   async function register(email: Email, password: Password): Promise<User> {
     const { user: newUser } = await createUserWithEmailAndPassword(auth, email, password);
@@ -95,27 +116,52 @@ function useAuth(): UseAuthReturn {
     return loggedInUser;
   }
 
-  async function autoLogin(): Promise<void> {
-    if (infraStore.app_mode !== appMode.DESKTOP) {
-      return;
-    }
+  // The credentials of the environment come first: when Firebase refuses them, the saved ones are tried next
+  async function loginWithSavedCredentials(): Promise<void> {
+    const electronAPI = getDesktopElectronAPI();
     try {
-      const { success, credentials, error } = await getDesktopElectronAPI().get_credentials();
+      const { success, credentials, error } = await electronAPI.get_credentials();
       if (!success) {
         consola.error("Failed to get credentials:", error);
         return;
       }
-      if (credentials) {
-        const { email, password } = credentials;
-        try {
-          await login(email, password);
-        } catch (loginError) {
-          consola.error("Auto-login failed:", loginError);
-          await getDesktopElectronAPI().delete_credentials();
+      if (!credentials) {
+        return;
+      }
+      const { email, password } = credentials;
+      try {
+        await login(email, password);
+      } catch (loginError) {
+        consola.error("Auto-login failed:", loginError);
+        if (!areCredentialsRefused(loginError)) {
+          return;
+        }
+        const rejection = await electronAPI.reject_credentials();
+        if (rejection.success) {
+          await loginWithSavedCredentials();
         }
       }
     } catch (error) {
       consola.error("Failed to get credentials:", error);
+    }
+  }
+
+  // Restores Firebase's persisted session first, and falls back to saved Desktop credentials
+  // When no verified user is already signed in
+  async function autoLogin(): Promise<void> {
+    isAutoLoginPending.value = true;
+    try {
+      const currentUser = await getCurrentUser();
+      if (currentUser?.emailVerified === true) {
+        return;
+      }
+      if (infraStore.app_mode === appMode.DESKTOP) {
+        await loginWithSavedCredentials();
+      }
+    } catch (error) {
+      consola.error("Failed to restore the session:", error);
+    } finally {
+      isAutoLoginPending.value = false;
     }
   }
 
@@ -163,6 +209,7 @@ function useAuth(): UseAuthReturn {
   return {
     user,
     isUserAuthenticated,
+    isAutoLoginPending,
     autoLogin,
     deleteAccount,
     register,

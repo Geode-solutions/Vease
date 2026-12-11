@@ -7,6 +7,7 @@ import { defaultClientConditions, searchForWorkspaceRoot } from "vite";
 
 // Local imports
 import { DARK_THEME_NAME, LIGHT_THEME_NAME, darkTheme, lightTheme } from "./app/utils/brand_themes";
+import { FIREBASE_PROJECT_ID } from "./shared/firebase";
 import { sourceConditions } from "./utils/source_conditions";
 import package_json from "./package.json" with { type: "json" };
 
@@ -66,8 +67,17 @@ function nitroIgnoreConfig(): string[] {
 
 const DESKTOP_MODULES = ["nuxt-electron"];
 
+// Login is required, except in a browser build made outside CI: the browser mode is never shipped,
+// It only serves local dev and tests. Decided at build time, so no variable can lift it from a release.
+// The browser e2e tests read $CI the same way to know whether to sign in (browserNeedsSession in
+// tests/e2e/utils/navigate_session.ts): build and run them with the same $CI.
+const requireLogin = !(process.env.MODE === "BROWSER" && !process.env.CI);
+
 // oxlint-disable-next-line import/no-default-export
 export default defineNuxtConfig({
+  appConfig: {
+    vease: { requireLogin },
+  },
   runtimeConfig: {
     public: {
       VERSION: package_json.version,
@@ -164,8 +174,8 @@ export default defineNuxtConfig({
   vuefire: {
     config: {
       apiKey: "AIzaSyCsPrp1QyFO77ctNk8gMISzXfSV-QqrpOw",
-      authDomain: "project-98b129be-91e9-491b-8ce.firebaseapp.com",
-      projectId: "project-98b129be-91e9-491b-8ce",
+      authDomain: `${FIREBASE_PROJECT_ID}.firebaseapp.com`,
+      projectId: FIREBASE_PROJECT_ID,
     },
     auth: {
       enabled: true,

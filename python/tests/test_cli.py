@@ -13,6 +13,7 @@ import vease as scripting_module
 from vease import Vease
 from vease.__main__ import main
 from vease.client import VeaseClient
+from vease.launcher import VeaseProcess
 from vease.session import Session, read_session, write_session
 from vease.version import VersionMismatchError
 
@@ -158,3 +159,47 @@ def test_launch_installs_only_when_asked_and_no_vease_is_found(
     with pytest.raises(Started):
         Vease.launch("/opt/vease", install=True)
     assert installs == [1]
+
+
+def test_launch_passes_the_credentials_to_vease(monkeypatch: pytest.MonkeyPatch):
+    started: list[tuple[Any, ...]] = []
+
+    class Started(Exception):
+        pass
+
+    def record(*args: Any) -> None:
+        started.append(args)
+        raise Started
+
+    monkeypatch.setattr(scripting_module, "VeaseProcess", record)
+
+    with pytest.raises(Started):
+        Vease.launch("/opt/vease", email="me@b.com", password="secret")
+    with pytest.raises(Started):
+        Vease.launch("/opt/vease")
+    assert [args[-2:] for args in started] == [("me@b.com", "secret"), (None, None)]
+
+
+@posix_only
+def test_launch_timeout_points_to_the_login(
+    vease_folder: Path, monkeypatch: pytest.MonkeyPatch
+):
+    def never_ready(self: VeaseClient, timeout: float, *args: Any) -> None:
+        raise TimeoutError(f"Vease at {self.app_url} was not ready after {timeout:g}s")
+
+    monkeypatch.setattr(VeaseClient, "wait_until_ready", never_ready)
+    stopped: list[VeaseProcess] = []
+    original_stop = VeaseProcess.stop
+
+    def record_stop(self: VeaseProcess) -> None:
+        stopped.append(self)
+        original_stop(self)
+
+    monkeypatch.setattr(VeaseProcess, "stop", record_stop)
+
+    with pytest.raises(TimeoutError, match="email= and password=") as raised:
+        Vease.launch(vease_folder, ready_timeout=0)
+
+    assert "not ready after 0s" in str(raised.value)
+    assert "log in once in the app" in str(raised.value)
+    assert not stopped[0].is_alive()

@@ -5,7 +5,9 @@ import { type importExtensionFile, importExtensionURL } from "@ogw_front/utils/e
 import type GlassCardComponent from "@ogw_front/components/GlassCard.vue";
 import MarketplaceDetails from "@vease/components/Extensions/MarketplaceDetails.vue";
 import type { MarketplaceExtension } from "@vease/types/marketplace_extension";
+import { flushPromises } from "@vue/test-utils";
 import { useAppStore } from "@ogw_front/stores/app";
+import { useAuth } from "@vease/composables/auth";
 import { useExtensions } from "@vease/composables/extensions";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
@@ -32,6 +34,12 @@ vi.mock(import("@ogw_front/stores/infra"), () => ({
 vi.mock(import("@vease/composables/extensions"), () => ({
   useExtensions: vi.fn<typeof useExtensions>(),
 }));
+
+vi.mock(import("@vease/composables/auth"), () => ({
+  useAuth: vi.fn<typeof useAuth>(),
+}));
+
+const ID_TOKEN = "id-token";
 
 const mockExtensionUrl = "blob:http://localhost/ext-alpha.js";
 
@@ -78,6 +86,14 @@ describe("the MarketplaceDetails component", () => {
     vi.mocked(useInfraStore).mockReturnValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- simplified mock cast to full store return type, established repo pattern.
       infraStoreStub as unknown as ReturnType<typeof useInfraStore>,
+    );
+
+    const authStub = {
+      user: ref({ getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue(ID_TOKEN) }),
+    };
+    vi.mocked(useAuth).mockReturnValue(
+      // oxlint-disable-next-line no-unsafe-type-assertion -- simplified mock cast to full composable return type, established repo pattern.
+      authStub as unknown as ReturnType<typeof useAuth>,
     );
 
     vi.mocked(importExtensionURL).mockReset();
@@ -142,16 +158,17 @@ describe("the MarketplaceDetails component", () => {
     expect(button.props("disabled")).toBe(true);
   });
 
-  test("installs extension successfully when clicking the install button", async () => {
+  test("installs extension successfully with the user's token when clicking the install button", async () => {
     const wrapper = mountWithPlugins(MarketplaceDetails, {
       props: { extension: sampleExtension, pending: false },
     });
 
     const button = wrapper.findComponent(VBtn);
     await button.trigger("click");
+    await flushPromises();
 
     expect(downloadExtensionMock.mock.calls).toStrictEqual([["ext-alpha"]]);
-    expect(vi.mocked(importExtensionURL).mock.calls).toStrictEqual([[mockExtensionUrl]]);
+    expect(vi.mocked(importExtensionURL).mock.calls).toStrictEqual([[mockExtensionUrl, ID_TOKEN]]);
     expect(wrapper.text()).toContain("Extension installed successfully!");
   });
 

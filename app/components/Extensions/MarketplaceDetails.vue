@@ -6,6 +6,7 @@ import { consola } from "consola";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
+import { useAuth } from "@vease/composables/auth";
 import { useExtensions } from "@vease/composables/extensions";
 
 interface Props {
@@ -17,6 +18,7 @@ const { extension, pending } = defineProps<Props>();
 const MESSAGE_TIMEOUT = 5000;
 
 const { downloadExtension } = useExtensions();
+const { user } = useAuth();
 const appStore = useAppStore();
 const infraStore = useInfraStore();
 
@@ -41,7 +43,8 @@ async function installSelectedExtension(): Promise<void> {
 
   try {
     const urlHandler = await downloadExtension(extension.id);
-    await importExtensionURL(urlHandler);
+    // Running the installed extension spawns its process: the server checks the user's token first
+    await importExtensionURL(urlHandler, await user.value?.getIdToken());
     installSuccess.value = "Extension installed successfully!";
   } catch (error) {
     consola.error(error);

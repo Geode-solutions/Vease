@@ -21,6 +21,9 @@ if (isCI) {
   // Reaches the spawned Nitro server through process.env: the app logs plain text instead of styled consola output
   process.env.NUXT_PUBLIC_PLAIN_LOGS = "true";
 }
+// A browser build only requires the login on CI (see requireLogin in nuxt.config.ts): locally it is not signed in
+const SIGN_IN_BROWSER = ["sign-in-browser"];
+const browserDependencies = isCI ? SIGN_IN_BROWSER : [];
 const retries = isCI ? CI_RETRIES : 0;
 const workers = isCI ? CI_WORKERS : undefined;
 const maxFailures = isCI ? CI_MAX_FAILURES : undefined;
@@ -78,7 +81,7 @@ export default defineConfig<{ mode: string }>({
   },
 
   projects: [
-    // Signs in once, untraced, and saves the session the cloud tests restore (utils/navigate_session.ts)
+    // Signs in once, untraced, and saves the session the cloud and browser tests restore (utils/navigate_session.ts)
     {
       name: "sign-in-cloud",
       testMatch: "tests/e2e/tests/sign_in.setup.ts",
@@ -91,8 +94,30 @@ export default defineConfig<{ mode: string }>({
       },
     },
     {
+      name: "sign-in-browser",
+      testMatch: "tests/e2e/tests/sign_in_browser.setup.ts",
+      timeout: TIMEOUTS.browser,
+      retries,
+      use: {
+        ...devices["Desktop Chrome"],
+        ...untraced,
+        channel: CHROMIUM_CHANNEL,
+      },
+    },
+    {
+      name: "sign-in-desktop",
+      testMatch: "tests/e2e/tests/sign_in_desktop.setup.ts",
+      timeout: TIMEOUTS.desktop,
+      retries,
+      use: {
+        mode: "DESKTOP",
+        ...untraced,
+      },
+    },
+    {
       name: "browser-chrome",
       testMatch,
+      dependencies: browserDependencies,
       timeout: TIMEOUTS.browser,
       retries,
       use: {
@@ -105,6 +130,7 @@ export default defineConfig<{ mode: string }>({
     {
       name: "browser-firefox",
       testMatch,
+      dependencies: browserDependencies,
       timeout: TIMEOUTS.browser,
       retries,
       use: {
@@ -129,6 +155,7 @@ export default defineConfig<{ mode: string }>({
     {
       name: "desktop",
       testMatch,
+      dependencies: ["sign-in-desktop"],
       timeout: TIMEOUTS.desktop,
       retries,
       use: {

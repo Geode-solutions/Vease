@@ -4,9 +4,11 @@ import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import DragAndDrop from "@ogw_front/components/DragAndDrop.vue";
 import Extension from "@vease/components/Extension.vue";
 import type { ToolDefinition } from "@vease/stores/user_interface";
+import { flushPromises } from "@vue/test-utils";
 import type { formatRelativeTime } from "@vease/utils/format_date";
 import { importExtensionFile } from "@ogw_front/utils/extension";
 import { useAppStore } from "@ogw_front/stores/app";
+import { useAuth } from "@vease/composables/auth";
 import type { useExtensionMetadata } from "@vease/composables/extension_metadata";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
@@ -89,6 +91,12 @@ vi.mock(import("@ogw_front/stores/infra"), () => ({
   useInfraStore: vi.fn<typeof useInfraStore>(),
 }));
 
+vi.mock(import("@vease/composables/auth"), () => ({
+  useAuth: vi.fn<typeof useAuth>(),
+}));
+
+const ID_TOKEN = "id-token";
+
 const EXT_ID = "ext-sample";
 const EXT_NAME = "Sample Extension";
 const FILE_INVALID_NAME = "test.txt";
@@ -126,6 +134,14 @@ describe("the Extension component", () => {
     vi.mocked(useInfraStore).mockReturnValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial Pinia store, see tests/unit/server/utils/data_file.nuxt.test.ts
       { app_mode: "DESKTOP" } as unknown as ReturnType<typeof useInfraStore>,
+    );
+
+    const authStub = {
+      user: ref({ getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue(ID_TOKEN) }),
+    };
+    vi.mocked(useAuth).mockReturnValue(
+      // oxlint-disable-next-line no-unsafe-type-assertion -- simplified mock cast to full composable return type, established repo pattern.
+      authStub as unknown as ReturnType<typeof useAuth>,
     );
 
     vi.mocked(importExtensionFile).mockReset();
@@ -196,7 +212,7 @@ describe("the Extension component", () => {
     expect(wrapper.text()).toContain("Please drop valid extension files (.vext)");
   });
 
-  test("processes valid .vext files with importExtensionFile", async () => {
+  test("processes valid .vext files with importExtensionFile, with the user's token", async () => {
     const wrapper = mountWithPlugins(Extension);
 
     const dragAndDrop = wrapper.findComponent(DragAndDrop);
@@ -204,8 +220,8 @@ describe("the Extension component", () => {
       type: "application/octet-stream",
     });
     dragAndDrop.vm.$emit("files-selected", [validFile]);
-    await nextTick();
+    await flushPromises();
 
-    expect(importExtensionFile).toHaveBeenCalledWith(validFile);
+    expect(vi.mocked(importExtensionFile).mock.calls).toStrictEqual([[validFile, ID_TOKEN]]);
   });
 });

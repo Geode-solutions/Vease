@@ -71,7 +71,7 @@ async function loadCloudApp(page: Page): Promise<void> {
 async function openCloudApp(
   browser: Browser,
 ): Promise<{ window: Page; cleanup: () => Promise<void> }> {
-  const page = await newBrowserPage(browser, savedSessionPath());
+  const page = await newBrowserPage(browser, savedSessionPath("cloud"));
   await navigateToCloudApp(page, cloudAppUrl());
   await loadCloudApp(page);
 

@@ -3345,80 +3345,6 @@
       }
     },
     "llm": {
-      "status": {
-        "$id": "api/llm/status",
-        "route": "/status",
-        "methods": ["GET"],
-        "type": "object",
-        "properties": {},
-        "required": [],
-        "additionalProperties": false,
-        "response": {
-          "type": "object",
-          "properties": {
-            "statusCode": {
-              "type": "integer"
-            },
-            "running": {
-              "type": "boolean"
-            },
-            "starting": {
-              "type": "boolean"
-            }
-          },
-          "required": ["statusCode", "running", "starting"],
-          "additionalProperties": false
-        }
-      },
-      "run": {
-        "$id": "api/llm/run",
-        "route": "/run",
-        "methods": ["POST"],
-        "type": "object",
-        "properties": {
-          "model": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [],
-        "additionalProperties": false,
-        "response": {
-          "type": "object",
-          "properties": {
-            "statusCode": {
-              "type": "integer"
-            },
-            "port": {
-              "type": "integer"
-            },
-            "apiKey": {
-              "type": "string"
-            }
-          },
-          "required": ["statusCode", "port", "apiKey"],
-          "additionalProperties": false
-        }
-      },
-      "kill": {
-        "$id": "api/llm/kill",
-        "route": "/kill",
-        "methods": ["POST"],
-        "type": "object",
-        "properties": {},
-        "required": [],
-        "additionalProperties": false,
-        "response": {
-          "type": "object",
-          "properties": {
-            "statusCode": {
-              "type": "integer"
-            }
-          },
-          "required": ["statusCode"],
-          "additionalProperties": false
-        }
-      },
       "chat": {
         "$id": "api/llm/chat",
         "route": "/chat",
@@ -3432,10 +3358,6 @@
             },
             "minItems": 1
           },
-          "provider": {
-            "type": "string",
-            "minLength": 1
-          },
           "model": {
             "type": "string",
             "minLength": 1
@@ -3445,7 +3367,7 @@
             "minLength": 1
           }
         },
-        "required": ["messages"],
+        "required": ["messages", "gatewayApiKey"],
         "additionalProperties": true,
         "response": {
           "format": "binary"

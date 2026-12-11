@@ -7,15 +7,17 @@ import {
   streamText,
   toUIMessageStream,
 } from "ai";
-import { readBody } from "h3";
+import { createError, readBody } from "h3";
 
 // Local imports
-import { type ChatProvider, getChatModel } from "@vease_server/utils/llm_model";
 import { getChatTools, readDataContext } from "@vease_server/utils/llm";
+import { getChatModel } from "@vease_server/utils/llm_model";
 
 import { defineRawEventHandler } from "@ogw_server/utils/typed_handler";
 import schemas from "vease/vease_typed_schemas.js";
+import { validateSchema } from "@ogw_shared/utils/validate_schema";
 
+const BAD_REQUEST = 400;
 const MAX_TOOL_STEPS = 5;
 
 const SYSTEM_PROMPT = `You are the assistant of Vease, a geoscience application. You act on the user's
@@ -44,22 +46,19 @@ Answers
 
 // Streams the answer (AI SDK UI message stream), so the route cannot go through defineTypedEventHandler
 export default defineRawEventHandler(schemas.api.llm.chat, async (event) => {
-  const {
-    messages,
-    provider,
-    model: modelId,
-    gatewayApiKey,
-  } = await readBody<{
+  const body = await readBody<{
     messages: Omit<UIMessage, "id">[];
-    provider?: ChatProvider;
     model?: string;
     gatewayApiKey?: string;
   }>(event);
-  const [model, tools, dataContext] = await Promise.all([
-    getChatModel({ provider, model: modelId, gatewayApiKey }),
-    getChatTools(),
-    readDataContext(),
-  ]);
+  // Without a user's key, the gateway would fall back to the server's own credentials
+  const { valid, error } = validateSchema(schemas.api.llm.chat, body);
+  if (!valid) {
+    throw createError({ statusCode: BAD_REQUEST, statusMessage: "Bad Request", message: error });
+  }
+  const { messages, model: modelId, gatewayApiKey } = body;
+  const model = getChatModel({ model: modelId, gatewayApiKey });
+  const [tools, dataContext] = await Promise.all([getChatTools(), readDataContext()]);
 
   const result = streamText({
     model,
