@@ -6,6 +6,7 @@ import cloud_api_schemas, {
   type UsageSessionParams,
 } from "@geode/cloud-api/cloud_api_typed_schemas.js";
 import { Status } from "@ogw_front/utils/status";
+import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
 import { appMode } from "@ogw_shared/app_mode";
 import { fetchSchema } from "@ogw_shared/utils/fetch_schema";
 import { useAuth } from "@vease/composables/auth";
@@ -56,7 +57,7 @@ function useUsage(): UseUsageReturn {
         version: VERSION,
         platform: getPlatform(),
       };
-      const headers = { Authorization: `Bearer ${await currentUser.getIdToken()}` };
+      const headers = authorizationHeaders(await currentUser.getIdToken());
       await fetchSchema({ schema, params, baseURL: CLOUD_API_URL, headers });
     } catch (error) {
       consola.error("[Usage] Failed to report the usage session:", error);

@@ -4,6 +4,7 @@ import { useChat } from "@ai-sdk/vue";
 
 // Local imports
 import { appServerUrl } from "@vease/utils/app_server_url";
+import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
 import cloud_api_schemas from "@geode/cloud-api/cloud_api_typed_schemas.js";
 import { useAPIStore } from "@ogw_front/stores/api";
 import { useAuth } from "@vease/composables/auth";
@@ -27,13 +28,6 @@ interface VeaseChatReturn extends Pick<
   notEntitled: ComputedRef<boolean>;
 }
 
-function bearerHeaders(token: string | undefined): Record<string, string> {
-  if (token === undefined) {
-    return {};
-  }
-  return { Authorization: `Bearer ${token}` };
-}
-
 // The cloud AI entitlement of the signed in user, and the AI Gateway key fetched for an entitled one
 function useCloudAiAccess(user: AuthUser): CloudAiAccess {
   const APIStore = useAPIStore();
@@ -51,7 +45,7 @@ function useCloudAiAccess(user: AuthUser): CloudAiAccess {
     }
     const { apiKeyString } = await APIStore.request({
       schema: cloud_api_schemas.cloud_api.ai.key,
-      headers: bearerHeaders(await user.value.getIdToken()),
+      headers: authorizationHeaders(await user.value.getIdToken()),
     });
     gatewayApiKey.value = apiKeyString;
   }
@@ -66,7 +60,7 @@ function useCloudAiAccess(user: AuthUser): CloudAiAccess {
     try {
       const { cloudAllowed } = await APIStore.request({
         schema: cloud_api_schemas.cloud_api.ai.entitlement,
-        headers: bearerHeaders(await user.value.getIdToken()),
+        headers: authorizationHeaders(await user.value.getIdToken()),
       });
       isCloudAiAllowed.value = cloudAllowed;
       if (cloudAllowed) {
@@ -102,7 +96,7 @@ export function useVeaseChat(): VeaseChatReturn {
         },
       }),
       headers: async (): Promise<Record<string, string>> =>
-        bearerHeaders(await user.value?.getIdToken()),
+        authorizationHeaders(await user.value?.getIdToken()),
       // The key is fetched when the chat opens, and again here if that first attempt failed
       body: async (): Promise<{ gatewayApiKey: string | undefined }> => {
         await ensureGatewayKey();
