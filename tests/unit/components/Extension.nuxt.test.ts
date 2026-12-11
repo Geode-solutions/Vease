@@ -1,3 +1,4 @@
+import { type FailedExtension, useAppStore } from "@ogw_front/stores/app";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { defineComponent, nextTick } from "vue";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
@@ -6,7 +7,6 @@ import Extension from "@vease/components/Extension.vue";
 import type { ToolDefinition } from "@vease/stores/user_interface";
 import type { formatRelativeTime } from "@vease/utils/format_date";
 import { importExtensionFile } from "@ogw_front/utils/extension";
-import { useAppStore } from "@ogw_front/stores/app";
 import type { useExtensionMetadata } from "@vease/composables/extension_metadata";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
@@ -117,6 +117,7 @@ describe("the Extension component", () => {
       getLoadedExtensions: getLoadedExtensionsMock,
       toggleExtension: toggleExtensionMock,
       unloadExtension: unloadExtensionMock,
+      getFailedExtensions: (): FailedExtension[] => [],
     };
     vi.mocked(useAppStore).mockReturnValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial Pinia store, see tests/unit/server/utils/data_file.nuxt.test.ts
