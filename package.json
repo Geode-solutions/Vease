@@ -110,32 +110,19 @@
     "h3-formidable": "1.0.0",
     "nuxt-vuefire": "1.1.2",
     "utf-8-validate": "6.0.5",
-    "vite": "8.2.0",
     "zod": "4.4.3"
   },
   "devDependencies": {
-    "@nuxt/test-utils": "4.1.0",
-    "@pinia/testing": "2.0.1",
-    "@playwright/test": "1.54.1",
     "@types/busboy": "1.5.4",
     "@types/ws": "8.18.1",
-    "@vue/test-utils": "2.4.11",
     "concurrently": "9.2.1",
     "cross-env": "10.0.0",
     "electron": "36.4.0",
     "electron-builder": "26.15.3",
     "electron-playwright-helpers": "1.7.1",
-    "happy-dom": "20.0.11",
     "nuxt-electron": "0.7.0",
     "oxlint": "latest",
-    "oxlint-tsgolint": "latest",
-    "pinia": "4.0.2",
-    "playwright": "1.54.1",
-    "rolldown": "1.2.8",
-    "std-env": "3.9.0",
-    "vitest": "4.1.10",
-    "vitest-environment-nuxt": "2.0.0",
-    "vitest-indexeddb": "0.0.1"
+    "oxlint-tsgolint": "latest"
   },
   "overrides": {
     "cross-spawn": "7.0.6"
