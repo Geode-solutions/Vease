@@ -1,4 +1,5 @@
 // The extension panel with extensions that failed to load: listed, removable, never a success
+import { type FailedExtension, useAppStore } from "@ogw_front/stores/app";
 import { GLASS_CARD_STUB, mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { defineComponent, ref } from "vue";
@@ -7,7 +8,6 @@ import Extension from "@vease/components/Extension.vue";
 import type GlassCardComponent from "@ogw_front/components/GlassCard.vue";
 import { flushPromises } from "@vue/test-utils";
 import { importExtensionFile } from "@ogw_front/utils/extension";
-import { useAppStore } from "@ogw_front/stores/app";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -41,11 +41,6 @@ const FAILED_MESSAGE = "Extension ext-broken did not load within 30 s";
 const LOADED_NAME = "Sample Extension";
 const REMOVE_ERROR = "Kill route unreachable";
 
-interface FailedExtensionFixture {
-  id: string;
-  message: string;
-}
-
 type ImportedExtensions = Awaited<ReturnType<typeof importExtensionFile>>;
 
 function dropExtensionFile(wrapper: ReturnType<typeof mountWithPlugins>): void {
@@ -61,7 +56,7 @@ async function removeThroughDialog(wrapper: ReturnType<typeof mountWithPlugins>)
 }
 
 describe("the Extension component with failed extensions", () => {
-  const failedExtensions = ref<FailedExtensionFixture[]>([]);
+  const failedExtensions = ref<FailedExtension[]>([]);
   const removeFailedExtensionMock = vi.fn<(id: string) => Promise<void>>();
 
   beforeEach(() => {
@@ -74,7 +69,7 @@ describe("the Extension component with failed extensions", () => {
     });
     const appStoreStub = {
       getLoadedExtensions: (): unknown[] => [],
-      getFailedExtensions: (): FailedExtensionFixture[] => failedExtensions.value,
+      getFailedExtensions: (): FailedExtension[] => failedExtensions.value,
       removeFailedExtension: removeFailedExtensionMock,
     };
     vi.mocked(useAppStore).mockReturnValue(
@@ -100,7 +95,7 @@ describe("the Extension component with failed extensions", () => {
   test("reports a success for each extension actually loaded", async () => {
     vi.mocked(importExtensionFile).mockResolvedValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- only the name is read, the module is irrelevant here
-      [{ name: LOADED_NAME, version: "1.0.0" }] as unknown as ImportedExtensions,
+      [{ id: "ext-loaded", name: LOADED_NAME, version: "1.0.0" }] as unknown as ImportedExtensions,
     );
     const wrapper = mountWithPlugins(Extension);
     dropExtensionFile(wrapper);

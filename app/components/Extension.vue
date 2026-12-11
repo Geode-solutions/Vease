@@ -1,17 +1,16 @@
 <script setup lang="ts">
+import { type FailedExtension, useAppStore } from "@ogw_front/stores/app";
 import DragAndDrop from "@ogw_front/components/DragAndDrop.vue";
-import type { FailedExtension } from "@ogw_front/stores/app_helpers/failed_extensions";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import { appMode } from "@geode/opengeodeweb-front/shared/app_mode.js";
 import { consola } from "consola";
 import { importExtensionFile } from "@ogw_front/utils/extension";
+import { errorMessage as messageOf } from "@ogw_shared/utils/error_message";
 
-import { useAppStore } from "@ogw_front/stores/app";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 import { type Extension, useExtensionMetadata } from "@/composables/extension_metadata";
 import { formatRelativeTime } from "@/utils/format_date";
-// oxlint-disable-next-line eslint/no-duplicate-imports
 
 interface Props {
   hideHeader?: boolean;
@@ -26,8 +25,11 @@ const loading = ref(false);
 const errorMessage = ref("");
 const successMessage = ref("");
 const showRemoveDialog = ref(false);
-const extensionToRemove = ref<Extension | undefined>(undefined);
-const failedExtensionToRemove = ref<FailedExtension | undefined>(undefined);
+// The extension the remove dialog asks about: a loaded one, or one that failed to load
+type ExtensionRemoval =
+  | { kind: "loaded"; extension: Extension }
+  | { kind: "failed"; extension: FailedExtension };
+const extensionToRemove = ref<ExtensionRemoval | undefined>(undefined);
 
 const loadedExtensions = computed(() => appStore.getLoadedExtensions());
 const failedExtensions = computed(() => appStore.getFailedExtensions());
@@ -40,22 +42,24 @@ const {
   getExtensionToolsCount,
 } = useExtensionMetadata();
 
-// An import resolves with the extensions it loaded: one that failed is in the failed list instead
+// An import resolves with the extensions it loaded, one that failed is in the failed list instead.
+// Several files may be imported at once, and each import reloads every extension.
+// Counting the ids the imports return counts every file, where looking up one id would not.
 function countLoadedExtensions(
   results: PromiseSettledResult<Awaited<ReturnType<typeof importExtensionFile>>>[],
 ): number {
-  const loadedNames = new Set<string>();
+  const loadedIds = new Set<string>();
   for (const result of results) {
     if (result.status === "fulfilled") {
-      for (const { name } of result.value) {
-        loadedNames.add(name);
+      for (const { id } of result.value) {
+        loadedIds.add(id);
       }
     } else {
       consola.error("[Extension.vue] Failed to import extension:", result.reason);
       errorMessage.value = `${result.reason.message}`;
     }
   }
-  return loadedNames.size;
+  return loadedIds.size;
 }
 
 async function processFiles(filesToProcess): Promise<void> {
@@ -89,21 +93,20 @@ function formatDate(dateString): string {
 }
 
 const extensionToRemoveName = computed(() => {
-  if (failedExtensionToRemove.value) {
-    return failedExtensionToRemove.value.id;
+  const removal = extensionToRemove.value;
+  if (removal?.kind === "failed") {
+    return removal.extension.id;
   }
-  return getExtensionName(extensionToRemove.value);
+  return getExtensionName(removal?.extension);
 });
 
 function confirmRemove(extension: Extension): void {
-  extensionToRemove.value = extension;
-  failedExtensionToRemove.value = undefined;
+  extensionToRemove.value = { kind: "loaded", extension };
   showRemoveDialog.value = true;
 }
 
-function confirmRemoveFailed(failedExtension: FailedExtension): void {
-  failedExtensionToRemove.value = failedExtension;
-  extensionToRemove.value = undefined;
+function confirmRemoveFailed(extension: FailedExtension): void {
+  extensionToRemove.value = { kind: "failed", extension };
   showRemoveDialog.value = true;
 }
 
@@ -113,26 +116,18 @@ async function removeFailedExtension(failedExtension: FailedExtension): Promise<
     await appStore.removeFailedExtension(failedExtension.id);
   } catch (error) {
     consola.error("[Extension.vue] Failed to remove extension:", error);
-    if (error instanceof Error) {
-      errorMessage.value = error.message;
-    } else {
-      errorMessage.value = String(error);
-    }
+    errorMessage.value = messageOf(error);
   }
 }
 
 async function removeExtension(): Promise<void> {
-  const failedExtension = failedExtensionToRemove.value;
-  if (failedExtension) {
-    showRemoveDialog.value = false;
-    failedExtensionToRemove.value = undefined;
-    await removeFailedExtension(failedExtension);
-    return;
-  }
-  if (extensionToRemove.value) {
-    appStore.unloadExtension(extensionToRemove.value.id);
-    showRemoveDialog.value = false;
-    extensionToRemove.value = undefined;
+  const removal = extensionToRemove.value;
+  showRemoveDialog.value = false;
+  extensionToRemove.value = undefined;
+  if (removal?.kind === "failed") {
+    await removeFailedExtension(removal.extension);
+  } else if (removal?.kind === "loaded") {
+    appStore.unloadExtension(removal.extension.id);
   }
 }
 </script>
@@ -491,13 +486,14 @@ async function removeExtension(): Promise<void> {
         <v-card-text class="px-0 pb-4 text-body-2">
           <div class="text-medium-emphasis mb-3">
             Are you sure you want to delete
-            <span class="font-weight-bold text-high-emphasis">{{ extensionToRemoveName }}</span>?
+            <span class="font-weight-bold text-high-emphasis">{{ extensionToRemoveName }}</span
+            >?
           </div>
           <v-alert type="info" variant="tonal" density="compact" rounded="xl" class="text-caption">
             <template #prepend>
               <v-icon size="14">ph-info</v-icon>
             </template>
-            <template v-if="failedExtensionToRemove">
+            <template v-if="extensionToRemove?.kind === 'failed'">
               This will delete the extension files so that it can be reinstalled.
             </template>
             <template v-else>This will remove all tools registered by this extension.</template>

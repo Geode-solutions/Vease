@@ -1,3 +1,4 @@
+import { type FailedExtension, useAppStore } from "@ogw_front/stores/app";
 import { GLASS_CARD_STUB, mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import { VBtn, VProgressCircular } from "vuetify/components";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -6,7 +7,6 @@ import type GlassCardComponent from "@ogw_front/components/GlassCard.vue";
 import MarketplaceDetails from "@vease/components/Extensions/MarketplaceDetails.vue";
 import type { MarketplaceExtension } from "@vease/types/marketplace_extension";
 import { flushPromises } from "@vue/test-utils";
-import { useAppStore } from "@ogw_front/stores/app";
 import { useExtensions } from "@vease/composables/extensions";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
@@ -51,7 +51,7 @@ const extensionWithoutReadme: MarketplaceExtension = {
 
 describe("the MarketplaceDetails component", () => {
   const downloadExtensionMock = vi.fn<(id: string) => Promise<string>>();
-  const getFailedExtensionsMock = vi.fn<() => { id: string; message: string }[]>();
+  const getFailedExtensionsMock = vi.fn<() => FailedExtension[]>();
 
   beforeEach(() => {
     setupActivePinia();
