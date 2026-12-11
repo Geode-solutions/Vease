@@ -28,7 +28,6 @@ import { userDataPath } from "../utils/desktop_user_data";
 // oxlint-disable-next-line import/no-relative-parent-imports
 import { loadLaunchFiles } from "../utils/launch_files";
 // oxlint-disable-next-line import/no-relative-parent-imports
-// oxlint-disable-next-line import/no-relative-parent-imports
 import { consumeE2ESession, takeEnvE2ESession } from "../utils/desktop_e2e_session";
 // oxlint-disable-next-line import/no-relative-parent-imports
 import { registerLinuxDesktopEntry } from "../utils/desktop_icon";
