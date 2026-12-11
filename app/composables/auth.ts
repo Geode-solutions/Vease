@@ -10,6 +10,7 @@ import {
   signOut,
 } from "firebase/auth";
 import { getCurrentUser, useFirebaseAuth } from "vuefire";
+import { FirebaseError } from "firebase/app";
 import { appMode } from "@ogw_shared/app_mode";
 import { consola } from "consola";
 import { useInfraStore } from "@ogw_front/stores/infra";
@@ -30,6 +31,22 @@ interface DesktopElectronAPI {
     error?: Message;
   }>;
   delete_credentials: () => Promise<{ success: boolean; error?: Message }>;
+  reject_credentials: () => Promise<{ success: boolean; error?: Message }>;
+}
+
+// The Firebase errors of a wrong email or password: any other failure (network, unverified email)
+// Keeps the credentials for the next launch
+const REFUSED_CREDENTIALS_CODES = new Set([
+  "auth/invalid-credential",
+  "auth/invalid-login-credentials",
+  "auth/invalid-email",
+  "auth/user-disabled",
+  "auth/user-not-found",
+  "auth/wrong-password",
+]);
+
+function areCredentialsRefused(error: unknown): boolean {
+  return error instanceof FirebaseError && REFUSED_CREDENTIALS_CODES.has(error.code);
 }
 
 function hasDesktopElectronAPI(
@@ -99,20 +116,29 @@ function useAuth(): UseAuthReturn {
     return loggedInUser;
   }
 
+  // The credentials of the environment come first: when Firebase refuses them, the saved ones are tried next
   async function loginWithSavedCredentials(): Promise<void> {
+    const electronAPI = getDesktopElectronAPI();
     try {
-      const { success, credentials, error } = await getDesktopElectronAPI().get_credentials();
+      const { success, credentials, error } = await electronAPI.get_credentials();
       if (!success) {
         consola.error("Failed to get credentials:", error);
         return;
       }
-      if (credentials) {
-        const { email, password } = credentials;
-        try {
-          await login(email, password);
-        } catch (loginError) {
-          consola.error("Auto-login failed:", loginError);
-          await getDesktopElectronAPI().delete_credentials();
+      if (!credentials) {
+        return;
+      }
+      const { email, password } = credentials;
+      try {
+        await login(email, password);
+      } catch (loginError) {
+        consola.error("Auto-login failed:", loginError);
+        if (!areCredentialsRefused(loginError)) {
+          return;
+        }
+        const rejection = await electronAPI.reject_credentials();
+        if (rejection.success) {
+          await loginWithSavedCredentials();
         }
       }
     } catch (error) {

@@ -105,9 +105,7 @@ function getCredentials(): CredentialsResult {
   }
 }
 
-// Forgets the credentials of the environment too: a logout must last
-function deleteCredentials(): OperationResult {
-  envCredentials = undefined;
+function deleteSavedCredentials(): OperationResult {
   try {
     if (fs.existsSync(credentialsFilePath)) {
       fs.unlinkSync(credentialsFilePath);
@@ -119,4 +117,27 @@ function deleteCredentials(): OperationResult {
   }
 }
 
-export { saveCredentials, getCredentials, deleteCredentials, takeEnvCredentials };
+// Forgets the credentials of the environment too: a logout must last
+function deleteCredentials(): OperationResult {
+  envCredentials = undefined;
+  return deleteSavedCredentials();
+}
+
+// Drops the credentials getCredentials() gave and Firebase refused: those of the environment when
+// There are some, so that the saved ones are tried next, else the saved ones
+function rejectCredentials(): OperationResult {
+  if (envCredentials) {
+    envCredentials = undefined;
+    consola.warn(`[Electron] The credentials of $${EMAIL_ENV} and $${PASSWORD_ENV} were refused`);
+    return { success: true };
+  }
+  return deleteSavedCredentials();
+}
+
+export {
+  saveCredentials,
+  getCredentials,
+  deleteCredentials,
+  rejectCredentials,
+  takeEnvCredentials,
+};

@@ -41,6 +41,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
     const result = (await ipcRenderer.invoke("delete_credentials")) as unknown;
     return result;
   },
+  reject_credentials: async (): Promise<unknown> => {
+    const result = (await ipcRenderer.invoke("reject_credentials")) as unknown;
+    return result;
+  },
   updater_get_state: async (): Promise<unknown> => {
     const result = (await ipcRenderer.invoke("updater_get_state")) as unknown;
     return result;

@@ -230,5 +230,6 @@ export {
   saveCredentials,
   getCredentials,
   deleteCredentials,
+  rejectCredentials,
   takeEnvCredentials,
 } from "./desktop_credentials";

@@ -2,6 +2,7 @@ import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
 import { type UserCredential, signInWithEmailAndPassword, type signOut } from "firebase/auth";
 import { getCurrentUser, type useFirebaseAuth } from "vuefire";
 import { mockUserRef, resetAuthMocks } from "@vease_tests/utils/auth_harness";
+import { FirebaseError } from "firebase/app";
 import { appMode } from "@ogw_shared/app_mode";
 import { parseNull } from "@vease_tests/utils/null_value";
 import { useAuth } from "@vease/composables/auth";
@@ -42,9 +43,15 @@ interface ElectronAPIMock {
   get_credentials: Mock<() => Promise<GetCredentialsResult>>;
   save_credentials: Mock<(args: Credentials) => void>;
   delete_credentials: Mock<() => Promise<{ success: boolean }>>;
+  reject_credentials: Mock<() => Promise<{ success: boolean }>>;
 }
 
 const CREDENTIALS: Credentials = { email: "test@example.com", password: "password123" };
+const ENV_CREDENTIALS: Credentials = { email: "env@example.com", password: "wrong-password" };
+const REFUSED = new FirebaseError(
+  "auth/invalid-credential",
+  "Firebase: Error (auth/invalid-credential).",
+);
 
 // The saved credentials are set by each test, on get_credentials
 function mockElectronAPI(): ElectronAPIMock {
@@ -52,6 +59,9 @@ function mockElectronAPI(): ElectronAPIMock {
     get_credentials: vi.fn<() => Promise<GetCredentialsResult>>(),
     save_credentials: vi.fn<(args: Credentials) => void>(),
     delete_credentials: vi
+      .fn<() => Promise<{ success: boolean }>>()
+      .mockResolvedValue({ success: true }),
+    reject_credentials: vi
       .fn<() => Promise<{ success: boolean }>>()
       .mockResolvedValue({ success: true }),
   };
@@ -102,16 +112,54 @@ describe("the useAuth composable autoLogin action", () => {
       expect(electronAPI.delete_credentials).not.toHaveBeenCalled();
     });
 
-    test("deletes the saved credentials when the login fails", async () => {
-      vi.mocked(signInWithEmailAndPassword).mockRejectedValue(new Error("Wrong password"));
+    test("tries the saved credentials when the environment's are refused", async () => {
+      vi.mocked(signInWithEmailAndPassword).mockRejectedValueOnce(REFUSED);
+      const electronAPI = mockElectronAPI();
+      electronAPI.get_credentials
+        .mockResolvedValueOnce({ success: true, credentials: ENV_CREDENTIALS })
+        .mockResolvedValueOnce({ success: true, credentials: CREDENTIALS });
+      const auth = useAuth();
+
+      await auth.autoLogin();
+
+      expect(electronAPI.reject_credentials.mock.calls).toStrictEqual([[]]);
+      expect(electronAPI.delete_credentials).not.toHaveBeenCalled();
+      expect(electronAPI.save_credentials).toHaveBeenCalledWith(CREDENTIALS);
+      expect(auth.isAutoLoginPending.value).toBe(false);
+    });
+
+    test("drops refused saved credentials", async () => {
+      vi.mocked(signInWithEmailAndPassword).mockRejectedValueOnce(REFUSED);
+      const electronAPI = mockElectronAPI();
+      electronAPI.get_credentials
+        .mockResolvedValueOnce({ success: true, credentials: CREDENTIALS })
+        .mockResolvedValueOnce({ success: true });
+      const auth = useAuth();
+
+      await auth.autoLogin();
+
+      expect(electronAPI.reject_credentials.mock.calls).toStrictEqual([[]]);
+      expect(vi.mocked(signInWithEmailAndPassword).mock.calls).toStrictEqual([
+        [expect.anything(), CREDENTIALS.email, CREDENTIALS.password],
+      ]);
+      expect(auth.isAutoLoginPending.value).toBe(false);
+    });
+
+    test("keeps the credentials when the login fails for another reason", async () => {
+      vi.mocked(signInWithEmailAndPassword).mockRejectedValueOnce(
+        new FirebaseError(
+          "auth/network-request-failed",
+          "Firebase: Error (auth/network-request-failed).",
+        ),
+      );
       const electronAPI = mockElectronAPI();
       electronAPI.get_credentials.mockResolvedValue({ success: true, credentials: CREDENTIALS });
       const auth = useAuth();
 
       await auth.autoLogin();
 
-      // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
-      expect(electronAPI.delete_credentials).toHaveBeenCalledOnce();
+      expect(electronAPI.reject_credentials).not.toHaveBeenCalled();
+      expect(electronAPI.delete_credentials).not.toHaveBeenCalled();
       expect(auth.isAutoLoginPending.value).toBe(false);
     });
 

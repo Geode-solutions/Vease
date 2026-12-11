@@ -11,6 +11,7 @@ import {
   deleteCredentials,
   getCredentials,
   parseArgs,
+  rejectCredentials,
   saveCredentials,
   takeEnvCredentials,
   // oxlint-disable-next-line import/no-relative-parent-imports
@@ -70,6 +71,11 @@ ipcMain.handle("get_credentials", () => {
 ipcMain.handle("delete_credentials", () => {
   consola.info("Deleting credentials");
   return deleteCredentials();
+});
+
+ipcMain.handle("reject_credentials", () => {
+  consola.info("Rejecting refused credentials");
+  return rejectCredentials();
 });
 
 // Synchronous: the preload reads the settings before the page renders (no theme flash)

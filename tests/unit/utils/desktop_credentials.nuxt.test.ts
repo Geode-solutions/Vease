@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   deleteCredentials,
   getCredentials,
+  rejectCredentials,
   takeEnvCredentials,
 } from "~~/utils/desktop_credentials";
 
@@ -96,6 +97,21 @@ describe("the credentials of $VEASE_EMAIL and $VEASE_PASSWORD", () => {
     deleteCredentials();
 
     expect(getCredentials()).toStrictEqual({ success: true, credentials: STORED });
+    expect(fsMocks.unlinkSync).toHaveBeenCalledWith(expect.stringContaining("credentials.dat"));
+  });
+
+  test("rejectCredentials() drops them and keeps the saved ones", () => {
+    takeEnvCredentials({ VEASE_EMAIL: FROM_ENV.email, VEASE_PASSWORD: FROM_ENV.password });
+
+    rejectCredentials();
+
+    expect(getCredentials()).toStrictEqual({ success: true, credentials: STORED });
+    expect(fsMocks.unlinkSync).not.toHaveBeenCalled();
+  });
+
+  test("rejectCredentials() deletes the saved ones without them", () => {
+    rejectCredentials();
+
     expect(fsMocks.unlinkSync).toHaveBeenCalledWith(expect.stringContaining("credentials.dat"));
   });
 });
