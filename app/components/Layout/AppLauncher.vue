@@ -21,10 +21,11 @@ const logo = computed(() => (isDark.value ? "/logo_dark.svg" : "/logo_light.svg"
 // Only for a verified user: the launcher starts the app as soon as it gets one
 const authToken = ref<string>();
 
+// Watches the verification too: it can change without a new user object
 watch(
-  user,
-  async (newUser) => {
-    const verifiedUser = isUserAuthenticated.value ? newUser : undefined;
+  [user, isUserAuthenticated],
+  async ([newUser, isVerified]) => {
+    const verifiedUser = isVerified ? newUser : undefined;
     authToken.value = await verifiedUser?.getIdToken();
     if (verifiedUser) {
       runFunctionWhenMicroservicesConnected(updateExtensions);

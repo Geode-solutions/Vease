@@ -9,12 +9,13 @@ import {
   LAUNCHER_STUB,
   NUXT_PAGE_STUB,
   mockAppLauncherDependencies,
+  mockLauncherAuth,
 } from "@vease_tests/utils/app_shell_harness";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import AppLauncher from "@vease/components/Layout/AppLauncher.vue";
 import { Status } from "@ogw_front/utils/status";
 import type { getInfraStore } from "@vease/utils/external_stores";
-import { useAuth } from "@vease/composables/auth";
+import type { useAuth } from "@vease/composables/auth";
 import type { useColorTheme } from "@vease/composables/color_theme";
 import type { useExtensions } from "@vease/composables/extensions";
 import { useUsage } from "@vease/composables/usage";
@@ -105,8 +106,7 @@ describe("app launcher", () => {
       isAutoLoginPending: ref(false),
       user: ref({ emailVerified: false, getIdToken }),
     };
-    // oxlint-disable-next-line no-unsafe-type-assertion -- partial composable: a signed in user, not verified yet
-    vi.mocked(useAuth).mockReturnValue(auth as unknown as ReturnType<typeof useAuth>);
+    mockLauncherAuth(auth);
     const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
     await flushPromises();
 
@@ -115,5 +115,24 @@ describe("app launcher", () => {
       isUserAuthenticated: false,
       authToken: undefined,
     });
+  });
+
+  test("gives the auth token once the signed in user gets verified", async () => {
+    mockAppLauncherDependencies(Status.NOT_CREATED);
+    const getIdToken = vi.fn<() => Promise<string>>().mockResolvedValue("id-token");
+    const isVerified = ref(false);
+    const auth = {
+      isUserAuthenticated: computed(() => isVerified.value),
+      isAutoLoginPending: ref(false),
+      user: ref({ getIdToken }),
+    };
+    mockLauncherAuth(auth);
+    const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
+    await flushPromises();
+
+    isVerified.value = true;
+    await flushPromises();
+
+    expect(wrapper.findComponent(LAUNCHER_STUB).props("authToken")).toBe("id-token");
   });
 });

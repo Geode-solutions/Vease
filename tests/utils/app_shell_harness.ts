@@ -1,5 +1,13 @@
 // Third party imports
-import { type VNode, computed, defineComponent, markRaw, ref } from "vue";
+import {
+  type ComputedRef,
+  type Ref,
+  type VNode,
+  computed,
+  defineComponent,
+  markRaw,
+  ref,
+} from "vue";
 import { vi } from "vitest";
 
 // Local imports
@@ -50,18 +58,31 @@ const VIEWER_UI_STUB = {
   template: "<div data-testid='viewerUiStub' />",
 };
 
+// The auth state the launcher reads: whether the user is verified, and the signed in user
+interface LauncherAuth {
+  isUserAuthenticated: ComputedRef<boolean>;
+  isAutoLoginPending: Ref<boolean>;
+  user: Ref<{ getIdToken: () => Promise<string> } | undefined>;
+}
+
+// Requires the test file to vi.mock the auth module
+function mockLauncherAuth(auth: LauncherAuth): void {
+  // oxlint-disable-next-line no-unsafe-type-assertion -- partial composable: the launcher only reads these
+  vi.mocked(useAuth).mockReturnValue(auth as unknown as ReturnType<typeof useAuth>);
+}
+
 // To call in beforeEach. Requires the test file to vi.mock the external stores, auth, color theme and extensions modules
 function mockAppLauncherDependencies(status: MicroserviceStatus, isAutoLoginPending = false): void {
   // oxlint-disable-next-line no-unsafe-type-assertion -- partial store: the launcher only reads its status
   vi.mocked(getInfraStore).mockReturnValue({ status } as unknown as ReturnType<
     typeof getInfraStore
   >);
-  // oxlint-disable-next-line no-unsafe-type-assertion -- partial composable: no user is logged in
-  vi.mocked(useAuth).mockReturnValue({
+  // No user is logged in
+  mockLauncherAuth({
     isUserAuthenticated: computed(() => false),
     isAutoLoginPending: ref(isAutoLoginPending),
     user: ref<undefined>(undefined),
-  } as unknown as ReturnType<typeof useAuth>);
+  });
   // oxlint-disable-next-line no-unsafe-type-assertion -- partial composable: the launcher only reads isDark
   vi.mocked(useColorTheme).mockReturnValue({
     isDark: computed(() => false),
@@ -78,4 +99,5 @@ export {
   NUXT_PAGE_STUB,
   VIEWER_UI_STUB,
   mockAppLauncherDependencies,
+  mockLauncherAuth,
 };
