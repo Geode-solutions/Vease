@@ -1,43 +1,21 @@
 // Third party imports
 import { createError } from "h3";
 
-interface ControllerCommand {
-  requestId: string;
-  command: string;
-  params: unknown;
-  // Ms the server waits for the reply: relative, as the browser clock may differ from the server's
-  timeout: number;
-}
-
-type ControllerReply =
-  // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the browser
-  | { requestId: string; ok: true; result: unknown }
-  // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the browser
-  | { requestId: string; ok: false; error: string };
-
-interface CommandSink {
-  push: (message: string) => void | Promise<void>;
-}
-
-interface PendingRequest {
-  command: string;
-  resolve: (result: unknown) => void;
-  reject: (error: Error) => void;
-  timer: ReturnType<typeof setTimeout>;
-  sink: CommandSink;
-  onSettled?: () => void;
-}
-
-interface CommandOptions {
-  timeout?: number;
-  // Called once the browser is done with the command, even after the timeout: the reply came, or the connection was lost
-  onSettled?: () => void;
-}
+// Local imports
+import type {
+  CommandOptions,
+  CommandSink,
+  ControllerCommand,
+  ControllerReply,
+  PendingRequest,
+} from "@vease_server/utils/command_bus_types";
 
 const COMMAND_TIMEOUT_MS = 30_000;
 // Vease opens its tab a few seconds after its server starts: a command sent meanwhile waits for it
 const SUBSCRIBER_WAIT_MS = 20_000;
 const LONG_COMMAND_TIMEOUT_MS = 120_000;
+// How long a timed out command waited on by its caller may still reply: a late reply can be lost, or the command hang
+const LATE_REPLY_WAIT_MS = 600_000;
 const SERVICE_UNAVAILABLE = 503;
 
 // Every open Vease tab subscribes; commands go to the most recent one still open
@@ -93,6 +71,18 @@ function subscribeCommands(sink: CommandSink): () => void {
   };
 }
 
+// The caller waits for the late reply, but not forever
+function waitForLateReply(requestId: string): void {
+  const request = pending.get(requestId);
+  if (request === undefined) {
+    return;
+  }
+  request.timer = setTimeout(() => {
+    pending.delete(requestId);
+    request.onSettled?.();
+  }, LATE_REPLY_WAIT_MS);
+}
+
 // oxlint-disable-next-line promise-function-async -- the promise is settled by the browser reply, not by awaiting
 function sendCommand<Result>(
   sink: CommandSink,
@@ -110,6 +100,8 @@ function sendCommand<Result>(
       // The browser may still run it: a caller waiting for it to settle keeps the request until its late reply
       if (onSettled === undefined) {
         pending.delete(requestId);
+      } else {
+        waitForLateReply(requestId);
       }
       reject(new Error(`Vease did not answer the "${command}" command in time`));
     }, timeout);
@@ -125,9 +117,12 @@ function sendCommand<Result>(
       onSettled,
     });
     function fail(error: unknown): void {
-      clearTimeout(timer);
-      pending.delete(requestId);
-      onSettled?.();
+      const request = pending.get(requestId);
+      if (request !== undefined) {
+        clearTimeout(request.timer);
+        pending.delete(requestId);
+        onSettled?.();
+      }
       if (error instanceof Error) {
         reject(error);
       } else {
@@ -221,6 +216,7 @@ function resetCommandBus(): void {
 
 export {
   COMMAND_TIMEOUT_MS,
+  LATE_REPLY_WAIT_MS,
   LONG_COMMAND_TIMEOUT_MS,
   SUBSCRIBER_WAIT_MS,
   dispatchCommand,
@@ -228,4 +224,3 @@ export {
   resolveReply,
   subscribeCommands,
 };
-export type { CommandOptions, CommandSink, ControllerCommand, ControllerReply };

@@ -1,4 +1,5 @@
 import {
+  LATE_REPLY_WAIT_MS,
   LONG_COMMAND_TIMEOUT_MS,
   resetCommandBus,
   subscribeCommands,
@@ -177,5 +178,17 @@ describe("the POST /api/controller/data/load endpoint with a .vease project", ()
       expect.stringContaining("still importing a project"),
     );
     expect(uploadFile).not.toHaveBeenCalled();
+  });
+
+  test("loads again once the late reply of a timed out import is given up", async () => {
+    vi.useFakeTimers();
+    await timeOutImport(push);
+    await vi.advanceTimersByTimeAsync(LATE_REPLY_WAIT_MS);
+
+    const loaded = handler(eventWithFile("model.msh"));
+    // The await-data of the loaded file; the import never replies
+    await reply(push, 1);
+
+    await expect(loaded).resolves.toStrictEqual({ statusCode: 200, response: { data: [ITEM] } });
   });
 });

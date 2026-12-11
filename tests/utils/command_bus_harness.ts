@@ -2,7 +2,8 @@
 import { type Mock, vi } from "vitest";
 
 // Local imports
-import { type ControllerCommand, resolveReply } from "@vease_server/utils/command_bus";
+import type { ControllerCommand } from "@vease_server/utils/command_bus_types";
+import { resolveReply } from "@vease_server/utils/command_bus";
 
 type PushMock = Mock<(message: string) => void>;
 
