@@ -10,7 +10,8 @@
     "!**/.venv",
     "!**/venv",
     "!**/node_modules/**/*.venv",
-    "!**/node_modules/**/venv"
+    "!**/node_modules/**/venv",
+    "!**/node_modules/{vitest,@vitest,vitest-environment-nuxt,vitest-indexeddb,happy-dom,playwright,playwright-core,@playwright,@nuxt/test-utils,@vue/test-utils,@pinia/testing}/**"
   ],
   "extraResources": [
     { "from": ".output/", "to": "web/" },
