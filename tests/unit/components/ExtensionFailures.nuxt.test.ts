@@ -8,6 +8,8 @@ import Extension from "@vease/components/Extension.vue";
 import type GlassCardComponent from "@ogw_front/components/GlassCard.vue";
 import { flushPromises } from "@vue/test-utils";
 import { importExtensionFile } from "@ogw_front/utils/extension";
+import { mockAuthComposable } from "@vease_tests/utils/auth_composable_mock";
+import type { useAuth } from "@vease/composables/auth";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -34,6 +36,10 @@ vi.mock(import("@ogw_front/stores/app"), () => ({
 
 vi.mock(import("@ogw_front/stores/infra"), () => ({
   useInfraStore: vi.fn<typeof useInfraStore>(),
+}));
+
+vi.mock(import("@vease/composables/auth"), () => ({
+  useAuth: vi.fn<typeof useAuth>(),
 }));
 
 const FAILED_ID = "ext-broken";
@@ -80,6 +86,10 @@ describe("the Extension component with failed extensions", () => {
       // oxlint-disable-next-line no-unsafe-type-assertion -- simplified mock cast to full store return type, established repo pattern.
       { app_mode: "DESKTOP" } as unknown as ReturnType<typeof useInfraStore>,
     );
+    // Importing an extension sends the user's token
+    mockAuthComposable(true, {
+      getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue("token"),
+    });
     vi.mocked(importExtensionFile).mockReset();
     vi.mocked(importExtensionFile).mockResolvedValue([]);
   });

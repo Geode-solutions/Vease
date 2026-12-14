@@ -12,7 +12,8 @@
     "noEmit": true,
     "paths": {
       "@vease_tests/*": ["./*"],
-      "@vease_utils/*": ["../../utils/*"]
+      "@vease_utils/*": ["../../utils/*"],
+      "@vease_electron/*": ["../../electron/*"]
     }
   }
 }

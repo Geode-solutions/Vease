@@ -11,6 +11,7 @@ import { useInfraStore } from "@ogw_front/stores/infra";
 
 import { type Extension, useExtensionMetadata } from "@/composables/extension_metadata";
 import { formatRelativeTime } from "@/utils/format_date";
+import { useAuth } from "@vease/composables/auth";
 
 interface Props {
   hideHeader?: boolean;
@@ -21,6 +22,7 @@ const MESSAGE_TIMEOUT = 4000;
 
 const appStore = useAppStore();
 const infraStore = useInfraStore();
+const { user } = useAuth();
 const loading = ref(false);
 const errorMessage = ref("");
 const successMessage = ref("");
@@ -73,7 +75,11 @@ async function processFiles(filesToProcess): Promise<void> {
   loading.value = true;
 
   try {
-    const results = await Promise.allSettled(validFiles.map((file) => importExtensionFile(file)));
+    // Running the imported extensions spawns their processes: the server checks the user's token first
+    const authToken = await user.value?.getIdToken();
+    const results = await Promise.allSettled(
+      validFiles.map((file) => importExtensionFile(file, authToken)),
+    );
     const successCount = countLoadedExtensions(results);
     if (successCount) {
       successMessage.value = `Successfully loaded ${successCount} extension${successCount > 1 ? "s" : ""} !`;

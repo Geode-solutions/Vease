@@ -11,7 +11,9 @@ import {
   deleteCredentials,
   getCredentials,
   parseArgs,
+  rejectCredentials,
   saveCredentials,
+  takeEnvCredentials,
   // oxlint-disable-next-line import/no-relative-parent-imports
 } from "../utils/desktop";
 import {
@@ -27,8 +29,13 @@ import { userDataPath } from "../utils/desktop_user_data";
 // oxlint-disable-next-line import/no-relative-parent-imports
 import { loadLaunchFiles } from "../utils/launch_files";
 // oxlint-disable-next-line import/no-relative-parent-imports
+import { consumeE2ESession, takeEnvE2ESession } from "../utils/desktop_e2e_session";
+// oxlint-disable-next-line import/no-relative-parent-imports
 import { registerLinuxDesktopEntry } from "../utils/desktop_icon";
 
+// First thing: Nitro and every process it starts must not inherit $VEASE_EMAIL, $VEASE_PASSWORD, or E2E session files
+takeEnvCredentials();
+takeEnvE2ESession();
 const appArgs = parseArgs();
 consola.info(`App launched with args: ${JSON.stringify(appArgs)}`);
 isolateInstanceSessionData();
@@ -66,9 +73,18 @@ ipcMain.handle("delete_credentials", () => {
   return deleteCredentials();
 });
 
+ipcMain.handle("reject_credentials", () => {
+  consola.info("Rejecting refused credentials");
+  return rejectCredentials();
+});
+
 // Synchronous: the preload reads the settings before the page renders (no theme flash)
 ipcMain.on("app_settings_read", (event) => {
   event.returnValue = readAppSettings(userDataPath);
+});
+
+ipcMain.on("e2e_session_read", (event) => {
+  event.returnValue = consumeE2ESession();
 });
 
 ipcMain.handle("app_settings_write", (_event, settings: unknown) =>

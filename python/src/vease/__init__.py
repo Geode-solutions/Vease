@@ -11,6 +11,8 @@
 
 Vease.launch() runs the Vease found in folder=, installed by `python -m vease install`, or
 on PATH; launch(install=True) installs the Vease release this package drives first, if needed.
+Vease starts only once logged in: launch(email=..., password=...) logs it in, as do
+$VEASE_EMAIL and $VEASE_PASSWORD, or a login done once in the app.
 
 This package X.Y.Z drives Vease X.Y.Z only: launch() and connect() raise
 VersionMismatchError for another Vease (check_version=False skips that), and log a warning
@@ -160,6 +162,8 @@ class Vease:
         ready_timeout: float = DEFAULT_READY_TIMEOUT,
         request_timeout: float | None = DEFAULT_REQUEST_TIMEOUT,
         check_version: bool = True,
+        email: str | None = None,
+        password: str | None = None,
     ) -> Self:
         """Start Vease, and close it on close() or at the end of a with block.
 
@@ -170,13 +174,19 @@ class Vease:
         versions. Raises VersionMismatchError when the started Vease is not that release,
         unless check_version=False. Its output goes to log_path, a new temporary file by
         default.
+
+        Vease starts only once logged in to a Vease account with a verified email: with
+        email and password, it logs in with them and remembers them, as a login in the
+        app does; without, it logs in with $VEASE_EMAIL and $VEASE_PASSWORD if both are
+        set, else with the account last logged in on this machine. Raises TimeoutError
+        when it is not ready after ready_timeout seconds, most likely for lack of a login.
         """
         if install and folder is None:
             _install_matching()
-        process = VeaseProcess(folder, log_path, start_timeout)
+        process = VeaseProcess(folder, log_path, start_timeout, email, password)
         client = VeaseClient(process.url, request_timeout)
         try:
-            client.wait_until_ready(ready_timeout, process.is_alive)
+            _wait_until_ready(client, process, ready_timeout)
             _check(client, check_version)
         except BaseException:
             client.close()
@@ -221,6 +231,20 @@ def _install_matching() -> None:
         find_vease()
     except FileNotFoundError:
         install_vease()
+
+
+def _wait_until_ready(
+    client: VeaseClient, process: VeaseProcess, timeout: float
+) -> None:
+    try:
+        client.wait_until_ready(timeout, process.is_alive)
+    except TimeoutError as error:
+        # Vease serves its page at once, but starts its servers only once logged in
+        raise TimeoutError(
+            f"{error}: it starts only once logged in. Pass email= and password= to "
+            "Vease.launch(), set $VEASE_EMAIL and $VEASE_PASSWORD, or log in once in "
+            f"the app; see {process.log_path}"
+        ) from error
 
 
 def _check(client: VeaseClient, check: bool) -> None:
