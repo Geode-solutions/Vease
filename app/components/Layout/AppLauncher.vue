@@ -8,26 +8,43 @@ import { getInfraStore } from "@vease/utils/external_stores";
 import { useAuth } from "@vease/composables/auth";
 import { useColorTheme } from "@vease/composables/color_theme";
 import { useExtensions } from "@vease/composables/extensions";
+import { useTerms } from "@vease/composables/terms";
 import { useUsage } from "@vease/composables/usage";
 
 const infraStore = getInfraStore();
 const { requireLogin } = useAppConfig().vease;
 const { updateExtensions } = useExtensions();
 const { isUserAuthenticated, isAutoLoginPending, user } = useAuth();
+const { termsStatus, checkTerms, resetTerms } = useTerms();
 const { isDark } = useColorTheme();
 const logo = computed(() => (isDark.value ? "/logo_dark.svg" : "/logo_light.svg"));
 
 // Token sent to the Cloud API on launch; it expires after an hour, reloading the page gets a new one.
 // Only for a verified user: the launcher starts the app as soon as it gets one
 const authToken = ref<string>();
+// The app starts only once the user accepted the terms of use in force
+const isTermsAccepted = computed(() => termsStatus.value === "accepted");
 
 // Watches the verification too: it can change without a new user object
 watch(
   [user, isUserAuthenticated],
   async ([newUser, isVerified]) => {
     const verifiedUser = isVerified ? newUser : undefined;
+    if (!verifiedUser) {
+      resetTerms();
+    }
     authToken.value = await verifiedUser?.getIdToken();
     if (verifiedUser) {
+      await checkTerms();
+    }
+  },
+  { immediate: true },
+);
+
+watch(
+  isTermsAccepted,
+  (isAccepted) => {
+    if (isAccepted) {
       runFunctionWhenMicroservicesConnected(updateExtensions);
     }
   },
@@ -51,8 +68,8 @@ useUsage();
         class="launcher-centered"
         app-name="Vease"
         :logo="logo"
-        :isUserAuthenticated="isUserAuthenticated"
-        :auth-token="authToken"
+        :isUserAuthenticated="isUserAuthenticated && isTermsAccepted"
+        :auth-token="isTermsAccepted ? authToken : undefined"
         :require-auth="requireLogin"
         :is-auth-pending="isAutoLoginPending"
         load-button-in-auth-slot

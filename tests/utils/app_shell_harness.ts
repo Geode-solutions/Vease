@@ -16,6 +16,7 @@ import { getInfraStore } from "@vease/utils/external_stores";
 import { useAuth } from "@vease/composables/auth";
 import { useColorTheme } from "@vease/composables/color_theme";
 import { useExtensions } from "@vease/composables/extensions";
+import { useTerms } from "@vease/composables/terms";
 
 // The page NuxtPage hands to its slot: a single root, so the attributes the launcher sets on it land there
 const PAGE_STUB = markRaw(
@@ -71,7 +72,29 @@ function mockLauncherAuth(auth: LauncherAuth): void {
   vi.mocked(useAuth).mockReturnValue(auth as unknown as ReturnType<typeof useAuth>);
 }
 
-// To call in beforeEach. Requires the test file to vi.mock the external stores, auth, color theme and extensions modules
+type LauncherTermsStatus = ReturnType<typeof useTerms>["termsStatus"]["value"];
+
+// The terms state the launcher reads and the checks it runs
+interface LauncherTerms {
+  termsStatus: Ref<LauncherTermsStatus>;
+  checkTerms: () => Promise<void>;
+  resetTerms: () => void;
+}
+
+// Requires the test file to vi.mock the terms module
+function mockLauncherTerms(status: LauncherTermsStatus = "accepted"): LauncherTerms {
+  const terms = {
+    termsStatus: ref<LauncherTermsStatus>(status),
+    checkTerms: vi.fn<() => Promise<void>>(),
+    resetTerms: vi.fn<() => void>(),
+  };
+  // oxlint-disable-next-line no-unsafe-type-assertion -- partial composable: the launcher only reads these
+  vi.mocked(useTerms).mockReturnValue(terms as unknown as ReturnType<typeof useTerms>);
+  return terms;
+}
+
+// To call in beforeEach. Requires the test file to vi.mock the external stores, auth, color theme, extensions and
+// Terms modules. The terms are accepted: call mockLauncherTerms afterwards for another state
 function mockAppLauncherDependencies(status: MicroserviceStatus, isAutoLoginPending = false): void {
   // oxlint-disable-next-line no-unsafe-type-assertion -- partial store: the launcher only reads its status
   vi.mocked(getInfraStore).mockReturnValue({ status } as unknown as ReturnType<
@@ -91,6 +114,7 @@ function mockAppLauncherDependencies(status: MicroserviceStatus, isAutoLoginPend
   vi.mocked(useExtensions).mockReturnValue({
     updateExtensions: vi.fn<() => Promise<void>>(),
   } as unknown as ReturnType<typeof useExtensions>);
+  mockLauncherTerms();
 }
 
 export {
@@ -100,4 +124,5 @@ export {
   VIEWER_UI_STUB,
   mockAppLauncherDependencies,
   mockLauncherAuth,
+  mockLauncherTerms,
 };
