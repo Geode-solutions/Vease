@@ -16,6 +16,8 @@ async function writeNewerProject(projectPath: string): Promise<void> {
     extensions: {},
   };
   zip.file("snapshot.json", JSON.stringify(snapshot));
+  // A project archive holds its database beside the snapshot
+  zip.file("project.db", "");
   await writeFile(projectPath, await zip.generateAsync({ type: "nodebuffer" }));
 }
 
