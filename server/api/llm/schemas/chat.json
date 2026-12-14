@@ -10,10 +10,6 @@
       },
       "minItems": 1
     },
-    "provider": {
-      "type": "string",
-      "minLength": 1
-    },
     "model": {
       "type": "string",
       "minLength": 1
@@ -23,7 +19,7 @@
       "minLength": 1
     }
   },
-  "required": ["messages"],
+  "required": ["messages", "gatewayApiKey"],
   "additionalProperties": true,
   "response": {
     "format": "binary"

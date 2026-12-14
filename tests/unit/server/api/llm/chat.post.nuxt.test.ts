@@ -1,14 +1,15 @@
-import { CHAT_PROVIDER, getChatModel } from "@vease_server/utils/llm_model";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getChatTools, readDataContext } from "@vease_server/utils/llm";
 import { consola } from "consola";
 import { eventWithBody } from "@vease_tests/utils/server_utils";
+import { getChatModel } from "@vease_server/utils/llm_model";
 import { getResponseStatus } from "h3";
 import handler from "@vease_server/api/llm/chat.post";
 
 vi.setConfig({ testTimeout: 10_000 });
 
 const RESPONSE_OK = 200;
+const BAD_REQUEST = 400;
 const INTERNAL_SERVER_ERROR = 500;
 const MAX_TOOL_STEPS = 5;
 
@@ -49,15 +50,15 @@ vi.mock(import("ai"), async (importOriginal) => {
 });
 
 describe("the POST /api/llm/chat endpoint", () => {
-  const fakeModel = { modelId: "llama-3-8b" };
+  const fakeModel = { modelId: "openai/gpt-4o-mini" };
   const fakeTools = { search_tools: {} };
 
   beforeEach(() => {
     vi.mocked(readDataContext).mockResolvedValue('{"data":[]}');
     vi.spyOn(consola, "error").mockReturnValue(undefined);
-    vi.mocked(getChatModel).mockResolvedValue(
+    vi.mocked(getChatModel).mockReturnValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
-      fakeModel as unknown as Awaited<ReturnType<typeof getChatModel>>,
+      fakeModel as unknown as ReturnType<typeof getChatModel>,
     );
     vi.mocked(getChatTools).mockResolvedValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
@@ -68,13 +69,9 @@ describe("the POST /api/llm/chat endpoint", () => {
   test("streams a response built from the request's messages, model and tools", async () => {
     const messages = [{ role: "user", parts: [{ type: "text", text: "hi" }] }];
 
-    const response = await handler(eventWithBody({ messages }));
+    const response = await handler(eventWithBody({ messages, gatewayApiKey: "gateway-key" }));
 
-    expect(getChatModel).toHaveBeenCalledWith({
-      provider: undefined,
-      model: undefined,
-      gatewayApiKey: undefined,
-    });
+    expect(getChatModel).toHaveBeenCalledWith({ model: undefined, gatewayApiKey: "gateway-key" });
     expect(getChatTools).toHaveBeenCalledWith();
     expect(streamTextMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -90,9 +87,9 @@ describe("the POST /api/llm/chat endpoint", () => {
   test("appends the loaded data to the system prompt, or leaves it unchanged without data", async () => {
     const messages = [{ role: "user", parts: [{ type: "text", text: "hi" }] }];
 
-    await handler(eventWithBody({ messages }));
+    await handler(eventWithBody({ messages, gatewayApiKey: "gateway-key" }));
     vi.mocked(readDataContext).mockResolvedValue(undefined);
-    await handler(eventWithBody({ messages }));
+    await handler(eventWithBody({ messages, gatewayApiKey: "gateway-key" }));
 
     /* oxlint-disable no-unsafe-assignment -- expect asymmetric matchers are typed any */
     expect(streamTextMock).toHaveBeenNthCalledWith(
@@ -110,29 +107,32 @@ describe("the POST /api/llm/chat endpoint", () => {
     /* oxlint-enable no-unsafe-assignment */
   });
 
-  test("forwards the requested provider, model and gateway key to the model factory", async () => {
+  test("forwards the requested model and gateway key to the model factory", async () => {
     const messages = [{ role: "user", parts: [{ type: "text", text: "hi" }] }];
 
     await handler(
       eventWithBody({
         messages,
-        provider: CHAT_PROVIDER.GATEWAY,
         model: "openai/gpt-4o",
         gatewayApiKey: "gateway-key",
       }),
     );
 
     expect(getChatModel).toHaveBeenCalledWith({
-      provider: CHAT_PROVIDER.GATEWAY,
       model: "openai/gpt-4o",
       gatewayApiKey: "gateway-key",
     });
   });
 
   test("turns a downstream failure into a 500 error response", async () => {
-    vi.mocked(getChatModel).mockRejectedValue(new Error("model unavailable"));
+    vi.mocked(getChatModel).mockImplementation(() => {
+      throw new Error("model unavailable");
+    });
 
-    const event = eventWithBody({ messages: [] });
+    const event = eventWithBody({
+      messages: [{ role: "user", parts: [{ type: "text", text: "hi" }] }],
+      gatewayApiKey: "gateway-key",
+    });
 
     await expect(handler(event)).resolves.toStrictEqual({
       code: INTERNAL_SERVER_ERROR,
@@ -142,4 +142,19 @@ describe("the POST /api/llm/chat endpoint", () => {
     expect(getResponseStatus(event)).toBe(INTERNAL_SERVER_ERROR);
     expect(streamTextMock).not.toHaveBeenCalled();
   });
+
+  test.each([{}, { gatewayApiKey: "" }])(
+    "refuses a request without a gateway key before creating any model: %j",
+    async (key) => {
+      const event = eventWithBody({
+        messages: [{ role: "user", parts: [{ type: "text", text: "hi" }] }],
+        ...key,
+      });
+
+      await expect(handler(event)).resolves.toMatchObject({ code: BAD_REQUEST });
+      expect(getResponseStatus(event)).toBe(BAD_REQUEST);
+      expect(getChatModel).not.toHaveBeenCalled();
+      expect(streamTextMock).not.toHaveBeenCalled();
+    },
+  );
 });

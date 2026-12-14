@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { computed, defineComponent, ref } from "vue";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import Account from "@vease/components/Auth/Account.vue";
+import { Status } from "@ogw_front/utils/status";
 import { navigateTo } from "#app/composables/router";
 import { useAuth } from "@vease/composables/auth";
+import { useInfraStore } from "@ogw_front/stores/infra";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -39,8 +41,7 @@ describe("account component", () => {
 
   beforeEach(() => {
     setupActivePinia();
-    // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial composable return type, see tests/unit/server/utils/data_file.nuxt.test.ts
-    vi.mocked(useAuth).mockReturnValue({
+    vi.mocked(useAuth, { partial: true, deep: true }).mockReturnValue({
       user: ref({ email: "user@example.com" }),
       isUserAuthenticated: computed(() => true),
       logout: logoutMock,
@@ -49,7 +50,7 @@ describe("account component", () => {
       register: registerMock,
       login: loginMock,
       resetPassword: resetPasswordMock,
-    } as unknown as ReturnType<typeof useAuth>);
+    });
   });
 
   test("renders user email and logged as label", () => {
@@ -83,11 +84,11 @@ describe("account component", () => {
 
     await logoutBtn?.trigger("click");
 
-    // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
-    expect(logoutMock).toHaveBeenCalledOnce();
+    expect(logoutMock.mock.calls).toStrictEqual([[]]);
   });
 
   test("navigates to root path when back to viewer button is clicked", async () => {
+    useInfraStore().set_status(Status.CREATED);
     const wrapper = mountWithPlugins(Account, {
       attachTo: document.body,
     });
@@ -99,6 +100,28 @@ describe("account component", () => {
     await backBtn?.trigger("click");
 
     expect(navigateTo).toHaveBeenCalledWith("/");
+  });
+
+  test("hides back to viewer before the app is launched", () => {
+    const wrapper = mountWithPlugins(Account, {
+      attachTo: document.body,
+    });
+
+    expect(wrapper.text()).not.toContain("Back to Viewer");
+  });
+
+  test("shows the load button only when asked, and emits loadApp on click", async () => {
+    const hidden = mountWithPlugins(Account, { attachTo: document.body });
+
+    expect(hidden.find('[data-testid="loadAppButton"]').exists()).toBe(false);
+
+    const wrapper = mountWithPlugins(Account, {
+      attachTo: document.body,
+      props: { showLoadButton: true },
+    });
+    await wrapper.find('[data-testid="loadAppButton"]').trigger("click");
+
+    expect(wrapper.emitted("loadApp")).toHaveLength(1);
   });
 
   test("opens delete account dialog when delete account button is clicked", async () => {

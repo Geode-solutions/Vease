@@ -53,6 +53,24 @@ describe("the useAuth composable", () => {
     resetAuthMocks(mockUser);
   });
 
+  describe("the isUserAuthenticated state", () => {
+    test("is true for a user with a verified email", () => {
+      expect(useAuth().isUserAuthenticated.value).toBe(true);
+    });
+
+    test("is false for a signed in user whose email is not verified", () => {
+      mockUserRef.value = { ...mockUser, emailVerified: false };
+
+      expect(useAuth().isUserAuthenticated.value).toBe(false);
+    });
+
+    test("is false without a user", () => {
+      mockUserRef.value = undefined;
+
+      expect(useAuth().isUserAuthenticated.value).toBe(false);
+    });
+  });
+
   test("throws error if Firebase auth is not initialized", () => {
     vi.mocked(useFirebaseAuth).mockReturnValue(parseNull());
 

@@ -115,7 +115,7 @@ const test = appTest.extend<TestFixtures, WorkerFixtures>({
     { scope: "worker" },
   ],
 
-  // The account icon depends on login state (only cloud is logged in)
+  // The account icon depends on the signed in account
   appScreenshotMask: [
     // oxlint-disable-next-line no-empty-pattern
     async ({}, use): Promise<void> => {

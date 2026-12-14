@@ -8,31 +8,39 @@ import { getInfraStore } from "@vease/utils/external_stores";
 import { useAuth } from "@vease/composables/auth";
 import { useColorTheme } from "@vease/composables/color_theme";
 import { useExtensions } from "@vease/composables/extensions";
+import { useUsage } from "@vease/composables/usage";
 
 const infraStore = getInfraStore();
+const { requireLogin } = useAppConfig().vease;
 const { updateExtensions } = useExtensions();
-const { isUserAuthenticated, user } = useAuth();
+const { isUserAuthenticated, isAutoLoginPending, user } = useAuth();
 const { isDark } = useColorTheme();
 const logo = computed(() => (isDark.value ? "/logo_dark.svg" : "/logo_light.svg"));
 
-// Token sent to the Cloud API on launch; it expires after an hour, reloading the page gets a new one
+// Token sent to the Cloud API on launch; it expires after an hour, reloading the page gets a new one.
+// Only for a verified user: the launcher starts the app as soon as it gets one
 const authToken = ref<string>();
 
+// Watches the verification too: it can change without a new user object
 watch(
-  user,
-  async (newUser) => {
-    authToken.value = await newUser?.getIdToken();
-    if (newUser) {
+  [user, isUserAuthenticated],
+  async ([newUser, isVerified]) => {
+    const verifiedUser = isVerified ? newUser : undefined;
+    authToken.value = await verifiedUser?.getIdToken();
+    if (verifiedUser) {
       runFunctionWhenMicroservicesConnected(updateExtensions);
     }
   },
   { immediate: true },
 );
+
+// The launcher is where the app gets created: report the session from here, once per launch
+useUsage();
 </script>
 <template>
   <!-- NuxtPage is always rendered (Nuxt warns otherwise): the page itself only mounts once the infra is created.
   The island clips its content for the viewer: the launcher scrolls instead, so a short window still reaches
-  The load button under the account card -->
+  The load button of the account card -->
   <NuxtPage v-slot="{ Component }">
     <div
       v-if="infraStore.status != Status.CREATED"
@@ -40,13 +48,17 @@ watch(
       data-testid="launcherScroll"
     >
       <Launcher
+        class="launcher-centered"
         app-name="Vease"
         :logo="logo"
         :isUserAuthenticated="isUserAuthenticated"
         :auth-token="authToken"
+        :require-auth="requireLogin"
+        :is-auth-pending="isAutoLoginPending"
+        load-button-in-auth-slot
       >
-        <template #auth>
-          <AuthWrapper />
+        <template #auth="{ showLoadButton, loadApp }">
+          <AuthWrapper :show-load-button="showLoadButton" @load-app="loadApp" />
         </template>
       </Launcher>
     </div>
@@ -59,5 +71,13 @@ watch(
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+}
+
+/* At least the height of the island, not exactly it: the account card sits in the middle of the page, and a short
+   window still scrolls to the top of the card instead of cutting it off */
+.launcher-centered {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
 }
 </style>

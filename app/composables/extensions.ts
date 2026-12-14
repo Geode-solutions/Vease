@@ -132,7 +132,8 @@ export function useExtensions(): UseExtensionsReturn {
     await Promise.all(
       extensionsFilesToDownload.map(async (extensionFilePromise) => {
         const extensionFile = await extensionFilePromise;
-        await importExtensionURL(extensionFile);
+        // Running the updated extension spawns its process: the server checks the user's token first
+        await importExtensionURL(extensionFile, await user.value?.getIdToken());
       }),
     );
   }
