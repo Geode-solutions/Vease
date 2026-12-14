@@ -41,6 +41,9 @@ test.use({ suiteId: import.meta.url });
 
 test.describe.configure({ mode: "serial" });
 
+// The basemap is off in app.config.ts until the terms of use cover it
+test.skip(true, "Basemap disabled in app.config.ts");
+
 test("load a model", async ({ window }) => {
   await loadVeaseTestDatas(window, [BREP_FILE]);
 });
