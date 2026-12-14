@@ -114,11 +114,20 @@ async function loadLlamaCppModule(): Promise<LlamaCppModule> {
   return { llamaCpp, spawnedChildren };
 }
 
+// The module loaded by loadLlamaCppModule in the test's beforeEach
+function currentLlamaCppModule(state: { current: LlamaCppModule | undefined }): LlamaCppModule {
+  if (!state.current) {
+    throw new Error("llama_cpp module was not loaded");
+  }
+  return state.current;
+}
+
 export {
   EXECUTABLE_NAME,
   type LlamaCppModule,
   TEST_PORT,
   createFakeDirent,
+  currentLlamaCppModule,
   loadLlamaCppModule,
   mockReaddirEntries,
 };

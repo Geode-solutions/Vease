@@ -8,7 +8,8 @@ import {
   signOut,
 } from "firebase/auth";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { mockUserRef, parseNull, resetAuthMocks } from "@vease_tests/utils/auth_harness";
+import { mockUserRef, resetAuthMocks } from "@vease_tests/utils/auth_harness";
+import { parseNull } from "@vease_tests/utils/null_value";
 import { useAPIStore } from "@ogw_front/stores/api";
 import { useAuth } from "@vease/composables/auth";
 import { useFirebaseAuth } from "vuefire";

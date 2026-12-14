@@ -1,18 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { parseNull } from "@vease_tests/utils/null_value";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useExtensionMetadata } from "@vease/composables/extension_metadata";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
-
-// Avoids the `null` literal (lint) while still testing null handling.
-function parseNull(): null {
-  const value: unknown = JSON.parse("null");
-  if (value !== null) {
-    throw new Error("Expected JSON.parse to return null");
-  }
-  return value;
-}
 
 const NULL_VALUE = parseNull();
 

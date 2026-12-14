@@ -1,3 +1,4 @@
+import { type FailedExtension, useAppStore } from "@ogw_front/stores/app";
 import { GLASS_CARD_STUB, mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import { VBtn, VProgressCircular } from "vuetify/components";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -5,7 +6,7 @@ import { type importExtensionFile, importExtensionURL } from "@ogw_front/utils/e
 import type GlassCardComponent from "@ogw_front/components/GlassCard.vue";
 import MarketplaceDetails from "@vease/components/Extensions/MarketplaceDetails.vue";
 import type { MarketplaceExtension } from "@vease/types/marketplace_extension";
-import { useAppStore } from "@ogw_front/stores/app";
+import { flushPromises } from "@vue/test-utils";
 import { useExtensions } from "@vease/composables/extensions";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
@@ -50,12 +51,15 @@ const extensionWithoutReadme: MarketplaceExtension = {
 
 describe("the MarketplaceDetails component", () => {
   const downloadExtensionMock = vi.fn<(id: string) => Promise<string>>();
+  const getFailedExtensionsMock = vi.fn<() => FailedExtension[]>();
 
   beforeEach(() => {
     setupActivePinia();
 
     downloadExtensionMock.mockReset();
     downloadExtensionMock.mockResolvedValue(mockExtensionUrl);
+    getFailedExtensionsMock.mockReset();
+    getFailedExtensionsMock.mockReturnValue([]);
 
     const extensionsStub = {
       downloadExtension: downloadExtensionMock,
@@ -68,6 +72,7 @@ describe("the MarketplaceDetails component", () => {
 
     const appStoreStub = {
       getExtension: vi.fn<(id: string) => unknown>().mockReturnValue(undefined),
+      getFailedExtensions: getFailedExtensionsMock,
     };
     vi.mocked(useAppStore).mockReturnValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- simplified mock cast to full store return type, established repo pattern.
@@ -180,5 +185,21 @@ describe("the MarketplaceDetails component", () => {
     await button.trigger("click");
 
     expect(wrapper.text()).toContain("Failed to install extension.");
+  });
+
+  test("displays the load error instead of a success when the installed extension failed", async () => {
+    const loadError = "Extension ext-alpha did not load within 30 s";
+    getFailedExtensionsMock.mockReturnValue([{ id: "ext-alpha", message: loadError }]);
+
+    const wrapper = mountWithPlugins(MarketplaceDetails, {
+      props: { extension: sampleExtension, pending: false },
+    });
+
+    const button = wrapper.findComponent(VBtn);
+    await button.trigger("click");
+    await flushPromises();
+
+    expect(wrapper.text()).toContain(loadError);
+    expect(wrapper.text()).not.toContain("Extension installed successfully!");
   });
 });

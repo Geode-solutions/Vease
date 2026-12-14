@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { screenshotRequest, upload } from "@vease_tests/utils/controller_handler_calls";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { controllerHandlers } from "@vease/utils/controller/index";
 import { fetchRaw } from "@ogw_shared/utils/fetch_raw";
 import fileDownload from "js-file-download";
 import { getBackStore } from "@vease/utils/external_stores";
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
+import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -48,30 +49,6 @@ const APP_BASE_URL = "https://session.a.run.app:443/server";
 const viewerStore = { request: vi.fn<(args: unknown) => Promise<unknown>>() };
 const appStore = { base_url: APP_BASE_URL, exportStores: vi.fn<() => Promise<unknown>>() };
 
-async function exportScreenshot(params: Record<string, unknown>): Promise<unknown> {
-  const result = await controllerHandlers["export-screenshot"]?.(params);
-  return result;
-}
-
-async function exportProject(params: Record<string, unknown>): Promise<unknown> {
-  const result = await controllerHandlers["export-project"]?.(params);
-  return result;
-}
-
-async function upload(): Promise<{ url: string; method: string; content: string }> {
-  const [url = "", options] = fetchMock.mock.calls[0] ?? [];
-  return {
-    url,
-    method: options?.method ?? "",
-    content: (await options?.body.text()) ?? "",
-  };
-}
-
-function screenshotRequest(): unknown {
-  const [request] = viewerStore.request.mock.calls[0] ?? [];
-  return request;
-}
-
 describe("the export controller handlers", () => {
   beforeEach(() => {
     fetchMock.mockResolvedValue({ statusCode: 200, response: {} });
@@ -92,7 +69,11 @@ describe("the export controller handlers", () => {
 
   test("uploads the screenshot blob", async () => {
     await expect(
-      exportScreenshot({ format: "png", includeBackground: false, uploadUrl: UPLOAD_URL }),
+      runControllerCommand("export-screenshot", {
+        format: "png",
+        includeBackground: false,
+        uploadUrl: UPLOAD_URL,
+      }),
     ).resolves.toStrictEqual({});
 
     expect(viewerStore.request).toHaveBeenCalledWith({
@@ -104,7 +85,7 @@ describe("the export controller handlers", () => {
         include_background: false,
       },
     });
-    await expect(upload()).resolves.toStrictEqual({
+    await expect(upload(fetchMock)).resolves.toStrictEqual({
       url: `${APP_BASE_URL}${UPLOAD_URL}`,
       method: "POST",
       content: SCREENSHOT_CONTENT,
@@ -112,15 +93,21 @@ describe("the export controller handlers", () => {
   });
 
   test("keeps the background by default", async () => {
-    await exportScreenshot({ format: "png", uploadUrl: UPLOAD_URL });
+    await runControllerCommand("export-screenshot", { format: "png", uploadUrl: UPLOAD_URL });
 
-    expect(screenshotRequest()).toMatchObject({ params: { include_background: true } });
+    expect(screenshotRequest(viewerStore.request)).toMatchObject({
+      params: { include_background: true },
+    });
   });
 
   test("forces the background for jpg", async () => {
-    await exportScreenshot({ format: "jpg", includeBackground: false, uploadUrl: UPLOAD_URL });
+    await runControllerCommand("export-screenshot", {
+      format: "jpg",
+      includeBackground: false,
+      uploadUrl: UPLOAD_URL,
+    });
 
-    expect(screenshotRequest()).toMatchObject({
+    expect(screenshotRequest(viewerStore.request)).toMatchObject({
       params: { output_extension: "jpg", include_background: true },
     });
   });
@@ -128,7 +115,9 @@ describe("the export controller handlers", () => {
   test("uploads the project archive without downloading it", async () => {
     const schema = back_schemas.opengeodeweb_back.export_project;
 
-    await expect(exportProject({ uploadUrl: UPLOAD_URL })).resolves.toStrictEqual({});
+    await expect(
+      runControllerCommand("export-project", { uploadUrl: UPLOAD_URL }),
+    ).resolves.toStrictEqual({});
 
     expect(fetchRaw).toHaveBeenCalledWith({
       route: schema.$id,
@@ -136,7 +125,7 @@ describe("the export controller handlers", () => {
       method: schema.methods[0],
       baseURL: BACK_URL,
     });
-    await expect(upload()).resolves.toStrictEqual({
+    await expect(upload(fetchMock)).resolves.toStrictEqual({
       url: `${APP_BASE_URL}${UPLOAD_URL}`,
       method: "POST",
       content: PROJECT_CONTENT,
@@ -148,7 +137,7 @@ describe("the export controller handlers", () => {
   test("rejects an unexpected project archive", async () => {
     vi.mocked(fetchRaw).mockResolvedValue({ unexpected: true });
 
-    await expect(exportProject({ uploadUrl: UPLOAD_URL })).rejects.toThrow(
+    await expect(runControllerCommand("export-project", { uploadUrl: UPLOAD_URL })).rejects.toThrow(
       "Unexpected export_project response type",
     );
     expect(fetchMock).not.toHaveBeenCalled();

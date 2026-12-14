@@ -1,7 +1,8 @@
-import { type Mock, afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createToolMounter, setupActivePinia } from "@vease_tests/utils";
 import type { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import {
+  makePasteEvent,
   createObjectSchema as schema,
   stubCreateObjectStores,
 } from "@vease_tests/utils/create_object_stubs";
@@ -26,19 +27,6 @@ const OUT_OF_RANGE_INDEX = 5;
 // Same window-Escape-listener leak concern as create_object.nuxt.test.ts:
 // See createToolMounter()'s comment in tests/utils.ts for details.
 const { mountTool, unmountAll } = createToolMounter();
-
-function makePasteEvent(text: string): { event: ClipboardEvent; preventDefault: Mock<() => void> } {
-  const preventDefault = vi.fn<() => void>();
-  const eventStub = {
-    clipboardData: { getData: (): string => text },
-    preventDefault,
-  };
-  return {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- partial ClipboardEvent mock for testing paste handling, established repo pattern.
-    event: eventStub as unknown as ClipboardEvent,
-    preventDefault,
-  };
-}
 
 describe("useCreateObjectTool composable interactions", () => {
   beforeEach(() => {

@@ -2,9 +2,6 @@
 // Node imports
 
 // Third party imports
-import { type Page, expect } from "@playwright/test";
-
-// Local imports
 import {
   activateZoomToBox,
   addThreshold,
@@ -42,6 +39,8 @@ import {
   toggleShrinkTargetAllVisible,
   toggleThresholdFilter,
 } from "#ogw_e2e/camera_interaction.js";
+
+// Local imports
 import {
   addClippingPlane,
   addSlice,
@@ -68,7 +67,6 @@ import {
   getHybridViewerCanvas,
   getHybridViewerCanvasBoundingBox,
   hoverViewer,
-  sceneContextMenu,
   stabilizeHoverTooltip,
   viewerContextMenu,
 } from "#ogw_e2e/viewer_interaction.js";
@@ -79,9 +77,14 @@ import {
   getMainObjectTree,
   showObjectInTree,
 } from "#ogw_e2e/object_trees/main_object_tree.js";
-import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";
-
+import {
+  expectFirstPlaneOrigin,
+  openSceneMenuItem,
+  setSceneTextStyle,
+} from "@vease_tests/utils/scene_tools";
 import { confirmDelete } from "@vease_tests/utils/data_manager";
+
+import { expect } from "@playwright/test";
 import { hideObjectInTree } from "#ogw_e2e/object_trees/common.js";
 import { loadVeaseTestDatas } from "@vease_tests/utils/load";
 import { navigateToDataManagerPage } from "@vease_tests/utils/navigate";
@@ -90,6 +93,7 @@ import { setColorInputText } from "#ogw_e2e/data/helpers/color_picker.js";
 import { setMeshEdgesVisibility } from "#ogw_e2e/data/index.js";
 // oxlint-disable-next-line import/max-dependencies -- all test helpers and fixtures are required.
 import { test } from "@vease_tests/utils/fixtures";
+import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";
 
 // Constants
 const brepFilename = "test.og_brep";
@@ -406,21 +410,6 @@ test("screenshot custom pixel size", async ({ window }) => {
   await closeFeedbackSnackbar(window);
 });
 
-async function openSceneMenuItem(window: Page, menuTestId: string): Promise<void> {
-  await sceneContextMenu(window);
-  await window.getByTestId(menuTestId).click();
-  await waitForActionSettled(window);
-}
-
-async function setSceneTextStyle(window: Page, color: string, font: string): Promise<void> {
-  await openSceneMenuItem(window, "sceneTextMenu");
-  await setColorInputText(window, color);
-  await window.getByTestId("sceneFontFamilySelect").click();
-  await window.getByRole("option", { name: font }).click();
-  await waitForActionSettled(window);
-  await closeAllMenus(window);
-}
-
 test("open scene background menu", async ({ window }) => {
   await openSceneMenuItem(window, "sceneBackgroundMenu");
 });
@@ -500,18 +489,6 @@ test("clipping planes target specific brep dataset", async ({ window }) => {
   await hideObjectInTree(window, "RegularGrid3D", undefined, getMainObjectTree(window));
   await resetCamera(window);
 });
-
-async function expectFirstPlaneOrigin(window: Page, [x, y, z]: readonly number[]): Promise<void> {
-  const inputs = window
-    .getByTestId("planeCard")
-    .first()
-    .getByTestId("planeOriginInput")
-    .locator("input");
-
-  await expect(inputs.nth(0)).toHaveValue(String(x));
-  await expect(inputs.nth(1)).toHaveValue(String(y));
-  await expect(inputs.nth(2)).toHaveValue(String(z));
-}
 
 test("clipping planes custom origin kept when changing the targets", async ({ window }) => {
   const brepCenter = [BREP_CENTER, BREP_CENTER, BREP_CENTER];

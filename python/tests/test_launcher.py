@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 
 import pytest
-from helpers import child_alive, posix_only, write_script
+from helpers import child_alive, posix_only, recording_wait_for_url, write_script
 
 from vease import launcher
 from vease.launcher import VeaseProcess, find_vease, listening_url
@@ -105,13 +105,7 @@ def test_process_times_out_and_is_stopped(
 ):
     write_script(tmp_path, "vease", "exec sleep 300\n")
     started: list[VeaseProcess] = []
-    original_wait = VeaseProcess._wait_for_url
-
-    def record(self: VeaseProcess, timeout: float) -> str:
-        started.append(self)
-        return original_wait(self, timeout)
-
-    monkeypatch.setattr(VeaseProcess, "_wait_for_url", record)
+    monkeypatch.setattr(VeaseProcess, "_wait_for_url", recording_wait_for_url(started))
 
     with pytest.raises(TimeoutError, match="did not announce"):
         VeaseProcess(tmp_path, tmp_path / "vease.log", start_timeout=0.5)

@@ -2,16 +2,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
 import ResizablePiP from "@vease/components/Layout/ResizablePiP.vue";
+import { getResizablePipElement } from "@vease_tests/utils/resizable_pip_harness";
 
 vi.setConfig({ testTimeout: 10_000 });
-
-function getResizablePipElement(): HTMLElement {
-  const pipElement = document.querySelector<HTMLElement>(".resizable-pip");
-  if (pipElement === null) {
-    throw new Error("Expected .resizable-pip element to be rendered");
-  }
-  return pipElement;
-}
 
 const DEFAULT_TEST_WIDTH = 560;
 const DEFAULT_TEST_HEIGHT = 480;

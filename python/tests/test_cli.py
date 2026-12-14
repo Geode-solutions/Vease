@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from helpers import posix_only, run_cli
+from helpers import Started, missing, posix_only, refuse, run_cli
 
 import vease as scripting_module
 from vease import Vease
@@ -122,12 +122,6 @@ def test_launch_installs_the_matching_release_when_asked(
 ):
     installs: list[Any] = []
 
-    class Started(Exception):
-        pass
-
-    def refuse(*args: Any) -> None:
-        raise Started
-
     monkeypatch.setattr(scripting_module, "VeaseProcess", refuse)
     monkeypatch.setattr(scripting_module, "find_vease", lambda: "/usr/bin/vease")
     monkeypatch.setattr(
@@ -148,15 +142,6 @@ def test_launch_installs_only_when_asked_and_no_vease_is_found(
     monkeypatch: pytest.MonkeyPatch,
 ):
     installs: list[Any] = []
-
-    class Started(Exception):
-        pass
-
-    def refuse(*args: Any) -> None:
-        raise Started
-
-    def missing(*args: Any) -> str:
-        raise FileNotFoundError
 
     monkeypatch.setattr(scripting_module, "VeaseProcess", refuse)
     monkeypatch.setattr(scripting_module, "find_vease", missing)

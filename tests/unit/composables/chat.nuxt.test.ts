@@ -3,7 +3,6 @@ import {
   KILL_SCHEMA_ID,
   LLAMA_STATUS_POLL_MILLISECONDS,
   STATUS_SCHEMA_ID,
-  type TransportOptions,
   appRequest,
   calledSchemaIds,
   chatState,
@@ -16,6 +15,7 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { flushPromises } from "@vue/test-utils";
 import { setupActivePinia } from "@vease_tests/utils";
+import { transportOptions } from "@vease_tests/utils/chat_transport_harness";
 import type { useAppStore } from "@ogw_front/stores/app";
 import type { useAuth } from "@vease/composables/auth";
 import { useChat } from "@ai-sdk/vue";
@@ -23,22 +23,10 @@ import { useVeaseChat } from "@vease/composables/chat";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-const { transportOptions } = vi.hoisted(() => ({
-  transportOptions: [] as TransportOptions[],
-}));
-
 vi.mock(import("ai"), async (importOriginal) => {
   const actual = await importOriginal();
-  // Records the options the composable builds its transport with, so the
-  // Request headers/body callbacks can be exercised without sending a request.
-  class RecordingChatTransport extends actual.DefaultChatTransport<UIMessage> {
-    public constructor(options: ConstructorParameters<typeof actual.DefaultChatTransport>[0]) {
-      super(options);
-      // oxlint-disable-next-line no-unsafe-type-assertion -- the composable always passes `api` and function-valued `headers`/`body`, which the tests below rely on.
-      transportOptions.push(options as unknown as TransportOptions);
-    }
-  }
-  return { ...actual, DefaultChatTransport: RecordingChatTransport };
+  const { recordingChatTransport } = await import("@vease_tests/utils/chat_transport_harness");
+  return { ...actual, DefaultChatTransport: recordingChatTransport(actual.DefaultChatTransport) };
 });
 
 vi.mock(import("@ai-sdk/vue"), () => ({

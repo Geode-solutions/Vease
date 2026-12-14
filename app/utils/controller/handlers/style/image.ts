@@ -15,7 +15,7 @@ const IMAGE_STYLE_COMMANDS: Record<string, ControllerHandler> = {
   ),
   "style/image/opacity": styleCommand(async (store, item, { opacity }: { opacity: Opacity }) => {
     checkImage(item);
-    await store.setImageOpacity(item.data_id, opacity);
+    await store.setImageRemoteOpacity(item.data_id, opacity);
   }),
 };
 

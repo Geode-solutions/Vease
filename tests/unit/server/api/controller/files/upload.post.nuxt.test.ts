@@ -1,26 +1,17 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { consola } from "consola";
-import { createMockEvent } from "@vease_tests/utils/server_utils";
 import { expectUpload } from "@vease_server/utils/file_transfer";
 import fs from "node:fs/promises";
 import { getResponseStatus } from "h3";
 import handler from "@vease_server/api/controller/files/upload.post";
 import os from "node:os";
 import path from "node:path";
+import { uploadEvent } from "@vease_tests/utils/controller_route_events";
 
 vi.setConfig({ testTimeout: 10_000 });
 
 const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
-
-function uploadEvent(url: string, rawBody: Buffer): ReturnType<typeof createMockEvent> {
-  return createMockEvent({
-    method: "POST",
-    url,
-    headers: { "content-type": "application/octet-stream" },
-    rawBody,
-  });
-}
 
 describe("the POST /api/controller/files/upload endpoint", () => {
   let directory = "";

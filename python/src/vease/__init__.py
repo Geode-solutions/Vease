@@ -34,8 +34,9 @@ Entry points (help() on each gives its parameters and what it returns):
                          attribute(ids, name)        color by an attribute, wherever it is stored
                          distinct_colors(ids)        tell data apart
                          color_collections(model_id, collection_ids, color="random")
-    vease.view           reset, focus, orient, camera (azimuth, elevation, zoom...), save,
-                         restore, scene; each returns once the view is final
+    vease.view           reset, focus, orient, look_at (a point from a direction),
+                         camera (azimuth, elevation, zoom...), save, restore, scene;
+                         each returns once the view is final
     vease.filter         shrink, explode, slice, clip, threshold
     vease.viewer         state: camera, saved positions, z scaling
     vease.export         screenshot, project

@@ -20,7 +20,12 @@ vi.mock(import("@vease_server/utils/file_transfer"), async (importOriginal) => (
 
 const BAD_REQUEST = 400;
 const TOKEN = "upload-token";
-const REPORT_FORMATS = { label: "report", formats: ["txt", "csv"], expected: ".txt or .csv" };
+const REPORT = {
+  command: "export-report",
+  label: "report",
+  formats: ["txt", "csv"],
+  expected: ".txt or .csv",
+};
 
 describe("exportToFile()", () => {
   let directory = "";
@@ -39,9 +44,9 @@ describe("exportToFile()", () => {
     const filePath = path.join(directory, "report.csv");
     vi.mocked(dispatchCommand).mockResolvedValue({});
 
-    await exportToFile(filePath, REPORT_FORMATS, "export-report", { verbose: true });
+    await exportToFile(filePath, REPORT, { verbose: true });
 
-    expect(expectUpload).toHaveBeenCalledWith(filePath);
+    expect(expectUpload).toHaveBeenCalledWith(filePath, { overwrite: false });
     expect(dispatchCommand).toHaveBeenCalledWith(
       "export-report",
       { verbose: true, format: "csv", uploadUrl: `/api/controller/files/upload?token=${TOKEN}` },
@@ -52,7 +57,7 @@ describe("exportToFile()", () => {
   test("reads the format from the extension case-insensitively", async () => {
     vi.mocked(dispatchCommand).mockResolvedValue({});
 
-    await exportToFile(path.join(directory, "REPORT.TXT"), REPORT_FORMATS, "export-report", {});
+    await exportToFile(path.join(directory, "REPORT.TXT"), REPORT, {});
 
     expect(dispatchCommand).toHaveBeenCalledWith(
       "export-report",
@@ -72,7 +77,7 @@ describe("exportToFile()", () => {
 
     expect(hasUpload(token)).toBe(true);
 
-    await expect(exportToFile(filePath, REPORT_FORMATS, "export-report", {})).rejects.toThrow(
+    await expect(exportToFile(filePath, REPORT, {})).rejects.toThrow(
       "Vease did not answer in time",
     );
     expect(hasUpload(token)).toBe(false);
@@ -80,7 +85,7 @@ describe("exportToFile()", () => {
 
   test("rejects an extension outside the formats", async () => {
     await expect(
-      exportToFile(path.join(directory, "report.pdf"), REPORT_FORMATS, "export-report", {}),
+      exportToFile(path.join(directory, "report.pdf"), REPORT, {}),
     ).rejects.toMatchObject({
       statusCode: BAD_REQUEST,
       message: "A report must be exported to a .txt or .csv file",
@@ -89,16 +94,14 @@ describe("exportToFile()", () => {
   });
 
   test("rejects a path without an extension", async () => {
-    await expect(
-      exportToFile(path.join(directory, "report"), REPORT_FORMATS, "export-report", {}),
-    ).rejects.toMatchObject({ statusCode: BAD_REQUEST });
+    await expect(exportToFile(path.join(directory, "report"), REPORT, {})).rejects.toMatchObject({
+      statusCode: BAD_REQUEST,
+    });
     expect(dispatchCommand).not.toHaveBeenCalled();
   });
 
   test("rejects a relative path", async () => {
-    await expect(
-      exportToFile("reports/report.txt", REPORT_FORMATS, "export-report", {}),
-    ).rejects.toMatchObject({
+    await expect(exportToFile("reports/report.txt", REPORT, {})).rejects.toMatchObject({
       statusCode: BAD_REQUEST,
       message: "reports/report.txt is not an absolute path",
     });
@@ -108,9 +111,7 @@ describe("exportToFile()", () => {
   test("rejects a missing parent directory", async () => {
     const missing = path.join(directory, "missing");
 
-    await expect(
-      exportToFile(path.join(missing, "report.txt"), REPORT_FORMATS, "export-report", {}),
-    ).rejects.toMatchObject({
+    await expect(exportToFile(path.join(missing, "report.txt"), REPORT, {})).rejects.toMatchObject({
       statusCode: BAD_REQUEST,
       message: `The directory ${missing} does not exist`,
     });
@@ -122,9 +123,7 @@ describe("exportToFile()", () => {
     const parent = path.join(directory, "notes.txt");
     await fs.writeFile(parent, "notes");
 
-    await expect(
-      exportToFile(path.join(parent, "report.txt"), REPORT_FORMATS, "export-report", {}),
-    ).rejects.toMatchObject({
+    await expect(exportToFile(path.join(parent, "report.txt"), REPORT, {})).rejects.toMatchObject({
       statusCode: BAD_REQUEST,
       message: `The directory ${parent} does not exist`,
     });
@@ -135,12 +134,10 @@ describe("exportToFile()", () => {
     const filePath = path.join(directory, "report.txt");
     await fs.writeFile(filePath, "existing");
 
-    await expect(exportToFile(filePath, REPORT_FORMATS, "export-report", {})).rejects.toMatchObject(
-      {
-        statusCode: BAD_REQUEST,
-        message: `${filePath} already exists; choose another path`,
-      },
-    );
+    await expect(exportToFile(filePath, REPORT, {})).rejects.toMatchObject({
+      statusCode: BAD_REQUEST,
+      message: `${filePath} already exists; choose another path`,
+    });
     expect(expectUpload).not.toHaveBeenCalled();
     expect(dispatchCommand).not.toHaveBeenCalled();
     await expect(fs.readFile(filePath, "utf8")).resolves.toBe("existing");
@@ -150,12 +147,71 @@ describe("exportToFile()", () => {
     const filePath = path.join(directory, "report.txt");
     await fs.symlink(path.join(directory, "nowhere.txt"), filePath);
 
-    await expect(exportToFile(filePath, REPORT_FORMATS, "export-report", {})).rejects.toMatchObject(
-      {
-        statusCode: BAD_REQUEST,
-        message: `${filePath} already exists; choose another path`,
-      },
+    await expect(exportToFile(filePath, REPORT, {})).rejects.toMatchObject({
+      statusCode: BAD_REQUEST,
+      message: `${filePath} already exists; choose another path`,
+    });
+    expect(dispatchCommand).not.toHaveBeenCalled();
+  });
+
+  test("overwrite accepts an existing file", async () => {
+    const filePath = path.join(directory, "report.txt");
+    await fs.writeFile(filePath, "existing");
+    vi.mocked(dispatchCommand).mockResolvedValue({});
+
+    await exportToFile(filePath, REPORT, { verbose: true }, { overwrite: true });
+
+    expect(expectUpload).toHaveBeenCalledWith(filePath, { overwrite: true });
+    expect(dispatchCommand).toHaveBeenCalledWith(
+      "export-report",
+      { verbose: true, format: "txt", uploadUrl: `/api/controller/files/upload?token=${TOKEN}` },
+      { timeout: LONG_COMMAND_TIMEOUT_MS },
     );
+  });
+
+  test("overwrite accepts a missing file", async () => {
+    const filePath = path.join(directory, "report.txt");
+    vi.mocked(dispatchCommand).mockResolvedValue({});
+
+    await exportToFile(filePath, REPORT, {}, { overwrite: true });
+
+    expect(expectUpload).toHaveBeenCalledWith(filePath, { overwrite: true });
+  });
+
+  test("overwrite still rejects a directory at the path", async () => {
+    const filePath = path.join(directory, "report.txt");
+    await fs.mkdir(filePath);
+
+    await expect(exportToFile(filePath, REPORT, {}, { overwrite: true })).rejects.toMatchObject({
+      statusCode: BAD_REQUEST,
+      message: `${filePath} is not a regular file; cannot overwrite it`,
+    });
+    expect(expectUpload).not.toHaveBeenCalled();
+    expect(dispatchCommand).not.toHaveBeenCalled();
+  });
+
+  test("overwrite still rejects a symlink at the path", async () => {
+    const target = path.join(directory, "target.txt");
+    await fs.writeFile(target, "target");
+    const filePath = path.join(directory, "report.txt");
+    await fs.symlink(target, filePath);
+
+    await expect(exportToFile(filePath, REPORT, {}, { overwrite: true })).rejects.toMatchObject({
+      statusCode: BAD_REQUEST,
+      message: `${filePath} is not a regular file; cannot overwrite it`,
+    });
+    expect(dispatchCommand).not.toHaveBeenCalled();
+    await expect(fs.readFile(target, "utf8")).resolves.toBe("target");
+  });
+
+  test("overwrite: false rejects an existing file", async () => {
+    const filePath = path.join(directory, "report.txt");
+    await fs.writeFile(filePath, "existing");
+
+    await expect(exportToFile(filePath, REPORT, {}, { overwrite: false })).rejects.toMatchObject({
+      statusCode: BAD_REQUEST,
+      message: `${filePath} already exists; choose another path`,
+    });
     expect(dispatchCommand).not.toHaveBeenCalled();
   });
 });

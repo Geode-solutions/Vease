@@ -1,4 +1,4 @@
-import { type MockInstance, vi } from "vitest";
+import { type Mock, type MockInstance, vi } from "vitest";
 import { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -31,4 +31,24 @@ function stubCreateObjectStores(
   return vi.spyOn(useViewerStore(), "request").mockResolvedValue(undefined);
 }
 
-export { createObjectSchema, stubCreateObjectStores };
+// The stub only implements the members the paste handler reads
+function isClipboardEvent(stub: object): stub is ClipboardEvent {
+  return "clipboardData" in stub && "preventDefault" in stub;
+}
+
+function makePasteEvent(text: string): { event: ClipboardEvent; preventDefault: Mock<() => void> } {
+  const preventDefault = vi.fn<() => void>();
+  const eventStub = {
+    clipboardData: { getData: (): string => text },
+    preventDefault,
+  };
+  if (!isClipboardEvent(eventStub)) {
+    throw new Error("The paste event stub is not a ClipboardEvent");
+  }
+  return {
+    event: eventStub,
+    preventDefault,
+  };
+}
+
+export { createObjectSchema, makePasteEvent, stubCreateObjectStores };

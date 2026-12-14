@@ -1,8 +1,8 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { controllerHandlers } from "@vease/utils/controller/index";
 import { deleteData } from "@vease/utils/data_actions";
 import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
+import { runControllerCommand } from "@vease_tests/utils/controller_command";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -33,11 +33,6 @@ const ONCE = 1;
 
 const dataStore = { item: vi.fn<(id: string) => Promise<DataItem>>() };
 
-async function remove(params: Record<string, unknown>): Promise<unknown> {
-  const result = await controllerHandlers["delete-data"]?.(params);
-  return result;
-}
-
 describe("the delete-data controller handler", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -50,7 +45,9 @@ describe("the delete-data controller handler", () => {
   });
 
   test("deletes every listed data and renders once", async () => {
-    await expect(remove({ ids: [ITEM.data_id, OTHER_ID] })).resolves.toStrictEqual({
+    await expect(
+      runControllerCommand("delete-data", { ids: [ITEM.data_id, OTHER_ID] }),
+    ).resolves.toStrictEqual({
       ids: [ITEM.data_id, OTHER_ID],
     });
     expect(deleteData).toHaveBeenCalledWith(ITEM.data_id);
@@ -63,7 +60,9 @@ describe("the delete-data controller handler", () => {
       .mockResolvedValueOnce(ITEM)
       .mockRejectedValueOnce(new Error("Item not found: nope"));
 
-    await expect(remove({ ids: [ITEM.data_id, "nope"] })).resolves.toStrictEqual({
+    await expect(
+      runControllerCommand("delete-data", { ids: [ITEM.data_id, "nope"] }),
+    ).resolves.toStrictEqual({
       ids: [ITEM.data_id],
       failed: [
         { id: "nope", error: 'No data with id "nope"; read vease://data for the loaded data' },
@@ -75,7 +74,9 @@ describe("the delete-data controller handler", () => {
   test("rejects an unknown id", async () => {
     dataStore.item.mockRejectedValue(new Error("Item not found: nope"));
 
-    await expect(remove({ ids: ["nope"] })).rejects.toThrow('No data with id "nope"');
+    await expect(runControllerCommand("delete-data", { ids: ["nope"] })).rejects.toThrow(
+      'No data with id "nope"',
+    );
     expect(deleteData).not.toHaveBeenCalled();
   });
 });

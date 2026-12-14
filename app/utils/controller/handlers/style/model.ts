@@ -39,33 +39,35 @@ interface ModelComponentSetters {
 const MODEL_COMPONENT_SETTERS: Record<ModelComponentTarget, ModelComponentSetters> = {
   corners: {
     visibility: (store, modelId, ids, value) =>
-      store.setModelCornersVisibility(modelId, ids, value),
+      store.setModelCornersRemoteVisibility(modelId, ids, value),
     color: (store, modelId, ids, value) =>
-      store.setModelCornersColor(modelId, ids, value, "constant"),
+      store.setModelCornersRemoteColor(modelId, ids, value, "constant"),
     coloring: (store, modelId, ids, value) =>
-      store.setModelCornersActiveColoring(modelId, ids, value),
+      store.setModelCornersRemoteActiveColoring(modelId, ids, value),
   },
   lines: {
-    visibility: (store, modelId, ids, value) => store.setModelLinesVisibility(modelId, ids, value),
+    visibility: (store, modelId, ids, value) =>
+      store.setModelLinesRemoteVisibility(modelId, ids, value),
     color: (store, modelId, ids, value) =>
-      store.setModelLinesColor(modelId, ids, value, "constant"),
+      store.setModelLinesRemoteColor(modelId, ids, value, "constant"),
     coloring: (store, modelId, ids, value) =>
-      store.setModelLinesActiveColoring(modelId, ids, value),
+      store.setModelLinesRemoteActiveColoring(modelId, ids, value),
   },
   surfaces: {
     visibility: (store, modelId, ids, value) =>
-      store.setModelSurfacesVisibility(modelId, ids, value),
+      store.setModelSurfacesRemoteVisibility(modelId, ids, value),
     color: (store, modelId, ids, value) =>
-      store.setModelSurfacesColor(modelId, ids, value, "constant"),
+      store.setModelSurfacesRemoteColor(modelId, ids, value, "constant"),
     coloring: (store, modelId, ids, value) =>
-      store.setModelSurfacesActiveColoring(modelId, ids, value),
+      store.setModelSurfacesRemoteActiveColoring(modelId, ids, value),
   },
   blocks: {
-    visibility: (store, modelId, ids, value) => store.setModelBlocksVisibility(modelId, ids, value),
+    visibility: (store, modelId, ids, value) =>
+      store.setModelBlocksRemoteVisibility(modelId, ids, value),
     color: (store, modelId, ids, value) =>
-      store.setModelBlocksColor(modelId, ids, value, "constant"),
+      store.setModelBlocksRemoteColor(modelId, ids, value, "constant"),
     coloring: (store, modelId, ids, value) =>
-      store.setModelBlocksActiveColoring(modelId, ids, value),
+      store.setModelBlocksRemoteActiveColoring(modelId, ids, value),
   },
 };
 /* oxlint-enable typescript/promise-function-async */
@@ -131,17 +133,17 @@ const MODEL_STYLE_COMMANDS: Record<string, ControllerHandler> = {
   "style/model/points/visibility": styleCommand(
     async (store, item, { visibility }: { visibility: boolean }) => {
       checkModel(item);
-      await store.setModelPointsVisibility(item.data_id, visibility);
+      await store.setModelPointsRemoteVisibility(item.data_id, visibility);
     },
   ),
   "style/model/points/size": styleCommand(async (store, item, { size }: { size: PointSize }) => {
     checkModel(item);
-    await store.setModelPointsSize(item.data_id, size);
+    await store.setModelPointsRemoteSize(item.data_id, size);
   }),
   "style/model/edges/visibility": styleCommand(
     async (store, item, { visibility }: { visibility: boolean }) => {
       checkModel(item);
-      await store.setModelEdgesVisibility(item.data_id, visibility);
+      await store.setModelEdgesRemoteVisibility(item.data_id, visibility);
     },
   ),
   ...Object.fromEntries(

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { gate, isPending } from "@vease_tests/utils/promise_harness";
 import { trackImport, waitForImport } from "@vease/utils/controller/pending_imports";
 import { controllerHandlers } from "@vease/utils/controller/index";
 
@@ -6,31 +7,6 @@ vi.setConfig({ testTimeout: 10_000 });
 
 const TIMEOUT_MS = 1000;
 const SETTLED_IMPORT_RETENTION_MS = 120_000;
-
-interface Gate {
-  promise: Promise<string>;
-  open: () => void;
-  fail: (error: Error) => void;
-}
-
-async function isPending(promise: Promise<unknown>): Promise<boolean> {
-  const pending = Symbol("pending");
-  const first = await Promise.race([promise, Promise.resolve(pending)]);
-  return first === pending;
-}
-
-function gate(): Gate {
-  const { promise, resolve, reject } = Promise.withResolvers<string>();
-  return {
-    promise,
-    open: (): void => {
-      resolve("imported");
-    },
-    fail: (error): void => {
-      reject(error);
-    },
-  };
-}
 
 describe("the pending data imports", () => {
   beforeEach(() => {

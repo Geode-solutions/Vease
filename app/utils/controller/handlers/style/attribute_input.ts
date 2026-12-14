@@ -2,7 +2,7 @@
 import type { AttributeColorMap } from "@ogw_front/types/attribute";
 import type { BackAttribute } from "@vease/utils/controller/targets";
 import type { ColorByAttributeParams } from "@vease/utils/controller/handlers/style/attribute_coloring";
-import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
+import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
 import { hexToRgba } from "@vease/utils/controller/color";
 import { resolveItem } from "@vease/utils/controller/attribute_range";

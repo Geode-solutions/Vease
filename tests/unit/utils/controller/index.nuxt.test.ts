@@ -1,13 +1,8 @@
-// oxlint-disable max-lines
+import { COMMAND_TIMEOUT_MS, commandMessage } from "@vease_tests/utils/controller_client_harness";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import {
-  connectControllerClient,
-  controllerHandlers,
-  handleCommandMessage,
-} from "@vease/utils/controller/index";
+import { controllerHandlers, handleCommandMessage } from "@vease/utils/controller/index";
 import { createError, readBody } from "h3";
 import { appServerUrl } from "@vease/utils/app_server_url";
-import { consola } from "consola";
 import { registerEndpoint } from "@nuxt/test-utils/runtime";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -17,60 +12,7 @@ vi.mock(import("@vease/utils/app_server_url"), () => ({
   appServerUrl: vi.fn<(route: string) => string>(),
 }));
 
-const APP_BASE_URL = "https://session.a.run.app:443/server";
-const COMMAND_TIMEOUT_MS = 60_000;
 const BROWSER_NOW = 1_000_000;
-const FIRST_RETRY_MS = 1000;
-const SECOND_RETRY_MS = 2000;
-const MAX_RETRY_MS = 5000;
-
-function commandMessage(requestId: string, command: string, timeout = COMMAND_TIMEOUT_MS): string {
-  return JSON.stringify({ requestId, command, params: {}, timeout });
-}
-
-class FakeEventSource extends EventTarget {
-  public static readonly CONNECTING = 0;
-  public static readonly OPEN = 1;
-  public static readonly CLOSED = 2;
-  public static readonly instances: FakeEventSource[] = [];
-  public readyState: number = FakeEventSource.CONNECTING;
-  public readonly url: string;
-
-  public constructor(url: string) {
-    super();
-    this.url = url;
-    FakeEventSource.instances.push(this);
-  }
-
-  public fail(readyState: number): void {
-    this.readyState = readyState;
-    this.dispatchEvent(new Event("error"));
-  }
-}
-
-function noop(): void {
-  // Intentionally empty
-}
-
-function latest(): FakeEventSource {
-  const instance = FakeEventSource.instances.at(-1);
-  if (instance === undefined) {
-    throw new Error("no EventSource was opened");
-  }
-  return instance;
-}
-
-let releaseHeldHandler = noop;
-
-// oxlint-disable-next-line eslint/require-await -- the promise is settled by the test
-async function holdUntilReleased(): Promise<unknown> {
-  // oxlint-disable-next-line promise/avoid-new -- a manual gate is the only way to hold a handler open
-  return new Promise((resolve) => {
-    releaseHeldHandler = (): void => {
-      resolve("a");
-    };
-  });
-}
 
 describe("controller client", () => {
   let failNextReply = false;
@@ -193,159 +135,6 @@ describe("controller client", () => {
       // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
       ok: false,
       error: 'Unknown controller command "nope"',
-    });
-  });
-
-  test("executes queued commands sequentially", async () => {
-    const handlerA = vi.fn<() => Promise<unknown>>().mockImplementation(holdUntilReleased);
-    const handlerB = vi.fn<() => Promise<unknown>>().mockResolvedValue("b");
-    controllerHandlers.first = handlerA;
-    controllerHandlers.second = handlerB;
-
-    handleCommandMessage(commandMessage("r1", "first"));
-    handleCommandMessage(commandMessage("r2", "second"));
-    await vi.waitFor(() => {
-      expect(handlerA).toHaveBeenCalledWith({}, expect.anything());
-    });
-
-    expect(handlerB).not.toHaveBeenCalled();
-
-    releaseHeldHandler();
-    await vi.waitFor(() => {
-      expect(replyMock).toHaveBeenCalledTimes(2);
-    });
-
-    expect(replyMock.mock.calls.map(([reply]) => reply)).toStrictEqual([
-      // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
-      { requestId: "r1", ok: true, result: "a" },
-      // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
-      { requestId: "r2", ok: true, result: "b" },
-    ]);
-  });
-
-  test("runs await-data beside the queue", async () => {
-    const handlerA = vi.fn<() => Promise<unknown>>().mockImplementation(holdUntilReleased);
-    const awaitData = vi.fn<() => Promise<unknown>>().mockResolvedValue({ id: "x" });
-    controllerHandlers.first = handlerA;
-    controllerHandlers["await-data"] = awaitData;
-
-    handleCommandMessage(commandMessage("r1", "first"));
-    handleCommandMessage(commandMessage("r2", "await-data"));
-    await vi.waitFor(() => {
-      expect(replyMock).toHaveBeenCalledWith(expect.anything());
-    });
-
-    expect(replyMock).toHaveBeenCalledWith({
-      requestId: "r2",
-      // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
-      ok: true,
-      result: { id: "x" },
-    });
-
-    releaseHeldHandler();
-    await vi.waitFor(() => {
-      expect(replyMock).toHaveBeenCalledTimes(2);
-    });
-  });
-
-  test("replies with an error for a command named like an Object.prototype member", async () => {
-    handleCommandMessage(commandMessage("r1", "toString"));
-    await vi.waitFor(() => {
-      expect(replyMock).toHaveBeenCalledWith(expect.anything());
-    });
-
-    expect(replyMock).toHaveBeenCalledWith({
-      requestId: "r1",
-      // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
-      ok: false,
-      error: 'Unknown controller command "toString"',
-    });
-  });
-
-  test("keeps running queued commands when a reply POST fails", async () => {
-    controllerHandlers.first = vi.fn<() => Promise<unknown>>().mockResolvedValue("a");
-    controllerHandlers.second = vi.fn<() => Promise<unknown>>().mockResolvedValue("b");
-    const errorSpy = vi.spyOn(consola, "error").mockImplementation(noop);
-    failNextReply = true;
-    handleCommandMessage(commandMessage("r1", "first"));
-    handleCommandMessage(commandMessage("r2", "second"));
-    await vi.waitFor(() => {
-      expect(replyMock).toHaveBeenCalledWith(expect.anything());
-    });
-
-    expect(replyMock).toHaveBeenCalledWith({
-      requestId: "r2",
-      // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
-      ok: true,
-      result: "b",
-    });
-
-    errorSpy.mockRestore();
-  });
-
-  test.each(["not json", "null", '{"requestId":1,"command":"x"}'])(
-    "ignores a malformed message: %s",
-    (rawData) => {
-      const errorSpy = vi.spyOn(consola, "error").mockImplementation(noop);
-      handleCommandMessage(rawData);
-
-      expect(errorSpy.mock.calls[0]?.[1]).toBe(rawData);
-      expect(replyMock).not.toHaveBeenCalled();
-
-      errorSpy.mockRestore();
-    },
-  );
-
-  describe("the command stream", () => {
-    beforeEach(() => {
-      vi.useFakeTimers();
-      FakeEventSource.instances.length = 0;
-      vi.stubGlobal("EventSource", FakeEventSource);
-      vi.mocked(appServerUrl).mockImplementation((route) => `${APP_BASE_URL}${route}`);
-    });
-
-    afterEach(() => {
-      vi.unstubAllGlobals();
-      vi.useRealTimers();
-    });
-
-    test("lets the browser retry a stream still connecting", async () => {
-      connectControllerClient();
-      latest().fail(FakeEventSource.CONNECTING);
-      await vi.advanceTimersByTimeAsync(MAX_RETRY_MS);
-
-      expect(FakeEventSource.instances).toHaveLength(1);
-    });
-
-    test("reopens a closed stream with a growing delay, capped", async () => {
-      connectControllerClient();
-      const delays = [FIRST_RETRY_MS, SECOND_RETRY_MS, MAX_RETRY_MS, MAX_RETRY_MS];
-      for (const [attempt, delay] of delays.entries()) {
-        latest().fail(FakeEventSource.CLOSED);
-        // oxlint-disable-next-line eslint/no-await-in-loop -- each retry is scheduled after the previous failure
-        await vi.advanceTimersByTimeAsync(delay - 1);
-
-        expect(FakeEventSource.instances).toHaveLength(attempt + 1);
-
-        // oxlint-disable-next-line eslint/no-await-in-loop -- each retry is scheduled after the previous failure
-        await vi.advanceTimersByTimeAsync(1);
-
-        expect(FakeEventSource.instances).toHaveLength(attempt + 2);
-      }
-    });
-
-    test("restarts from the shortest delay once a stream opened", async () => {
-      connectControllerClient();
-      latest().fail(FakeEventSource.CLOSED);
-      await vi.advanceTimersByTimeAsync(FIRST_RETRY_MS);
-      latest().fail(FakeEventSource.CLOSED);
-      await vi.advanceTimersByTimeAsync(SECOND_RETRY_MS);
-      latest().dispatchEvent(new Event("open"));
-      latest().fail(FakeEventSource.CLOSED);
-      await vi.advanceTimersByTimeAsync(FIRST_RETRY_MS);
-
-      expect(FakeEventSource.instances).toHaveLength(4);
-      expect(latest().url).toBe(`${APP_BASE_URL}/api/controller/commands/stream`);
     });
   });
 });

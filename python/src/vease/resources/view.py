@@ -32,6 +32,38 @@ class ViewResource(Resource):
         """Look along an axis: "zminus" looks down from above, "zplus" up from below."""
         return self._post("orient", orientation=orientation)
 
+    def look_at(
+        self,
+        direction: Point,
+        center: Point | None = None,
+        view_up: Point | None = None,
+        id: str | None = None,
+        component_ids: Sequence[str] | None = None,
+        view_angle: float | None = None,
+    ) -> dict[str, Any]:
+        """Look at a point from a direction; returns {"camera": ...}.
+
+        center, direction and view_up are data coordinates [x, y, z], as
+        data.details() reports them, whatever the z scaling. direction is taken as a
+        surface normal: the camera looks face-on at the plane it is normal to, from
+        the side it points to. With z scaling, the camera is not exactly on the
+        data-space ray center + t * direction. Give center, id (a data id) or both:
+        id sets the distance to frame that data, or some components (geode ids) of
+        a model, and the center defaults to its middle. view_angle is in degrees.
+        The returned camera is in scene coordinates (z multiplied by the z scaling),
+        like viewer.state() and camera().
+        Returns once the view is final, ready for export.screenshot().
+        """
+        return self._post(
+            "look_at",
+            direction=_vector(direction),
+            center=_vector(center),
+            view_up=_vector(view_up),
+            id=id,
+            component_ids=component_ids,
+            view_angle=view_angle,
+        )
+
     def camera(
         self,
         position: Point | None = None,

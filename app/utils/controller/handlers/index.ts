@@ -10,6 +10,7 @@ import {
 import {
   cameraView,
   focusView,
+  lookAtView,
   orientView,
   resetView,
   restoreView,
@@ -60,6 +61,7 @@ const commandHandlers: Record<string, ControllerHandler> = {
   "reset-view": resetView,
   "focus-view": focusView,
   "orient-view": orientView,
+  "look-at-view": lookAtView,
   "save-view": saveView,
   "restore-view": restoreView,
   "camera-view": cameraView,

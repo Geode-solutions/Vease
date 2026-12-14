@@ -2,7 +2,7 @@
 import { consola } from "consola";
 
 // Local imports
-import type { ControllerCommand, ControllerReply } from "@vease_server/utils/command_bus";
+import type { ControllerCommand, ControllerReply } from "@vease_server/utils/command_bus_types";
 import type { Timestamp } from "@ogw_front/types/time";
 import { appServerUrl } from "@vease/utils/app_server_url";
 import { commandHandlers } from "@vease/utils/controller/handlers/index";

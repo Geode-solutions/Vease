@@ -23,7 +23,11 @@ import schemas, {
 import { defineRawEventHandler } from "@ogw_server/utils/typed_handler";
 
 const DOWNLOAD_URL = "/api/controller/files/download";
+const CONFLICT = 409;
 const BAD_GATEWAY = 502;
+
+// Settles once the browser is done with the last project import, even after the import timed out
+let runningImport: Promise<undefined> | undefined = undefined;
 
 interface SavedData {
   data: [ControllerDataLoadedItem, ...ControllerDataLoadedItem[]];
@@ -85,6 +89,43 @@ async function saveAllTypes(
   return data;
 }
 
+function trackImport(): () => void {
+  const { promise, resolve } = Promise.withResolvers<undefined>();
+  runningImport = promise;
+  return () => {
+    if (runningImport === promise) {
+      runningImport = undefined;
+    }
+    resolve(undefined);
+  };
+}
+
+// A timed out import keeps running in the browser, and its project replaces the whole session.
+// Data loaded meanwhile would be wiped, so every load waits for it.
+async function waitForRunningImport(): Promise<void> {
+  const running = runningImport;
+  if (running === undefined) {
+    return;
+  }
+  const timedOut = Symbol("timed out");
+  const { promise: waitLimit, resolve } = Promise.withResolvers<typeof timedOut>();
+  const timer = setTimeout(() => {
+    resolve(timedOut);
+  }, LONG_COMMAND_TIMEOUT_MS);
+  try {
+    if ((await Promise.race([running, waitLimit])) === timedOut) {
+      throw createError({
+        statusCode: CONFLICT,
+        statusMessage: "Conflict",
+        message:
+          "Vease is still importing a project, which would replace data loaded now: retry once the import is done",
+      });
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // The browser fetches the project bytes itself: binary content never goes through the command channel
 async function importProject(
   filePart: MultiPartData,
@@ -95,7 +136,7 @@ async function importProject(
     await dispatchCommand(
       "import-project",
       { downloadUrl: `${DOWNLOAD_URL}?token=${token}`, filename },
-      { timeout: LONG_COMMAND_TIMEOUT_MS },
+      { timeout: LONG_COMMAND_TIMEOUT_MS, onSettled: trackImport() },
     );
   } catch (error) {
     // A late download after a failed or timed out import must not replace the session anyway
@@ -118,6 +159,7 @@ export default defineRawEventHandler(
     if (filename === undefined || filename === "") {
       throw createError({ statusCode: 400, statusMessage: "No filename found" });
     }
+    await waitForRunningImport();
 
     if (getFileExtension(filename).toLowerCase() === "vease") {
       return importProject(filePart, filename);

@@ -66,7 +66,7 @@ describe("the style commands", () => {
       }),
     ).resolves.toStrictEqual({ ids: [MESH.data_id, OTHER_MESH.data_id] });
 
-    const setMeshColor = styleSetter(stores, "setMeshColor");
+    const setMeshColor = styleSetter(stores, "setMeshRemoteColor");
 
     expect(setMeshColor).toHaveBeenCalledWith(MESH.data_id, ORANGE);
     expect(setMeshColor).toHaveBeenCalledWith(OTHER_MESH.data_id, ORANGE);
@@ -116,7 +116,7 @@ describe("the style commands", () => {
         { id: MODEL.data_id, error: '"brep" is a model; use the style/model routes' },
       ],
     });
-    expect(styleSetter(stores, "setMeshColor")).toHaveBeenCalledExactlyOnceWith(
+    expect(styleSetter(stores, "setMeshRemoteColor")).toHaveBeenCalledExactlyOnceWith(
       MESH.data_id,
       ORANGE,
     );

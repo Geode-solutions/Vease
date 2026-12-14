@@ -152,5 +152,5 @@ async function moveCamera(move: CameraMove, viewerId: ViewerId): Promise<CameraD
   return describeCamera(getCameraOptions(camera));
 }
 
-export { currentCamera, currentCameraOptions, moveCamera, settleCamera };
+export { currentCamera, currentCameraOptions, moveCamera, settleCamera, waitCameraIdle };
 export type { CameraDescription, CameraMove };

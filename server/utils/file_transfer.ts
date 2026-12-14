@@ -1,5 +1,6 @@
 // Node imports
 import fs from "node:fs/promises";
+import path from "node:path";
 
 // Third party imports
 import { createError } from "h3";
@@ -12,10 +13,12 @@ interface StagedDownload {
 
 interface ExpectedUpload {
   filePath: string;
+  overwrite: boolean;
   timer: ReturnType<typeof setTimeout>;
 }
 
 const TRANSFER_TOKEN_TTL_MS = 300_000;
+const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
 
@@ -47,9 +50,9 @@ function takeDownload(token: string): { data: Buffer; filename: string } | undef
   return { data: download.data, filename: download.filename };
 }
 
-function expectUpload(filePath: string): string {
+function expectUpload(filePath: string, { overwrite = false } = {}): string {
   const token = crypto.randomUUID();
-  uploads.set(token, { filePath, timer: expireAfterTtl(uploads, token) });
+  uploads.set(token, { filePath, overwrite, timer: expireAfterTtl(uploads, token) });
   return token;
 }
 
@@ -65,8 +68,64 @@ function cancelUpload(token: string): void {
   }
 }
 
-function isAlreadyExistsError(error: unknown): boolean {
-  return error instanceof Error && "code" in error && error.code === "EEXIST";
+function hasErrorCode(error: unknown, ...codes: string[]): boolean {
+  return (
+    error instanceof Error &&
+    "code" in error &&
+    typeof error.code === "string" &&
+    codes.includes(error.code)
+  );
+}
+
+// A failed cleanup must not mask the error that triggered it
+async function removeTempFile(tempPath: string): Promise<void> {
+  await fs.rm(tempPath, { force: true }).catch(() => undefined);
+}
+
+// Whether a directory or another non-regular file appeared at filePath after the check
+async function isNotRegularFile(filePath: string): Promise<boolean> {
+  try {
+    const stats = await fs.lstat(filePath);
+    return !stats.isFile();
+  } catch {
+    return false;
+  }
+}
+
+// Writes a temp file next to filePath, then renames it over filePath.
+// A failed write thus never truncates or deletes the existing file.
+async function replaceFile(filePath: string, data: Buffer): Promise<void> {
+  const tempPath = path.join(
+    path.dirname(filePath),
+    `.${path.basename(filePath)}.${crypto.randomUUID()}.tmp`,
+  );
+  try {
+    await fs.writeFile(tempPath, data, { flag: "wx" });
+  } catch (error) {
+    await removeTempFile(tempPath);
+    throw error;
+  }
+  try {
+    await fs.rename(tempPath, filePath);
+  } catch (error) {
+    await removeTempFile(tempPath);
+    if (await isNotRegularFile(filePath)) {
+      throw createError({
+        statusCode: BAD_REQUEST,
+        statusMessage: "Bad Request",
+        message: `${filePath} is not a regular file; cannot overwrite it`,
+      });
+    }
+    // A target locked by another process (Windows) or read-only cannot be renamed over
+    if (hasErrorCode(error, "EPERM", "EBUSY", "EACCES")) {
+      throw createError({
+        statusCode: CONFLICT,
+        statusMessage: "Conflict",
+        message: `${filePath} is in use or read-only; cannot overwrite it`,
+      });
+    }
+    throw error;
+  }
 }
 
 async function completeUpload(token: string, data: Buffer): Promise<void> {
@@ -79,12 +138,16 @@ async function completeUpload(token: string, data: Buffer): Promise<void> {
     });
   }
   cancelUpload(token);
-  const { filePath } = upload;
+  const { filePath, overwrite } = upload;
+  if (overwrite) {
+    await replaceFile(filePath, data);
+    return;
+  }
   try {
     // "wx" fails if the file appeared since the export was requested, so nothing is ever overwritten
     await fs.writeFile(filePath, data, { flag: "wx" });
   } catch (error) {
-    if (isAlreadyExistsError(error)) {
+    if (hasErrorCode(error, "EEXIST")) {
       throw createError({
         statusCode: CONFLICT,
         statusMessage: "Conflict",

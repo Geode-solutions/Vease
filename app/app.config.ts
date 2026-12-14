@@ -1,4 +1,4 @@
-import { VIEWER_SCENE_COLORS } from "@vease/utils/brand_themes";
+import { VIEWER_HIGHLIGHT_COLORS, VIEWER_SCENE_COLORS } from "@vease/utils/brand_themes";
 
 // oxlint-disable-next-line import/no-default-export
 export default defineAppConfig({
@@ -10,5 +10,7 @@ export default defineAppConfig({
     basemap: true,
     // A new or reset scene takes the brand colors; a saved scene, or a color picked by the user, keeps its own
     sceneColors: VIEWER_SCENE_COLORS,
+    // The viewer highlights with the brand accent
+    highlightColors: VIEWER_HIGHLIGHT_COLORS,
   },
 });

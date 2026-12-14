@@ -50,9 +50,45 @@ interface LoadedData {
   geode_object_type: string;
 }
 
-// Same route as the Vease controller clients: upload, pick the type and display the data
-// One file may hold several objects: one entry per loaded data
-async function loadFile(baseUrl: string, filePath: string): Promise<LoadedData[]> {
+type LoadResult = { project: string } | { data: LoadedData[] };
+
+function isLoadedData(value: unknown): value is LoadedData {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    "name" in value &&
+    "geode_object_type" in value &&
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    typeof value.geode_object_type === "string"
+  );
+}
+
+function isLoadResult(value: unknown): value is LoadResult {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  if ("project" in value) {
+    return typeof value.project === "string";
+  }
+  return "data" in value && Array.isArray(value.data) && value.data.every(isLoadedData);
+}
+
+function loadResult(body: string): LoadResult {
+  const parsed: unknown = JSON.parse(body);
+  if (typeof parsed === "object" && parsed !== null && "response" in parsed) {
+    const { response } = parsed;
+    if (isLoadResult(response)) {
+      return response;
+    }
+  }
+  throw new Error(`Unexpected load response ${body}`);
+}
+
+// Same route as the Vease controller clients. A .vease file opens as a project.
+// Any other file is uploaded, typed and displayed, with one entry per loaded data.
+async function loadFile(baseUrl: string, filePath: string): Promise<LoadResult> {
   const form = new FormData();
   form.append("file", await fs.openAsBlob(filePath), path.basename(filePath));
   const response = await fetch(`${baseUrl}/api/controller/data/load`, {
@@ -63,8 +99,35 @@ async function loadFile(baseUrl: string, filePath: string): Promise<LoadedData[]
   if (!response.ok) {
     throw new Error(`HTTP ${String(response.status)} ${body}`);
   }
-  // oxlint-disable-next-line no-unsafe-type-assertion -- trusted API boundary, shape given by the controller load schema
-  return (JSON.parse(body) as { response: { data: LoadedData[] } }).response.data;
+  return loadResult(body);
+}
+
+function isProjectFile(filePath: string): boolean {
+  return path.basename(filePath).toLowerCase().endsWith(".vease");
+}
+
+// Only one project can be opened: it replaces the session, so it goes before the data files
+function loadOrder(filePaths: readonly string[]): string[] {
+  const projects = filePaths.filter((filePath) => isProjectFile(filePath));
+  const dataFiles = filePaths.filter((filePath) => !isProjectFile(filePath));
+  const [project, ...extraProjects] = projects;
+  for (const extraProject of extraProjects) {
+    consola.warn(`[Electron] Skipping ${extraProject}: only one .vease project can be opened`);
+  }
+  if (project === undefined) {
+    return dataFiles;
+  }
+  return [project, ...dataFiles];
+}
+
+function logLoadResult(filePath: string, result: LoadResult): void {
+  if ("project" in result) {
+    consola.success(`[Electron] Opened project ${filePath}`);
+    return;
+  }
+  for (const data of result.data) {
+    consola.success(`[Electron] Loaded ${filePath} as ${data.geode_object_type} (${data.id})`);
+  }
 }
 
 function isFile(filePath: string): boolean {
@@ -88,7 +151,8 @@ async function loadLaunchFiles(baseUrl: string, files: readonly string[]): Promi
       consola.warn(`[Electron] Skipping ${filePath}: not a file`);
       return false;
     });
-  if (filePaths.length === 0) {
+  const orderedPaths = loadOrder(filePaths);
+  if (orderedPaths.length === 0) {
     return;
   }
   consola.info("[Electron] Waiting for the app to be ready to load files");
@@ -98,13 +162,10 @@ async function loadLaunchFiles(baseUrl: string, files: readonly string[]): Promi
     consola.error("[Electron] Files not loaded", error);
     return;
   }
-  for (const filePath of filePaths) {
+  for (const filePath of orderedPaths) {
     try {
       // oxlint-disable-next-line no-await-in-loop -- files are loaded one after another
-      const loaded = await loadFile(baseUrl, filePath);
-      for (const data of loaded) {
-        consola.success(`[Electron] Loaded ${filePath} as ${data.geode_object_type} (${data.id})`);
-      }
+      logLoadResult(filePath, await loadFile(baseUrl, filePath));
     } catch (error) {
       consola.error(`[Electron] Failed to load ${filePath}`, error);
     }

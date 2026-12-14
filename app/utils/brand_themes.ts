@@ -1,6 +1,7 @@
 // Geode Solutions brand identity (brand book 2025): palette and the two Vuetify themes built on it.
 // Imported by nuxt.config.ts, so it must stay free of Nuxt/Vue runtime imports (type imports are erased).
-import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ColorRGB, ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
+import type { HighlightColors } from "@ogw_front/utils/highlight_colors";
 
 const BRAND_COLORS = {
   vertPlatine: "#3E6965",
@@ -106,10 +107,41 @@ const VIEWER_SCENE_COLORS: { background: ColorRGBA; text: ColorRGBA } = {
   text: { red: 31, green: 46, blue: 51, alpha: 1 },
 };
 
+const HEX_RADIX = 16;
+const RED_START = 1;
+const GREEN_START = 3;
+const BLUE_START = 5;
+const CHANNEL_LENGTH = 2;
+
+function hexChannel(hex: string, start: number): number {
+  return Number.parseInt(hex.slice(start, start + CHANNEL_LENGTH), HEX_RADIX);
+}
+
+function hexToRgb(hex: string): ColorRGB {
+  return {
+    red: hexChannel(hex, RED_START),
+    green: hexChannel(hex, GREEN_START),
+    blue: hexChannel(hex, BLUE_START),
+  };
+}
+
+// The highlight of the 3D viewer: Orange, the single accent (the Import button), for what is highlighted;
+// For a whole model, Orange surfaces, Anthracite lines and Auburn corners, Auburn also outlining a picked cell
+const VIEWER_ORANGE = hexToRgb(BRAND_COLORS.orange);
+const VIEWER_AUBURN = hexToRgb(BRAND_COLORS.auburn);
+const VIEWER_HIGHLIGHT_COLORS: HighlightColors = {
+  color: VIEWER_ORANGE,
+  outline_color: VIEWER_AUBURN,
+  surfaces_color: VIEWER_ORANGE,
+  lines_color: hexToRgb(BRAND_COLORS.anthracite),
+  corners_color: VIEWER_AUBURN,
+};
+
 export {
   BRAND_COLORS,
   DARK_THEME_NAME,
   LIGHT_THEME_NAME,
+  VIEWER_HIGHLIGHT_COLORS,
   VIEWER_SCENE_COLORS,
   darkTheme,
   lightTheme,

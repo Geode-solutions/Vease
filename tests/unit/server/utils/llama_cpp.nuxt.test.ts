@@ -3,6 +3,7 @@ import type { Dirent, chmodSync, existsSync } from "node:fs";
 import {
   type LlamaCppModule,
   TEST_PORT,
+  currentLlamaCppModule,
   loadLlamaCppModule,
 } from "@vease_tests/utils/llama_cpp_harness";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -68,19 +69,14 @@ describe("server/utils/llama_cpp", () => {
     state.current = await loadLlamaCppModule();
   });
 
-  function current(): LlamaCppModule {
-    if (!state.current) {
-      throw new Error("llama_cpp module was not loaded");
-    }
-    return state.current;
-  }
-
   test("getLlamaStatus reports not running before any server starts", () => {
-    expect(current().llamaCpp.getLlamaStatus()).toStrictEqual({ running: false });
+    expect(currentLlamaCppModule(state).llamaCpp.getLlamaStatus()).toStrictEqual({
+      running: false,
+    });
   });
 
   test("runLlamaServer spawns the executable with the requested model", async () => {
-    const { llamaCpp, spawnedChildren } = current();
+    const { llamaCpp, spawnedChildren } = currentLlamaCppModule(state);
 
     const handle = await llamaCpp.runLlamaServer({ model: "custom-model" });
 
@@ -90,7 +86,7 @@ describe("server/utils/llama_cpp", () => {
   });
 
   test("runLlamaServer generates a non-empty api key and reports itself as running", async () => {
-    const { llamaCpp } = current();
+    const { llamaCpp } = currentLlamaCppModule(state);
 
     const handle = await llamaCpp.runLlamaServer({ model: "custom-model" });
 
@@ -104,7 +100,7 @@ describe("server/utils/llama_cpp", () => {
   });
 
   test("reuses the already-running server instead of spawning again", async () => {
-    const { llamaCpp, spawnedChildren } = current();
+    const { llamaCpp, spawnedChildren } = currentLlamaCppModule(state);
 
     const first = await llamaCpp.runLlamaServer({ model: "custom-model" });
     const second = await llamaCpp.runLlamaServer({ model: "a-different-model" });
@@ -114,7 +110,7 @@ describe("server/utils/llama_cpp", () => {
   });
 
   test("concurrent calls while starting share the same in-flight startup", async () => {
-    const { llamaCpp, spawnedChildren } = current();
+    const { llamaCpp, spawnedChildren } = currentLlamaCppModule(state);
 
     const [first, second] = await Promise.all([
       llamaCpp.runLlamaServer({ model: "custom-model" }),
@@ -126,7 +122,7 @@ describe("server/utils/llama_cpp", () => {
   });
 
   test("reports the startup in progress until the server is ready", async () => {
-    const { llamaCpp } = current();
+    const { llamaCpp } = currentLlamaCppModule(state);
 
     expect(llamaCpp.isLlamaServerStarting()).toBe(false);
 
@@ -140,7 +136,7 @@ describe("server/utils/llama_cpp", () => {
   });
 
   test("kills the child and clears status when startup fails", async () => {
-    const { llamaCpp, spawnedChildren } = current();
+    const { llamaCpp, spawnedChildren } = currentLlamaCppModule(state);
     vi.mocked(waitForReady).mockRejectedValueOnce(new Error("never became ready"));
 
     await expect(llamaCpp.runLlamaServer({ model: "custom-model" })).rejects.toThrow(
@@ -151,7 +147,7 @@ describe("server/utils/llama_cpp", () => {
   });
 
   test("lets a later call retry after a failed startup", async () => {
-    const { llamaCpp, spawnedChildren } = current();
+    const { llamaCpp, spawnedChildren } = currentLlamaCppModule(state);
     vi.mocked(waitForReady).mockRejectedValueOnce(new Error("never became ready"));
 
     await expect(llamaCpp.runLlamaServer({ model: "custom-model" })).rejects.toThrow(

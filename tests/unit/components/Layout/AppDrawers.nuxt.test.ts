@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
-import AppDrawers from "@vease/components/Layout/AppDrawers.vue";
-import DrawerManager from "@vease/components/Layout/DrawerManager.vue";
+import type DrawerManager from "@vease/components/Layout/DrawerManager.vue";
 import type InfraConnected from "@ogw_front/components/InfraConnected.vue";
+import { dropFiles } from "@vease_tests/utils/app_drawers_harness";
 import { importProject } from "@ogw_front/composables/project_manager";
+import { setupActivePinia } from "@vease_tests/utils";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
@@ -30,12 +30,6 @@ vi.mock(import("@vease/components/Layout/DrawerManager.vue"), () => ({
     template: "<div />",
   } as unknown as typeof DrawerManager,
 }));
-
-function dropFiles(names: string[]): void {
-  const wrapper = mountWithPlugins(AppDrawers);
-  const files = names.map((name) => new File(["content"], name));
-  wrapper.findComponent(DrawerManager).vm.$emit("files-dropped", files);
-}
 
 describe("appdrawers component", () => {
   beforeEach(() => {
