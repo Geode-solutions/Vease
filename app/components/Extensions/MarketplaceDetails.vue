@@ -45,7 +45,14 @@ async function installSelectedExtension(): Promise<void> {
     const urlHandler = await downloadExtension(extension.id);
     // Running the installed extension spawns its process: the server checks the user's token first
     await importExtensionURL(urlHandler, await user.value?.getIdToken());
-    installSuccess.value = "Extension installed successfully!";
+    // The import does not reject when the extension fails to load: the failure is recorded instead.
+    // Only this extension matters here, so its id is looked up in the failed list.
+    const failure = appStore.getFailedExtensions().find(({ id }) => id === extension.id);
+    if (failure) {
+      installError.value = failure.message;
+    } else {
+      installSuccess.value = "Extension installed successfully!";
+    }
   } catch (error) {
     consola.error(error);
     installError.value = error instanceof Error ? error.message : "Failed to install extension.";
