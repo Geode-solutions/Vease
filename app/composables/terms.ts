@@ -60,6 +60,25 @@ async function fetchTermsText(user: User | null | undefined): Promise<TermsText>
   return { version, text };
 }
 
+// The terms the user has to accept, none when the ones in force are accepted
+async function fetchRequiredTerms(user: User | null | undefined): Promise<TermsText | undefined> {
+  const status = await requestTerms(user, cloud_api_schemas.cloud_api.terms.status);
+  if (!isRecord(status)) {
+    throw new TypeError("Invalid terms of use status");
+  }
+  if (status.accepted === true) {
+    return undefined;
+  }
+  return fetchTermsText(user);
+}
+
+// Starts a request: a later request or a reset makes its answer stale, e.g. after a logout
+function startRequest(latestRequest: Ref<number>): () => boolean {
+  latestRequest.value += 1;
+  const request = latestRequest.value;
+  return () => request === latestRequest.value;
+}
+
 // Shared: the auth screen and the launcher read the same answer
 function useTermsState(): TermsState {
   return {
@@ -70,30 +89,43 @@ function useTermsState(): TermsState {
   };
 }
 
+// The terms to accept, or none when the ones in force are accepted
+function showTerms(state: TermsState, terms: TermsText | undefined): void {
+  state.termsStatus.value = terms ? "required" : "accepted";
+  state.termsVersion.value = terms?.version;
+  state.termsText.value = terms?.text;
+}
+
+// Drops the answer of the requests in flight, e.g. after a logout
+function resetTermsState(state: TermsState, latestRequest: Ref<number>): void {
+  startRequest(latestRequest);
+  state.termsStatus.value = "checking";
+  state.termsVersion.value = undefined;
+  state.termsText.value = undefined;
+}
+
 // Whether the signed in user accepted the terms of use in force, and the text to accept otherwise
 function useTerms(): UseTermsReturn {
   const { user } = useAuth();
   const { VERSION } = useRuntimeConfig().public;
-  const schemas = cloud_api_schemas.cloud_api.terms;
   const state = useTermsState();
-  const { termsStatus, termsVersion, termsText, isAccepting } = state;
+  const { termsStatus, termsVersion, isAccepting } = state;
+  const latestRequest = useState("terms_request", () => 0);
 
   async function checkTerms(): Promise<void> {
+    const isCurrent = startRequest(latestRequest);
     termsStatus.value = "checking";
     try {
-      const status = await requestTerms(user.value, schemas.status);
-      if (!isRecord(status)) {
-        throw new TypeError("Invalid terms of use status");
-      }
-      if (status.accepted === true) {
-        termsStatus.value = "accepted";
+      const terms = await fetchRequiredTerms(user.value);
+      if (!isCurrent()) {
         return;
       }
-      ({ version: termsVersion.value, text: termsText.value } = await fetchTermsText(user.value));
-      termsStatus.value = "required";
+      showTerms(state, terms);
     } catch (error) {
       consola.error("[Terms] Failed to check the terms of use:", error);
-      termsStatus.value = "error";
+      if (isCurrent()) {
+        termsStatus.value = "error";
+      }
     }
   }
 
@@ -102,24 +134,27 @@ function useTerms(): UseTermsReturn {
     if (version === undefined || isAccepting.value) {
       return;
     }
+    const isCurrent = startRequest(latestRequest);
     isAccepting.value = true;
     try {
       const params = { version, appVersion: VERSION, platform: getPlatform() };
-      await requestTerms(user.value, schemas.accept, params);
-      termsStatus.value = "accepted";
+      await requestTerms(user.value, cloud_api_schemas.cloud_api.terms.accept, params);
+      if (isCurrent()) {
+        termsStatus.value = "accepted";
+      }
     } catch (error) {
       // The terms may have changed since they were shown: show the ones in force
       consola.error("[Terms] Failed to accept the terms of use:", error);
-      await checkTerms();
+      if (isCurrent()) {
+        await checkTerms();
+      }
     } finally {
       isAccepting.value = false;
     }
   }
 
   function resetTerms(): void {
-    termsStatus.value = "checking";
-    termsVersion.value = undefined;
-    termsText.value = undefined;
+    resetTermsState(state, latestRequest);
   }
 
   return { ...state, checkTerms, acceptTerms, resetTerms };

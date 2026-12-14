@@ -29,6 +29,7 @@ const { termsStatus, termsVersion, termsText, isAccepting, checkTerms, acceptTer
               variant="text"
               rounded="pill"
               class="text-none px-6"
+              :disabled="isAccepting"
               data-testid="termsDeclineButton"
               @click="logout()"
             />

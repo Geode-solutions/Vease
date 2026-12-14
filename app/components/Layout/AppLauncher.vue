@@ -30,9 +30,8 @@ watch(
   [user, isUserAuthenticated],
   async ([newUser, isVerified]) => {
     const verifiedUser = isVerified ? newUser : undefined;
-    if (!verifiedUser) {
-      resetTerms();
-    }
+    // Before the new token: the launcher must never see it with the answer of the previous user
+    resetTerms();
     authToken.value = await verifiedUser?.getIdToken();
     if (verifiedUser) {
       await checkTerms();

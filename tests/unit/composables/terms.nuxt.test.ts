@@ -22,7 +22,13 @@ vi.mock(import("@ogw_shared/utils/fetch_schema"), () => ({
 const TOKEN = "id-token";
 const VERSION = "2026-12-v1";
 const TEXT = "## Terms of use\n- First rule";
-const TERMS_STATES = ["terms_status", "terms_version", "terms_text", "terms_accepting"];
+const TERMS_STATES = [
+  "terms_status",
+  "terms_version",
+  "terms_text",
+  "terms_accepting",
+  "terms_request",
+];
 
 function mockUser(): void {
   const userRef = ref({ getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue(TOKEN) });
@@ -80,6 +86,19 @@ describe("the useTerms composable", () => {
       expectRequest("cloud_api/terms/text");
     });
 
+    test("ignores a check answered after a reset", async () => {
+      const { promise, resolve } = Promise.withResolvers<unknown>();
+      vi.mocked(fetchSchema).mockReturnValueOnce(promise);
+
+      const { checkTerms, resetTerms, termsStatus } = useTerms();
+      const check = checkTerms();
+      resetTerms();
+      resolve({ accepted: true });
+      await check;
+
+      expect(termsStatus.value).toBe("checking");
+    });
+
     test("fails when the Cloud API does not answer", async () => {
       vi.mocked(fetchSchema).mockRejectedValueOnce(new Error("Network error"));
 
@@ -111,6 +130,19 @@ describe("the useTerms composable", () => {
         appVersion: useRuntimeConfig().public.VERSION,
         platform: "Linux x86_64",
       });
+    });
+
+    test("ignores an acceptance answered after a reset", async () => {
+      const { promise, resolve } = Promise.withResolvers<unknown>();
+      vi.mocked(fetchSchema).mockReturnValueOnce(promise);
+
+      const { acceptTerms, resetTerms, termsStatus } = useTerms();
+      const accept = acceptTerms();
+      resetTerms();
+      resolve({});
+      await accept;
+
+      expect(termsStatus.value).toBe("checking");
     });
 
     test("checks again when the acceptance is refused", async () => {

@@ -16,6 +16,7 @@ import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import AppLauncher from "@vease/components/Layout/AppLauncher.vue";
 import { Status } from "@ogw_front/utils/status";
 import type { getInfraStore } from "@vease/utils/external_stores";
+import { runFunctionWhenMicroservicesConnected } from "@ogw_front/composables/run_function_when_microservices_connected";
 import type { useAuth } from "@vease/composables/auth";
 import type { useColorTheme } from "@vease/composables/color_theme";
 import type { useExtensions } from "@vease/composables/extensions";
@@ -28,6 +29,9 @@ vi.setConfig({ testTimeout: 10_000 });
 const { appConfig } = vi.hoisted(() => ({ appConfig: { vease: { requireLogin: true } } }));
 mockNuxtImport("useAppConfig", () => (): typeof appConfig => appConfig);
 
+vi.mock(import("@ogw_front/composables/run_function_when_microservices_connected"), () => ({
+  runFunctionWhenMicroservicesConnected: vi.fn<typeof runFunctionWhenMicroservicesConnected>(),
+}));
 vi.mock(import("@vease/utils/external_stores"), () => ({
   getInfraStore: vi.fn<typeof getInfraStore>(),
 }));
@@ -187,5 +191,20 @@ describe("app launcher", () => {
       isUserAuthenticated: true,
       authToken: "id-token",
     });
+  });
+
+  test("updates the extensions only once the terms are accepted", async () => {
+    mockAppLauncherDependencies(Status.NOT_CREATED);
+    const terms = mockLauncherTerms("required");
+    mountWithPlugins(AppLauncher, { global: { stubs } });
+    await flushPromises();
+
+    expect(runFunctionWhenMicroservicesConnected).not.toHaveBeenCalled();
+
+    terms.termsStatus.value = "accepted";
+    await flushPromises();
+
+    // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
+    expect(runFunctionWhenMicroservicesConnected).toHaveBeenCalledOnce();
   });
 });
