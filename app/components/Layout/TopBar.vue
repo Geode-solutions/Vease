@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { exportProject, importProject } from "@ogw_front/composables/project_manager";
 import BrandMark from "@vease/components/Layout/BrandMark.vue";
 import ColorThemeToggle from "@vease/components/Layout/ColorThemeToggle.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
+import SaveBeforeOpenDialog from "@vease/components/Layout/SaveBeforeOpenDialog.vue";
 import { Status } from "@ogw_front/utils/status";
+import { exportProject } from "@ogw_front/composables/project_manager";
 import { getInfraStore } from "@vease/utils/external_stores";
+import { useOpenProject } from "@vease/composables/open_project";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 const userInterfaceStore = useUserInterfaceStore();
 const infraStore = getInfraStore();
+const { openProject, pendingChoice, choose } = useOpenProject();
 
 const importFileInput = useTemplateRef("importFileInput");
 
@@ -25,7 +28,7 @@ function onImportFileSelected(event): void {
     event.target.value = "";
     return;
   }
-  importProject(project);
+  openProject(project);
   event.target.value = "";
 }
 </script>
@@ -120,6 +123,7 @@ function onImportFileSelected(event): void {
       data-testid="importProjectInput"
       @change="onImportFileSelected"
     />
+    <SaveBeforeOpenDialog :show="pendingChoice" @choose="choose" />
   </v-app-bar>
 </template>
 
