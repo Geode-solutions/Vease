@@ -67,7 +67,9 @@ describe("the useTerms composable", () => {
       await checkTerms();
 
       expect(termsStatus.value).toBe("accepted");
+
       expectRequest("cloud_api/terms/status");
+
       // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
       expect(fetchSchema).toHaveBeenCalledOnce();
     });
@@ -83,6 +85,7 @@ describe("the useTerms composable", () => {
       expect(termsStatus.value).toBe("required");
       expect(termsVersion.value).toBe(VERSION);
       expect(termsText.value).toBe(TEXT);
+
       expectRequest("cloud_api/terms/text");
     });
 
@@ -125,6 +128,7 @@ describe("the useTerms composable", () => {
       await acceptTerms();
 
       expect(termsStatus.value).toBe("accepted");
+
       expectRequest("cloud_api/terms/accept", {
         version: VERSION,
         appVersion: useRuntimeConfig().public.VERSION,
