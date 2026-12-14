@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { type createRemoteJWKSet, jwtVerify } from "jose";
 import { FIREBASE_PROJECT_ID } from "#shared/firebase";
 import { consola } from "consola";
 import { createMockEvent } from "@vease_tests/utils/server_utils";
@@ -63,8 +63,14 @@ describe("the require_user server middleware", () => {
     appConfig.vease.requireLogin = true;
   });
 
-  test("fetches Google's public keys once, when the module loads, and caches them for an hour", () => {
-    expect(vi.mocked(createRemoteJWKSet).mock.calls).toStrictEqual([
+  test("fetches Google's public keys once, when the module loads, and caches them for an hour", async () => {
+    // Loads the middleware again: vitest may clear the calls made while the test file was imported
+    vi.resetModules();
+    const jose = await import("jose");
+    vi.mocked(jose.createRemoteJWKSet).mockClear();
+    await import("@vease_server/middleware/require_user");
+
+    expect(vi.mocked(jose.createRemoteJWKSet).mock.calls).toStrictEqual([
       [
         new URL(
           "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
