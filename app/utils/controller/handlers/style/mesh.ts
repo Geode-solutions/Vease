@@ -27,7 +27,8 @@ const MESH_ELEMENT_SETTERS: Record<MeshElement, MeshElementSetters> = {
   points: {
     visibility: (store, meshId, value) => store.setMeshPointsRemoteVisibility(meshId, value),
     color: (store, meshId, value) => store.setMeshPointsRemoteColor(meshId, value),
-    constantColoring: (store, meshId) => store.setMeshPointsRemoteActiveColoring(meshId, "constant"),
+    constantColoring: (store, meshId) =>
+      store.setMeshPointsRemoteActiveColoring(meshId, "constant"),
   },
   edges: {
     visibility: (store, meshId, value) => store.setMeshEdgesRemoteVisibility(meshId, value),
@@ -42,12 +43,14 @@ const MESH_ELEMENT_SETTERS: Record<MeshElement, MeshElementSetters> = {
   polygons: {
     visibility: (store, meshId, value) => store.setMeshPolygonsRemoteVisibility(meshId, value),
     color: (store, meshId, value) => store.setMeshPolygonsRemoteColor(meshId, value),
-    constantColoring: (store, meshId) => store.setMeshPolygonsRemoteActiveColoring(meshId, "constant"),
+    constantColoring: (store, meshId) =>
+      store.setMeshPolygonsRemoteActiveColoring(meshId, "constant"),
   },
   polyhedra: {
     visibility: (store, meshId, value) => store.setMeshPolyhedraRemoteVisibility(meshId, value),
     color: (store, meshId, value) => store.setMeshPolyhedraRemoteColor(meshId, value),
-    constantColoring: (store, meshId) => store.setMeshPolyhedraRemoteActiveColoring(meshId, "constant"),
+    constantColoring: (store, meshId) =>
+      store.setMeshPolyhedraRemoteActiveColoring(meshId, "constant"),
   },
 };
 /* oxlint-enable typescript/promise-function-async */
