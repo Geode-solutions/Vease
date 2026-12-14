@@ -27,6 +27,21 @@ LISTENING_PATTERN = re.compile(
 # Resolving localhost costs seconds per request on Windows (IPv6 tried first): use the IPv4
 # loopback, which a Node server bound to "::" also serves (dual stack)
 LOOPBACK_HOSTS = {"::": "127.0.0.1", "0.0.0.0": "127.0.0.1", "localhost": "127.0.0.1"}
+# Vease logs in with them; it removes them from its environment before starting anything
+EMAIL_ENV = "VEASE_EMAIL"
+PASSWORD_ENV = "VEASE_PASSWORD"
+
+
+def vease_env(email: str | None, password: str | None) -> dict[str, str] | None:
+    """Environment of a Vease logging in as email: this one, plus the credentials.
+
+    None, for the environment of this process as is, when neither is given.
+    """
+    if email is None and password is None:
+        return None
+    if not email or not password:
+        raise ValueError("Give both email and password, or neither")
+    return {**os.environ, EMAIL_ENV: email, PASSWORD_ENV: password}
 
 
 def executable_names() -> list[str]:
@@ -86,14 +101,21 @@ def listening_url(output: str) -> str | None:
 
 
 class VeaseProcess:
-    """A Vease app started from this script; stop() closes it with every process it started."""
+    """A Vease app started from this script; stop() closes it with every process it started.
+
+    With email and password, Vease logs in with them (passed in its environment, never on its
+    command line).
+    """
 
     def __init__(
         self,
         folder: str | os.PathLike[str] | None = None,
         log_path: str | os.PathLike[str] | None = None,
         start_timeout: float = DEFAULT_START_TIMEOUT,
+        email: str | None = None,
+        password: str | None = None,
     ):
+        env = vease_env(email, password)
         executable = find_vease(folder)
         if log_path is None:
             descriptor, log_name = tempfile.mkstemp(prefix="vease-", suffix=".log")
@@ -121,6 +143,7 @@ class VeaseProcess:
                 stdout=log_file,
                 stderr=subprocess.STDOUT,
                 stdin=subprocess.DEVNULL,
+                env=env,
                 **kwargs,
             )
         try:

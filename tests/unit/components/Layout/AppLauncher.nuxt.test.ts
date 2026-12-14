@@ -1,11 +1,15 @@
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { computed, ref } from "vue";
+import { flushPromises } from "@vue/test-utils";
+import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 
 // Local imports
 import {
   LAUNCHER_STUB,
   NUXT_PAGE_STUB,
   mockAppLauncherDependencies,
+  mockLauncherAuth,
 } from "@vease_tests/utils/app_shell_harness";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import AppLauncher from "@vease/components/Layout/AppLauncher.vue";
@@ -14,8 +18,13 @@ import type { getInfraStore } from "@vease/utils/external_stores";
 import type { useAuth } from "@vease/composables/auth";
 import type { useColorTheme } from "@vease/composables/color_theme";
 import type { useExtensions } from "@vease/composables/extensions";
+import { useUsage } from "@vease/composables/usage";
 
 vi.setConfig({ testTimeout: 10_000 });
+
+// The build-time login switch, on as in every shipped build unless a test turns it off
+const { appConfig } = vi.hoisted(() => ({ appConfig: { vease: { requireLogin: true } } }));
+mockNuxtImport("useAppConfig", () => (): typeof appConfig => appConfig);
 
 vi.mock(import("@vease/utils/external_stores"), () => ({
   getInfraStore: vi.fn<typeof getInfraStore>(),
@@ -29,12 +38,17 @@ vi.mock(import("@vease/composables/color_theme"), () => ({
 vi.mock(import("@vease/composables/extensions"), () => ({
   useExtensions: vi.fn<typeof useExtensions>(),
 }));
+vi.mock(import("@vease/composables/usage"), () => ({
+  useUsage: vi.fn<typeof useUsage>(),
+}));
 
 const stubs = { NuxtPage: NUXT_PAGE_STUB, Launcher: LAUNCHER_STUB, AuthWrapper: true };
 
 describe("app launcher", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     setupActivePinia();
+    appConfig.vease.requireLogin = true;
   });
 
   test("shows the launcher inside NuxtPage until the infra is created", () => {
@@ -54,5 +68,71 @@ describe("app launcher", () => {
     expect(page.exists()).toBe(true);
     expect(page.classes()).toContain("fill-height");
     expect(wrapper.find("[data-testid='launcherScroll']").exists()).toBe(false);
+  });
+
+  test("requires the login before launching and waits for the auto login", () => {
+    mockAppLauncherDependencies(Status.NOT_CREATED, true);
+    const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
+    const launcher = wrapper.findComponent(LAUNCHER_STUB);
+
+    expect(launcher.props()).toMatchObject({
+      requireAuth: true,
+      isAuthPending: true,
+      isUserAuthenticated: false,
+    });
+  });
+
+  test("launches without login when login is off", () => {
+    appConfig.vease.requireLogin = false;
+    mockAppLauncherDependencies(Status.NOT_CREATED);
+    const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
+
+    expect(wrapper.findComponent(LAUNCHER_STUB).props("requireAuth")).toBe(false);
+  });
+
+  test("reports the usage session of the launch", () => {
+    mockAppLauncherDependencies(Status.NOT_CREATED);
+    mountWithPlugins(AppLauncher, { global: { stubs } });
+
+    // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
+    expect(useUsage).toHaveBeenCalledOnce();
+  });
+
+  test("gives no auth token to the launcher for a user whose email is not verified", async () => {
+    mockAppLauncherDependencies(Status.NOT_CREATED);
+    const getIdToken = vi.fn<() => Promise<string>>().mockResolvedValue("id-token");
+    const auth = {
+      isUserAuthenticated: computed(() => false),
+      isAutoLoginPending: ref(false),
+      user: ref({ emailVerified: false, getIdToken }),
+    };
+    mockLauncherAuth(auth);
+    const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
+    await flushPromises();
+
+    expect(getIdToken).not.toHaveBeenCalled();
+    expect(wrapper.findComponent(LAUNCHER_STUB).props()).toMatchObject({
+      isUserAuthenticated: false,
+      authToken: undefined,
+    });
+  });
+
+  test("gives the auth token once the signed in user gets verified", async () => {
+    mockAppLauncherDependencies(Status.NOT_CREATED);
+    const getIdToken = vi.fn<() => Promise<string>>().mockResolvedValue("id-token");
+    const isVerified = ref(false);
+    const auth = {
+      isUserAuthenticated: computed(() => isVerified.value),
+      isAutoLoginPending: ref(false),
+      user: ref({ getIdToken }),
+    };
+    mockLauncherAuth(auth);
+    const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
+    await flushPromises();
+
+    isVerified.value = true;
+    await flushPromises();
+
+    expect(wrapper.findComponent(LAUNCHER_STUB).props("authToken")).toBe("id-token");
   });
 });

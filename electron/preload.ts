@@ -3,11 +3,17 @@
 import electron = require("electron");
 import type { AppSettings } from "./app_settings_utils";
 import type { UpdateSettings } from "./updater_utils";
+import { restoreE2ESession } from "./e2e_session_preload";
 
 const { contextBridge, ipcRenderer } = electron;
 
 // The saved settings, read once before the page renders
 const appSettings: unknown = ipcRenderer.sendSync("app_settings_read");
+
+if (globalThis.location.protocol === "http:") {
+  const e2eSession: unknown = ipcRenderer.sendSync("e2e_session_read");
+  restoreE2ESession(e2eSession);
+}
 
 contextBridge.exposeInMainWorld("electronAPI", {
   app_settings: appSettings,
@@ -33,6 +39,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
   },
   delete_credentials: async (): Promise<unknown> => {
     const result = (await ipcRenderer.invoke("delete_credentials")) as unknown;
+    return result;
+  },
+  reject_credentials: async (): Promise<unknown> => {
+    const result = (await ipcRenderer.invoke("reject_credentials")) as unknown;
     return result;
   },
   updater_get_state: async (): Promise<unknown> => {

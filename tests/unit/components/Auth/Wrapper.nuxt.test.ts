@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { computed, defineComponent, ref } from "vue";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
+import type { User } from "firebase/auth";
 import { useAuth } from "@vease/composables/auth";
 
 import Wrapper from "@vease/components/Auth/Wrapper.vue";
@@ -21,7 +22,9 @@ vi.mock(import("@vease/components/Auth/Login.vue"), () => ({
 vi.mock(import("@vease/components/Auth/Account.vue"), () => ({
   default: defineComponent({
     name: "AuthAccountStub",
-    template: "<div class='auth-account-stub' />",
+    props: ["showLoadButton"],
+    emits: ["loadApp"],
+    template: "<div class='auth-account-stub' @click=\"$emit('loadApp')\" />",
   }),
 }));
 
@@ -32,17 +35,16 @@ describe("wrapper component", () => {
     setupActivePinia();
     isAuthenticatedRef.value = false;
 
-    // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial composable return type, see tests/unit/server/utils/data_file.nuxt.test.ts
-    vi.mocked(useAuth).mockReturnValue({
+    vi.mocked(useAuth, { partial: true, deep: true }).mockReturnValue({
       isUserAuthenticated: computed(() => isAuthenticatedRef.value),
-      user: ref<unknown>(undefined),
+      user: ref<User | undefined>(undefined),
       logout: vi.fn<() => Promise<void>>(),
       autoLogin: vi.fn<() => Promise<void>>(),
       register: vi.fn<() => Promise<never>>(),
       login: vi.fn<() => Promise<never>>(),
       deleteAccount: vi.fn<() => Promise<void>>(),
       resetPassword: vi.fn<() => Promise<unknown>>(),
-    } as unknown as ReturnType<typeof useAuth>);
+    });
   });
 
   test("renders login component when user is not authenticated", () => {
@@ -63,5 +65,20 @@ describe("wrapper component", () => {
 
     expect(wrapper.findComponent({ name: "AuthAccountStub" }).exists()).toBe(true);
     expect(wrapper.findComponent({ name: "AuthLoginStub" }).exists()).toBe(false);
+  });
+
+  test("passes the load button on to the account, and its loadApp event back", async () => {
+    isAuthenticatedRef.value = true;
+    const wrapper = mountWithPlugins(Wrapper, {
+      attachTo: document.body,
+      props: { showLoadButton: true },
+    });
+    const account = wrapper.findComponent({ name: "AuthAccountStub" });
+
+    expect(account.props("showLoadButton")).toBe(true);
+
+    await account.trigger("click");
+
+    expect(wrapper.emitted("loadApp")).toHaveLength(1);
   });
 });
