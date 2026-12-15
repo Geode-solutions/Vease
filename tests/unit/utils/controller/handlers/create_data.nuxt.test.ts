@@ -3,6 +3,8 @@ import { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
+import { setupActivePinia } from "@vease_tests/utils";
+import { useCrsStore } from "@ogw_front/stores/crs";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -32,6 +34,7 @@ const ONCE = 1;
 describe("the create-data controller handler", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    setupActivePinia();
     /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
     vi.mocked(getBackStore).mockReturnValue(
       backStore as unknown as ReturnType<typeof getBackStore>,
@@ -101,6 +104,17 @@ describe("the create-data controller handler", () => {
     expect(backStore.request).toHaveBeenCalledWith({
       schema: created.point_set,
       params: { name: "p", points: [{ x: 1, y: 2, z: 3 }] },
+    });
+  });
+
+  test("creates the data in the project crs", async () => {
+    const crs = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
+    useCrsStore().setProjectCrs(crs);
+    await runControllerCommand("create-data", { kind: "point", name: "p", points: [[1, 2, 3]] });
+
+    expect(backStore.request).toHaveBeenCalledWith({
+      schema: created.point_set,
+      params: { name: "p", points: [{ x: 1, y: 2, z: 3 }], crs },
     });
   });
 

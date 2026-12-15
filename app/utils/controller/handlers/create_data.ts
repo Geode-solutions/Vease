@@ -3,6 +3,7 @@ import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { NewDataItem } from "@ogw_front/stores/data";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { importItem } from "@ogw_front/utils/import_workflow";
+import { useCrsStore } from "@ogw_front/stores/crs";
 
 // Local imports
 import { curveEdges, singlePolygon } from "@vease/utils/create_geometry";
@@ -58,6 +59,8 @@ async function createData(params: unknown): Promise<{ id: DataId; name: DataName
       name,
       points: points.map(([x, y, z]) => ({ x, y, z })),
       ...additionalParams(kind, points.length, closed),
+      // The points are given in the project CRS
+      crs: useCrsStore().projectCrs,
     },
   });
   // oxlint-disable-next-line no-unsafe-type-assertion -- trusted API boundary; response shape matches NewDataItem, except for its legacy id.
