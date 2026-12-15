@@ -176,13 +176,14 @@ export function useCreateObjectTool({
       return;
     }
     loading.value = true;
+    const { projectCrs } = crsStore;
     try {
       const params = {
         name: name.value,
         points: formatPoints(validPoints.value),
         ...getAdditionalPayload(validPoints.value),
         // The points are typed or picked in the project CRS
-        crs: crsStore.projectCrs,
+        ...(projectCrs !== undefined && { crs: projectCrs }),
       };
       const resp = await backStore.request({ schema, params });
       // oxlint-disable-next-line no-unsafe-type-assertion -- trusted API boundary; response shape matches NewDataItem, except for its legacy id.

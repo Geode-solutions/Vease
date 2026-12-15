@@ -118,6 +118,14 @@ describe("the create-data controller handler", () => {
     });
   });
 
+  test("sends no crs without a project crs", async () => {
+    await runControllerCommand("create-data", { kind: "point", name: "p", points: [[1, 2, 3]] });
+
+    expect(backStore.request.mock.calls).toStrictEqual([
+      [{ schema: created.point_set, params: { name: "p", points: [{ x: 1, y: 2, z: 3 }] } }],
+    ]);
+  });
+
   test("rejects a surface with 2 points", async () => {
     await expect(
       runControllerCommand("create-data", {

@@ -103,6 +103,19 @@ describe("useCreateObjectTool composable interactions", () => {
       });
     });
 
+    test("sends no crs without a project crs", async () => {
+      const { result } = mountTool(() =>
+        useCreateObjectTool({ namePrefix: "Point", minPoints: 1, schema }),
+      );
+      result.points.value[0] = { x: 1, y: 2, z: 3 };
+
+      await result.createObject();
+
+      expect(requestMock.mock.calls).toStrictEqual([
+        [{ schema, params: { name: "Point", points: [{ x: 1, y: 2, z: 3 }] } }],
+      ]);
+    });
+
     test("resets loading state even if the request fails", async () => {
       requestMock.mockRejectedValueOnce(new Error("boom"));
       const { result } = mountTool(() =>

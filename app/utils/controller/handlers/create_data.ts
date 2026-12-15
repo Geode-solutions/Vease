@@ -53,6 +53,7 @@ async function createData(params: unknown): Promise<{ id: DataId; name: DataName
   if (points.length < MIN_POINTS[kind]) {
     throw new ControllerError(`A ${kind} needs at least ${MIN_POINTS[kind]} points`);
   }
+  const { projectCrs } = useCrsStore();
   const item = await getBackStore().request({
     schema: SCHEMAS[kind],
     params: {
@@ -60,7 +61,7 @@ async function createData(params: unknown): Promise<{ id: DataId; name: DataName
       points: points.map(([x, y, z]) => ({ x, y, z })),
       ...additionalParams(kind, points.length, closed),
       // The points are given in the project CRS
-      crs: useCrsStore().projectCrs,
+      ...(projectCrs !== undefined && { crs: projectCrs }),
     },
   });
   // oxlint-disable-next-line no-unsafe-type-assertion -- trusted API boundary; response shape matches NewDataItem, except for its legacy id.
