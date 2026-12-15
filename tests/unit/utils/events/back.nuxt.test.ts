@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { backEventHandlers } from "@vease/utils/events/back";
+import { flushPromises } from "@vue/test-utils";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
@@ -135,6 +136,30 @@ describe("the backEventHandlers map", () => {
     await backEventHandlers[saveViewableFileId]?.({ data: [item] });
 
     expect(harmonizeImportedCrs).toHaveBeenCalledExactlyOnceWith(["item-3"], crs);
+  });
+
+  test("lets the controller wait for the harmonization", async () => {
+    const harmonization = Promise.withResolvers<undefined>();
+    harmonizeImportedCrs.mockReturnValueOnce(harmonization.promise);
+    const item = { id: "item-5", viewer_object_type: "mesh", geode_object_type: "PointSet3D" };
+    const ready = vi.fn<() => void>();
+
+    const handled = backEventHandlers[saveViewableFileId]?.({ data: [item] });
+    const waited = (async (): Promise<void> => {
+      await waitForImport("item-5", TIMEOUT_MS);
+      ready();
+    })();
+    await vi.waitFor(() => {
+      expect(harmonizeImportedCrs).toHaveBeenCalledTimes(ONCE);
+    });
+    await flushPromises();
+
+    expect(ready).not.toHaveBeenCalled();
+
+    harmonization.resolve(undefined);
+    await Promise.all([handled, waited]);
+
+    expect(ready).toHaveBeenCalledTimes(ONCE);
   });
 
   test("a failed harmonization does not fail the import", async () => {

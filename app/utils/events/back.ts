@@ -48,6 +48,16 @@ async function importAllAndRender(items: readonly LegacyDataId<NewDataItem>[]): 
   await getHybridViewerStore().remoteRender();
 }
 
+// The project CRS is read before the import, as the project follows the data as they land
+async function importHarmonized(items: readonly LegacyDataId<NewDataItem>[]): Promise<void> {
+  const { projectCrs } = useCrsStore();
+  await importAllAndRender(items);
+  await harmonizeCrs(
+    items.map((item) => item.id),
+    projectCrs,
+  );
+}
+
 const backEventHandlers = {
   [opengeodeweb_back_schemas.opengeodeweb_back.save_viewable_file.$id]: async (
     payload: unknown,
@@ -57,18 +67,12 @@ const backEventHandlers = {
       return;
     }
     consola.debug("[GEODE] save_viewable_file:", payload);
-    const { projectCrs } = useCrsStore();
-    const rendered = importAllAndRender(payload.data);
-    // Each id is awaited by the controller until the final render is done
+    const imported = importHarmonized(payload.data);
+    // Each id is awaited by the controller until the data is rendered, in the project CRS
     for (const item of payload.data) {
-      trackImport(item.id, rendered);
+      trackImport(item.id, imported);
     }
-    await rendered;
-    // Conversions can be long: the event is not kept waiting, the snackbars report the outcome
-    void harmonizeCrs(
-      payload.data.map((item) => item.id),
-      projectCrs,
-    );
+    await imported;
   },
 };
 
