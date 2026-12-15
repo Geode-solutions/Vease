@@ -29,7 +29,7 @@ describe("terms component", () => {
     vi.mocked(useTerms, { partial: true }).mockReturnValue({
       termsStatus,
       termsVersion: ref("2026-12-v1"),
-      termsText: ref("## Terms of use\n- First rule"),
+      termsText: ref("## Article 1\n- First rule <img src=x>"),
       isAccepting: ref(false),
       checkTerms: checkTermsMock,
       acceptTerms: acceptTermsMock,
@@ -40,7 +40,10 @@ describe("terms component", () => {
     const wrapper = mountWithPlugins(Terms, { attachTo: document.body });
 
     expect(wrapper.text()).toContain("Version 2026-12-v1");
-    expect(wrapper.find("[data-testid='termsText']").text()).toBe("## Terms of use\n- First rule");
+
+    const termsText = wrapper.find("[data-testid='termsText']");
+    expect(termsText.find("h2").text()).toBe("Article 1");
+    expect(termsText.find("li").text()).toBe("First rule <img src=x>");
 
     await wrapper.find("[data-testid='termsAcceptButton']").trigger("click");
 

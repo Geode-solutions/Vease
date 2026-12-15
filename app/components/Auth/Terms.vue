@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import MarkdownText from "@vease/components/MarkdownText.vue";
+import PageHeader from "@vease/components/Layout/PageHeader.vue";
 import { useAuth } from "@vease/composables/auth";
 import { useTerms } from "@vease/composables/terms";
 
@@ -8,22 +10,30 @@ const { termsStatus, termsVersion, termsText, isAccepting, checkTerms, acceptTer
 
 <template>
   <v-row no-gutters class="fill-height align-center justify-center">
-    <v-col cols="12" sm="10" md="8" lg="6" xl="5" class="pa-6">
+    <v-col cols="12" class="terms-column pa-6">
       <v-sheet color="transparent" class="d-flex flex-column align-center w-100 px-4">
         <v-progress-circular v-if="termsStatus === 'checking'" indeterminate color="primary" />
 
         <template v-else-if="termsStatus === 'required'">
-          <p class="text-h5 font-weight-bold mb-1">Terms of use</p>
-          <p class="text-subtitle-1 text-medium-emphasis mb-4">Version {{ termsVersion }}</p>
-          <!-- Raw Markdown: the line breaks of the source keep the paragraphs and lists readable -->
+          <PageHeader
+            title="Terms of use"
+            :subtitle="`Version ${termsVersion}`"
+            class="w-100 mb-6"
+          />
+          <!-- Focusable: the text scrolls with the keyboard too -->
           <v-sheet
             rounded="lg"
             border
-            class="terms-text pa-4 mb-6 w-100 text-body-2"
+            color="surface-bright"
+            class="terms-text pa-6 mb-6 w-100"
+            tabindex="0"
+            role="region"
+            aria-label="Terms of use"
             data-testid="termsText"
-            v-text="termsText"
-          />
-          <div class="d-flex justify-center ga-4">
+          >
+            <MarkdownText :source="termsText ?? ''" />
+          </v-sheet>
+          <div class="d-flex justify-end w-100 ga-4">
             <v-btn
               text="Decline"
               variant="text"
@@ -35,7 +45,7 @@ const { termsStatus, termsVersion, termsText, isAccepting, checkTerms, acceptTer
             />
             <v-btn
               text="Accept"
-              color="primary"
+              color="accent"
               variant="flat"
               rounded="pill"
               class="text-none font-weight-bold px-6"
@@ -77,9 +87,13 @@ const { termsStatus, termsVersion, termsText, isAccepting, checkTerms, acceptTer
 </template>
 
 <style scoped>
+/* A line length that stays easy to read, whatever the width of the window */
+.terms-column {
+  max-width: 820px;
+}
+
 .terms-text {
   max-height: 50vh;
   overflow-y: auto;
-  white-space: pre-wrap;
 }
 </style>

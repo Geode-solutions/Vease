@@ -112,6 +112,7 @@
     "electron-updater": "6.6.2",
     "h3-formidable": "1.0.0",
     "jose": "6.2.12",
+    "markdown-it": "15.1.0",
     "nuxt-vuefire": "1.1.2",
     "utf-8-validate": "6.0.5",
     "zod": "4.4.3"
