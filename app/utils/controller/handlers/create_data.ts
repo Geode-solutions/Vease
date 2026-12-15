@@ -11,8 +11,7 @@ import type { Count } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataName } from "@ogw_front/types/data";
 import { getBackStore } from "@vease/utils/external_stores";
-import { inEveryViewer } from "@ogw_front/utils/every_viewer";
-import { renderViewer } from "@vease/utils/render_viewers";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 
 type DataKind = "point" | "curve" | "surface";
 type Coordinates = [number, number, number];
@@ -65,7 +64,7 @@ async function createData(params: unknown): Promise<{ id: DataId; name: DataName
   // oxlint-disable-next-line no-unsafe-type-assertion -- trusted API boundary; response shape matches NewDataItem, except for its legacy id.
   const created = item as LegacyDataId<NewDataItem>;
   await importItem(created);
-  await inEveryViewer(renderViewer);
+  await renderEveryViewer();
   return { id: created.id, name: created.name ?? name };
 }
 

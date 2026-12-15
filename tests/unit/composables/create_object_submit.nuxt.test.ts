@@ -1,12 +1,13 @@
 import { type MockInstance, afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createToolMounter, setupActivePinia, withSetup } from "@vease_tests/utils";
-import type { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import {
   createObjectSchema as schema,
   stubCreateObjectStores,
 } from "@vease_tests/utils/create_object_stubs";
 import { flushPromises } from "@vue/test-utils";
+import type { getBackStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { useCreateObjectTool } from "@vease/composables/create_object";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
@@ -15,7 +16,10 @@ vi.setConfig({ testTimeout: 10_000 });
 
 vi.mock(import("@vease/utils/external_stores"), () => ({
   getBackStore: vi.fn<typeof getBackStore>(),
-  getHybridViewerStore: vi.fn<typeof getHybridViewerStore>(),
+}));
+
+vi.mock(import("@ogw_front/utils/render_every_viewer"), () => ({
+  renderEveryViewer: vi.fn<typeof renderEveryViewer>(),
 }));
 
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
@@ -30,18 +34,16 @@ type ViewerStore = ReturnType<typeof useViewerStore>;
 
 describe("useCreateObjectTool composable interactions", () => {
   const requestMock = vi.fn<() => Promise<{ id: string }>>().mockResolvedValue({ id: "created" });
-  const remoteRenderMock = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
   let viewerRequestMock: MockInstance<ViewerStore["request"]> = vi.fn<ViewerStore["request"]>();
 
   beforeEach(() => {
     setupActivePinia();
     useViewersStore().viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }];
     requestMock.mockClear();
-    remoteRenderMock.mockClear();
     // The preview watcher calls the real viewer store, which validates params
     // Against the JSON-RPC schema; stub it out so preview assertions don't
     // Depend on knowing every allowed schema value.
-    viewerRequestMock = stubCreateObjectStores(requestMock, remoteRenderMock);
+    viewerRequestMock = stubCreateObjectStores(requestMock);
   });
 
   afterEach(() => {
@@ -83,7 +85,7 @@ describe("useCreateObjectTool composable interactions", () => {
         },
       });
       expect(importItem).toHaveBeenCalledWith({ id: "created" });
-      expect(remoteRenderMock).toHaveBeenCalledWith();
+      expect(renderEveryViewer).toHaveBeenCalledWith();
       // The composable resets the points to empty right after this call.
       expect(result.points.value.every((point) => point.x === "")).toBe(true);
     });

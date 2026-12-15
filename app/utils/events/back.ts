@@ -6,8 +6,7 @@ import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_bac
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { NewDataItem } from "@ogw_front/stores/data";
 import { importItem } from "@ogw_front/utils/import_workflow.js";
-import { inEveryViewer } from "@ogw_front/utils/every_viewer";
-import { renderViewer } from "@vease/utils/render_viewers";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { trackImport } from "@vease/utils/controller/pending_imports";
 
 // The back-end still names the data id `id`
@@ -44,7 +43,7 @@ async function importAllAndRender(items: readonly LegacyDataId<NewDataItem>[]): 
       await importItem(item);
     }),
   );
-  await inEveryViewer(renderViewer);
+  await renderEveryViewer();
 }
 
 const backEventHandlers = {

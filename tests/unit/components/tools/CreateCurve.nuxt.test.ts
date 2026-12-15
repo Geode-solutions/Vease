@@ -1,10 +1,11 @@
 import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import CreateCurve from "@vease/components/tools/CreateCurve.vue";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
+import { getBackStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
@@ -13,7 +14,10 @@ vi.setConfig({ testTimeout: 10_000 });
 
 vi.mock(import("@vease/utils/external_stores"), () => ({
   getBackStore: vi.fn<typeof getBackStore>(),
-  getHybridViewerStore: vi.fn<typeof getHybridViewerStore>(),
+}));
+
+vi.mock(import("@ogw_front/utils/render_every_viewer"), () => ({
+  renderEveryViewer: vi.fn<typeof renderEveryViewer>(),
 }));
 
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
@@ -47,13 +51,6 @@ describe("the CreateCurve component", () => {
     vi.mocked(getBackStore).mockReturnValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- simplified mock cast to full store return type, established repo pattern.
       backStoreStub as unknown as ReturnType<typeof getBackStore>,
-    );
-    const hybridViewerStoreStub = {
-      remoteRender: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-    };
-    vi.mocked(getHybridViewerStore).mockReturnValue(
-      // oxlint-disable-next-line no-unsafe-type-assertion -- simplified mock cast to full store return type, established repo pattern.
-      hybridViewerStoreStub as unknown as ReturnType<typeof getHybridViewerStore>,
     );
     vi.spyOn(useViewerStore(), "request").mockResolvedValue(undefined);
   });
@@ -130,7 +127,7 @@ describe("the CreateCurve component", () => {
       },
     });
     expect(importItem).toHaveBeenCalledWith({ id: "curve-id" });
-    expect(getHybridViewerStore("viewer_1").remoteRender).toHaveBeenCalledWith();
+    expect(renderEveryViewer).toHaveBeenCalledWith();
   });
 
   test("resets state when tool is closed", async () => {
