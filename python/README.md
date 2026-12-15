@@ -81,8 +81,13 @@ with Vease.launch(email="me@example.com", password=os.environ["MY_VEASE_PASSWORD
 
 The credentials reach Vease through its environment, never its command line, and Vease removes
 them from its environment before starting anything else. Like a login in the app, they are
-remembered, encrypted, for the next launches. Without any login, `Vease.launch()` raises a
-`TimeoutError` after `ready_timeout` seconds.
+remembered, encrypted, for the next launches.
+
+The account must also have accepted the terms of use in force. `Vease.launch()` cannot accept
+them for you: open the app once with this account, and again when a new version is published.
+
+Without a login or this acceptance, `Vease.launch()` raises a `TimeoutError` after
+`ready_timeout` seconds.
 
 ## Keep one Vease open across scripts
 
