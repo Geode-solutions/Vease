@@ -168,6 +168,30 @@ describe("app launcher", () => {
     expect(terms.checkTerms).toHaveBeenCalledOnce();
   });
 
+  test("recovers from an expired token without network once the terms are checked again", async () => {
+    mockAppLauncherDependencies(Status.NOT_CREATED);
+    const terms = mockLauncherTerms("checking");
+    const getIdToken = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValue(new Error("auth/network-request-failed"));
+    mockLauncherAuth({
+      isUserAuthenticated: computed(() => true),
+      isAutoLoginPending: ref(false),
+      user: ref({ getIdToken }),
+    });
+    const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
+    await flushPromises();
+
+    // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
+    expect(terms.checkTerms).toHaveBeenCalledOnce();
+
+    getIdToken.mockResolvedValue("id-token");
+    terms.termsStatus.value = "accepted";
+    await flushPromises();
+
+    expect(wrapper.findComponent(LAUNCHER_STUB).props("authToken")).toBe("id-token");
+  });
+
   test("gives the auth token only once the terms are accepted", async () => {
     mockAppLauncherDependencies(Status.NOT_CREATED);
     const terms = mockLauncherTerms("required");

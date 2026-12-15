@@ -30,8 +30,8 @@ const TERMS_STATES = [
   "terms_request",
 ];
 
-function mockUser(): void {
-  const userRef = ref({ getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue(TOKEN) });
+function mockUser(getIdToken = vi.fn<() => Promise<string>>().mockResolvedValue(TOKEN)): void {
+  const userRef = ref({ getIdToken });
   /* oxlint-disable no-unsafe-type-assertion -- partial composable: the terms only read user and isUserAuthenticated */
   const authMock = {
     user: userRef,
@@ -110,6 +110,15 @@ describe("the useTerms composable", () => {
 
       expect(termsStatus.value).toBe("error");
     });
+  });
+
+  test("fails when the token cannot be refreshed", async () => {
+    mockUser(vi.fn<() => Promise<string>>().mockRejectedValue(new Error("Network error")));
+
+    const { checkTerms, termsStatus } = useTerms();
+    await checkTerms();
+
+    expect(termsStatus.value).toBe("error");
   });
 
   describe("the acceptTerms action", () => {

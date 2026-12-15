@@ -20,21 +20,32 @@ const { isDark } = useColorTheme();
 const logo = computed(() => (isDark.value ? "/logo_dark.svg" : "/logo_light.svg"));
 
 // Token sent to the Cloud API on launch; it expires after an hour, reloading the page gets a new one.
-// Only for a verified user: the launcher starts the app as soon as it gets one
+// The launcher starts the app as soon as it gets one
 const authToken = ref<string>();
-// The app starts only once the user accepted the terms of use in force
+// The app starts only for a verified user who accepted the terms of use in force
 const isTermsAccepted = computed(() => termsStatus.value === "accepted");
+const canLaunch = computed(() => isUserAuthenticated.value && isTermsAccepted.value);
 
 // Watches the verification too: it can change without a new user object
 watch(
   [user, isUserAuthenticated],
   async ([newUser, isVerified]) => {
-    const verifiedUser = isVerified ? newUser : undefined;
-    // Before the new token: the launcher must never see it with the answer of the previous user
     resetTerms();
-    authToken.value = await verifiedUser?.getIdToken();
-    if (verifiedUser) {
+    if (newUser && isVerified) {
       await checkTerms();
+    }
+  },
+  { immediate: true },
+);
+
+// After the terms: without network, an expired token cannot be refreshed. The terms check then shows its error, and
+// A successful retry gets the token here
+watch(
+  canLaunch,
+  async (isReady) => {
+    authToken.value = undefined;
+    if (isReady) {
+      authToken.value = await user.value?.getIdToken();
     }
   },
   { immediate: true },
@@ -67,8 +78,8 @@ useUsage();
         class="launcher-centered"
         app-name="Vease"
         :logo="logo"
-        :isUserAuthenticated="isUserAuthenticated && isTermsAccepted"
-        :auth-token="isTermsAccepted ? authToken : undefined"
+        :isUserAuthenticated="canLaunch"
+        :auth-token="canLaunch ? authToken : undefined"
         :require-auth="requireLogin"
         :is-auth-pending="isAutoLoginPending"
         load-button-in-auth-slot
