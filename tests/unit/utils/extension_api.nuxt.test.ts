@@ -5,8 +5,10 @@ import { getInfraStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useAppStore } from "@ogw_front/stores/app";
+import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import type { useProjectCrs } from "@ogw_front/composables/project_crs";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -19,6 +21,15 @@ vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
   importItem: vi.fn<typeof importItem>().mockResolvedValue("new-item-id"),
 }));
 
+const harmonizeImportedCrs = vi.hoisted(() =>
+  vi.fn<ReturnType<typeof useProjectCrs>["harmonizeImportedCrs"]>(),
+);
+vi.mock(import("@ogw_front/composables/project_crs"), () => ({
+  // oxlint-disable-next-line no-unsafe-type-assertion -- only harmonizeImportedCrs is used.
+  useProjectCrs: (() => ({ harmonizeImportedCrs })) as unknown as typeof useProjectCrs,
+}));
+
+vi.mock(import("@ogw_front/stores/crs"), () => ({ useCrsStore: vi.fn<typeof useCrsStore>() }));
 vi.mock(import("@ogw_front/stores/data"), () => ({ useDataStore: vi.fn<typeof useDataStore>() }));
 vi.mock(import("@ogw_front/stores/app"), () => ({ useAppStore: vi.fn<typeof useAppStore>() }));
 vi.mock(import("@ogw_front/stores/hybrid_viewer"), () => ({
@@ -83,12 +94,19 @@ describe("the VeaseExtensionAPI object", () => {
   });
 
   describe("the importItem() method", () => {
-    test("delegates to the shared import workflow", async () => {
+    test("imports the item, then harmonizes it with the project crs", async () => {
+      const projectCrs = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
+      // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
+      vi.mocked(useCrsStore).mockReturnValue({ projectCrs } as unknown as ReturnType<
+        typeof useCrsStore
+      >);
+      harmonizeImportedCrs.mockResolvedValue(undefined);
       const item = { id: "item-1" };
       const id = await VeaseExtensionAPI.importItem(item);
 
       expect(importItem).toHaveBeenCalledWith(item);
       expect(id).toBe("new-item-id");
+      expect(harmonizeImportedCrs).toHaveBeenCalledExactlyOnceWith(["new-item-id"], projectCrs);
     });
   });
 

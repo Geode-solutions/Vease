@@ -6,8 +6,10 @@ import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_bac
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { NewDataItem } from "@ogw_front/stores/data";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
+import { harmonizeCrs } from "@vease/utils/harmonize_crs";
 import { importItem } from "@ogw_front/utils/import_workflow.js";
 import { trackImport } from "@vease/utils/controller/pending_imports";
+import { useCrsStore } from "@ogw_front/stores/crs";
 
 // The back-end still names the data id `id`
 function isNewDataItem(value: unknown): value is LegacyDataId<NewDataItem> {
@@ -55,12 +57,18 @@ const backEventHandlers = {
       return;
     }
     consola.debug("[GEODE] save_viewable_file:", payload);
+    const { projectCrs } = useCrsStore();
     const rendered = importAllAndRender(payload.data);
     // Each id is awaited by the controller until the final render is done
     for (const item of payload.data) {
       trackImport(item.id, rendered);
     }
     await rendered;
+    // Conversions can be long: the event is not kept waiting, the snackbars report the outcome
+    void harmonizeCrs(
+      payload.data.map((item) => item.id),
+      projectCrs,
+    );
   },
 };
 

@@ -3,6 +3,9 @@ import { backEventHandlers } from "@vease/utils/events/back";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
+import { setupActivePinia } from "@vease_tests/utils";
+import { useCrsStore } from "@ogw_front/stores/crs";
+import type { useProjectCrs } from "@ogw_front/composables/project_crs";
 import { waitForImport } from "@vease/utils/controller/pending_imports";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -15,6 +18,14 @@ vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
   importItem: vi.fn<typeof importItem>().mockResolvedValue("new-item-id"),
 }));
 
+const harmonizeImportedCrs = vi.hoisted(() =>
+  vi.fn<ReturnType<typeof useProjectCrs>["harmonizeImportedCrs"]>(),
+);
+vi.mock(import("@ogw_front/composables/project_crs"), () => ({
+  // oxlint-disable-next-line no-unsafe-type-assertion -- only harmonizeImportedCrs is used.
+  useProjectCrs: (() => ({ harmonizeImportedCrs })) as unknown as typeof useProjectCrs,
+}));
+
 const saveViewableFileId = opengeodeweb_back_schemas.opengeodeweb_back.save_viewable_file.$id;
 const NOT_A_REAL_PAYLOAD: unknown = JSON.parse("null");
 const TIMEOUT_MS = 1000;
@@ -24,6 +35,8 @@ describe("the backEventHandlers map", () => {
   const remoteRenderMock = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 
   beforeEach(() => {
+    setupActivePinia();
+    harmonizeImportedCrs.mockReset().mockResolvedValue(undefined);
     remoteRenderMock.mockClear();
     vi.mocked(getHybridViewerStore).mockReturnValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial Pinia store, see tests/unit/server/utils/data_file.nuxt.test.ts
@@ -105,6 +118,32 @@ describe("the backEventHandlers map", () => {
     expect(remoteRenderMock).toHaveBeenCalledWith();
 
     await handled;
+  });
+
+  test("harmonizes the imported objects with the project crs read before the import", async () => {
+    const crs = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
+    const crsStore = useCrsStore();
+    crsStore.setProjectCrs(crs);
+    // The project follows the data as they land
+    vi.mocked(importItem).mockImplementationOnce(async () => {
+      crsStore.setProjectCrs({ authority: "EPSG", code: "32631", name: "WGS 84 / UTM zone 31N" });
+      await Promise.resolve();
+      return "item-3";
+    });
+    const item = { id: "item-3", viewer_object_type: "mesh", geode_object_type: "PointSet3D" };
+
+    await backEventHandlers[saveViewableFileId]?.({ data: [item] });
+
+    expect(harmonizeImportedCrs).toHaveBeenCalledExactlyOnceWith(["item-3"], crs);
+  });
+
+  test("a failed harmonization does not fail the import", async () => {
+    harmonizeImportedCrs.mockRejectedValueOnce(new Error("crs"));
+    const item = { id: "item-4", viewer_object_type: "mesh", geode_object_type: "PointSet3D" };
+
+    await expect(
+      backEventHandlers[saveViewableFileId]?.({ data: [item] }),
+    ).resolves.toBeUndefined();
   });
 
   test("ignores a payload with an item missing required fields", async () => {

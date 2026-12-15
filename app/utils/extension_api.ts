@@ -6,7 +6,9 @@ import {
 import { Database } from "@geode/opengeodeweb-front/internal/database/database.js";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { getInfraStore } from "@vease/utils/external_stores";
+import { harmonizeCrs } from "@vease/utils/harmonize_crs";
 import { importItem } from "@ogw_front/utils/import_workflow.js";
+import { useCrsStore } from "@ogw_front/stores/crs";
 // oxlint-disable-next-line eslint/no-duplicate-imports
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import vease_back_schemas from "@geode/vease-back/vease_back_typed_schemas.js";
@@ -47,8 +49,11 @@ export const VeaseExtensionAPI = {
   },
 
   async importItem(item: unknown): Promise<DataId> {
+    const { projectCrs } = useCrsStore();
     // oxlint-disable-next-line no-unsafe-type-assertion -- this is the trusted API boundary; extension-provided items are expected to match NewDataItem, with the legacy id of the back-end.
     const dataId = await importItem(item as LegacyDataId<NewDataItem>);
+    // Conversions can be long: the extension is not kept waiting, the snackbars report the outcome
+    void harmonizeCrs([dataId], projectCrs);
     return dataId;
   },
 
