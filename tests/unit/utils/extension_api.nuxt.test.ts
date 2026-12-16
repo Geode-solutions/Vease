@@ -101,6 +101,39 @@ describe("the VeaseExtensionAPI object", () => {
     });
   });
 
+  describe("the importItems() method", () => {
+    const projectCrs = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
+
+    beforeEach(() => {
+      vi.mocked(harmonizeCrs).mockClear();
+      // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
+      vi.mocked(useCrsStore).mockReturnValue({ projectCrs } as unknown as ReturnType<
+        typeof useCrsStore
+      >);
+    });
+
+    test("imports the items, then harmonizes them together", async () => {
+      vi.mocked(importItem).mockResolvedValueOnce("a").mockResolvedValueOnce("b");
+
+      const ids = await VeaseExtensionAPI.importItems([{ id: "a" }, { id: "b" }]);
+
+      expect(ids).toStrictEqual(["a", "b"]);
+      expect(harmonizeCrs).toHaveBeenCalledExactlyOnceWith(["a", "b"], projectCrs);
+    });
+
+    test("harmonizes what was imported when an item fails", async () => {
+      vi.mocked(importItem)
+        .mockRejectedValueOnce(new Error("cannot import"))
+        .mockResolvedValueOnce("b");
+
+      await expect(VeaseExtensionAPI.importItems([{ id: "a" }, { id: "b" }])).rejects.toThrow(
+        "cannot import",
+      );
+
+      expect(harmonizeCrs).toHaveBeenCalledExactlyOnceWith(["b"], projectCrs);
+    });
+  });
+
   describe("registerStore", () => {
     test("registers the store against the app store", () => {
       const registerStoreMock = vi.fn<(store: unknown) => void>();

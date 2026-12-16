@@ -56,6 +56,28 @@ export const VeaseExtensionAPI = {
     return dataId;
   },
 
+  // Several items at once: data without CRS are assigned in one request, with one snackbar
+  async importItems(items: readonly unknown[]): Promise<DataId[]> {
+    const { projectCrs } = useCrsStore();
+    const results = await Promise.allSettled(
+      items.map(async (item) => {
+        // oxlint-disable-next-line no-unsafe-type-assertion -- same trusted API boundary as importItem.
+        const dataId = await importItem(item as LegacyDataId<NewDataItem>);
+        return dataId;
+      }),
+    );
+    const dataIds = results
+      .filter((result) => result.status === "fulfilled")
+      .map((result) => result.value);
+    // A failing item does not prevent the others from being harmonized
+    void harmonizeCrs(dataIds, projectCrs);
+    const failure = results.find((result) => result.status === "rejected");
+    if (failure !== undefined) {
+      throw failure.reason;
+    }
+    return dataIds;
+  },
+
   registerStore(store: unknown): void {
     const appStore = useAppStore();
     // oxlint-disable-next-line no-unsafe-type-assertion -- this is the trusted API boundary; extension-provided stores are expected to match RegisterableStore.
