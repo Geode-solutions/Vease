@@ -16,6 +16,7 @@ import type { getBackStore, getDataStyleStore } from "@vease/utils/external_stor
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import { consola } from "consola";
 import { controllerHandlers } from "@vease/utils/controller/index";
+import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 import type { useDataStore } from "@ogw_front/stores/data";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -34,6 +35,7 @@ const backSchemas = back_schemas.opengeodeweb_back;
 describe("the data-details controller handler", () => {
   beforeEach(() => {
     setupDataDetailsStores();
+    openViewer();
   });
 
   test("gives each model component its own style, not the defaults of its type", async () => {

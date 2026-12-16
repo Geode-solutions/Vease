@@ -5,8 +5,8 @@ import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_bac
 // Local imports
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { NewDataItem } from "@ogw_front/stores/data";
-import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow.js";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { trackImport } from "@vease/utils/controller/pending_imports";
 
 // The back-end still names the data id `id`
@@ -36,14 +36,14 @@ function isSavedDataPayload(
   );
 }
 
-// One file may hold several objects: all are imported, then the scene is rendered once
+// One file may hold several objects: all are imported, then every viewer is rendered once
 async function importAllAndRender(items: readonly LegacyDataId<NewDataItem>[]): Promise<void> {
   await Promise.all(
     items.map(async (item) => {
       await importItem(item);
     }),
   );
-  await getHybridViewerStore().remoteRender();
+  await renderEveryViewer();
 }
 
 const backEventHandlers = {
