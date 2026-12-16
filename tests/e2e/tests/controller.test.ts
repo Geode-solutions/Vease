@@ -9,11 +9,11 @@ import { expect } from "@playwright/test";
 import {
   type AttributeSummary,
   type DataSummary,
-  appServerBaseUrl,
   controllerUrl,
   expectOk,
   findPolygonAttribute,
 } from "@vease_tests/utils/controller_api";
+import { appStoreBaseUrl, hostStoreIds } from "@vease_tests/utils/pinia";
 import { test } from "@vease_tests/utils/fixtures";
 import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";
 
@@ -33,7 +33,10 @@ const SETTLE_TIMEOUT = 15_000;
 test.use({ suiteId: import.meta.url });
 
 test("controller drives the app", async ({ window }) => {
-  const baseUrl = await appServerBaseUrl(window);
+  // The app server is the page origin on desktop and browser, but the session's Cloud Run instance on cloud
+  const baseUrl = await appStoreBaseUrl(window);
+
+  await expect(hostStoreIds(window)).resolves.toContain("app");
 
   // A 503 means the browser has not subscribed to the command stream yet
   await expect

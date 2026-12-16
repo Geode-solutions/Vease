@@ -81,7 +81,7 @@ describe("the UI store", () => {
   });
 
   describe("tool management", () => {
-    test("registerToolComponent and unregisterTool", () => {
+    test("registerToolComponent registers a tool of an extension", () => {
       const userInterfaceStore = useUserInterfaceStore();
       const toolDef = { id: "testTool", component: {} };
 
@@ -89,10 +89,7 @@ describe("the UI store", () => {
 
       expect(userInterfaceStore.toolsDefinitions).toHaveLength(1);
       expect(userInterfaceStore.toolsDefinitions[0]?.id).toBe("testTool");
-
-      userInterfaceStore.unregisterTool("testTool");
-
-      expect(userInterfaceStore.toolsDefinitions).toHaveLength(0);
+      expect(userInterfaceStore.toolsDefinitions[0]?.extensionPath).toBe("ext/path");
     });
 
     test("reads the former mdi icon type of extension tools as a font icon", () => {

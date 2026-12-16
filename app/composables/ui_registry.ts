@@ -1,4 +1,4 @@
-import type { ExtensionTab, ExtensionTool, ToolId } from "@vease/utils/extension_api/contract";
+import type { ExtensionTab, ExtensionTool } from "@vease/utils/extension_api/contract";
 import type { ExtensionId } from "@ogw_front/types/identifiers";
 import type { IconName } from "@ogw_front/types/ui";
 import { consola } from "consola";
@@ -64,7 +64,6 @@ interface ToolsRegistry {
   toolsDefinitions: Ref<ToolDefinition[]>;
   activeTools: ComputedRef<ToolDefinition[]>;
   registerToolComponent: (toolDefinition: ToolDefinition, extensionPath?: ExtensionId) => void;
-  unregisterTool: (toolId: ToolId) => void;
   unregisterToolsByExtension: (extensionPath: ExtensionId) => void;
 }
 
@@ -77,15 +76,6 @@ function useToolsRegistry(): ToolsRegistry {
   ): void {
     const { id, component, ...rest } = withCurrentIcon(toolDefinition);
     upsertById(toolsDefinitions, { id, component, extensionPath, ...rest });
-  }
-
-  function unregisterTool(toolId: ToolId): void {
-    const index = toolsDefinitions.value.findIndex((tool) => tool.id === toolId);
-    if (index === -1) {
-      return;
-    }
-    toolsDefinitions.value.splice(index, 1);
-    consola.info(`[userInterfaceStore] Tool unregistered: ${toolId}`);
   }
 
   function unregisterToolsByExtension(extensionPath: ExtensionId): void {
@@ -115,7 +105,6 @@ function useToolsRegistry(): ToolsRegistry {
     toolsDefinitions,
     activeTools,
     registerToolComponent,
-    unregisterTool,
     unregisterToolsByExtension,
   };
 }
