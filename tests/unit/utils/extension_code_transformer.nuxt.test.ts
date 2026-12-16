@@ -1,48 +1,84 @@
-import { describe, expect, test, vi } from "vitest";
+// Third party imports
+import { afterEach, describe, expect, test, vi } from "vitest";
+
+// Local imports
+import {
+  decodedModuleSource,
+  importTransformedModule,
+  removeTestModules,
+  shareTestModules,
+} from "@vease_tests/utils/extension_modules_harness";
 import { transformExtensionCode } from "@vease/utils/extension_code_transformer";
 
 vi.setConfig({ testTimeout: 10_000 });
 
+const LOAD_ID = "load-1";
+const VUE_IMPORT = 'import { ref } from "vue";';
+
 describe("the transformExtensionCode utility", () => {
-  test("transforms vue imports to data URLs", () => {
-    const inputCode = 'import { ref } from "vue";';
-    const outputCode = transformExtensionCode(inputCode);
+  afterEach(removeTestModules);
 
-    expect(outputCode).toContain("data:text/javascript");
-    expect(outputCode).toContain("Vue");
+  test.each(["vue", "pinia", "dexie"])(
+    "transforms %s imports to data URLs reading the modules of the load",
+    (name) => {
+      shareTestModules(LOAD_ID);
+      const outputCode = transformExtensionCode(`import { x } from "${name}";`, LOAD_ID);
+
+      expect(outputCode).toContain('from "data:text/javascript,');
+      expect(decodedModuleSource(outputCode)).toContain(
+        `globalThis.__VEASE_EXTENSION_MODULES__["${LOAD_ID}"].${name}`,
+      );
+    },
+  );
+
+  test("gives two different urls for two load ids", () => {
+    shareTestModules("first");
+    shareTestModules("second");
+
+    expect(transformExtensionCode(VUE_IMPORT, "first")).not.toBe(
+      transformExtensionCode(VUE_IMPORT, "second"),
+    );
   });
 
-  test("transforms store imports to global store references", () => {
-    const inputCode = 'import { useAppStore } from "@ogw_front/app/stores/app.js";';
-    const outputCode = transformExtensionCode(inputCode);
+  test("exports statically the names of the shared module", () => {
+    shareTestModules(LOAD_ID, { vue: { ref: vi.fn<() => void>() } });
+    const source = decodedModuleSource(transformExtensionCode(VUE_IMPORT, LOAD_ID));
 
-    expect(outputCode).toContain("globalThis.__VEASE_STORES__.useAppStore");
+    expect(source).toContain("export const ref = shared.ref;");
+    expect(source).toContain("export default shared;");
   });
 
-  test("transforms global store function calls", () => {
-    const inputCode = "const store = useInfraStore();";
-    const outputCode = transformExtensionCode(inputCode);
+  test("leaves other imports and store calls unchanged", () => {
+    shareTestModules(LOAD_ID);
+    const code = [
+      'import { useAppStore } from "@ogw_front/app/stores/app.js";',
+      "const store = useInfraStore();",
+    ].join("\n");
 
-    expect(outputCode).toBe("const store = globalThis.__VEASE_STORES__.useInfraStore();");
+    expect(transformExtensionCode(code, LOAD_ID)).toBe(code);
   });
 
-  test("transforms dexie imports to the dexie of the app", async () => {
-    globalThis.DexieModule = await import("dexie");
-    const inputCode = 'import { liveQuery } from "dexie";';
-    const outputCode = decodeURIComponent(transformExtensionCode(inputCode));
+  test("shares only liveQuery from dexie", () => {
+    shareTestModules(LOAD_ID, { dexie: { liveQuery: vi.fn<() => void>() } });
+    const source = decodedModuleSource(
+      transformExtensionCode('import { liveQuery } from "dexie";', LOAD_ID),
+    );
 
-    expect(outputCode).toContain("export default DexieModule.default;");
-    expect(outputCode).toContain("export const liveQuery = DexieModule.liveQuery;");
-    expect(outputCode).not.toContain("export const default");
+    expect(source).toContain("export const liveQuery = shared.liveQuery;");
+    expect(source.match(/export /gu)).toHaveLength(1);
   });
 
-  test("transforms database imports to the database of the app", () => {
-    const inputCode =
-      'import { Database, database, getTable } from "@geode/opengeodeweb-front/internal/database/database.js";';
-    const outputCode = decodeURIComponent(transformExtensionCode(inputCode));
+  test("the data module reads the shared module of its load", async () => {
+    const shared = vi.fn<() => string>();
+    shareTestModules(LOAD_ID, { pinia: { storeToRefs: shared } });
+    const loaded = await importTransformedModule(
+      transformExtensionCode('import { storeToRefs } from "pinia";', LOAD_ID),
+    );
 
-    expect(outputCode).toContain("export const Database = globalThis.__VEASE_UTILS__.Database;");
-    expect(outputCode).toContain("export const database = globalThis.__VEASE_UTILS__.database;");
-    expect(outputCode).toContain("export const getTable = globalThis.__VEASE_UTILS__.getTable;");
+    expect(Reflect.get(loaded, "storeToRefs")).toBe(shared);
+  });
+
+  test("refuses a load id with no shared modules", () => {
+    expect(() => transformExtensionCode(VUE_IMPORT, "unknown")).toThrow("unknown");
   });
 });
