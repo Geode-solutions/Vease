@@ -1,9 +1,9 @@
 import { type EventSourceState, getEventSourceState } from "@vease_tests/utils/event_source_mock";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
+import { type harmonizeCrs, importItem } from "@ogw_front/utils/import_workflow";
 import { connectToEventSource } from "@vease/utils/events/index";
 import { flushPromises } from "@vue/test-utils";
-import { importItem } from "@ogw_front/utils/import_workflow";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useActivityStore } from "@ogw_front/stores/activity";
@@ -47,6 +47,7 @@ vi.mock(import("@vease/utils/external_stores"), () => ({
 
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
   importItem: vi.fn<typeof importItem>().mockResolvedValue("new-item-id"),
+  harmonizeCrs: vi.fn<typeof harmonizeCrs>().mockResolvedValue(undefined),
 }));
 
 describe("events/index", () => {

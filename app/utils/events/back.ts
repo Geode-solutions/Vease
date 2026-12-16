@@ -3,11 +3,10 @@ import { consola } from "consola";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 
 // Local imports
+import { harmonizeCrs, importItem } from "@ogw_front/utils/import_workflow.js";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { NewDataItem } from "@ogw_front/stores/data";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
-import { harmonizeCrs } from "@vease/utils/harmonize_crs";
-import { importItem } from "@ogw_front/utils/import_workflow.js";
 import { trackImport } from "@vease/utils/controller/pending_imports";
 import { useCrsStore } from "@ogw_front/stores/crs";
 

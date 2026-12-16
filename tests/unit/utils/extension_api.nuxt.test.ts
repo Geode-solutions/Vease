@@ -1,14 +1,13 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { harmonizeCrs, importItem } from "@ogw_front/utils/import_workflow";
 import { Database } from "@geode/opengeodeweb-front/internal/database/database.js";
 import { VeaseExtensionAPI } from "@vease/utils/extension_api";
 import { getInfraStore } from "@vease/utils/external_stores";
-import { importItem } from "@ogw_front/utils/import_workflow";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import type { useProjectCrs } from "@ogw_front/composables/project_crs";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -19,14 +18,7 @@ vi.mock(import("@vease/utils/external_stores"), () => ({
 
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
   importItem: vi.fn<typeof importItem>().mockResolvedValue("new-item-id"),
-}));
-
-const harmonizeImportedCrs = vi.hoisted(() =>
-  vi.fn<ReturnType<typeof useProjectCrs>["harmonizeImportedCrs"]>(),
-);
-vi.mock(import("@ogw_front/composables/project_crs"), () => ({
-  // oxlint-disable-next-line no-unsafe-type-assertion -- only harmonizeImportedCrs is used.
-  useProjectCrs: (() => ({ harmonizeImportedCrs })) as unknown as typeof useProjectCrs,
+  harmonizeCrs: vi.fn<typeof harmonizeCrs>().mockResolvedValue(undefined),
 }));
 
 vi.mock(import("@ogw_front/stores/crs"), () => ({ useCrsStore: vi.fn<typeof useCrsStore>() }));
@@ -100,13 +92,12 @@ describe("the VeaseExtensionAPI object", () => {
       vi.mocked(useCrsStore).mockReturnValue({ projectCrs } as unknown as ReturnType<
         typeof useCrsStore
       >);
-      harmonizeImportedCrs.mockResolvedValue(undefined);
       const item = { id: "item-1" };
       const id = await VeaseExtensionAPI.importItem(item);
 
       expect(importItem).toHaveBeenCalledWith(item);
       expect(id).toBe("new-item-id");
-      expect(harmonizeImportedCrs).toHaveBeenCalledExactlyOnceWith(["new-item-id"], projectCrs);
+      expect(harmonizeCrs).toHaveBeenCalledExactlyOnceWith(["new-item-id"], projectCrs);
     });
   });
 

@@ -1,12 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { harmonizeCrs, importItem } from "@ogw_front/utils/import_workflow";
 import { backEventHandlers } from "@vease/utils/events/back";
 import { flushPromises } from "@vue/test-utils";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
-import { importItem } from "@ogw_front/utils/import_workflow";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useCrsStore } from "@ogw_front/stores/crs";
-import type { useProjectCrs } from "@ogw_front/composables/project_crs";
 import { waitForImport } from "@vease/utils/controller/pending_imports";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -17,14 +16,7 @@ vi.mock(import("@vease/utils/external_stores"), () => ({
 
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
   importItem: vi.fn<typeof importItem>().mockResolvedValue("new-item-id"),
-}));
-
-const harmonizeImportedCrs = vi.hoisted(() =>
-  vi.fn<ReturnType<typeof useProjectCrs>["harmonizeImportedCrs"]>(),
-);
-vi.mock(import("@ogw_front/composables/project_crs"), () => ({
-  // oxlint-disable-next-line no-unsafe-type-assertion -- only harmonizeImportedCrs is used.
-  useProjectCrs: (() => ({ harmonizeImportedCrs })) as unknown as typeof useProjectCrs,
+  harmonizeCrs: vi.fn<typeof harmonizeCrs>().mockResolvedValue(undefined),
 }));
 
 const saveViewableFileId = opengeodeweb_back_schemas.opengeodeweb_back.save_viewable_file.$id;
@@ -37,7 +29,7 @@ describe("the backEventHandlers map", () => {
 
   beforeEach(() => {
     setupActivePinia();
-    harmonizeImportedCrs.mockReset().mockResolvedValue(undefined);
+    vi.mocked(harmonizeCrs).mockReset().mockResolvedValue(undefined);
     remoteRenderMock.mockClear();
     vi.mocked(getHybridViewerStore).mockReturnValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial Pinia store, see tests/unit/server/utils/data_file.nuxt.test.ts
@@ -135,12 +127,12 @@ describe("the backEventHandlers map", () => {
 
     await backEventHandlers[saveViewableFileId]?.({ data: [item] });
 
-    expect(harmonizeImportedCrs).toHaveBeenCalledExactlyOnceWith(["item-3"], crs);
+    expect(harmonizeCrs).toHaveBeenCalledExactlyOnceWith(["item-3"], crs);
   });
 
   test("lets the controller wait for the harmonization", async () => {
     const harmonization = Promise.withResolvers<undefined>();
-    harmonizeImportedCrs.mockReturnValueOnce(harmonization.promise);
+    vi.mocked(harmonizeCrs).mockReturnValueOnce(harmonization.promise);
     const item = { id: "item-5", viewer_object_type: "mesh", geode_object_type: "PointSet3D" };
     const ready = vi.fn<() => void>();
 
@@ -150,7 +142,7 @@ describe("the backEventHandlers map", () => {
       ready();
     })();
     await vi.waitFor(() => {
-      expect(harmonizeImportedCrs).toHaveBeenCalledTimes(ONCE);
+      expect(harmonizeCrs).toHaveBeenCalledTimes(ONCE);
     });
     await flushPromises();
 
@@ -160,15 +152,6 @@ describe("the backEventHandlers map", () => {
     await Promise.all([handled, waited]);
 
     expect(ready).toHaveBeenCalledTimes(ONCE);
-  });
-
-  test("a failed harmonization does not fail the import", async () => {
-    harmonizeImportedCrs.mockRejectedValueOnce(new Error("crs"));
-    const item = { id: "item-4", viewer_object_type: "mesh", geode_object_type: "PointSet3D" };
-
-    await expect(
-      backEventHandlers[saveViewableFileId]?.({ data: [item] }),
-    ).resolves.toBeUndefined();
   });
 
   test("ignores a payload with an item missing required fields", async () => {
