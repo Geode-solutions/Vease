@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { type ActivityEntry, isFailure } from "@ogw_front/stores/activity";
-import ActivityCopyButton from "@vease/components/activity/ActivityCopyButton.vue";
+import CopyButton from "@ogw_front/components/CopyButton.vue";
 
 import {
   KNOWN_SOURCES,
@@ -117,15 +117,16 @@ function toggle(): void {
       {{ durationText }}
     </span>
   </div>
+  <!-- The copy buttons ask for the clipboard permissions: only an unfolded row has them -->
   <div v-if="expanded" class="activity-detail" :class="{ 'activity-detail--failed': failed }">
     <div v-if="entry.params">
       <span class="activity-detail__key">params</span>{{ entry.params }}
-      <ActivityCopyButton :text="entry.params" data-testid="activityCopyParams" />
+      <CopyButton class="ml-1" :text="entry.params" data-testid="activityCopyParams" />
     </div>
     <div v-if="entry.error">
       <span class="activity-detail__key">error</span>
       <span class="text-error">{{ entry.error }}</span>
-      <ActivityCopyButton :text="entry.error" data-testid="activityCopyError" />
+      <CopyButton class="ml-1" :text="entry.error" data-testid="activityCopyError" />
     </div>
   </div>
 </template>
