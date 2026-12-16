@@ -65,9 +65,11 @@ interface ExtensionAPI {
     // Reactive
     readonly items: readonly DataItem[];
     get: (dataId: DataId) => Promise<DataItem | undefined>;
+    // Shows the data in every viewer. A data already imported is left as is, and an import in progress is waited
+    // For: the tool that asks for a data and the back event of its creation can both import it
     import: (item: ImportedItem) => Promise<DataId>;
     update: (dataId: DataId, changes: Partial<DataItem> & Record<string, unknown>) => Promise<void>;
-    // From the data, the viewer and the tree together
+    // From the data, every viewer and their trees together
     remove: (dataId: DataId) => Promise<void>;
     components: (
       modelId: MaybeRefOrGetter<ModelId | undefined>,
@@ -76,10 +78,15 @@ interface ExtensionAPI {
       modelId: MaybeRefOrGetter<ModelId | undefined>,
     ) => Readonly<Ref<readonly ModelComponentRelationRecord[]>>;
   };
+  // The user can open several viewers, or none: every viewer shows the same data
   readonly viewer: {
+    // In every viewer
     focus: (dataId: DataId) => void;
+    // Undefined when the data is not drawn
     bounds: (dataId: DataId) => Bounds | undefined;
+    // Empty when nothing is drawn
     visibleBounds: () => Bounds[];
+    // Every viewer, to show a change of the data
     render: () => Promise<void>;
   };
   readonly feedback: {

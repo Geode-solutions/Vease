@@ -5,6 +5,7 @@ import { modelComponentsDb, modelComponentsRelationDb } from "@ogw_internal/data
 import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
 import type { ModelComponentRelationRecord } from "@ogw_internal/database/tables/model_components_relation";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // Local imports
 import { assertDefined, setupActivePinia } from "@vease_tests/utils";
@@ -16,7 +17,7 @@ const SURFACE: ModelComponentRecord = {
   data_id: "model-1",
   geode_id: "surface-1",
   type: "Surface",
-  viewer_id: 1,
+  block_id: 1,
   name: "Top",
   is_active: true,
 };
@@ -93,6 +94,17 @@ describe("extension api data", () => {
     await expect(data.import({ ...rest, data_id: "data-2" })).resolves.toBe("data-2");
     await expect(data.get(id)).resolves.toMatchObject({ data_id: id, name: ITEM.name });
     await expect(data.get("data-2")).resolves.toMatchObject({ data_id: "data-2" });
+  });
+
+  // The tool that asks for a data and the back event of its creation both import it
+  test("a data imported twice is added once to the viewers", async () => {
+    const addData = vi.spyOn(useViewersStore(), "addData").mockResolvedValue(undefined);
+    const data = createData();
+    const item = { ...ITEM, is_viewable: false };
+    await Promise.all([data.import(item), data.import(item)]);
+    await data.import(item);
+
+    expect(addData).toHaveBeenCalledExactlyOnceWith(ITEM.data_id);
   });
 
   test("update changes the fields of a data, its own ones included", async () => {

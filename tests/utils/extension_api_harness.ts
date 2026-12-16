@@ -2,6 +2,7 @@
 import { type Component, markRaw } from "vue";
 import { type ExtensionContext, useAppStore } from "@ogw_front/stores/app";
 import { type Mock, vi } from "vitest";
+import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
 import type { Bounds } from "@ogw_front/types/geometry";
 import type { DataItem } from "@ogw_front/stores/data";
 import { Dexie } from "dexie";
@@ -55,14 +56,20 @@ function fakeMicroservice(id: string): FakeMicroservice {
   };
 }
 
+type HybridViewerStore = ReturnType<typeof useHybridViewerStore>;
+
 interface DrawnActor {
   bounds: Bounds;
   visible?: boolean;
 }
 
+function openViewers(viewerIds: ViewerId[]): void {
+  useViewersStore().viewers = viewerIds.map((id) => ({ id, name: id, view_id: id }));
+}
+
 // Replaces what the viewer draws. The hybrid viewer keeps it across pinias: each test sets its own
-function drawActors(actors: Record<string, DrawnActor>): void {
-  const { hybridDb } = useHybridViewerStore();
+function drawActors(viewerId: ViewerId, actors: Record<string, DrawnActor>): void {
+  const { hybridDb } = useHybridViewerStore(viewerId);
   for (const dataId of Object.keys(hybridDb)) {
     Reflect.deleteProperty(hybridDb, dataId);
   }
@@ -71,6 +78,20 @@ function drawActors(actors: Record<string, DrawnActor>): void {
       actor: { getBounds: (): Bounds => bounds, getVisibility: (): boolean => visible },
     });
   }
+}
+
+interface ViewerSpies {
+  focus: Mock<HybridViewerStore["focusCameraOnObject"]>;
+  render: Mock<HybridViewerStore["remoteRender"]>;
+}
+
+// What the viewer is asked, without moving its camera nor calling the viewer microservice
+function spyViewer(viewerId: ViewerId): ViewerSpies {
+  const store = useHybridViewerStore(viewerId);
+  return {
+    focus: vi.spyOn(store, "focusCameraOnObject").mockResolvedValue(undefined),
+    render: vi.spyOn(store, "remoteRender").mockResolvedValue(undefined),
+  };
 }
 
 function isStore(value: unknown): boolean {
@@ -132,6 +153,8 @@ export {
   drawActors,
   exposedStores,
   fakeMicroservice,
+  openViewers,
   registerEverything,
   registeredBy,
+  spyViewer,
 };
