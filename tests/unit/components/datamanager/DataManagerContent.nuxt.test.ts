@@ -1,18 +1,22 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { assertDefined, mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { getDataStyleStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import DataManagerContent from "@vease/components/datamanager/DataManagerContent.vue";
 import type DataManagerHeader from "@vease/components/datamanager/DataManagerHeader.vue";
 import DataTable from "@vease/components/datamanager/DataTable.vue";
 import DeleteDialog from "@ogw_front/components/DeleteDialog.vue";
 import RenameDialog from "@vease/components/datamanager/RenameDialog.vue";
-import { flushPromises } from "@vue/test-utils";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
+
+// Vuetify renders the window items again one frame after their mount: a component left mounted by the last test would
+// Render once the window is gone
+enableAutoUnmount(afterEach);
 
 vi.mock(import("@vease/components/datamanager/DataManagerHeader.vue"), () => ({
   // oxlint-disable-next-line no-unsafe-type-assertion -- stub only implements the subset of the component this suite touches
