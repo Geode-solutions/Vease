@@ -20,6 +20,8 @@
     "url": "git+https://github.com/Geode-solutions/Vease.git"
   },
   "files": [
+    "app/utils/extension_api/contract.ts",
+    "app/utils/extension_api/contract_requests.ts",
     "tests/e2e/utils",
     ".build/tests/e2e/utils",
     "utils/browser_console.ts",
@@ -47,6 +49,10 @@
     "./vease_typed_schemas.js": {
       "types": "./vease_typed_schemas.d.ts",
       "default": "./vease_typed_schemas.js"
+    },
+    "./extension_api": {
+      "types": "./app/utils/extension_api/contract.ts",
+      "default": "./app/utils/extension_api/contract.ts"
     },
     "./tests/e2e/utils/*.js": {
       "types": "./tests/e2e/utils/*.ts",

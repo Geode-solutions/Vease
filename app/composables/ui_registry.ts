@@ -1,28 +1,20 @@
-import type { Description, IconName, Title } from "@ogw_front/types/ui";
+import type { ExtensionTab, ExtensionTool, ToolId } from "@vease/utils/extension_api/contract";
 import type { ExtensionId } from "@ogw_front/types/identifiers";
+import type { IconName } from "@ogw_front/types/ui";
 import { consola } from "consola";
 import { useExtensionsStore } from "@vease/stores/extensions";
 
-// A tool of the create tools panel, by the id its definition declares
-type ToolId = string;
-// A tab of the data manager, by the id its definition declares
-type DataManagerTabId = string;
-
-interface ToolDefinition {
-  id: ToolId;
+interface ToolDefinition extends Omit<ExtensionTool, "component"> {
   component: unknown;
+  // The extension it belongs to, none for a tool of Vease
   extensionPath?: ExtensionId;
-  title?: Title;
-  description?: Description;
-  // "icon": iconSource is an icon of the app icon set (ph-...), "svg": the url of an svg image
-  iconType?: string;
-  iconSource?: IconName;
   [key: string]: unknown;
 }
 
-interface DataManagerTab {
-  id: DataManagerTabId;
+interface DataManagerTab extends Omit<ExtensionTab, "component"> {
   component: unknown;
+  // The extension it belongs to, none for a tab of Vease
+  extensionId?: ExtensionId;
   props?: Record<string, unknown>;
   [key: string]: unknown;
 }
@@ -64,7 +56,7 @@ function upsertById<Item extends { id: string }>(list: Ref<Item[]>, newDefinitio
   if (existingIndex === -1) {
     list.value.push(newDefinition);
   } else {
-    list.value[existingIndex] = { ...list.value[existingIndex], ...newDefinition };
+    list.value[existingIndex] = newDefinition;
   }
 }
 
@@ -131,6 +123,7 @@ function useToolsRegistry(): ToolsRegistry {
 interface DataManagerTabs {
   dataManagerTabs: Ref<DataManagerTab[]>;
   registerDataManagerTab: (tabDefinition: DataManagerTab) => void;
+  unregisterTabsByExtension: (extensionId: ExtensionId) => void;
 }
 
 function useDataManagerTabs(): DataManagerTabs {
@@ -142,8 +135,13 @@ function useDataManagerTabs(): DataManagerTabs {
     upsertById(dataManagerTabs, { id, component, ...rest });
   }
 
-  return { dataManagerTabs, registerDataManagerTab };
+  function unregisterTabsByExtension(extensionId: ExtensionId): void {
+    dataManagerTabs.value = dataManagerTabs.value.filter((tab) => tab.extensionId !== extensionId);
+  }
+
+  return { dataManagerTabs, registerDataManagerTab, unregisterTabsByExtension };
 }
 
-export type { DataManagerTab, DataManagerTabId, ToolDefinition, ToolId };
+export type { DataManagerTab, ToolDefinition };
+export type { DataManagerTabId, ToolId } from "@vease/utils/extension_api/contract";
 export { useToolsRegistry, useDataManagerTabs };
