@@ -9,6 +9,7 @@ import { vi } from "vitest";
 
 // Local imports
 import type { ViewerRequest } from "@vease_tests/utils/controller_handler_calls";
+import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 
 // Data and store mocks of the view controller handler tests, which vi.mock the data and viewer stores and @vease/utils/external_stores
 
@@ -35,9 +36,9 @@ const IMAGE: DataItem = {
 const ONCE = 1;
 const Z_SCALING = 3;
 const ORANGE = { red: 255, green: 136, blue: 0 };
-const FIRST_VIEWER_ID = 7;
-const SECOND_VIEWER_ID = 8;
-const VIEWER_IDS = [FIRST_VIEWER_ID, SECOND_VIEWER_ID];
+const FIRST_BLOCK_ID = 7;
+const SECOND_BLOCK_ID = 8;
+const BLOCK_IDS = [FIRST_BLOCK_ID, SECOND_BLOCK_ID];
 const VIEW_ANGLE = 30;
 const NEAR = 0.1;
 const FAR = 100;
@@ -52,14 +53,12 @@ const CAMERA_OPTIONS: CameraOptions = {
 
 const dataStore = {
   item: vi.fn<(id: string) => Promise<DataItem>>(),
-  getMeshComponentsViewerIds: vi.fn<() => Promise<number[]>>(),
+  getMeshComponentsBlockIds: vi.fn<() => Promise<number[]>>(),
   getMeshComponentGeodeIds: vi.fn<(id: string, type: string) => Promise<string[]>>(),
 };
 const ANIMATION_MS = 100;
 const AZIMUTH = 90;
 const ZOOM = 2;
-const FAR_Y = -10;
-const FAR_POSITION: [number, number, number] = [0, FAR_Y, 0];
 const CENTER: [number, number, number] = [1, 2, 3];
 const NORMAL: [number, number, number] = [0, 0, 1];
 const NORTH: [number, number, number] = [0, 1, 0];
@@ -92,6 +91,7 @@ const hybridViewerStore = {
   setZScaling: vi.fn<() => Promise<void>>(),
   setBackgroundColor: vi.fn<(color: typeof ORANGE) => Promise<void>>(),
   remoteRender: vi.fn<() => Promise<void>>(),
+  remoteCameraSynced: vi.fn<() => Promise<void>>(),
   camera_options: CAMERA_OPTIONS,
   is_moving: false,
   genericRenderWindow: { value: renderWindow as object | undefined },
@@ -99,6 +99,7 @@ const hybridViewerStore = {
 
 async function setupViewStores(): Promise<void> {
   vi.clearAllMocks();
+  openViewer();
   /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
   vi.mocked(getHybridViewerStore).mockReturnValue(
     hybridViewerStore as unknown as ReturnType<typeof getHybridViewerStore>,
@@ -109,7 +110,7 @@ async function setupViewStores(): Promise<void> {
   );
   /* oxlint-enable no-unsafe-type-assertion */
   dataStore.item.mockResolvedValue(MODEL);
-  dataStore.getMeshComponentsViewerIds.mockResolvedValue(VIEWER_IDS);
+  dataStore.getMeshComponentsBlockIds.mockResolvedValue(BLOCK_IDS);
   dataStore.getMeshComponentGeodeIds.mockImplementation(async (_id, type) => {
     await Promise.resolve();
     return { Block: ["block-a", "block-b"], Surface: ["surface-a"] }[type] ?? [];
@@ -127,7 +128,6 @@ export {
   AZIMUTH,
   CAMERA_OPTIONS,
   CENTER,
-  FAR_POSITION,
   FINAL_CAMERA_OPTIONS,
   IMAGE,
   MESH,
@@ -136,7 +136,7 @@ export {
   NORTH,
   ONCE,
   ORANGE,
-  VIEWER_IDS,
+  BLOCK_IDS,
   VIEW_ANGLE,
   ZOOM,
   Z_SCALING,

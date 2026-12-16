@@ -123,11 +123,11 @@ function componentCommands(target: ModelComponentTarget): Record<string, Control
 }
 
 const MODEL_STYLE_COMMANDS: Record<string, ControllerHandler> = {
-  // The whole model visibility also shows or hides it in the data tree
+  // The whole model visibility also shows or hides it in the data tree of the viewer
   "style/model/visibility": styleCommand(
-    async (_store, item, { visibility }: { visibility: boolean }) => {
+    async (_store, item, { visibility }: { visibility: boolean }, viewerId) => {
       checkModel(item);
-      await setDataVisibility(item.data_id, visibility);
+      await setDataVisibility(item.data_id, visibility, [viewerId]);
     },
   ),
   "style/model/points/visibility": styleCommand(

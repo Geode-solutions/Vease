@@ -15,7 +15,7 @@ function fillActivity(): void {
     source: "viewer",
     kind: "ws",
     route: "opengeodeweb_viewer.mesh.register",
-    params: { id: "123" },
+    params: { id: "123", viewer_id: "viewer_1" },
   });
   activityStore.finish_request(failed, { status: "error", error: "Data not found" });
   activityStore.start_request({
@@ -25,8 +25,19 @@ function fillActivity(): void {
   });
 }
 
+// A second viewer request, to another viewer
+function fillSecondViewer(): void {
+  useActivityStore().log({
+    source: "viewer",
+    kind: "ws",
+    route: "opengeodeweb_viewer.viewer.render",
+    params: { viewer_id: "viewer_2" },
+    status: "success",
+  });
+}
+
 function rowTexts(wrapper: ReturnType<typeof mountWithPlugins>): string[] {
   return wrapper.findAll("[data-testid='activityRow']").map((row) => row.text());
 }
 
-export { fillActivity, rowTexts };
+export { fillActivity, fillSecondViewer, rowTexts };

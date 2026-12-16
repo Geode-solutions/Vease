@@ -6,15 +6,17 @@ import {
   formatPoints,
   sanitizePointInput,
 } from "./create_object_points";
-import { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import type { Index } from "@ogw_front/types/ui";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { NewDataItem } from "@ogw_front/stores/data";
+import { getBackStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { onKeyStroke } from "@vueuse/core";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { viewerIds } from "@ogw_front/utils/every_viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const preview_schema = viewer_schemas.opengeodeweb_viewer.viewer.preview_points;
@@ -33,9 +35,9 @@ export function useCreateObjectTool({
 }: CreateObjectToolOptions): UseCreateObjectToolReturn {
   const userInterfaceStore = useUserInterfaceStore();
   const backStore = getBackStore();
-  const hybridViewerStore = getHybridViewerStore();
+  // The picking runs in the clicked viewer; the preview shows in every viewer
+  const previewViewerIds = computed(() => viewerIds());
   const viewerStore = useViewerStore();
-  const crsStore = useCrsStore();
 
   let counter = 0;
   const pickingActive = ref(false);
@@ -117,13 +119,29 @@ export function useCreateObjectTool({
     }
   });
 
+  async function sendPreview(
+    style: NonNullable<CreateObjectToolOptions["previewStyle"]>,
+    previewPoints: ReturnType<typeof formatPoints>,
+  ): Promise<void> {
+    await Promise.all(
+      previewViewerIds.value.map(async (viewerId) => {
+        const params = {
+          viewer_id: viewerId,
+          points: previewPoints,
+          style,
+          ...getPreviewParams(),
+        };
+        await viewerStore.request({ schema: preview_schema, params });
+      }),
+    );
+  }
+
   onUnmounted(async () => {
     if (viewerStore.picking_mode) {
       viewerStore.toggle_picking_mode(false);
     }
     if (previewStyle !== undefined) {
-      const params = { points: [], style: previewStyle, ...getPreviewParams() };
-      await viewerStore.request({ schema: preview_schema, params });
+      await sendPreview(previewStyle, []);
     }
   });
 
@@ -136,14 +154,9 @@ export function useCreateObjectTool({
 
   if (previewStyle !== undefined) {
     watch(
-      [validPoints, ...previewExtraSources],
+      [validPoints, previewViewerIds, ...previewExtraSources],
       async () => {
-        const params = {
-          points: formatPoints(validPoints.value),
-          style: previewStyle,
-          ...getPreviewParams(),
-        };
-        await viewerStore.request({ schema: preview_schema, params });
+        await sendPreview(previewStyle, formatPoints(validPoints.value));
       },
       { deep: true, immediate: true },
     );
@@ -176,7 +189,7 @@ export function useCreateObjectTool({
       return;
     }
     loading.value = true;
-    const { projectCrs } = crsStore;
+    const { projectCrs } = useCrsStore();
     try {
       const params = {
         name: name.value,
@@ -188,7 +201,7 @@ export function useCreateObjectTool({
       const resp = await backStore.request({ schema, params });
       // oxlint-disable-next-line no-unsafe-type-assertion -- trusted API boundary; response shape matches NewDataItem, except for its legacy id.
       await importItem(resp as LegacyDataId<NewDataItem>);
-      await hybridViewerStore.remoteRender();
+      await renderEveryViewer();
       handleClose();
     } finally {
       loading.value = false;

@@ -26,10 +26,6 @@ const showRightDrawer = computed(
   () => userInterfaceStore.showStepper || userInterfaceStore.showCreateTools,
 );
 
-function handleFilesDropped(files): void {
-  emit("files-dropped", files);
-}
-
 function handleEscape(): void {
   if (userInterfaceStore.anyOverlayOpen && !viewerStore.picking_mode) {
     userInterfaceStore.closeAllDrawers();
@@ -97,7 +93,7 @@ function handleEscape(): void {
   <DragAndDrop
     :inline="false"
     :fullscreen="true"
-    @files-selected="handleFilesDropped"
+    @files-selected="emit('files-dropped', $event)"
     @folders-ignored="emit('folders-dropped')"
   />
 

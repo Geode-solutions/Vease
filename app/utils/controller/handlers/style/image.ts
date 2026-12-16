@@ -6,11 +6,11 @@ import { setDataVisibility } from "@vease/utils/data_actions";
 
 // An image shows its own colors: only its visibility and its opacity are styled
 const IMAGE_STYLE_COMMANDS: Record<string, ControllerHandler> = {
-  // The image visibility also shows or hides it in the data tree
+  // The image visibility also shows or hides it in the data tree of the viewer
   "style/image/visibility": styleCommand(
-    async (_store, item, { visibility }: { visibility: boolean }) => {
+    async (_store, item, { visibility }: { visibility: boolean }, viewerId) => {
       checkImage(item);
-      await setDataVisibility(item.data_id, visibility);
+      await setDataVisibility(item.data_id, visibility, [viewerId]);
     },
   ),
   "style/image/opacity": styleCommand(async (store, item, { opacity }: { opacity: Opacity }) => {

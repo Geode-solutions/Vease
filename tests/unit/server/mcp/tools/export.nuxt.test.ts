@@ -40,7 +40,13 @@ describe("export MCP tool", () => {
     writesTheExport(fetchMock, "png bytes");
 
     const result = await tool.handler(
-      { kind: "screenshot", filePath, includeBackground: false, overwrite: undefined },
+      {
+        viewerId: undefined,
+        kind: "screenshot",
+        filePath,
+        includeBackground: false,
+        overwrite: undefined,
+      },
       fakeMcpRequestExtra(),
     );
 
@@ -70,6 +76,7 @@ describe("export MCP tool", () => {
 
     const result = await tool.handler(
       {
+        viewerId: undefined,
         kind: "screenshot",
         filePath: undefined,
         includeBackground: undefined,
@@ -97,7 +104,13 @@ describe("export MCP tool", () => {
 
   test("rejects a project export without filePath", async () => {
     const result = await tool.handler(
-      { kind: "project", filePath: undefined, includeBackground: undefined, overwrite: undefined },
+      {
+        viewerId: undefined,
+        kind: "project",
+        filePath: undefined,
+        includeBackground: undefined,
+        overwrite: undefined,
+      },
       fakeMcpRequestExtra(),
     );
 
@@ -112,6 +125,7 @@ describe("export MCP tool", () => {
 
     const result = await tool.handler(
       {
+        viewerId: undefined,
         kind: "project",
         filePath: "/tmp/scene.vease",
         includeBackground: undefined,
@@ -130,6 +144,7 @@ describe("export MCP tool", () => {
   test("rejects includeBackground on a project export without calling the controller", async () => {
     const result = await tool.handler(
       {
+        viewerId: undefined,
         kind: "project",
         filePath: "/tmp/scene.vease",
         includeBackground: true,
@@ -150,6 +165,7 @@ describe("export MCP tool", () => {
 
     await tool.handler(
       {
+        viewerId: undefined,
         kind: "screenshot",
         filePath: "/tmp/shot.png",
         includeBackground: undefined,
@@ -171,6 +187,7 @@ describe("export MCP tool", () => {
 
     const result = await tool.handler(
       {
+        viewerId: undefined,
         kind: "project",
         filePath: "/tmp/scene.vease",
         includeBackground: undefined,
@@ -198,6 +215,7 @@ describe("export MCP tool", () => {
 
     const result = await tool.handler(
       {
+        viewerId: undefined,
         kind: "screenshot",
         filePath: "/tmp/shot.png",
         includeBackground: undefined,

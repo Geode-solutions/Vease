@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { getBackStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useCrsStore } from "@ogw_front/stores/crs";
@@ -10,7 +11,10 @@ vi.setConfig({ testTimeout: 10_000 });
 
 vi.mock(import("@vease/utils/external_stores"), () => ({
   getBackStore: vi.fn<typeof getBackStore>(),
-  getHybridViewerStore: vi.fn<typeof getHybridViewerStore>(),
+}));
+
+vi.mock(import("@ogw_front/utils/render_every_viewer"), () => ({
+  renderEveryViewer: vi.fn<typeof renderEveryViewer>(),
 }));
 
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
@@ -28,7 +32,6 @@ const SQUARE: [number, number, number][] = [
 const XYZ_SQUARE = SQUARE.map(([x, y, z]) => ({ x, y, z }));
 
 const backStore = { request: vi.fn<(options: unknown) => Promise<unknown>>() };
-const hybridViewerStore = { remoteRender: vi.fn<() => Promise<void>>() };
 const ONCE = 1;
 
 describe("the create-data controller handler", () => {
@@ -38,9 +41,6 @@ describe("the create-data controller handler", () => {
     /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
     vi.mocked(getBackStore).mockReturnValue(
       backStore as unknown as ReturnType<typeof getBackStore>,
-    );
-    vi.mocked(getHybridViewerStore).mockReturnValue(
-      hybridViewerStore as unknown as ReturnType<typeof getHybridViewerStore>,
     );
     /* oxlint-enable no-unsafe-type-assertion */
     backStore.request.mockResolvedValue(ITEM);
@@ -145,7 +145,7 @@ describe("the create-data controller handler", () => {
         points: SQUARE.slice(0, 1),
       }),
     ).rejects.toThrow(/at least 2 points/u);
-    expect(hybridViewerStore.remoteRender).not.toHaveBeenCalled();
+    expect(renderEveryViewer).not.toHaveBeenCalled();
   });
 
   test("imports the created item and renders once", async () => {
@@ -153,6 +153,6 @@ describe("the create-data controller handler", () => {
       runControllerCommand("create-data", { kind: "curve", name: "loop", points: SQUARE }),
     ).resolves.toStrictEqual({ id: ITEM.id, name: ITEM.name });
     expect(importItem).toHaveBeenCalledWith(ITEM);
-    expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
+    expect(renderEveryViewer).toHaveBeenCalledTimes(ONCE);
   });
 });
