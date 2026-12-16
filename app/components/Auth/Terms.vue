@@ -1,11 +1,30 @@
 <script setup lang="ts">
-import MarkdownText from "@vease/components/MarkdownText.vue";
+import AuthTermsDialog from "@vease/components/Auth/TermsDialog.vue";
 import PageHeader from "@vease/components/Layout/PageHeader.vue";
 import { useAuth } from "@vease/composables/auth";
 import { useTerms } from "@vease/composables/terms";
 
 const { logout } = useAuth();
-const { termsStatus, termsVersion, termsText, isAccepting, checkTerms, acceptTerms } = useTerms();
+const {
+  termsStatus,
+  termsVersion,
+  termsText,
+  isTermsUpdate,
+  isAccepting,
+  checkTerms,
+  acceptTerms,
+} = useTerms();
+
+const hasAgreed = ref(false);
+const showText = ref(false);
+const title = computed(() =>
+  isTermsUpdate.value ? "We've updated our Terms of Use" : "One last thing before you dive in",
+);
+
+// The agreement is given for one version: a newer one asks for it again
+watch(termsVersion, () => {
+  hasAgreed.value = false;
+});
 </script>
 
 <template>
@@ -15,24 +34,34 @@ const { termsStatus, termsVersion, termsText, isAccepting, checkTerms, acceptTer
         <v-progress-circular v-if="termsStatus === 'checking'" indeterminate color="primary" />
 
         <template v-else-if="termsStatus === 'required'">
-          <PageHeader
-            title="Terms of use"
-            :subtitle="`Version ${termsVersion}`"
+          <PageHeader :title="title" class="w-100 mb-6" />
+          <v-checkbox
+            v-model="hasAgreed"
+            color="primary"
+            hide-details
             class="w-100 mb-6"
-          />
-          <!-- Focusable: the text scrolls with the keyboard too -->
-          <v-sheet
-            rounded="lg"
-            border
-            color="surface-bright"
-            class="terms-text pa-6 mb-6 w-100"
-            tabindex="0"
-            role="region"
-            aria-label="Terms of use"
-            data-testid="termsText"
+            :disabled="isAccepting"
+            data-testid="termsCheckbox"
           >
-            <MarkdownText :source="termsText ?? ''" />
-          </v-sheet>
+            <template #label>
+              <span>
+                I have read and agree to the
+                <!-- Opens the text without ticking the box -->
+                <a
+                  href="#"
+                  class="terms-link"
+                  data-testid="termsLink"
+                  @click.prevent.stop="showText = true"
+                  >Terms of Use</a
+                >
+              </span>
+            </template>
+          </v-checkbox>
+          <AuthTermsDialog
+            v-model="showText"
+            :version="termsVersion ?? ''"
+            :text="termsText ?? ''"
+          />
           <div class="d-flex justify-end w-100 ga-4">
             <v-btn
               text="Decline"
@@ -44,11 +73,12 @@ const { termsStatus, termsVersion, termsText, isAccepting, checkTerms, acceptTer
               @click="logout()"
             />
             <v-btn
-              text="Accept"
+              text="Continue"
               color="accent"
               variant="flat"
               rounded="pill"
               class="text-none font-weight-bold px-6"
+              :disabled="!hasAgreed"
               :loading="isAccepting"
               data-testid="termsAcceptButton"
               @click="acceptTerms()"
@@ -87,13 +117,14 @@ const { termsStatus, termsVersion, termsText, isAccepting, checkTerms, acceptTer
 </template>
 
 <style scoped>
-/* A line length that stays easy to read, whatever the width of the window */
 .terms-column {
-  max-width: 820px;
+  max-width: 560px;
 }
 
-.terms-text {
-  max-height: 50vh;
-  overflow-y: auto;
+.terms-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration-color: rgb(var(--v-theme-accent));
+  text-underline-offset: 3px;
 }
 </style>

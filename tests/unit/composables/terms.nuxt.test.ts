@@ -26,6 +26,7 @@ const TERMS_STATES = [
   "terms_status",
   "terms_version",
   "terms_text",
+  "terms_update",
   "terms_accepting",
   "terms_request",
 ];
@@ -79,14 +80,26 @@ describe("the useTerms composable", () => {
         .mockResolvedValueOnce({ accepted: false, version: VERSION })
         .mockResolvedValueOnce({ version: VERSION, text: TEXT });
 
-      const { checkTerms, termsStatus, termsVersion, termsText } = useTerms();
+      const { checkTerms, termsStatus, termsVersion, termsText, isTermsUpdate } = useTerms();
       await checkTerms();
 
       expect(termsStatus.value).toBe("required");
       expect(termsVersion.value).toBe(VERSION);
       expect(termsText.value).toBe(TEXT);
+      expect(isTermsUpdate.value).toBe(false);
 
       expectRequest("cloud_api/terms/text");
+    });
+
+    test("tells an update when an earlier version was accepted", async () => {
+      vi.mocked(fetchSchema)
+        .mockResolvedValueOnce({ accepted: false, version: VERSION, acceptedVersion: "2026-11-v1" })
+        .mockResolvedValueOnce({ version: VERSION, text: TEXT });
+
+      const { checkTerms, isTermsUpdate } = useTerms();
+      await checkTerms();
+
+      expect(isTermsUpdate.value).toBe(true);
     });
 
     test("ignores a check answered after a reset", async () => {

@@ -16,6 +16,8 @@ interface TermsState {
   termsStatus: Ref<TermsStatus>;
   termsVersion: Ref<string | undefined>;
   termsText: Ref<string | undefined>;
+  // The user accepted an earlier version
+  isTermsUpdate: Ref<boolean>;
   isAccepting: Ref<boolean>;
 }
 
@@ -32,6 +34,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 interface TermsText {
   version: string;
   text: string;
+}
+
+interface RequiredTerms extends TermsText {
+  isUpdate: boolean;
 }
 
 // Bypasses APIStore: the terms screen shows the errors, not the global notification
@@ -61,7 +67,9 @@ async function fetchTermsText(user: User | null | undefined): Promise<TermsText>
 }
 
 // The terms the user has to accept, none when the ones in force are accepted
-async function fetchRequiredTerms(user: User | null | undefined): Promise<TermsText | undefined> {
+async function fetchRequiredTerms(
+  user: User | null | undefined,
+): Promise<RequiredTerms | undefined> {
   const status = await requestTerms(user, cloud_api_schemas.cloud_api.terms.status);
   if (!isRecord(status)) {
     throw new TypeError("Invalid terms of use status");
@@ -69,7 +77,8 @@ async function fetchRequiredTerms(user: User | null | undefined): Promise<TermsT
   if (status.accepted === true) {
     return undefined;
   }
-  return fetchTermsText(user);
+  const terms = await fetchTermsText(user);
+  return { ...terms, isUpdate: typeof status.acceptedVersion === "string" };
 }
 
 // Starts a request: a later request or a reset makes its answer stale, e.g. after a logout
@@ -85,15 +94,17 @@ function useTermsState(): TermsState {
     termsStatus: useState<TermsStatus>("terms_status", () => "checking"),
     termsVersion: useState<string | undefined>("terms_version", () => undefined),
     termsText: useState<string | undefined>("terms_text", () => undefined),
+    isTermsUpdate: useState("terms_update", () => false),
     isAccepting: useState("terms_accepting", () => false),
   };
 }
 
 // The terms to accept, or none when the ones in force are accepted
-function showTerms(state: TermsState, terms: TermsText | undefined): void {
+function showTerms(state: TermsState, terms: RequiredTerms | undefined): void {
   state.termsStatus.value = terms ? "required" : "accepted";
   state.termsVersion.value = terms?.version;
   state.termsText.value = terms?.text;
+  state.isTermsUpdate.value = terms?.isUpdate ?? false;
 }
 
 // Drops the answer of the requests in flight, e.g. after a logout
@@ -102,6 +113,7 @@ function resetTermsState(state: TermsState, latestRequest: Ref<number>): void {
   state.termsStatus.value = "checking";
   state.termsVersion.value = undefined;
   state.termsText.value = undefined;
+  state.isTermsUpdate.value = false;
 }
 
 // Whether the signed in user accepted the terms of use in force, and the text to accept otherwise
