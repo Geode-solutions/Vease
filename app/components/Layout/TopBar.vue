@@ -13,13 +13,17 @@ const userInterfaceStore = useUserInterfaceStore();
 const infraStore = getInfraStore();
 const { openProject, pendingChoice, choose } = useOpenProject();
 
+// GlassCard stops the clicks the menu would close on: its actions close it
+const showProjectMenu = ref(false);
 const importFileInput = useTemplateRef("importFileInput");
 
 function triggerImport(): void {
+  showProjectMenu.value = false;
   importFileInput.value?.click();
 }
 
 function triggerExport(): void {
+  showProjectMenu.value = false;
   userInterfaceStore.closeAllDrawers();
   exportProject();
 }
@@ -53,7 +57,7 @@ function onImportFileSelected(event): void {
     </div>
 
     <div class="d-flex ga-2">
-      <v-menu transition="slide-y-transition">
+      <v-menu v-model="showProjectMenu" transition="slide-y-transition">
         <template v-slot:activator="{ props }">
           <v-btn
             variant="text"

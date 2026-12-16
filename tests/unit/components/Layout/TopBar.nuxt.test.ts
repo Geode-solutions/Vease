@@ -92,6 +92,21 @@ describe("topbar component", () => {
     expect(userInterfaceStore.showCreateTools).toBe(false);
   });
 
+  test.each(["importProjectButton", "exportProjectButton"])(
+    "%s closes the project menu",
+    async (testId) => {
+      const wrapper = mountTopBar();
+      const menu = wrapper.findComponent({ name: "VMenu" });
+      await menu.setValue(true);
+
+      expect(menu.props("modelValue")).toBe(true);
+
+      await wrapper.find(`[data-testid='${testId}']`).trigger("click");
+
+      expect(menu.props("modelValue")).toBe(false);
+    },
+  );
+
   test("opens a selected vease project", async () => {
     const wrapper = mountTopBar();
 
