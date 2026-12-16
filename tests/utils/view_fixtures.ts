@@ -59,8 +59,6 @@ const dataStore = {
 const ANIMATION_MS = 100;
 const AZIMUTH = 90;
 const ZOOM = 2;
-const FAR_Y = -10;
-const FAR_POSITION: [number, number, number] = [0, FAR_Y, 0];
 const CENTER: [number, number, number] = [1, 2, 3];
 const NORMAL: [number, number, number] = [0, 0, 1];
 const NORTH: [number, number, number] = [0, 1, 0];
@@ -93,6 +91,7 @@ const hybridViewerStore = {
   setZScaling: vi.fn<() => Promise<void>>(),
   setBackgroundColor: vi.fn<(color: typeof ORANGE) => Promise<void>>(),
   remoteRender: vi.fn<() => Promise<void>>(),
+  remoteCameraSynced: vi.fn<() => Promise<void>>(),
   camera_options: CAMERA_OPTIONS,
   is_moving: false,
   genericRenderWindow: { value: renderWindow as object | undefined },
@@ -129,7 +128,6 @@ export {
   AZIMUTH,
   CAMERA_OPTIONS,
   CENTER,
-  FAR_POSITION,
   FINAL_CAMERA_OPTIONS,
   IMAGE,
   MESH,

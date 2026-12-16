@@ -12,7 +12,6 @@ import {
   dataStore,
   hybridViewerStore,
   setupViewStores,
-  viewerStore,
 } from "@vease_tests/utils/view_fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { getHybridViewerStore } from "@vease/utils/external_stores";
@@ -128,11 +127,10 @@ describe("the view controller look_at handler", () => {
   });
 
   test("look_at returns the final camera once the remote viewer has it", async () => {
-    const movingWhenSent: boolean[] = [];
-    viewerStore.request.mockImplementation(async () => {
-      movingWhenSent.push(hybridViewerStore.is_moving);
+    const movingWhenSynced: boolean[] = [];
+    hybridViewerStore.remoteCameraSynced.mockImplementation(async () => {
+      movingWhenSynced.push(hybridViewerStore.is_moving);
       await Promise.resolve();
-      return {};
     });
     hybridViewerStore.lookAt.mockImplementation(async () => {
       await Promise.resolve();
@@ -157,7 +155,7 @@ describe("the view controller look_at handler", () => {
         distance: FINAL_CAMERA_OPTIONS.distance,
       },
     });
-    expect(movingWhenSent).toStrictEqual([false]);
+    expect(movingWhenSynced).toStrictEqual([false]);
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });
 

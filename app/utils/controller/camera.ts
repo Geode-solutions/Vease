@@ -83,13 +83,15 @@ async function waitCameraIdle(viewerId: ViewerId): Promise<void> {
   }
 }
 
-// Camera animations update the remote viewer only when they end, without a way to wait for it.
-// Wait for the end, then send the final camera ourselves so that a later screenshot sees it.
-async function settleCamera(viewerId: ViewerId): Promise<void> {
-  if (getHybridViewerStore(viewerId).genericRenderWindow.value === undefined) {
-    return;
-  }
+// A camera move of the store syncs the remote viewer and the linked viewers itself, once its animation ends: wait for
+// Both, so that a later screenshot sees the final camera
+async function waitCameraSynced(viewerId: ViewerId): Promise<void> {
   await waitCameraIdle(viewerId);
+  await getHybridViewerStore(viewerId).remoteCameraSynced();
+}
+
+// The moves made on the vtk camera directly are not synced by the store
+async function sendCamera(viewerId: ViewerId): Promise<void> {
   await useViewerStore().request({
     schema: viewer_schemas.opengeodeweb_viewer.viewer.update_camera,
     params: { viewer_id: viewerId, camera_options: getCameraOptions(activeCamera(viewerId)) },
@@ -148,9 +150,9 @@ async function moveCamera(move: CameraMove, viewerId: ViewerId): Promise<CameraD
   place(camera, move);
   rotate(camera, move);
   renderLocally(viewerId);
-  await settleCamera(viewerId);
+  await sendCamera(viewerId);
   return describeCamera(getCameraOptions(camera));
 }
 
-export { currentCamera, currentCameraOptions, moveCamera, settleCamera, waitCameraIdle };
+export { currentCamera, currentCameraOptions, moveCamera, waitCameraIdle, waitCameraSynced };
 export type { CameraDescription, CameraMove };

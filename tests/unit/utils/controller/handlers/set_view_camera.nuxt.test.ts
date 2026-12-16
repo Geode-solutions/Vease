@@ -1,7 +1,6 @@
 import {
   ANIMATION_MS,
   AZIMUTH,
-  FAR_POSITION,
   ONCE,
   VIEW_ANGLE,
   ZOOM,
@@ -39,26 +38,21 @@ describe("the view controller handlers", () => {
   });
 
   test("orient returns once the animated camera reached the remote viewer", async () => {
-    const movingWhenSent: boolean[] = [];
-    viewerStore.request.mockImplementation(async () => {
-      movingWhenSent.push(hybridViewerStore.is_moving);
+    const movingWhenSynced: boolean[] = [];
+    hybridViewerStore.remoteCameraSynced.mockImplementation(async () => {
+      movingWhenSynced.push(hybridViewerStore.is_moving);
       await Promise.resolve();
-      return {};
     });
     hybridViewerStore.setCameraOrientation.mockImplementation(() => {
       hybridViewerStore.is_moving = true;
       setTimeout(() => {
-        camera.setPosition(...FAR_POSITION);
         hybridViewerStore.is_moving = false;
       }, ANIMATION_MS);
     });
 
     await runControllerCommand("orient-view", { orientation: "zplus" });
 
-    expect(movingWhenSent).toStrictEqual([false]);
-    expect(sentCameras(viewerStore.request)).toStrictEqual([
-      expect.objectContaining({ position: FAR_POSITION }),
-    ]);
+    expect(movingWhenSynced).toStrictEqual([false]);
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });
 

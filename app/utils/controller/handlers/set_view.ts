@@ -2,7 +2,7 @@
 import type { ViewerId } from "@ogw_front/stores/viewers";
 
 // Local imports
-import { type CameraMove, moveCamera, settleCamera } from "@vease/utils/controller/camera";
+import { type CameraMove, moveCamera, waitCameraSynced } from "@vease/utils/controller/camera";
 import { type SceneSettings, applyScene } from "@vease/utils/controller/handlers/set_view_scene";
 import { lookAt, viewerBlockIds } from "@vease/utils/controller/handlers/set_view_look_at";
 import { propagateCamera, splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
@@ -18,7 +18,7 @@ import { getHybridViewerStore } from "@vease/utils/external_stores";
 type Applied = Record<string, unknown>;
 
 interface ViewCommandOptions {
-  // A camera move waits until the remote viewer has the final camera, ready for a screenshot
+  // A camera move waits until the remote viewer and the linked ones have the final camera, ready for a screenshot
   movesCamera?: boolean;
 }
 
@@ -47,7 +47,7 @@ function orient(
 
 async function camera(params: CameraMove, viewerId: ViewerId): Promise<Applied> {
   const moved = await moveCamera(params, viewerId);
-  // The camera is already settled by its move: only the linked viewers are left to follow
+  // The move only sends the camera of its viewer: the linked viewers are left to follow
   await propagateCamera(viewerId);
   return { camera: moved };
 }
@@ -69,8 +69,7 @@ function viewCommand(
     const viewerId = targetViewer(named);
     const applied = await action(params, viewerId);
     if (movesCamera) {
-      await settleCamera(viewerId);
-      await propagateCamera(viewerId);
+      await waitCameraSynced(viewerId);
     }
     await getHybridViewerStore(viewerId).remoteRender();
     return applied;
@@ -80,7 +79,7 @@ function viewCommand(
 const resetView = viewCommand(reset, { movesCamera: true });
 const focusView = viewCommand(focus, { movesCamera: true });
 const orientView = viewCommand(orient, { movesCamera: true });
-// The look at command settles the camera itself, to return the final one
+// The look at command waits for the camera itself, to return the final one
 const lookAtView = viewCommand(lookAt);
 const saveView = viewCommand(saveCameraPosition);
 const restoreView = viewCommand(restoreCameraPosition, { movesCamera: true });

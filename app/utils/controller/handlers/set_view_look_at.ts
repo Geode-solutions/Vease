@@ -3,7 +3,7 @@ import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useDataStore } from "@ogw_front/stores/data";
 
 // Local imports
-import { currentCamera, settleCamera, waitCameraIdle } from "@vease/utils/controller/camera";
+import { currentCamera, waitCameraIdle, waitCameraSynced } from "@vease/utils/controller/camera";
 import { getDataItem, resolveComponentIds } from "@vease/utils/controller/targets";
 import type { Angle } from "@ogw_front/types/geometry";
 import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
@@ -13,7 +13,6 @@ import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { Vector3 } from "@kitware/vtk.js/types";
 import type { ViewerId } from "@ogw_front/stores/viewers";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
-import { propagateCamera } from "@vease/utils/controller/target_viewers";
 
 // The block ids of some components (geode ids) of a model, none for the whole data
 async function viewerBlockIds(
@@ -62,9 +61,7 @@ async function lookAt(params: LookAtParams, viewerId: ViewerId): Promise<Record<
     blockIds,
     viewAngle,
   });
-  await settleCamera(viewerId);
-  // The camera is already settled: only the linked viewers are left to follow
-  await propagateCamera(viewerId);
+  await waitCameraSynced(viewerId);
   return { camera: currentCamera(viewerId) };
 }
 

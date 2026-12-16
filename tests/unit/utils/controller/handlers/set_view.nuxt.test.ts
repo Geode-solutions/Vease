@@ -72,12 +72,13 @@ describe("the view controller handlers", () => {
     );
   });
 
-  test("a camera move propagates to the linked viewers", async () => {
+  test("a camera move leaves the linked viewers to its own sync, which it waits for", async () => {
     const propagateCamera = vi.spyOn(useViewersStore(), "propagateCamera").mockResolvedValue();
 
     await runControllerCommand("reset-view");
 
-    expect(propagateCamera).toHaveBeenCalledWith("viewer_1");
+    expect(hybridViewerStore.remoteCameraSynced).toHaveBeenCalledTimes(ONCE);
+    expect(propagateCamera).not.toHaveBeenCalled();
   });
 
   test("camera-view propagates to the linked viewers", async () => {
