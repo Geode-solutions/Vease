@@ -78,11 +78,11 @@ function elementCommands(element: MeshElement): Record<string, ControllerHandler
 }
 
 const MESH_STYLE_COMMANDS: Record<string, ControllerHandler> = {
-  // The whole mesh visibility also shows or hides it in the data tree
+  // The whole mesh visibility also shows or hides it in the data tree of the viewer
   "style/mesh/visibility": styleCommand(
     async (_store, item, { visibility }: { visibility: boolean }, viewerId) => {
       checkMesh(viewerId, item);
-      await setDataVisibility(item.data_id, visibility);
+      await setDataVisibility(item.data_id, visibility, [viewerId]);
     },
   ),
   "style/mesh/color": styleCommand(

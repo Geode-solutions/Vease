@@ -1,8 +1,8 @@
 // Third party imports
+import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { useDataStore } from "@ogw_front/stores/data";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
-import { useViewersStore } from "@ogw_front/stores/viewers";
 import { viewersShowing } from "@ogw_front/utils/reload_object";
 
 // Local imports
@@ -24,36 +24,52 @@ async function renameData(dataId: DataId, name: DataName): Promise<void> {
   }
 }
 
-// Hidden data leaves the tree, so the visibility flag, the style and the tree change together
-async function setDataVisibility(dataId: DataId, visible: boolean): Promise<void> {
+function isListed(dataId: DataId, viewerId: ViewerId): boolean {
+  return useTreeviewStore(viewerId).items.some((group) =>
+    group.children.some((child) => child.id === dataId),
+  );
+}
+
+// Hidden data leaves the tree of the viewer, so its style and its tree change together
+async function setVisibilityInViewer(
+  item: DataItem,
+  visible: boolean,
+  viewerId: ViewerId,
+): Promise<void> {
+  const dataId = item.data_id;
+  await getDataStyleStore(viewerId).setVisibility(dataId, visible);
+  const treeviewStore = useTreeviewStore(viewerId);
+  if (!visible) {
+    treeviewStore.removeItem(dataId);
+  } else if (!isListed(dataId, viewerId)) {
+    treeviewStore.addItem(
+      item.geode_object_type,
+      item.name,
+      dataId,
+      item.geode_id,
+      item.viewer_object_type,
+    );
+  }
+}
+
+// Shows or hides the data in the given viewers, by default every viewer that shows it. The visibility flag of the
+// Data is shared by the viewers: it stays on as long as the tree of one of them lists the data
+async function setDataVisibility(
+  dataId: DataId,
+  visible: boolean,
+  viewerIds: ViewerId[] = viewersShowing([dataId]),
+): Promise<void> {
   const dataStore = useDataStore();
   const item = await dataStore.item(dataId);
-  const changed = item.visible !== visible;
-  if (changed) {
-    await dataStore.updateItem(dataId, { visible });
-  }
-  const viewerIds = viewersShowing([dataId]);
   await Promise.all(
     viewerIds.map(async (viewerId) => {
-      await getDataStyleStore(viewerId).setVisibility(dataId, visible);
+      await setVisibilityInViewer(item, visible, viewerId);
     }),
   );
-  if (!changed) {
-    return;
-  }
-  for (const viewerId of viewerIds) {
-    const treeviewStore = useTreeviewStore(viewerId);
-    if (visible) {
-      treeviewStore.addItem(
-        item.geode_object_type,
-        item.name,
-        dataId,
-        item.geode_id,
-        item.viewer_object_type,
-      );
-    } else {
-      treeviewStore.removeItem(dataId);
-    }
+  const visibleSomewhere =
+    visible || viewersShowing([dataId]).some((viewerId) => isListed(dataId, viewerId));
+  if (item.visible !== visibleSomewhere) {
+    await dataStore.updateItem(dataId, { visible: visibleSomewhere });
   }
 }
 

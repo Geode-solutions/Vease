@@ -39,7 +39,9 @@ const dataStore = {
   item: vi.fn<(id: string) => Promise<DataItem>>(),
 };
 const dataStyleStore = { setVisibility: vi.fn<(id: string, visible: boolean) => Promise<void>>() };
+const LISTED = [{ children: [{ id: ID }] }];
 const treeviewStore = {
+  items: LISTED,
   addItem: vi.fn<(...args: string[]) => void>(),
   removeItem: vi.fn<(id: string) => void>(),
   renameItem: vi.fn<(id: string, name: string) => void>(),
@@ -52,6 +54,7 @@ describe("data actions", () => {
     useViewersStore().contents = { viewer_1: [ID], viewer_2: [ID, "data-2"], viewer_3: [] };
     vi.clearAllMocks();
     calls.length = 0;
+    treeviewStore.items = LISTED;
     dataStore.deregisterObject.mockImplementation(async () => {
       calls.push("deregisterObject");
       await Promise.resolve();
@@ -66,6 +69,7 @@ describe("data actions", () => {
     });
     treeviewStore.removeItem.mockImplementation(() => {
       calls.push("treeview.removeItem");
+      treeviewStore.items = [];
     });
     treeviewStore.renameItem.mockImplementation(() => {
       calls.push("treeview.renameItem");
@@ -123,6 +127,7 @@ describe("data actions", () => {
 
   test("showing hidden data adds it back to the tree", async () => {
     dataStore.item.mockResolvedValue({ ...ITEM, visible: false });
+    treeviewStore.items = [];
 
     await setDataVisibility(ID, true);
 
@@ -135,6 +140,25 @@ describe("data actions", () => {
       ITEM.geode_id,
       ITEM.viewer_object_type,
     );
+  });
+
+  test("hiding in one viewer leaves the others and the shared flag alone", async () => {
+    const otherTreeview = { ...treeviewStore, removeItem: vi.fn<(id: string) => void>() };
+    const treeviews: Record<string, typeof treeviewStore> = {
+      viewer_1: otherTreeview,
+      viewer_2: treeviewStore,
+    };
+    vi.mocked(useTreeviewStore).mockImplementation(
+      // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking partial stores
+      (viewerId) => treeviews[viewerId] as unknown as ReturnType<typeof useTreeviewStore>,
+    );
+
+    await setDataVisibility(ID, false, ["viewer_2"]);
+
+    expect(getDataStyleStore).toHaveBeenCalledExactlyOnceWith("viewer_2");
+    expect(treeviewStore.removeItem).toHaveBeenCalledWith(ID);
+    expect(otherTreeview.removeItem).not.toHaveBeenCalled();
+    expect(dataStore.updateItem).not.toHaveBeenCalled();
   });
 
   test("showing visible data only reapplies the style, without adding it twice to the tree", async () => {
