@@ -48,6 +48,14 @@ describe("the transformExtensionCode utility", () => {
     expect(source).toContain("export default shared;");
   });
 
+  test("does not export a name that is not an identifier", () => {
+    shareTestModules(LOAD_ID, { vue: { ref: vi.fn<() => void>(), "module.exports": {} } });
+    const source = decodedModuleSource(transformExtensionCode(VUE_IMPORT, LOAD_ID));
+
+    expect(source).toContain("export const ref = shared.ref;");
+    expect(source).not.toContain("module.exports");
+  });
+
   test("leaves other imports and store calls unchanged", () => {
     shareTestModules(LOAD_ID);
     const code = [
