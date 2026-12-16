@@ -42,22 +42,6 @@ function describeViewers(): ViewersList {
   };
 }
 
-// A new viewer gets its render window once its 3D view is mounted, shortly after the store created it
-const SHOW_TIMEOUT_MS = 10_000;
-const SHOW_POLL_MS = 50;
-
-async function waitViewerShown(viewerId: ViewerId): Promise<void> {
-  const store = getHybridViewerStore(viewerId);
-  const deadline = Date.now() + SHOW_TIMEOUT_MS;
-  while (store.genericRenderWindow.value === undefined) {
-    if (Date.now() >= deadline) {
-      throw new ControllerError(`Viewer "${viewerId}" did not show within 10 s`);
-    }
-    // oxlint-disable-next-line no-await-in-loop -- polling the mount of the 3D view
-    await promiseTimeout(SHOW_POLL_MS);
-  }
-}
-
 // The store refuses what the UI would not offer: the script gets the same message
 async function rethrowStoreError<Result>(action: Promise<Result>): Promise<Result> {
   try {
@@ -73,6 +57,46 @@ async function rethrowStoreError<Result>(action: Promise<Result>): Promise<Resul
   }
 }
 
+const SHOW_TIMEOUT_MS = 10_000;
+const SHOW_POLL_MS = 50;
+
+// A new viewer gets its render window once its 3D view is mounted, shortly after the store created it
+async function isShownInTime(viewerId: ViewerId): Promise<boolean> {
+  const store = getHybridViewerStore(viewerId);
+  const deadline = Date.now() + SHOW_TIMEOUT_MS;
+  while (store.genericRenderWindow.value === undefined) {
+    if (Date.now() >= deadline) {
+      return false;
+    }
+    // oxlint-disable-next-line no-await-in-loop -- polling the mount of the 3D view
+    await promiseTimeout(SHOW_POLL_MS);
+  }
+  return true;
+}
+
+// The new viewers that do not show are closed again: the script may retry without adding more of them
+async function waitViewersShown(viewerIds: ViewerId[]): Promise<void> {
+  const shown = await Promise.all(
+    viewerIds.map(async (viewerId) => {
+      const isShown = await isShownInTime(viewerId);
+      return isShown;
+    }),
+  );
+  const hiddenIds = viewerIds.filter((_viewerId, index) => shown[index] !== true);
+  if (hiddenIds.length === 0) {
+    return;
+  }
+  const store = useViewersStore();
+  await rethrowStoreError(
+    Promise.all(
+      hiddenIds.map(async (viewerId) => {
+        await store.closeViewer(viewerId);
+      }),
+    ),
+  );
+  throw new ControllerError("The new viewers did not show within 10 s: open the 3D view first");
+}
+
 // oxlint-disable-next-line typescript/require-await -- every handler is async
 async function listViewers(): Promise<ViewersList> {
   return describeViewers();
@@ -84,7 +108,7 @@ async function createViewer(params: unknown): Promise<ViewersList & { id: Viewer
   const source = targetViewer(sourceId);
   const mode: ViewerMode = synced === true ? "duplicate_linked" : "duplicate";
   const id = await rethrowStoreError(useViewersStore().createViewer(mode, source));
-  await waitViewerShown(id);
+  await waitViewersShown([id]);
   return { id, ...describeViewers() };
 }
 
@@ -102,12 +126,8 @@ async function setViewerCount(params: unknown): Promise<ViewersList> {
   const store = useViewersStore();
   const known = new Set(store.viewers.map(({ id }) => id));
   await rethrowStoreError(store.setViewerCount(count));
-  for (const { id } of store.viewers) {
-    if (!known.has(id)) {
-      // oxlint-disable-next-line no-await-in-loop -- one new viewer at a time, each is waited for
-      await waitViewerShown(id);
-    }
-  }
+  const newIds = store.viewers.map(({ id }) => id).filter((id) => !known.has(id));
+  await waitViewersShown(newIds);
   return describeViewers();
 }
 

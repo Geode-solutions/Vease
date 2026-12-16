@@ -73,18 +73,22 @@ describe("the viewer management controller handlers", () => {
     expect(result).toMatchObject({ id: "viewer_3" });
   });
 
-  test("create-viewer rejects a viewer that never shows", async () => {
+  test("create-viewer closes and rejects a viewer that never shows", async () => {
     vi.useFakeTimers();
     mockRenderWindow({});
     vi.spyOn(useViewersStore(), "createViewer").mockResolvedValue("viewer_3");
 
+    const closeViewer = vi.spyOn(useViewersStore(), "closeViewer").mockResolvedValue();
+
     const created = controllerHandlers["create-viewer"]?.({});
     await Promise.all([
-      expect(created).rejects.toThrow('Viewer "viewer_3" did not show within 10 s'),
+      expect(created).rejects.toThrow("The new viewers did not show within 10 s"),
       vi.advanceTimersByTimeAsync(SHOW_TIMEOUT_MS + SHOW_DELAY_MS),
     ]);
 
     vi.useRealTimers();
+
+    expect(closeViewer).toHaveBeenCalledExactlyOnceWith("viewer_3");
   });
 
   test("create-viewer rethrows the store error", async () => {
@@ -135,5 +139,29 @@ describe("the viewer management controller handlers", () => {
     await controllerHandlers["set-viewer-count"]?.({ count: 3 });
 
     expect(setViewerCount).toHaveBeenCalledWith(3);
+  });
+
+  test("set-viewer-count closes every new viewer that never shows", async () => {
+    vi.useFakeTimers();
+    mockRenderWindow({});
+    const viewersStore = useViewersStore();
+    vi.spyOn(viewersStore, "setViewerCount").mockImplementation(async () => {
+      await Promise.resolve();
+      viewersStore.viewers.push(
+        { id: "viewer_3", name: "Viewer 3", view_id: "view_3" },
+        { id: "viewer_4", name: "Viewer 4", view_id: "view_4" },
+      );
+    });
+    const closeViewer = vi.spyOn(viewersStore, "closeViewer").mockResolvedValue();
+
+    const resized = controllerHandlers["set-viewer-count"]?.({ count: 4 });
+    await Promise.all([
+      expect(resized).rejects.toThrow("The new viewers did not show within 10 s"),
+      vi.advanceTimersByTimeAsync(SHOW_TIMEOUT_MS + SHOW_DELAY_MS),
+    ]);
+
+    vi.useRealTimers();
+
+    expect(closeViewer.mock.calls).toStrictEqual([["viewer_3"], ["viewer_4"]]);
   });
 });
