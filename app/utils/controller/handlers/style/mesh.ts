@@ -61,15 +61,15 @@ function elementCommands(element: MeshElement): Record<string, ControllerHandler
   const setters = MESH_ELEMENT_SETTERS[element];
   return {
     [`style/mesh/${element}/visibility`]: styleCommand(
-      async (store, item, { visibility }: { visibility: boolean }) => {
-        checkMesh(item, element);
+      async (store, item, { visibility }: { visibility: boolean }, viewerId) => {
+        checkMesh(viewerId, item, element);
         await setters.visibility(store, item.data_id, visibility);
       },
     ),
     // A color shows only under the constant coloring, so it switches the element to it
     [`style/mesh/${element}/color`]: styleCommand(
-      async (store, item, { color }: { color: CssColor }) => {
-        checkMesh(item, element);
+      async (store, item, { color }: { color: CssColor }, viewerId) => {
+        checkMesh(viewerId, item, element);
         await setters.color(store, item.data_id, hexToRgba(color));
         await setters.constantColoring(store, item.data_id);
       },
@@ -78,37 +78,43 @@ function elementCommands(element: MeshElement): Record<string, ControllerHandler
 }
 
 const MESH_STYLE_COMMANDS: Record<string, ControllerHandler> = {
-  // The whole mesh visibility also shows or hides it in the data tree
+  // The whole mesh visibility also shows or hides it in the data tree of the viewer
   "style/mesh/visibility": styleCommand(
-    async (_store, item, { visibility }: { visibility: boolean }) => {
-      checkMesh(item);
-      await setDataVisibility(item.data_id, visibility);
+    async (_store, item, { visibility }: { visibility: boolean }, viewerId) => {
+      checkMesh(viewerId, item);
+      await setDataVisibility(item.data_id, visibility, [viewerId]);
     },
   ),
-  "style/mesh/color": styleCommand(async (store, item, { color }: { color: CssColor }) => {
-    checkMesh(item);
-    await store.setMeshRemoteColor(item.data_id, hexToRgba(color));
-  }),
+  "style/mesh/color": styleCommand(
+    async (store, item, { color }: { color: CssColor }, viewerId) => {
+      checkMesh(viewerId, item);
+      await store.setMeshRemoteColor(item.data_id, hexToRgba(color));
+    },
+  ),
   ...Object.fromEntries(
     MESH_ELEMENTS.flatMap((element) => Object.entries(elementCommands(element))),
   ),
-  "style/mesh/points/size": styleCommand(async (store, item, { size }: { size: PointSize }) => {
-    checkMesh(item, "points");
-    await store.setMeshPointsRemoteSize(item.data_id, size);
-  }),
-  "style/mesh/edges/width": styleCommand(async (store, item, { width }: { width: EdgeWidth }) => {
-    checkMesh(item, "edges");
-    await store.setMeshEdgesRemoteWidth(item.data_id, width);
-  }),
+  "style/mesh/points/size": styleCommand(
+    async (store, item, { size }: { size: PointSize }, viewerId) => {
+      checkMesh(viewerId, item, "points");
+      await store.setMeshPointsRemoteSize(item.data_id, size);
+    },
+  ),
+  "style/mesh/edges/width": styleCommand(
+    async (store, item, { width }: { width: EdgeWidth }, viewerId) => {
+      checkMesh(viewerId, item, "edges");
+      await store.setMeshEdgesRemoteWidth(item.data_id, width);
+    },
+  ),
   "style/mesh/cells/coloring": styleCommand(
-    async (store, item, { coloring }: { coloring: "constant" | "textures" }) => {
-      checkMesh(item, "cells");
+    async (store, item, { coloring }: { coloring: "constant" | "textures" }, viewerId) => {
+      checkMesh(viewerId, item, "cells");
       await store.setMeshCellsRemoteActiveColoring(item.data_id, coloring);
     },
   ),
   "style/mesh/polygons/coloring": styleCommand(
-    async (store, item, { coloring }: { coloring: "constant" | "textures" }) => {
-      checkMesh(item, "polygons");
+    async (store, item, { coloring }: { coloring: "constant" | "textures" }, viewerId) => {
+      checkMesh(viewerId, item, "polygons");
       await store.setMeshPolygonsRemoteActiveColoring(item.data_id, coloring);
     },
   ),

@@ -4,6 +4,7 @@ import ColorThemeToggle from "@vease/components/Layout/ColorThemeToggle.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import SaveBeforeOpenDialog from "@vease/components/Layout/SaveBeforeOpenDialog.vue";
 import { Status } from "@ogw_front/utils/status";
+import ViewersLayoutSwitcher from "@ogw_front/components/Viewers/ViewersLayoutSwitcher.vue";
 import { exportProject } from "@ogw_front/composables/project_manager";
 import { getInfraStore } from "@vease/utils/external_stores";
 import { useOpenProject } from "@vease/composables/open_project";
@@ -95,6 +96,7 @@ function onImportFileSelected(event): void {
 
     <!-- Action Buttons -->
     <div class="d-flex align-center ga-3">
+      <ViewersLayoutSwitcher class="mr-2" />
       <ColorThemeToggle />
       <v-btn
         data-testid="layoutImportButton"

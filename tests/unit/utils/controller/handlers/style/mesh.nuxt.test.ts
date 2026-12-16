@@ -132,7 +132,7 @@ describe("the style/mesh controller commands", () => {
       runCommand("style/mesh/visibility", { ids: [MESH.data_id], visibility: false }),
     ).resolves.toStrictEqual({ ids: [MESH.data_id] });
 
-    expect(setDataVisibility).toHaveBeenCalledExactlyOnceWith(MESH.data_id, false);
+    expect(setDataVisibility).toHaveBeenCalledExactlyOnceWith(MESH.data_id, false, ["viewer_1"]);
     expect(styleSetter(stores, "setMeshRemoteVisibility")).not.toHaveBeenCalled();
     expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });

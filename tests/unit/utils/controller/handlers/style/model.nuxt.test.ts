@@ -122,7 +122,7 @@ describe("the style/model controller commands", () => {
       runCommand("style/model/visibility", { ids: [MODEL.data_id], visibility: false }),
     ).resolves.toStrictEqual({ ids: [MODEL.data_id] });
 
-    expect(setDataVisibility).toHaveBeenCalledExactlyOnceWith(MODEL.data_id, false);
+    expect(setDataVisibility).toHaveBeenCalledExactlyOnceWith(MODEL.data_id, false, ["viewer_1"]);
     expect(styleSetter(stores, "setModelRemoteVisibility")).not.toHaveBeenCalled();
     expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });

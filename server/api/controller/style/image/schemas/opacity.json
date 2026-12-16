@@ -16,6 +16,10 @@
       "type": "number",
       "minimum": 0,
       "maximum": 1
+    },
+    "viewerId": {
+      "type": "string",
+      "pattern": "^viewer_[0-9]+$"
     }
   },
   "required": ["ids", "opacity"],

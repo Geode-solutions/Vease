@@ -59,7 +59,7 @@ describe("the UI store", () => {
       userInterfaceStore.setShowStepper(true);
       userInterfaceStore.setShowCreateTools(true);
       userInterfaceStore.setShowExtensions(true);
-      useCrsStore().openCrsAlign(ITEM);
+      useCrsStore().openCrsAlign(ITEM, "viewer_1");
       userInterfaceStore.closeAllDrawers();
 
       expect(userInterfaceStore.anyOverlayOpen).toBe(false);

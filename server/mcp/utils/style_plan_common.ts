@@ -8,6 +8,7 @@ interface StyleDetails {
 }
 
 interface StyleRequest {
+  viewerId?: string;
   target?: string;
   componentIds?: string[];
   visibility?: boolean;

@@ -20,4 +20,14 @@ describe("the GET /api/controller/viewer/state endpoint", () => {
     ).resolves.toStrictEqual({ statusCode: 200, response: result });
     expect(dispatchCommand).toHaveBeenCalledWith("viewer-state", {});
   });
+
+  test("forwards the viewerId", async () => {
+    vi.mocked(dispatchCommand).mockResolvedValue({});
+
+    await handler(
+      createMockEvent({ method: "GET", url: "/api/controller/viewer/state?viewerId=viewer_2" }),
+    );
+
+    expect(dispatchCommand).toHaveBeenCalledWith("viewer-state", { viewerId: "viewer_2" });
+  });
 });

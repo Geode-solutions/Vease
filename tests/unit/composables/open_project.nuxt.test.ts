@@ -28,7 +28,7 @@ vi.mock(import("@ogw_front/stores/data"), () => ({
 const PROJECT: CheckedProject = {
   stores: {},
   extensions: {},
-  carried: {},
+  saved: {},
   warnings: [],
 };
 const REFUSED = "This project was saved by a newer version of the app (project format 99)";
