@@ -122,7 +122,7 @@ const RULER_POINT_2_Z = 44.9;
 const RULER_SNAP_X_RATIO = 0.5;
 const SCENE_BACKGROUND_COLOR = "255, 0, 0";
 const SCENE_TEXT_COLOR = "255, 255, 255";
-// Vease scene defaults (VIEWER_SCENE_COLORS in app/utils/brand_themes.ts)
+// Vease scene defaults (VIEWER_SCENE_COLORS of @geode/style)
 const SCENE_DEFAULT_BACKGROUND_COLOR = "160, 180, 187";
 const SCENE_DEFAULT_TEXT_COLOR = "31, 46, 51";
 const RULER_SNAP_POINT_1_Y_RATIO = 0.35;

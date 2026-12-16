@@ -1,30 +1,14 @@
-/* Geode Solutions brand identity: Urbanist (replaces Youth) for headings, Onest for text.
-   Both self-hosted (SIL Open Font License). Colors come from the Vuetify themes (utils/brand_themes.ts). */
-@font-face {
-  font-family: "Urbanist";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: block;
-  src: url("../fonts/urbanist-latin.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Onest";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: block;
-  src: url("../fonts/onest-latin.woff2") format("woff2");
-}
-
+/* Vease look over Vuetify. The Geode-solutions fonts, radii and logo colors come from @geode/style
+   (fonts.css and style.css, loaded first); the colors from its Vuetify themes. */
 :root {
-  --v-font-body: "Onest", system-ui, sans-serif;
-  --v-font-heading: "Urbanist", "Onest", system-ui, sans-serif;
+  --v-font-body: var(--geode-font-body);
+  --v-font-heading: var(--geode-font-heading);
   /* Shape and spacing system (8 px grid). Two radii only, as the brand book frames are near-square:
      controls (buttons, fields, list items, tooltips) 6 px, containers (island, panels, drawers, menus,
      dialogs) 12 px, nested containers fall back to the control radius; circles are reserved for icon
      buttons (side bar, viewer toolbar, radial menu), where the round shape reads as the brand circle. */
-  --vease-radius-control: 6px;
-  --vease-radius-container: 12px;
+  --vease-radius-control: var(--geode-radius-control);
+  --vease-radius-container: var(--geode-radius-container);
   --vease-shell-gutter: 16px;
   /* Object tree panels, floating inside the viewer island: 8 px from its edges, nested container radius, and one
      icon column (header icon, toolbar first icon, row caret) 8 px after a 6 px gutter, the room of the model tree
@@ -232,14 +216,14 @@ body,
   --ogw-svg-icon-filter: none;
   --ogw-svg-icon-active-filter: invert(100%);
   /* The logo takes the text color, as on the app icon: Vert Noir here, Bleu Fumée on the dark theme */
-  --vease-logo-color: #0c2825;
+  --vease-logo-color: var(--geode-logo-light);
 }
 
 .v-theme--dark {
   --ogw-mono-icon-filter: brightness(0) invert(0.92);
   --ogw-svg-icon-filter: invert(0.92);
   --ogw-svg-icon-active-filter: none;
-  --vease-logo-color: #b2c5cc;
+  --vease-logo-color: var(--geode-logo-dark);
 }
 
 html .rounded-xl {
