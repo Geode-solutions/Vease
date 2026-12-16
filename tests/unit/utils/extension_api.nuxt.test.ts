@@ -160,7 +160,7 @@ describe("the VeaseExtensionAPI object", () => {
   });
 
   describe("microservice registration", () => {
-    test("register_microservice registers then connects", async () => {
+    test("registerMicroservice registers then connects", async () => {
       const registerMicroserviceMock = vi.fn<(store: unknown) => void>();
       const createConnectionMock = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
       // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
@@ -170,20 +170,20 @@ describe("the VeaseExtensionAPI object", () => {
       } as unknown as ReturnType<typeof getInfraStore>);
 
       const store = { $id: "microservice-1" };
-      await VeaseExtensionAPI.register_microservice(store);
+      await VeaseExtensionAPI.registerMicroservice(store);
 
       expect(registerMicroserviceMock).toHaveBeenCalledWith(store);
       expect(createConnectionMock).toHaveBeenCalledWith();
     });
 
-    test("unregister_microservice delegates to the infra store", () => {
+    test("unregisterMicroservice delegates to the infra store", () => {
       const unregisterMicroserviceMock = vi.fn<(id: string) => void>();
       // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
       vi.mocked(getInfraStore).mockReturnValue({
         unregister_microservice: unregisterMicroserviceMock,
       } as unknown as ReturnType<typeof getInfraStore>);
 
-      VeaseExtensionAPI.unregister_microservice("microservice-1");
+      VeaseExtensionAPI.unregisterMicroservice("microservice-1");
 
       expect(unregisterMicroserviceMock).toHaveBeenCalledWith("microservice-1");
     });

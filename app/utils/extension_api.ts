@@ -83,12 +83,12 @@ export const VeaseExtensionAPI = {
     return Database;
   },
 
-  async register_microservice(store: unknown): Promise<void> {
+  async registerMicroservice(store: unknown): Promise<void> {
     const infraStore = getInfraStore();
     infraStore.register_microservice(store);
     await infraStore.create_connection();
   },
-  unregister_microservice(id: MicroserviceId): void {
+  unregisterMicroservice(id: MicroserviceId): void {
     const infraStore = getInfraStore();
     infraStore.unregister_microservice(id);
   },
