@@ -82,6 +82,16 @@ describe("topbar component", () => {
     expect(exportProject).toHaveBeenCalledWith();
   });
 
+  test("exporting a project closes the open panel", async () => {
+    const wrapper = mountTopBar();
+    const userInterfaceStore = useUserInterfaceStore();
+    userInterfaceStore.setShowCreateTools(true);
+
+    await wrapper.find("[data-testid='exportProjectButton']").trigger("click");
+
+    expect(userInterfaceStore.showCreateTools).toBe(false);
+  });
+
   test("opens a selected vease project", async () => {
     const wrapper = mountTopBar();
 

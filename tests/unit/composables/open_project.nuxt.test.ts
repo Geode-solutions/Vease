@@ -8,6 +8,7 @@ import { setupActivePinia } from "@vease_tests/utils";
 import type { useDataStore } from "@ogw_front/stores/data";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useOpenProject } from "@vease/composables/open_project";
+import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -49,6 +50,25 @@ describe("open project", () => {
 
     expect(pendingChoice.value).toBe(false);
     expect(loadProject).toHaveBeenCalledExactlyOnceWith(file, PROJECT);
+  });
+
+  test("loading closes the open panel", async () => {
+    mockOpenData([]);
+    const userInterfaceStore = useUserInterfaceStore();
+    userInterfaceStore.setShowStepper(true);
+    await useOpenProject().openProject(projectFile());
+
+    expect(userInterfaceStore.showStepper).toBe(false);
+  });
+
+  test("cancel keeps the open panel", async () => {
+    const userInterfaceStore = useUserInterfaceStore();
+    userInterfaceStore.setShowStepper(true);
+    const { opening } = await openOverData();
+    useOpenProject().choose("cancel");
+    await opening;
+
+    expect(userInterfaceStore.showStepper).toBe(true);
   });
 
   test("cancel neither saves nor loads", async () => {

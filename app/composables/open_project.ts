@@ -5,6 +5,7 @@ import type { Ref } from "vue";
 import { readProjectFile } from "@ogw_front/composables/project_manager_helpers/read";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 type SaveChoice = "save" | "discard" | "cancel";
 
@@ -71,6 +72,8 @@ async function readProject(file: File): Promise<CheckedProject | undefined> {
 async function openProject(file: File): Promise<void> {
   const project = await readProject(file);
   if (project !== undefined && (await shouldLoad())) {
+    // The open panels act on the data being replaced
+    useUserInterfaceStore().closeAllDrawers();
     await loadProject(file, project);
   }
 }

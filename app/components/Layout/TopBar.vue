@@ -19,6 +19,11 @@ function triggerImport(): void {
   importFileInput.value?.click();
 }
 
+function triggerExport(): void {
+  userInterfaceStore.closeAllDrawers();
+  exportProject();
+}
+
 function onImportFileSelected(event): void {
   const project = event.target.files?.[0];
   if (!project) {
@@ -75,7 +80,7 @@ function onImportFileSelected(event): void {
               title="Export Project"
               class="rounded-md"
               data-testid="exportProjectButton"
-              @click="exportProject()"
+              @click="triggerExport()"
             />
           </v-list>
         </GlassCard>
