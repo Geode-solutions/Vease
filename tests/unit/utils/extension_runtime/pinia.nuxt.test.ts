@@ -107,6 +107,71 @@ describe("createExtensionPinia", () => {
     expect(Object.keys(pinia.state.value)).toContain(STORE_ID);
   });
 
+  test("a host store first used inside a getter lands in the host pinia", () => {
+    const { hostPinia, pinia, piniaModule } = createExtension();
+    const useOptions = piniaModule.defineStore(STORE_ID, {
+      state: () => ({ count: 1 }),
+      getters: { hostValue: (): string => useHostStore().value },
+    });
+
+    expect(useOptions().hostValue).toBe("host");
+    expect(Object.keys(hostPinia.state.value)).toContain("host");
+    expect(Object.keys(pinia.state.value)).not.toContain("host");
+    expect(getActivePinia()).toBe(hostPinia);
+  });
+
+  test("a host store first used right after a getter lands in the host pinia", () => {
+    const { hostPinia, pinia, piniaModule } = createExtension();
+    const useOptions = piniaModule.defineStore(STORE_ID, {
+      state: () => ({ count: 1 }),
+      getters: { double: (state): number => state.count * 2 },
+    });
+    const { double } = useOptions();
+    useHostStore();
+
+    expect(double).toBe(2);
+    expect(Object.keys(hostPinia.state.value)).toContain("host");
+    expect(Object.keys(pinia.state.value)).not.toContain("host");
+  });
+
+  test("a getter keeps its this and its argument", () => {
+    const { piniaModule } = createExtension();
+    const useOptions = piniaModule.defineStore(STORE_ID, {
+      state: () => ({ count: 1 }),
+      getters: {
+        plusOne(this: { count: number }): number {
+          return this.count + 1;
+        },
+        sameStore: (state): unknown => state,
+      },
+    });
+    const store = useOptions();
+
+    expect(store.plusOne).toBe(2);
+    expect(store.sameStore).toBe(store);
+  });
+
+  test("the getters of the extension are not modified", () => {
+    const { piniaModule } = createExtension();
+    const double = vi.fn<(state: { count: number }) => number>((state) => state.count * 2);
+    const getters = { double };
+    const useOptions = piniaModule.defineStore(STORE_ID, { state: () => ({ count: 1 }), getters });
+
+    expect(useOptions().double).toBe(2);
+    expect(getters.double).toBe(double);
+    expect(double).toHaveBeenCalledWith(useOptions());
+  });
+
+  test("the host pinia is active again when a store setup throws", () => {
+    const { hostPinia, piniaModule } = createExtension();
+    const useFailing = piniaModule.defineStore(STORE_ID, (): never => {
+      throw new Error("setup failed");
+    });
+
+    expect(() => useFailing()).toThrow("setup failed");
+    expect(getActivePinia()).toBe(hostPinia);
+  });
+
   test("two extensions with the same store id do not share it", () => {
     const first = createExtension();
     const second = createExtension();

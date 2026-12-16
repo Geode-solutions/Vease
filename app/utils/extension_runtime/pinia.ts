@@ -24,17 +24,54 @@ function bindStoreToPinia(definition: unknown, pinia: Pinia, hostPinia: Pinia): 
   const useStore = definition;
   const storeId: unknown = Reflect.get(useStore, "$id");
   function useExtensionStore(): unknown {
-    const store: unknown = Reflect.apply(useStore, undefined, [pinia]);
-    setActivePinia(hostPinia);
-    return store;
+    try {
+      return Reflect.apply(useStore, undefined, [pinia]);
+    } finally {
+      setActivePinia(hostPinia);
+    }
   }
   return Object.assign(useExtensionStore, { $id: storeId });
 }
 
+// Pinia makes the pinia of the store active before each getter of an options store
+function keepHostPiniaActiveInGetter(getter: unknown, hostPinia: Pinia): unknown {
+  if (typeof getter !== "function") {
+    return getter;
+  }
+  const originalGetter = getter;
+  function hostGetter(this: unknown, ...args: unknown[]): unknown {
+    setActivePinia(hostPinia);
+    return Reflect.apply(originalGetter, this, args);
+  }
+  return hostGetter;
+}
+
+function keepHostPiniaActiveInGetters(options: unknown, hostPinia: Pinia): unknown {
+  if (typeof options !== "object" || options === null) {
+    return options;
+  }
+  const getters: unknown = Reflect.get(options, "getters");
+  if (typeof getters !== "object" || getters === null) {
+    return options;
+  }
+  const hostGetters = Object.fromEntries(
+    Object.entries(getters).map(([name, getter]) => [
+      name,
+      keepHostPiniaActiveInGetter(getter, hostPinia),
+    ]),
+  );
+  return { ...options, getters: hostGetters };
+}
+
 function createExtensionDefineStore(pinia: Pinia, hostPinia: Pinia): typeof defineStore {
   return new Proxy(defineStore, {
-    apply(target, thisArg, args): unknown {
-      return bindStoreToPinia(Reflect.apply(target, thisArg, args), pinia, hostPinia);
+    apply(target, thisArg, [id, setupOrOptions, setupOptions]): unknown {
+      const definition: unknown = Reflect.apply(target, thisArg, [
+        id,
+        keepHostPiniaActiveInGetters(setupOrOptions, hostPinia),
+        setupOptions,
+      ]);
+      return bindStoreToPinia(definition, pinia, hostPinia);
     },
   });
 }
