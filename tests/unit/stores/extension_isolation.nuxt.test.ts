@@ -22,7 +22,10 @@ describe("the pinia and the database of the loaded extensions", () => {
   test("are shared neither with Vease nor with another extension", async () => {
     const { appStore, hostPinia, modelingHeld, otherHeld } = await loadTwoDataExtensions();
 
-    await expect(modelingHeld()).resolves.toStrictEqual({ state: ["modeling"], rows: ["modeling"] });
+    await expect(modelingHeld()).resolves.toStrictEqual({
+      state: ["modeling"],
+      rows: ["modeling"],
+    });
     await expect(otherHeld()).resolves.toStrictEqual({ state: ["other"], rows: ["other"] });
     expect(hostPinia.state.value).toHaveProperty("data");
     expect(hostPinia.state.value).not.toHaveProperty("data.owners");
