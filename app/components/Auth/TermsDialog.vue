@@ -8,7 +8,7 @@ const show = defineModel({ type: Boolean, default: false });
 interface Props {
   version: string;
   text: string;
-  date?: string;
+  date: string;
   // The last version the user accepted, and when
   acceptedVersion?: string;
   acceptedAt?: string;
@@ -16,20 +16,15 @@ interface Props {
 const {
   version,
   text,
-  date = undefined,
+  date,
   acceptedVersion = undefined,
   acceptedAt = undefined,
 } = defineProps<Props>();
 
-const versionLabel = computed(() =>
-  date === undefined ? `Version ${version}` : `Version ${version}, published on ${date}`,
-);
+const versionLabel = computed(() => `Version ${version}, published on ${date}`);
 const acceptanceLabel = computed(() => {
-  if (acceptedVersion === undefined) {
+  if (acceptedVersion === undefined || acceptedAt === undefined) {
     return undefined;
-  }
-  if (acceptedAt === undefined) {
-    return `You accepted version ${acceptedVersion}`;
   }
   return `You accepted version ${acceptedVersion} on ${new Date(acceptedAt).toLocaleString()}`;
 });

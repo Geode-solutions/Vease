@@ -15,19 +15,18 @@ const { user } = useAuth();
 const showText = ref(false);
 const isLoading = ref(false);
 const message = ref("");
-const terms = ref<TermsText | undefined>(undefined);
-const acceptance = ref<TermsAcceptance | undefined>(undefined);
+const opened = ref<{ terms: TermsText; acceptance: TermsAcceptance } | undefined>(undefined);
 
 async function openTerms(): Promise<void> {
   isLoading.value = true;
   message.value = "";
   try {
-    acceptance.value = await fetchTermsAcceptance(user.value);
-    if (acceptance.value.version === undefined) {
+    const acceptance = await fetchTermsAcceptance(user.value);
+    if (acceptance.version === undefined) {
       message.value = "No terms of use are in force yet.";
       return;
     }
-    terms.value = await fetchTermsText(user.value);
+    opened.value = { terms: await fetchTermsText(user.value), acceptance };
     showText.value = true;
   } catch (error) {
     consola.error("[Terms] Failed to open the terms of use:", error);
@@ -53,13 +52,13 @@ async function openTerms(): Promise<void> {
       {{ message }}
     </p>
     <AuthTermsDialog
-      v-if="terms"
+      v-if="opened"
       v-model="showText"
-      :version="terms.version"
-      :text="terms.text"
-      :date="terms.date"
-      :accepted-version="acceptance?.acceptedVersion"
-      :accepted-at="acceptance?.acceptedAt"
+      :version="opened.terms.version"
+      :text="opened.terms.text"
+      :date="opened.terms.date"
+      :accepted-version="opened.acceptance.acceptedVersion"
+      :accepted-at="opened.acceptance.acceptedAt"
     />
   </div>
 </template>

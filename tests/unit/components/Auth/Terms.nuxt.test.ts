@@ -38,6 +38,7 @@ describe("terms component", () => {
       termsVersion,
       isTermsUpdate,
       termsText: ref("## Article 1\n- First rule <img src=x>"),
+      termsDate: ref("2026-12-15"),
       isAccepting: ref(false),
       hasAcceptFailed,
       checkTerms: checkTermsMock,

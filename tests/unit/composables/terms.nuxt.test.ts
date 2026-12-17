@@ -21,11 +21,13 @@ vi.mock(import("@ogw_shared/utils/fetch_schema"), () => ({
 
 const TOKEN = "id-token";
 const VERSION = "2026-12-v1";
+const DATE = "2026-12-15";
 const TEXT = "## Terms of use\n- First rule";
 const TERMS_STATES = [
   "terms_status",
   "terms_version",
   "terms_text",
+  "terms_date",
   "terms_update",
   "terms_accepting",
   "terms_accept_failed",
@@ -79,14 +81,16 @@ describe("the useTerms composable", () => {
     test("loads the text when the current version is not accepted", async () => {
       vi.mocked(fetchSchema)
         .mockResolvedValueOnce({ accepted: false, version: VERSION })
-        .mockResolvedValueOnce({ version: VERSION, text: TEXT });
+        .mockResolvedValueOnce({ version: VERSION, date: DATE, text: TEXT });
 
-      const { checkTerms, termsStatus, termsVersion, termsText, isTermsUpdate } = useTerms();
+      const { checkTerms, termsStatus, termsVersion, termsText, termsDate, isTermsUpdate } =
+        useTerms();
       await checkTerms();
 
       expect(termsStatus.value).toBe("required");
       expect(termsVersion.value).toBe(VERSION);
       expect(termsText.value).toBe(TEXT);
+      expect(termsDate.value).toBe(DATE);
       expect(isTermsUpdate.value).toBe(false);
 
       expectRequest("cloud_api/terms/text");
@@ -95,7 +99,7 @@ describe("the useTerms composable", () => {
     test("tells an update when an earlier version was accepted", async () => {
       vi.mocked(fetchSchema)
         .mockResolvedValueOnce({ accepted: false, version: VERSION, acceptedVersion: "2026-11-v1" })
-        .mockResolvedValueOnce({ version: VERSION, text: TEXT });
+        .mockResolvedValueOnce({ version: VERSION, date: DATE, text: TEXT });
 
       const { checkTerms, isTermsUpdate } = useTerms();
       await checkTerms();
@@ -139,7 +143,7 @@ describe("the useTerms composable", () => {
     beforeEach(async () => {
       vi.mocked(fetchSchema)
         .mockResolvedValueOnce({ accepted: false, version: VERSION })
-        .mockResolvedValueOnce({ version: VERSION, text: TEXT });
+        .mockResolvedValueOnce({ version: VERSION, date: DATE, text: TEXT });
       await useTerms().checkTerms();
     });
 
@@ -177,7 +181,7 @@ describe("the useTerms composable", () => {
       vi.mocked(fetchSchema)
         .mockRejectedValueOnce(new Error("The terms of use changed"))
         .mockResolvedValueOnce({ accepted: false, version: newVersion })
-        .mockResolvedValueOnce({ version: newVersion, text: TEXT });
+        .mockResolvedValueOnce({ version: newVersion, date: DATE, text: TEXT });
 
       const { acceptTerms, termsStatus, termsVersion, hasAcceptFailed } = useTerms();
       await acceptTerms();
@@ -191,7 +195,7 @@ describe("the useTerms composable", () => {
       vi.mocked(fetchSchema)
         .mockRejectedValueOnce(new Error("Failed to record the terms acceptance"))
         .mockResolvedValueOnce({ accepted: false, version: VERSION })
-        .mockResolvedValueOnce({ version: VERSION, text: TEXT });
+        .mockResolvedValueOnce({ version: VERSION, date: DATE, text: TEXT });
 
       const { acceptTerms, termsStatus, hasAcceptFailed } = useTerms();
       await acceptTerms();

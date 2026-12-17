@@ -19,6 +19,7 @@ interface TermsState {
   termsStatus: Ref<TermsStatus>;
   termsVersion: Ref<string | undefined>;
   termsText: Ref<string | undefined>;
+  termsDate: Ref<string | undefined>;
   // The user accepted an earlier version
   isTermsUpdate: Ref<boolean>;
   isAccepting: Ref<boolean>;
@@ -61,6 +62,7 @@ function useTermsState(): TermsState {
     termsStatus: useState<TermsStatus>("terms_status", () => "checking"),
     termsVersion: useState<string | undefined>("terms_version", () => undefined),
     termsText: useState<string | undefined>("terms_text", () => undefined),
+    termsDate: useState<string | undefined>("terms_date", () => undefined),
     isTermsUpdate: useState("terms_update", () => false),
     isAccepting: useState("terms_accepting", () => false),
     hasAcceptFailed: useState("terms_accept_failed", () => false),
@@ -72,6 +74,7 @@ function showTerms(state: TermsState, terms: RequiredTerms | undefined): void {
   state.termsStatus.value = terms ? "required" : "accepted";
   state.termsVersion.value = terms?.version;
   state.termsText.value = terms?.text;
+  state.termsDate.value = terms?.date;
   state.isTermsUpdate.value = terms?.isUpdate ?? false;
 }
 
@@ -86,6 +89,7 @@ function resetTermsState(state: TermsState, latestRequest: Ref<number>): void {
   state.termsStatus.value = "checking";
   state.termsVersion.value = undefined;
   state.termsText.value = undefined;
+  state.termsDate.value = undefined;
   state.isTermsUpdate.value = false;
   state.hasAcceptFailed.value = false;
 }

@@ -9,6 +9,7 @@ const {
   termsStatus,
   termsVersion,
   termsText,
+  termsDate,
   isTermsUpdate,
   isAccepting,
   hasAcceptFailed,
@@ -62,6 +63,7 @@ watch(termsVersion, () => {
             v-model="showText"
             :version="termsVersion ?? ''"
             :text="termsText ?? ''"
+            :date="termsDate ?? ''"
           />
           <v-alert
             v-if="hasAcceptFailed"

@@ -13,7 +13,7 @@ interface TermsText {
   version: string;
   text: string;
   // The day the version was published, YYYY-MM-DD
-  date?: string;
+  date: string;
 }
 
 interface TermsAcceptance {
@@ -49,10 +49,10 @@ async function fetchTermsText(user: User | null | undefined): Promise<TermsText>
     throw new TypeError("Invalid terms of use text");
   }
   const { version, text, date } = response;
-  if (typeof version !== "string" || typeof text !== "string") {
+  if (typeof version !== "string" || typeof text !== "string" || typeof date !== "string") {
     throw new TypeError("Invalid terms of use text");
   }
-  return { version, text, date: optionalString(date) };
+  return { version, text, date };
 }
 
 async function fetchTermsAcceptance(user: User | null | undefined): Promise<TermsAcceptance> {
