@@ -37,7 +37,7 @@ vi.mock(import("vuefire"), async (importOriginal) => {
     useFirebaseAuth: vi.fn<typeof useFirebaseAuth>(),
     useCurrentUser: (): ReturnType<typeof actual.useCurrentUser> =>
       // oxlint-disable-next-line no-unsafe-type-assertion -- test doubles only implement the User fields this suite touches, see tests/unit/server/utils/data_file.nuxt.test.ts for the established pattern
-      mockUserRef,
+      mockUserRef as unknown as ReturnType<typeof actual.useCurrentUser>,
   };
 });
 
