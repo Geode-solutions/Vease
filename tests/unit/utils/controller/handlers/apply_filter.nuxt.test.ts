@@ -5,13 +5,14 @@ import {
 } from "@vease_tests/utils/filter_stores";
 import { MESH, OTHER } from "@vease_tests/utils/filter_fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type {
-  getBackStore,
-  getDataStyleStore,
+import {
+  type getBackStore,
+  type getDataStyleStore,
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import type { useDataStore } from "@ogw_front/stores/data";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -28,7 +29,7 @@ vi.mock(import("@vease/utils/external_stores"), () => ({
 const EXPLODE_FACTOR = 0.5;
 const DEFAULT_EXPLODE_FACTOR = 0.2;
 const SHRINK_FACTOR = 0.6;
-
+const ONCE = 1;
 const DEFAULT_SHRINK_FACTOR = 0.8;
 
 const PLANES = [{ origin: [0, 0, 0], normal: [0, 0, 1] }];
@@ -47,6 +48,19 @@ describe("the filter controller handlers", () => {
     });
     expect(hybridViewerStore.setShrink).toHaveBeenCalledWith([MESH.data_id], DEFAULT_SHRINK_FACTOR);
     expect(hybridViewerStore.remoteRender).not.toHaveBeenCalled();
+  });
+
+  test("shrinks in the named viewer only", async () => {
+    useViewersStore().viewers = [
+      { id: "viewer_1", name: "Viewer 1", view_id: "view_1" },
+      { id: "viewer_2", name: "Viewer 2", view_id: "view_2" },
+    ];
+
+    await runControllerCommand("apply-shrink", { ids: [MESH.data_id], viewerId: "viewer_2" });
+
+    expect(getHybridViewerStore).toHaveBeenCalledWith("viewer_2");
+    expect(getHybridViewerStore).not.toHaveBeenCalledWith("viewer_1");
+    expect(hybridViewerStore.setShrink).toHaveBeenCalledTimes(ONCE);
   });
 
   test("shrinks several data with the given factor", async () => {

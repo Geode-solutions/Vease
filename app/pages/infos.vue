@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { PackageName, PackageVersion } from "@ogw_front/types/server";
 import { getBackStore, getInfraStore } from "@vease/utils/external_stores";
+import CopyButton from "@ogw_front/components/CopyButton.vue";
 import PageHeader from "@vease/components/Layout/PageHeader.vue";
 import { Status } from "@ogw_front/utils/status";
 import UpdateSettings from "@vease/components/Updater/UpdateSettings.vue";
 import { isUpdaterAvailable } from "@vease/stores/updater";
 import { runFunctionWhenMicroservicesConnected } from "@ogw_front/composables/run_function_when_microservices_connected";
 import { useAppStore } from "@ogw_front/stores/app";
-import { useClipboard } from "@vueuse/core";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import vease_back_schemas from "@geode/vease-back/vease_back_typed_schemas.js";
 import vease_viewer_schemas from "@geode/vease-viewer/vease_viewer_typed_schemas.js";
@@ -29,11 +29,6 @@ const viewer_version = ref("");
 
 const infraStore = getInfraStore();
 const packages_versions = ref<PackageVersionEntry[]>([]);
-
-const { copy, copied } = useClipboard({ copiedDuring: 1500 });
-function copy_url(): void {
-  copy(appStore.base_url);
-}
 
 const microservices = computed(() =>
   infraStore.microservices.map((store) => ({
@@ -100,20 +95,13 @@ runFunctionWhenMicroservicesConnected(() => {
               </p>
               <div class="d-flex align-center">
                 <span class="text-truncate">URL: {{ appStore.base_url }}</span>
-                <v-tooltip :text="copied ? 'Copied!' : 'Copy URL'" location="top">
-                  <template v-slot:activator="{ props }">
-                    <v-btn
-                      v-bind="props"
-                      :icon="copied ? 'ph-check' : 'ph-copy'"
-                      aria-label="Copy URL"
-                      size="small"
-                      variant="text"
-                      density="comfortable"
-                      class="ml-1"
-                      @click="copy_url"
-                    />
-                  </template>
-                </v-tooltip>
+                <CopyButton
+                  :text="appStore.base_url"
+                  label="Copy URL"
+                  :icon-size="18"
+                  size="small"
+                  class="ml-1"
+                />
               </div>
             </v-card-text>
           </v-card>

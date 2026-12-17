@@ -5,7 +5,13 @@ import {
   isFailure,
   useActivityStore,
 } from "@ogw_front/stores/activity";
-import { matchesSearch, sortSources } from "@vease/utils/activity_display";
+import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
+import {
+  matchesSearch,
+  sortSources,
+  sortViewers,
+  viewerLabel,
+} from "@vease/utils/activity_display";
 import ActivityRow from "@vease/components/activity/ActivityRow.vue";
 import type { Label } from "@ogw_front/types/ui";
 import type { MicroserviceId } from "@ogw_front/types/identifiers";
@@ -25,20 +31,42 @@ const STATUS_OPTIONS: { value: StatusFilter; label: Label }[] = [
 
 const userInterfaceStore = useUserInterfaceStore();
 const activityStore = useActivityStore();
+const viewersStore = useViewersStore();
 // The clock only ticks while a request runs: the history rows keep their own duration
 const { now, pause, resume } = useNow({ interval: NOW_INTERVAL_MS, controls: true });
 
 const hiddenSources = ref(new Set<MicroserviceId>());
+// One viewer, or all of them; the requests to every viewer have no viewer and always stay shown
+const ALL_VIEWERS = "all";
+const shownViewer = ref<ViewerId>(ALL_VIEWERS);
 const statusFilter = ref<StatusFilter>("all");
 // Vuetify sets a cleared field to null
 const search = ref<string | null>("");
 const expandedIds = ref(new Set<ActivityEntryId>());
 
 const sources = computed(() => sortSources(activityStore.entries.map((entry) => entry.source)));
+const viewerIds = computed(() =>
+  sortViewers(
+    activityStore.entries.flatMap((entry) => entry.viewer_id ?? []),
+    viewersStore.viewerIdList,
+  ),
+);
+const viewerItems = computed(() => [
+  { title: "All viewers", value: ALL_VIEWERS },
+  ...viewerIds.value.map((viewerId) => ({
+    title: viewerLabel(viewerId, viewersStore.viewers),
+    value: viewerId,
+  })),
+]);
 
 const visibleEntries = computed(() =>
   activityStore.entries.filter(
-    (entry) => !hiddenSources.value.has(entry.source) && matchesSearch(entry, search.value ?? ""),
+    (entry) =>
+      !hiddenSources.value.has(entry.source) &&
+      (shownViewer.value === ALL_VIEWERS ||
+        entry.viewer_id === undefined ||
+        entry.viewer_id === shownViewer.value) &&
+      matchesSearch(entry, search.value ?? ""),
   ),
 );
 const running = computed(() => {
@@ -85,24 +113,23 @@ watch(
   { immediate: true },
 );
 
-function toggleSource(source: MicroserviceId): void {
-  const next = new Set(hiddenSources.value);
-  if (next.has(source)) {
-    next.delete(source);
+// A new set, for the computed values reading it to update
+function toggled<Key>(keys: Set<Key>, key: Key): Set<Key> {
+  const next = new Set(keys);
+  if (next.has(key)) {
+    next.delete(key);
   } else {
-    next.add(source);
+    next.add(key);
   }
-  hiddenSources.value = next;
+  return next;
+}
+
+function toggleSource(source: MicroserviceId): void {
+  hiddenSources.value = toggled(hiddenSources.value, source);
 }
 
 function toggleExpanded(entryId: ActivityEntryId): void {
-  const next = new Set(expandedIds.value);
-  if (next.has(entryId)) {
-    next.delete(entryId);
-  } else {
-    next.add(entryId);
-  }
-  expandedIds.value = next;
+  expandedIds.value = toggled(expandedIds.value, entryId);
 }
 
 function clear(): void {
@@ -148,7 +175,7 @@ function close(): void {
 
     <div class="activity d-flex flex-column fill-height overflow-hidden" data-testid="activity">
       <div class="activity-bar d-flex align-center flex-wrap ga-3 px-4 pb-3">
-        <div class="d-flex align-center flex-wrap ga-1">
+        <div class="d-flex align-center ga-1">
           <v-chip
             v-for="source in sources"
             :key="source"
@@ -162,6 +189,22 @@ function close(): void {
             {{ source }}
           </v-chip>
         </div>
+        <v-select
+          v-if="viewerIds.length > 0"
+          v-model="shownViewer"
+          :items="viewerItems"
+          prepend-inner-icon="ph-monitor"
+          density="compact"
+          variant="outlined"
+          rounded="pill"
+          hide-details
+          class="activity-viewer"
+          data-testid="activityViewerFilter"
+        >
+          <v-tooltip activator="parent" location="top">
+            Requests to every viewer always stay shown
+          </v-tooltip>
+        </v-select>
         <div class="activity-filters d-flex align-center ga-3">
           <div class="activity-status" role="radiogroup" aria-label="Status filter">
             <button
@@ -344,17 +387,25 @@ function close(): void {
   font-weight: 700;
 }
 
+/* Narrower first, so that the bar stays on one line in a small panel */
 .activity-search {
-  width: 180px;
-  flex: 0 0 180px;
+  flex: 1 1 180px;
+  min-width: 110px;
+  max-width: 180px;
 }
 
-.activity-search :deep(.v-field) {
+.activity-viewer {
+  flex: 0 0 150px;
+}
+
+.activity-search :deep(.v-field),
+.activity-viewer :deep(.v-field) {
   font-size: 12px;
   --v-input-control-height: 30px;
 }
 
-.activity-search :deep(.v-field__input) {
+.activity-search :deep(.v-field__input),
+.activity-viewer :deep(.v-field__input) {
   min-height: 30px;
   padding-top: 0;
   padding-bottom: 0;

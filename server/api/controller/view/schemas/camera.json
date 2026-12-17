@@ -5,19 +5,25 @@
   "properties": {
     "position": {
       "type": "array",
-      "items": { "type": "number" },
+      "items": {
+        "type": "number"
+      },
       "minItems": 3,
       "maxItems": 3
     },
     "focalPoint": {
       "type": "array",
-      "items": { "type": "number" },
+      "items": {
+        "type": "number"
+      },
       "minItems": 3,
       "maxItems": 3
     },
     "viewUp": {
       "type": "array",
-      "items": { "type": "number" },
+      "items": {
+        "type": "number"
+      },
       "minItems": 3,
       "maxItems": 3
     },
@@ -38,6 +44,10 @@
     "zoom": {
       "type": "number",
       "exclusiveMinimum": 0
+    },
+    "viewerId": {
+      "type": "string",
+      "pattern": "^viewer_[0-9]+$"
     }
   },
   "required": [],

@@ -42,7 +42,9 @@ describe("the controller attribute lookup", () => {
       [backSchemas.model_component_polygon_attribute_names.$id]: [DEPTH],
     });
 
-    await expect(findAttribute({ id: MODEL.data_id, name: "depth" })).resolves.toStrictEqual({
+    await expect(
+      findAttribute({ id: MODEL.data_id, name: "depth" }, "viewer_1"),
+    ).resolves.toStrictEqual({
       target: "surfaces",
       kind: "polygon",
       attribute: DEPTH,
@@ -62,7 +64,10 @@ describe("the controller attribute lookup", () => {
     });
 
     await expect(
-      findAttribute({ id: MODEL.data_id, name: "depth", target: "blocks", componentIds: ["b2"] }),
+      findAttribute(
+        { id: MODEL.data_id, name: "depth", target: "blocks", componentIds: ["b2"] },
+        "viewer_1",
+      ),
     ).resolves.toStrictEqual({
       target: "blocks",
       kind: "polyhedron",
@@ -80,12 +85,15 @@ describe("the controller attribute lookup", () => {
     answerComponents(getMeshComponentGeodeIds, { Block: ["b1", "b2"] });
 
     await expect(
-      findAttribute({
-        id: MODEL.data_id,
-        name: "depth",
-        target: "blocks",
-        componentIds: ["b2", "s1"],
-      }),
+      findAttribute(
+        {
+          id: MODEL.data_id,
+          name: "depth",
+          target: "blocks",
+          componentIds: ["b2", "s1"],
+        },
+        "viewer_1",
+      ),
     ).rejects.toThrow('"brep" has no blocks with geode id s1');
     expect(request).not.toHaveBeenCalled();
   });
@@ -95,7 +103,7 @@ describe("the controller attribute lookup", () => {
     getMeshComponentGeodeIds.mockResolvedValue([]);
 
     await expect(
-      findAttribute({ id: MODEL.data_id, name: "depth", target: "blocks" }),
+      findAttribute({ id: MODEL.data_id, name: "depth", target: "blocks" }, "viewer_1"),
     ).rejects.toThrow('"brep" has no blocks');
   });
 
@@ -103,13 +111,16 @@ describe("the controller attribute lookup", () => {
     item.mockResolvedValue(MODEL);
 
     await expect(
-      findAttribute({ id: MODEL.data_id, name: "depth", componentIds: ["s1"] }),
+      findAttribute({ id: MODEL.data_id, name: "depth", componentIds: ["s1"] }, "viewer_1"),
     ).rejects.toThrow("componentIds needs a target");
   });
 
   test("rejects componentIds on a mesh", async () => {
     await expect(
-      findAttribute({ id: MESH.data_id, name: "depth", target: "polygons", componentIds: ["s1"] }),
+      findAttribute(
+        { id: MESH.data_id, name: "depth", target: "polygons", componentIds: ["s1"] },
+        "viewer_1",
+      ),
     ).rejects.toThrow("componentIds only applies to model");
   });
 
@@ -119,7 +130,7 @@ describe("the controller attribute lookup", () => {
       item.mockResolvedValue(image);
       getStyle.mockReturnValue({ visibility: true, opacity: 1, cells: {}, points: {} });
 
-      const found = findAttribute({ id: image.data_id, name: "depth" });
+      const found = findAttribute({ id: image.data_id, name: "depth" }, "viewer_1");
 
       await expect(found).rejects.toBeInstanceOf(ControllerError);
       await expect(found).rejects.toThrow(`"${image.name}" is an image: images have no attributes`);

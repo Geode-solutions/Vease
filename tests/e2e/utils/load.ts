@@ -170,6 +170,7 @@ async function applyTimeSeries(window: Page, loadTimeout = loadWorkflowTimeout):
 
 export {
   applyTimeSeries,
+  waitForImportDone,
   loadOgwTestDatas,
   loadVeaseCsvData,
   loadVeaseTestDatas,

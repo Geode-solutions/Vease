@@ -82,8 +82,8 @@ describe("the style/image controller commands", () => {
     ).resolves.toStrictEqual({ ids: [IMAGE_2D.data_id, IMAGE_3D.data_id] });
 
     expect(vi.mocked(setDataVisibility).mock.calls).toStrictEqual([
-      [IMAGE_2D.data_id, false],
-      [IMAGE_3D.data_id, false],
+      [IMAGE_2D.data_id, false, ["viewer_1"]],
+      [IMAGE_3D.data_id, false, ["viewer_1"]],
     ]);
     expect(styleSetter(stores, "setImageRemoteVisibility")).not.toHaveBeenCalled();
     expect(stores.hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);

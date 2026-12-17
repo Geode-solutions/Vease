@@ -7,7 +7,7 @@ import {
   setupAttributeLookup,
 } from "@vease_tests/utils/attribute_lookup_fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { getBackStore, getDataStyleStore } from "@vease/utils/external_stores";
+import { type getBackStore, getDataStyleStore } from "@vease/utils/external_stores";
 import { ControllerError } from "@vease/utils/controller/errors";
 import { answerAttributes } from "@vease_tests/utils/request_answers";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
@@ -35,11 +35,14 @@ describe("the controller attribute lookup", () => {
   test("finds a polygon attribute on a surface mesh", async () => {
     answerAttributes(request, { [backSchemas.polygon_attribute_names.$id]: [DEPTH] });
 
-    await expect(findAttribute({ id: MESH.data_id, name: "depth" })).resolves.toStrictEqual({
+    await expect(
+      findAttribute({ id: MESH.data_id, name: "depth" }, "viewer_1"),
+    ).resolves.toStrictEqual({
       target: "polygons",
       kind: "polygon",
       attribute: DEPTH,
     });
+    expect(getDataStyleStore).toHaveBeenCalledWith("viewer_1");
   });
 
   test("prefers the requested target", async () => {
@@ -49,14 +52,16 @@ describe("the controller attribute lookup", () => {
     });
 
     await expect(
-      findAttribute({ id: MESH.data_id, name: "depth", target: "points" }),
+      findAttribute({ id: MESH.data_id, name: "depth", target: "points" }, "viewer_1"),
     ).resolves.toStrictEqual({ target: "points", kind: "vertex", attribute: DEPTH });
   });
 
   test("prefers the highest-dimension target when none is given", async () => {
     answerAttributes(request, { [backSchemas.vertex_attribute_names.$id]: [DEPTH] });
 
-    await expect(findAttribute({ id: MESH.data_id, name: "depth" })).resolves.toStrictEqual({
+    await expect(
+      findAttribute({ id: MESH.data_id, name: "depth" }, "viewer_1"),
+    ).resolves.toStrictEqual({
       target: "polygons",
       kind: "vertex",
       attribute: DEPTH,
@@ -70,7 +75,7 @@ describe("the controller attribute lookup", () => {
     });
 
     await expect(
-      findAttribute({ id: MESH.data_id, name: "depth", location: "vertex" }),
+      findAttribute({ id: MESH.data_id, name: "depth", location: "vertex" }, "viewer_1"),
     ).resolves.toStrictEqual({ target: "polygons", kind: "vertex", attribute: DEPTH });
   });
 
@@ -81,7 +86,7 @@ describe("the controller attribute lookup", () => {
       [backSchemas.polygon_attribute_names.$id]: [DEPTH],
     });
 
-    const found = findAttribute({ id: MESH.data_id, name: "pressure" });
+    const found = findAttribute({ id: MESH.data_id, name: "pressure" }, "viewer_1");
 
     await expect(found).rejects.toBeInstanceOf(ControllerError);
     await expect(found).rejects.toThrow(
@@ -92,7 +97,7 @@ describe("the controller attribute lookup", () => {
 
   test("rejects a target the mesh does not have", async () => {
     await expect(
-      findAttribute({ id: MESH.data_id, name: "depth", target: "blocks" }),
+      findAttribute({ id: MESH.data_id, name: "depth", target: "blocks" }, "viewer_1"),
     ).rejects.toThrow('"blocks" is not available on "surface"; available: points, edges, polygons');
   });
 });
