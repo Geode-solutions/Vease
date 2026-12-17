@@ -1,14 +1,14 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { backEventHandlers } from "@vease/utils/events/back";
-import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { waitForImport } from "@vease/utils/controller/pending_imports";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-vi.mock(import("@vease/utils/external_stores"), () => ({
-  getHybridViewerStore: vi.fn<typeof getHybridViewerStore>(),
+vi.mock(import("@ogw_front/utils/render_every_viewer"), () => ({
+  renderEveryViewer: vi.fn<typeof renderEveryViewer>(),
 }));
 
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
@@ -21,16 +21,6 @@ const TIMEOUT_MS = 1000;
 const ONCE = 1;
 
 describe("the backEventHandlers map", () => {
-  const remoteRenderMock = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-
-  beforeEach(() => {
-    remoteRenderMock.mockClear();
-    vi.mocked(getHybridViewerStore).mockReturnValue(
-      // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial Pinia store, see tests/unit/server/utils/data_file.nuxt.test.ts
-      { remoteRender: remoteRenderMock } as unknown as ReturnType<typeof getHybridViewerStore>,
-    );
-  });
-
   test("registers exactly one handler, for save_viewable_file", () => {
     expect(Object.keys(backEventHandlers)).toStrictEqual([saveViewableFileId]);
   });
@@ -45,7 +35,7 @@ describe("the backEventHandlers map", () => {
     await backEventHandlers[saveViewableFileId]?.({ data: [item] });
 
     expect(importItem).toHaveBeenCalledWith(item);
-    expect(remoteRenderMock).toHaveBeenCalledWith();
+    expect(renderEveryViewer).toHaveBeenCalledWith();
   });
 
   test("imports every object of a multi-object payload", async () => {
@@ -84,14 +74,14 @@ describe("the backEventHandlers map", () => {
     // Each tracked import is ready once the single final render is done
     await waitForImport("item-c", TIMEOUT_MS);
 
-    expect(remoteRenderMock).toHaveBeenCalledTimes(ONCE);
+    expect(renderEveryViewer).toHaveBeenCalledTimes(ONCE);
 
     await handled;
 
-    expect(remoteRenderMock).toHaveBeenCalledTimes(ONCE);
+    expect(renderEveryViewer).toHaveBeenCalledTimes(ONCE);
 
     const lastImportOrder = Math.max(...vi.mocked(importItem).mock.invocationCallOrder);
-    const [renderOrder] = remoteRenderMock.mock.invocationCallOrder;
+    const [renderOrder] = vi.mocked(renderEveryViewer).mock.invocationCallOrder;
 
     expect(renderOrder).toBeGreaterThan(lastImportOrder);
   });
@@ -102,7 +92,7 @@ describe("the backEventHandlers map", () => {
     const handled = backEventHandlers[saveViewableFileId]?.({ data: [item] });
     await waitForImport("item-2", TIMEOUT_MS);
 
-    expect(remoteRenderMock).toHaveBeenCalledWith();
+    expect(renderEveryViewer).toHaveBeenCalledWith();
 
     await handled;
   });
@@ -111,7 +101,7 @@ describe("the backEventHandlers map", () => {
     await backEventHandlers[saveViewableFileId]?.({ data: [{ id: "item-1" }] });
 
     expect(importItem).not.toHaveBeenCalled();
-    expect(remoteRenderMock).not.toHaveBeenCalled();
+    expect(renderEveryViewer).not.toHaveBeenCalled();
   });
 
   test("ignores a payload without data list", async () => {

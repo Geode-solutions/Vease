@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { Database } from "@geode/opengeodeweb-front/internal/database/database.js";
 import { VeaseExtensionAPI } from "@vease/utils/extension_api";
+import { deleteData } from "@vease/utils/data_actions";
 import { getInfraStore } from "@vease/utils/external_stores";
-import { importItem } from "@ogw_front/utils/import_workflow";
+import { importOnce } from "@ogw_front/utils/import_workflow";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -15,8 +17,12 @@ vi.mock(import("@vease/utils/external_stores"), () => ({
   getInfraStore: vi.fn<typeof getInfraStore>(),
 }));
 
+vi.mock(import("@vease/utils/data_actions"), () => ({
+  deleteData: vi.fn<typeof deleteData>().mockResolvedValue(),
+}));
+
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
-  importItem: vi.fn<typeof importItem>().mockResolvedValue("new-item-id"),
+  importOnce: vi.fn<typeof importOnce>().mockResolvedValue("new-item-id"),
 }));
 
 vi.mock(import("@ogw_front/stores/data"), () => ({ useDataStore: vi.fn<typeof useDataStore>() }));
@@ -83,12 +89,20 @@ describe("the VeaseExtensionAPI object", () => {
   });
 
   describe("the importItem() method", () => {
-    test("delegates to the shared import workflow", async () => {
+    test("imports the data once", async () => {
       const item = { id: "item-1" };
       const id = await VeaseExtensionAPI.importItem(item);
 
-      expect(importItem).toHaveBeenCalledWith(item);
+      expect(importOnce).toHaveBeenCalledWith(item);
       expect(id).toBe("new-item-id");
+    });
+  });
+
+  describe("the deleteData() method", () => {
+    test("delegates to the app deletion", async () => {
+      await VeaseExtensionAPI.deleteData("data-1");
+
+      expect(deleteData).toHaveBeenCalledWith("data-1");
     });
   });
 
@@ -136,14 +150,45 @@ describe("the VeaseExtensionAPI object", () => {
       expect(VeaseExtensionAPI.DataBaseStore).toBe(sentinel);
     });
 
-    test("delegates HybridViewerStore to useHybridViewerStore", () => {
+    test("getHybridViewerStore gives the hybrid viewer store of the viewer", () => {
       const sentinel = { remoteRender: vi.fn<() => Promise<void>>() };
       vi.mocked(useHybridViewerStore).mockReturnValue(
         // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
         sentinel as unknown as ReturnType<typeof useHybridViewerStore>,
       );
 
-      expect(VeaseExtensionAPI.HybridViewerStore).toBe(sentinel);
+      // Taken as the extensions take it: a function of the viewer
+      const { getHybridViewerStore } = VeaseExtensionAPI;
+
+      expect(getHybridViewerStore("viewer_2")).toBe(sentinel);
+      expect(useHybridViewerStore).toHaveBeenCalledWith("viewer_2");
+    });
+
+    test("viewerIds lists the open viewers", () => {
+      useViewersStore().viewers = [
+        { id: "viewer_1", name: "Viewer 1", view_id: "1" },
+        { id: "viewer_2", name: "Viewer 2", view_id: "2" },
+      ];
+
+      expect(VeaseExtensionAPI.viewerIds()).toStrictEqual(["viewer_1", "viewer_2"]);
+    });
+
+    test("renderEveryViewer renders each open viewer", async () => {
+      const remoteRender = vi.fn<() => Promise<void>>().mockResolvedValue();
+      // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
+      vi.mocked(useHybridViewerStore).mockReturnValue({ remoteRender } as unknown as ReturnType<
+        typeof useHybridViewerStore
+      >);
+      useViewersStore().viewers = [
+        { id: "viewer_1", name: "Viewer 1", view_id: "1" },
+        { id: "viewer_2", name: "Viewer 2", view_id: "2" },
+      ];
+
+      await VeaseExtensionAPI.renderEveryViewer();
+
+      expect(useHybridViewerStore).toHaveBeenCalledWith("viewer_1");
+      expect(useHybridViewerStore).toHaveBeenCalledWith("viewer_2");
+      expect(remoteRender).toHaveBeenCalledTimes(2);
     });
 
     test("delegates AppStore to useAppStore", () => {

@@ -5,6 +5,10 @@
   "properties": {
     "positionId": {
       "type": "integer"
+    },
+    "viewerId": {
+      "type": "string",
+      "pattern": "^viewer_[0-9]+$"
     }
   },
   "required": ["positionId"],
