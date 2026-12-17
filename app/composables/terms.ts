@@ -3,15 +3,17 @@ import type { User } from "firebase/auth";
 import { consola } from "consola";
 
 // Local imports
-import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
+import {
+  type TermsText,
+  fetchTermsAcceptance,
+  fetchTermsText,
+  requestTerms,
+} from "@vease/utils/terms_requests";
 import cloud_api_schemas from "@geode/cloud-api/cloud_api_typed_schemas.js";
-import { fetchSchema } from "@ogw_shared/utils/fetch_schema";
 import { getPlatform } from "@vease/utils/platform";
-import { isRecord } from "@vease/utils/is_record";
 import { useAuth } from "@vease/composables/auth";
 
 type TermsStatus = "checking" | "required" | "accepted" | "error";
-type CloudApiSchema = Parameters<typeof fetchSchema>[0]["schema"];
 
 interface TermsState {
   termsStatus: Ref<TermsStatus>;
@@ -30,54 +32,20 @@ interface UseTermsReturn extends TermsState {
   resetTerms: () => void;
 }
 
-interface TermsText {
-  version: string;
-  text: string;
-}
-
 interface RequiredTerms extends TermsText {
   isUpdate: boolean;
-}
-
-// Bypasses APIStore: the terms screen shows the errors, not the global notification
-async function requestTerms(
-  user: User | null | undefined,
-  schema: CloudApiSchema,
-  params?: unknown,
-): Promise<unknown> {
-  if (!user) {
-    throw new Error("User not authenticated");
-  }
-  const { CLOUD_API_URL } = useRuntimeConfig().public;
-  const headers = authorizationHeaders(await user.getIdToken());
-  return fetchSchema({ schema, params, baseURL: CLOUD_API_URL, headers });
-}
-
-async function fetchTermsText(user: User | null | undefined): Promise<TermsText> {
-  const response = await requestTerms(user, cloud_api_schemas.cloud_api.terms.text);
-  if (!isRecord(response)) {
-    throw new TypeError("Invalid terms of use text");
-  }
-  const { version, text } = response;
-  if (typeof version !== "string" || typeof text !== "string") {
-    throw new TypeError("Invalid terms of use text");
-  }
-  return { version, text };
 }
 
 // The terms the user has to accept, none when the ones in force are accepted
 async function fetchRequiredTerms(
   user: User | null | undefined,
 ): Promise<RequiredTerms | undefined> {
-  const status = await requestTerms(user, cloud_api_schemas.cloud_api.terms.status);
-  if (!isRecord(status)) {
-    throw new TypeError("Invalid terms of use status");
-  }
-  if (status.accepted === true) {
+  const { isAccepted, acceptedVersion } = await fetchTermsAcceptance(user);
+  if (isAccepted) {
     return undefined;
   }
   const terms = await fetchTermsText(user);
-  return { ...terms, isUpdate: typeof status.acceptedVersion === "string" };
+  return { ...terms, isUpdate: acceptedVersion !== undefined };
 }
 
 // Starts a request: a later request or a reset makes its answer stale, e.g. after a logout
