@@ -37,7 +37,7 @@ vi.mock(import("vuefire"), async (importOriginal) => {
     useFirebaseAuth: vi.fn<typeof useFirebaseAuth>(),
     useCurrentUser: (): ReturnType<typeof actual.useCurrentUser> =>
       // oxlint-disable-next-line no-unsafe-type-assertion -- test doubles only implement the User fields this suite touches, see tests/unit/server/utils/data_file.nuxt.test.ts for the established pattern
-      mockUserRef as unknown as ReturnType<typeof actual.useCurrentUser>,
+      mockUserRef,
   };
 });
 
@@ -85,7 +85,7 @@ describe("the useAuth composable login and logout", () => {
       const auth = useAuth();
 
       await expect(auth.login("unverified@example.com", "password123")).rejects.toThrow(
-        "Please verify your email address before logging in.",
+        "Please verify your email address before logging in. If you did not receive the email, check your spam or quarantine folder.",
       );
       // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
       expect(signOut).toHaveBeenCalledOnce();

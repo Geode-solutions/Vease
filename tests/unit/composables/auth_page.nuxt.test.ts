@@ -26,7 +26,7 @@ describe("useAuthPage composable", () => {
       autoLogin: vi.fn<() => Promise<void>>(),
       deleteAccount: vi.fn<(password: string) => Promise<void>>(),
       logout: vi.fn<() => Promise<void>>(),
-    } as unknown as ReturnType<typeof useAuth>);
+    });
     resetAuthPageState();
   });
 
@@ -51,7 +51,7 @@ describe("useAuthPage composable", () => {
   describe("onSubmit in login mode", () => {
     test("logs in with the current credentials and clears the password afterwards", async () => {
       // oxlint-disable-next-line no-unsafe-type-assertion -- partial mock of the firebase User type; the resolved value is unused by this suite, see tests/unit/server/utils/data_file.nuxt.test.ts for the established pattern
-      loginMock.mockResolvedValue({ email: "user@example.com" } as unknown as User);
+      loginMock.mockResolvedValue({ email: "user@example.com" });
       const authPage = resetAuthPageState();
       authPage.email.value = "user@example.com";
       authPage.password.value = "secret";
@@ -119,7 +119,7 @@ describe("useAuthPage composable", () => {
 
     test("registers, shows a success message and switches back to login mode", async () => {
       // oxlint-disable-next-line no-unsafe-type-assertion -- partial mock of the firebase User type; the resolved value is unused by this suite, see tests/unit/server/utils/data_file.nuxt.test.ts for the established pattern
-      registerMock.mockResolvedValue({ email: "new@example.com" } as unknown as User);
+      registerMock.mockResolvedValue({ email: "new@example.com" });
       const authPage = resetAuthPageState();
       authPage.isLogin.value = false;
       authPage.email.value = "new@example.com";
@@ -131,7 +131,7 @@ describe("useAuthPage composable", () => {
       expect(registerMock).toHaveBeenCalledWith("new@example.com", "abc123");
       expect(authPage.isLogin.value).toBe(true);
       expect(authPage.successMessage.value).toBe(
-        "Account created! Please check your email for verification.",
+        "Account created! Please check your email for verification, including your spam or quarantine folder.",
       );
       expect(authPage.password.value).toBe("");
       expect(authPage.confirmPassword.value).toBe("");
