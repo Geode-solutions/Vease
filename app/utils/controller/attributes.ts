@@ -22,7 +22,9 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_front/stores/data";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_front/stores/viewers";
 import { consola } from "consola";
+import { matchesLocation } from "@vease/utils/controller/attribute_location";
 
 interface AttributeSource {
   target: MeshElement | ModelComponentTarget;
@@ -111,13 +113,14 @@ async function fetchSourceAttributes(
 function meshSearchSources(
   item: DataItem,
   { target, componentIds }: FindAttributeArgs,
+  viewerId: ViewerId,
 ): AttributeSource[] {
   if (componentIds !== undefined) {
     throw new ControllerError(
       "componentIds only applies to model corners, lines, surfaces, blocks",
     );
   }
-  const available = meshTargetsOf(item.data_id);
+  const available = meshTargetsOf(item.data_id, viewerId);
   if (target !== undefined && !available.some((element) => element === target)) {
     throw new ControllerError(
       `"${target}" is not available on "${item.name}"; available: ${available.join(", ")}`,
@@ -177,20 +180,7 @@ function availableAttributes(sourceAttributes: SourceAttributes[]): string {
   return groups.join("; ");
 }
 
-function matchesLocation(
-  location: AttributeKind | AttributeKind[] | undefined,
-  kind: AttributeKind,
-): boolean {
-  if (location === undefined) {
-    return true;
-  }
-  if (Array.isArray(location)) {
-    return location.includes(kind);
-  }
-  return location === kind;
-}
-
-async function findAttribute(args: FindAttributeArgs): Promise<FoundAttribute> {
+async function findAttribute(args: FindAttributeArgs, viewerId: ViewerId): Promise<FoundAttribute> {
   const item = await getDataItem(args.id);
   if (isImage(item)) {
     throw new ControllerError(`"${item.name}" is an image: images have no attributes`);
@@ -199,7 +189,7 @@ async function findAttribute(args: FindAttributeArgs): Promise<FoundAttribute> {
   if (isModel(item)) {
     sources = await modelSearchSources(item, args);
   } else {
-    sources = meshSearchSources(item, args);
+    sources = meshSearchSources(item, args, viewerId);
   }
   const sourceAttributes = await fetchSourceAttributes(item.data_id, sources);
   for (const { source, attributes } of sourceAttributes) {

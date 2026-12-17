@@ -39,7 +39,8 @@ describe("external_stores", () => {
       sentinel as unknown as ReturnType<typeof useDataStyleStore>,
     );
 
-    expect(getDataStyleStore()).toBe(sentinel);
+    expect(getDataStyleStore("viewer_2")).toBe(sentinel);
+    expect(useDataStyleStore).toHaveBeenCalledWith("viewer_2");
   });
 
   test("getHybridViewerStore returns whatever useHybridViewerStore returns", () => {
@@ -49,7 +50,8 @@ describe("external_stores", () => {
       sentinel as unknown as ReturnType<typeof useHybridViewerStore>,
     );
 
-    expect(getHybridViewerStore()).toBe(sentinel);
+    expect(getHybridViewerStore("viewer_2")).toBe(sentinel);
+    expect(useHybridViewerStore).toHaveBeenCalledWith("viewer_2");
   });
 
   test("getInfraStore returns whatever useInfraStore returns", () => {

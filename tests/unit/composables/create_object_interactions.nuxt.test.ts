@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createToolMounter, setupActivePinia } from "@vease_tests/utils";
-import type { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import {
   makePasteEvent,
   createObjectSchema as schema,
   stubCreateObjectStores,
 } from "@vease_tests/utils/create_object_stubs";
 import { flushPromises } from "@vue/test-utils";
+import type { getBackStore } from "@vease/utils/external_stores";
 import type { importItem } from "@ogw_front/utils/import_workflow";
 import { useCreateObjectTool } from "@vease/composables/create_object";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -15,7 +15,6 @@ vi.setConfig({ testTimeout: 10_000 });
 
 vi.mock(import("@vease/utils/external_stores"), () => ({
   getBackStore: vi.fn<typeof getBackStore>(),
-  getHybridViewerStore: vi.fn<typeof getHybridViewerStore>(),
 }));
 
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
@@ -33,7 +32,7 @@ describe("useCreateObjectTool composable interactions", () => {
     setupActivePinia();
     // None of the tests in this file exercise createObject() or the preview watcher,
     // So a minimal stub is enough here.
-    stubCreateObjectStores(vi.fn<() => Promise<unknown>>(), vi.fn<() => Promise<void>>());
+    stubCreateObjectStores(vi.fn<() => Promise<unknown>>());
   });
 
   afterEach(() => {
