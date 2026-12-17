@@ -22,7 +22,10 @@ import { saveSession } from "./navigate_session";
 async function signInToCloudApp(page: Page): Promise<void> {
   await fillAndSubmitSignIn(page);
   // The form gives way to the Load button once the user is signed in
-  await expect(page.getByTestId("loadAppButton"), "Sign in failed").toBeVisible({
+  await expect(
+    page.getByTestId("loadAppButton"),
+    "Sign in failed, or the terms of use in force are not accepted",
+  ).toBeVisible({
     timeout: WAIT_TIMES.cloud,
   });
 }
@@ -33,6 +36,11 @@ async function signInToBrowserApp(page: Page): Promise<void> {
   await expect(
     page.getByTestId("eMailInput"),
     "Sign in failed: check GEODE_USER_EMAIL and GEODE_USER_PASSWORD",
+  ).toBeHidden({ timeout: WAIT_TIMES.browser });
+  // Replaces the form until the terms of use are checked, and stays when the user has to accept them
+  await expect(
+    page.getByTestId("termsScreen"),
+    "Terms of use not accepted: accept the version in force once with the e2e user",
   ).toBeHidden({ timeout: WAIT_TIMES.browser });
 }
 

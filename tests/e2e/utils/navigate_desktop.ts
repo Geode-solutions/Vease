@@ -64,6 +64,12 @@ async function waitForAutoLogin(firstWindow: Page): Promise<void> {
     if (!(error instanceof errors.TimeoutError)) {
       throw error;
     }
+    if (await firstWindow.getByTestId("termsScreen").isVisible()) {
+      throw new Error(
+        "Terms of use not accepted: accept the version in force once with the e2e user",
+        { cause: error },
+      );
+    }
     throw new Error(
       `Desktop app did not sign in or become ready within ${AUTO_SIGN_IN_TIMEOUT / MILLISECONDS} seconds`,
       { cause: error },
