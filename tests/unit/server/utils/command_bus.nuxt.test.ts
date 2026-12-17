@@ -84,7 +84,7 @@ describe("command bus", () => {
 
     const promise = dispatchCommand("set-style", {});
     await Promise.all([
-      expect(promise).rejects.toThrow("in time"),
+      expect(promise).rejects.toThrow("in time: it may still be running"),
       vi.advanceTimersByTimeAsync(COMMAND_TIMEOUT_MS),
     ]);
   });
