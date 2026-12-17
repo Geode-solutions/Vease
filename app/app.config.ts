@@ -1,4 +1,4 @@
-import { VIEWER_HIGHLIGHT_COLORS, VIEWER_SCENE_COLORS } from "@vease/utils/brand_themes";
+import { VIEWER_HIGHLIGHT_COLORS, VIEWER_SCENE_COLORS } from "@geode/style";
 
 // oxlint-disable-next-line import/no-default-export
 export default defineAppConfig({
