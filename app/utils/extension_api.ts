@@ -3,11 +3,11 @@ import {
   type ToolId,
   useUserInterfaceStore,
 } from "@vease/stores/user_interface";
+import { importItem, importItems } from "@vease/utils/extension_imports";
 import { Database } from "@geode/opengeodeweb-front/internal/database/database.js";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { deleteData } from "@vease/utils/data_actions";
 import { getInfraStore } from "@vease/utils/external_stores";
-import { importOnce } from "@ogw_front/utils/import_workflow.js";
 import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 // oxlint-disable-next-line eslint/no-duplicate-imports
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -49,12 +49,8 @@ export const VeaseExtensionAPI = {
     };
   },
 
-  // The data is added to every viewer, once even if a tool and a back event both import it
-  async importItem(item: unknown): Promise<DataId> {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- this is the trusted API boundary; extension-provided items are expected to match the data of the back-end.
-    const dataId = await importOnce(item as Parameters<typeof importOnce>[0]);
-    return dataId;
-  },
+  importItem,
+  importItems,
 
   // The data leaves the project: every viewer drops it, as it does for the app's own deletions
   async deleteData(dataId: DataId): Promise<void> {
