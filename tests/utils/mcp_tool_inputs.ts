@@ -15,6 +15,7 @@ function styleSetToolInput(
   input: Pick<StyleSetInput, "ids"> & Partial<StyleSetInput>,
 ): StyleSetInput {
   return {
+    viewerId: undefined,
     target: undefined,
     componentIds: undefined,
     visibility: undefined,
@@ -39,6 +40,7 @@ function viewSetToolInput(
   input: Pick<ViewSetInput, "action"> & Partial<ViewSetInput>,
 ): ViewSetInput {
   return {
+    viewerId: undefined,
     id: undefined,
     componentIds: undefined,
     orientation: undefined,
@@ -66,6 +68,7 @@ function filterApplyToolInput(
   input: Pick<FilterApplyInput, "filter" | "ids"> & Partial<FilterApplyInput>,
 ): FilterApplyInput {
   return {
+    viewerId: undefined,
     remove: undefined,
     factor: undefined,
     slices: undefined,

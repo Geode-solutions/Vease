@@ -1,18 +1,22 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { harmonizeCrs, importItem } from "@ogw_front/utils/import_workflow";
 import { backEventHandlers } from "@vease/utils/events/back";
-import { getHybridViewerStore } from "@vease/utils/external_stores";
-import { importItem } from "@ogw_front/utils/import_workflow";
+import { flushPromises } from "@vue/test-utils";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
+import { setupActivePinia } from "@vease_tests/utils";
+import { useCrsStore } from "@ogw_front/stores/crs";
 import { waitForImport } from "@vease/utils/controller/pending_imports";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-vi.mock(import("@vease/utils/external_stores"), () => ({
-  getHybridViewerStore: vi.fn<typeof getHybridViewerStore>(),
+vi.mock(import("@ogw_front/utils/render_every_viewer"), () => ({
+  renderEveryViewer: vi.fn<typeof renderEveryViewer>(),
 }));
 
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
   importItem: vi.fn<typeof importItem>().mockResolvedValue("new-item-id"),
+  harmonizeCrs: vi.fn<typeof harmonizeCrs>().mockResolvedValue(undefined),
 }));
 
 const saveViewableFileId = opengeodeweb_back_schemas.opengeodeweb_back.save_viewable_file.$id;
@@ -21,14 +25,9 @@ const TIMEOUT_MS = 1000;
 const ONCE = 1;
 
 describe("the backEventHandlers map", () => {
-  const remoteRenderMock = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-
   beforeEach(() => {
-    remoteRenderMock.mockClear();
-    vi.mocked(getHybridViewerStore).mockReturnValue(
-      // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial Pinia store, see tests/unit/server/utils/data_file.nuxt.test.ts
-      { remoteRender: remoteRenderMock } as unknown as ReturnType<typeof getHybridViewerStore>,
-    );
+    setupActivePinia();
+    vi.mocked(harmonizeCrs).mockReset().mockResolvedValue(undefined);
   });
 
   test("registers exactly one handler, for save_viewable_file", () => {
@@ -45,7 +44,7 @@ describe("the backEventHandlers map", () => {
     await backEventHandlers[saveViewableFileId]?.({ data: [item] });
 
     expect(importItem).toHaveBeenCalledWith(item);
-    expect(remoteRenderMock).toHaveBeenCalledWith();
+    expect(renderEveryViewer).toHaveBeenCalledWith();
   });
 
   test("imports every object of a multi-object payload", async () => {
@@ -84,14 +83,14 @@ describe("the backEventHandlers map", () => {
     // Each tracked import is ready once the single final render is done
     await waitForImport("item-c", TIMEOUT_MS);
 
-    expect(remoteRenderMock).toHaveBeenCalledTimes(ONCE);
+    expect(renderEveryViewer).toHaveBeenCalledTimes(ONCE);
 
     await handled;
 
-    expect(remoteRenderMock).toHaveBeenCalledTimes(ONCE);
+    expect(renderEveryViewer).toHaveBeenCalledTimes(ONCE);
 
     const lastImportOrder = Math.max(...vi.mocked(importItem).mock.invocationCallOrder);
-    const [renderOrder] = remoteRenderMock.mock.invocationCallOrder;
+    const [renderOrder] = vi.mocked(renderEveryViewer).mock.invocationCallOrder;
 
     expect(renderOrder).toBeGreaterThan(lastImportOrder);
   });
@@ -102,16 +101,57 @@ describe("the backEventHandlers map", () => {
     const handled = backEventHandlers[saveViewableFileId]?.({ data: [item] });
     await waitForImport("item-2", TIMEOUT_MS);
 
-    expect(remoteRenderMock).toHaveBeenCalledWith();
+    expect(renderEveryViewer).toHaveBeenCalledWith();
 
     await handled;
+  });
+
+  test("harmonizes the imported objects with the project crs read before the import", async () => {
+    const crs = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
+    const crsStore = useCrsStore();
+    crsStore.setProjectCrs(crs);
+    // The project follows the data as they land
+    vi.mocked(importItem).mockImplementationOnce(async () => {
+      crsStore.setProjectCrs({ authority: "EPSG", code: "32631", name: "WGS 84 / UTM zone 31N" });
+      await Promise.resolve();
+      return "item-3";
+    });
+    const item = { id: "item-3", viewer_object_type: "mesh", geode_object_type: "PointSet3D" };
+
+    await backEventHandlers[saveViewableFileId]?.({ data: [item] });
+
+    expect(harmonizeCrs).toHaveBeenCalledExactlyOnceWith(["item-3"], crs);
+  });
+
+  test("lets the controller wait for the harmonization", async () => {
+    const harmonization = Promise.withResolvers<undefined>();
+    vi.mocked(harmonizeCrs).mockReturnValueOnce(harmonization.promise);
+    const item = { id: "item-5", viewer_object_type: "mesh", geode_object_type: "PointSet3D" };
+    const ready = vi.fn<() => void>();
+
+    const handled = backEventHandlers[saveViewableFileId]?.({ data: [item] });
+    const waited = (async (): Promise<void> => {
+      await waitForImport("item-5", TIMEOUT_MS);
+      ready();
+    })();
+    await vi.waitFor(() => {
+      expect(harmonizeCrs).toHaveBeenCalledTimes(ONCE);
+    });
+    await flushPromises();
+
+    expect(ready).not.toHaveBeenCalled();
+
+    harmonization.resolve(undefined);
+    await Promise.all([handled, waited]);
+
+    expect(ready).toHaveBeenCalledTimes(ONCE);
   });
 
   test("ignores a payload with an item missing required fields", async () => {
     await backEventHandlers[saveViewableFileId]?.({ data: [{ id: "item-1" }] });
 
     expect(importItem).not.toHaveBeenCalled();
-    expect(remoteRenderMock).not.toHaveBeenCalled();
+    expect(renderEveryViewer).not.toHaveBeenCalled();
   });
 
   test("ignores a payload without data list", async () => {

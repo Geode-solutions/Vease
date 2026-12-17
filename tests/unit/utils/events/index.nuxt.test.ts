@@ -1,10 +1,11 @@
 import { type EventSourceState, getEventSourceState } from "@vease_tests/utils/event_source_mock";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { getBackStore, getHybridViewerStore } from "@vease/utils/external_stores";
+import { type harmonizeCrs, importItem } from "@ogw_front/utils/import_workflow";
 import { connectToEventSource } from "@vease/utils/events/index";
 import { flushPromises } from "@vue/test-utils";
-import { importItem } from "@ogw_front/utils/import_workflow";
+import { getBackStore } from "@vease/utils/external_stores";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useActivityStore } from "@ogw_front/stores/activity";
 
@@ -42,30 +43,27 @@ vi.mock(import("@vueuse/core"), async (importOriginal) => {
 
 vi.mock(import("@vease/utils/external_stores"), () => ({
   getBackStore: vi.fn<typeof getBackStore>(),
-  getHybridViewerStore: vi.fn<typeof getHybridViewerStore>(),
+}));
+
+vi.mock(import("@ogw_front/utils/render_every_viewer"), () => ({
+  renderEveryViewer: vi.fn<typeof renderEveryViewer>(),
 }));
 
 vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
   importItem: vi.fn<typeof importItem>().mockResolvedValue("new-item-id"),
+  harmonizeCrs: vi.fn<typeof harmonizeCrs>().mockResolvedValue(undefined),
 }));
 
 describe("events/index", () => {
-  const remoteRenderMock = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-
   beforeEach(() => {
     setupActivePinia();
     getEventSourceState(eventSourceStateHolder).event.value = undefined;
     getEventSourceState(eventSourceStateHolder).data.value = undefined;
-    remoteRenderMock.mockClear();
 
     // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
     vi.mocked(getBackStore).mockReturnValue({
       base_url: "http://localhost:5000",
     } as unknown as ReturnType<typeof getBackStore>);
-    // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
-    vi.mocked(getHybridViewerStore).mockReturnValue({
-      remoteRender: remoteRenderMock,
-    } as unknown as ReturnType<typeof getHybridViewerStore>);
   });
 
   describe("connectToEventSource()", () => {
@@ -85,7 +83,7 @@ describe("events/index", () => {
       await flushPromises();
 
       expect(importItem).toHaveBeenCalledWith(item);
-      expect(remoteRenderMock).toHaveBeenCalledWith();
+      expect(renderEveryViewer).toHaveBeenCalledWith();
     });
 
     test("a received event is logged in the activity panel", async () => {

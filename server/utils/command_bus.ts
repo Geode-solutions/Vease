@@ -47,6 +47,12 @@ function connectionLostError(command: string): Error {
   );
 }
 
+function timeoutError(command: string): Error {
+  return new Error(
+    `Vease did not answer the "${command}" command in time: it may still be running, check the current state before trying again`,
+  );
+}
+
 function rejectPendingOf(sink: CommandSink): void {
   for (const [requestId, request] of pending) {
     if (request.sink === sink) {
@@ -103,7 +109,7 @@ function sendCommand<Result>(
       } else {
         waitForLateReply(requestId);
       }
-      reject(new Error(`Vease did not answer the "${command}" command in time`));
+      reject(timeoutError(command));
     }, timeout);
     pending.set(requestId, {
       command,

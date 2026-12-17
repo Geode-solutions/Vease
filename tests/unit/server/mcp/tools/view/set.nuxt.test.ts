@@ -91,6 +91,20 @@ describe("set-view MCP tool", () => {
     },
   );
 
+  test("sends the viewerId to the controller", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ statusCode: 200, response: {} }));
+
+    await tool.handler(
+      viewSetToolInput({ action: "reset", viewerId: "viewer_2" }),
+      fakeMcpRequestExtra(),
+    );
+
+    expect(sentRequest(fetchMock)).toMatchObject({
+      url: controllerUrl("view/reset"),
+      body: { viewerId: "viewer_2" },
+    });
+  });
+
   test.each([
     {
       action: "reset" as const,

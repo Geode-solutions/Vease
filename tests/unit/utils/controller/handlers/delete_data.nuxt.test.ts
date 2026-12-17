@@ -1,7 +1,7 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { deleteData } from "@vease/utils/data_actions";
-import { getHybridViewerStore } from "@vease/utils/external_stores";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -10,8 +10,8 @@ vi.mock(import("@ogw_front/stores/data"), () => ({
   useDataStore: vi.fn<typeof useDataStore>(),
 }));
 
-vi.mock(import("@vease/utils/external_stores"), () => ({
-  getHybridViewerStore: vi.fn<typeof getHybridViewerStore>(),
+vi.mock(import("@ogw_front/utils/render_every_viewer"), () => ({
+  renderEveryViewer: vi.fn<typeof renderEveryViewer>(),
 }));
 
 vi.mock(import("@vease/utils/data_actions"), () => ({
@@ -32,15 +32,11 @@ const OTHER_ID = "mesh-2";
 const ONCE = 1;
 
 const dataStore = { item: vi.fn<(id: string) => Promise<DataItem>>() };
-const hybridViewerStore = { remoteRender: vi.fn<() => Promise<void>>() };
 
 describe("the delete-data controller handler", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
-    vi.mocked(getHybridViewerStore).mockReturnValue(
-      hybridViewerStore as unknown as ReturnType<typeof getHybridViewerStore>,
-    );
     vi.mocked(useDataStore).mockReturnValue(
       dataStore as unknown as ReturnType<typeof useDataStore>,
     );
@@ -56,7 +52,7 @@ describe("the delete-data controller handler", () => {
     });
     expect(deleteData).toHaveBeenCalledWith(ITEM.data_id);
     expect(deleteData).toHaveBeenCalledWith(OTHER_ID);
-    expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
+    expect(renderEveryViewer).toHaveBeenCalledTimes(ONCE);
   });
 
   test("reports the unknown ids and deletes the others", async () => {

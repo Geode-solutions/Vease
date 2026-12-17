@@ -6,6 +6,10 @@
     "name": {
       "type": "string",
       "minLength": 1
+    },
+    "viewerId": {
+      "type": "string",
+      "pattern": "^viewer_[0-9]+$"
     }
   },
   "required": ["name"],

@@ -159,6 +159,20 @@ surface_id = next(c["geode_id"] for c in components if c["type"] == "Surface")
 vease.view.look_at(direction=[1, 0, 0], id=model_id, component_ids=[surface_id])
 ```
 
+Several viewers (up to 4) show the same data, each with its own camera, z scaling, styles
+and filters. `vease.viewers` opens, closes and links them; `vease.in_viewer(id)` scripts one
+(`style`, `view`, `filter`, `viewer`, `details`, `screenshot`). Without it, calls target the
+first viewer.
+
+```python
+second = vease.viewers.create()["id"]  # e.g. "viewer_2"
+vease.in_viewer(second).style.mesh.polygons.color(mesh_id, "#ff0000")
+# Linking copies the camera of the first id to the second: link before orienting
+vease.viewers.sync(True, ["viewer_1", second])
+vease.in_viewer(second).view.orient("zplus")  # both viewers follow
+vease.in_viewer(second).screenshot("/abs/path/second.png")
+```
+
 Style calls on several ids style every id they can: check `"failed"` in the result.
 `vease.data.details(model_id)["components"]` gives each mesh component's own style, to check
 what a call changed.
@@ -174,6 +188,7 @@ what a call changed.
 | `vease.viewer`        | `state`                                                                                                                                     |
 | `vease.export`        | `screenshot`, `project`                                                                                                                     |
 | `vease.horizon_stack` | `create`, `info`                                                                                                                            |
+| `vease.viewers`       | `list`, `create`, `close`, `count`, `sync`                                                                                                  |
 
 Every method calls one route under `/api/controller`. Use `help()` on any of them for its parameters
 and what it returns. When Vease refuses a request, it raises `VeaseError`, with
