@@ -8,6 +8,7 @@ import { type Extension, useExtensionMetadata } from "@vease/composables/extensi
 import cloud_api_schemas, {
   type ExtensionsListResponse,
 } from "@geode/cloud-api/cloud_api_typed_schemas.js";
+import { isRecord } from "@vease/utils/is_record";
 import { useAPIStore } from "@ogw_front/stores/api";
 import { useAuth } from "./auth";
 // oxlint-disable-next-line eslint/no-duplicate-imports
@@ -27,10 +28,6 @@ interface ExtensionDownload {
 
 function hasVersion(info: ExtensionInfo): info is RemoteExtensionInfo {
   return typeof info.version === "string";
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 function getStringField(source: Record<string, unknown>, field: string): string | undefined {

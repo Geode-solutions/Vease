@@ -7,6 +7,7 @@ import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
 import cloud_api_schemas from "@geode/cloud-api/cloud_api_typed_schemas.js";
 import { fetchSchema } from "@ogw_shared/utils/fetch_schema";
 import { getPlatform } from "@vease/utils/platform";
+import { isRecord } from "@vease/utils/is_record";
 import { useAuth } from "@vease/composables/auth";
 
 type TermsStatus = "checking" | "required" | "accepted" | "error";
@@ -27,10 +28,6 @@ interface UseTermsReturn extends TermsState {
   checkTerms: () => Promise<void>;
   acceptTerms: () => Promise<void>;
   resetTerms: () => void;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 interface TermsText {
