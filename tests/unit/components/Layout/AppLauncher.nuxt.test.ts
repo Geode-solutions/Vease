@@ -220,6 +220,11 @@ describe("app launcher", () => {
   test("updates the extensions only once the terms are accepted", async () => {
     mockAppLauncherDependencies(Status.NOT_CREATED);
     const terms = mockLauncherTerms("required");
+    mockLauncherAuth({
+      isUserAuthenticated: computed(() => true),
+      isAutoLoginPending: ref(false),
+      user: ref({ getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue("id-token") }),
+    });
     mountWithPlugins(AppLauncher, { global: { stubs } });
     await flushPromises();
 

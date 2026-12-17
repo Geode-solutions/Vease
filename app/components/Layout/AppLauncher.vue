@@ -16,7 +16,7 @@ const infraStore = getInfraStore();
 const { requireLogin } = useAppConfig().vease;
 const { updateExtensions } = useExtensions();
 const { isUserAuthenticated, isAutoLoginPending, user } = useAuth();
-const { termsStatus, checkTerms, resetTerms } = useTerms();
+const { checkTerms, resetTerms } = useTerms();
 const { isDark } = useColorTheme();
 const logo = computed(() => (isDark.value ? "/logo_dark.svg" : "/logo_light.svg"));
 
@@ -24,7 +24,6 @@ const logo = computed(() => (isDark.value ? "/logo_dark.svg" : "/logo_light.svg"
 // The launcher starts the app as soon as it gets one
 const authToken = ref<string>();
 // The app starts only for a verified user who accepted the terms of use in force
-const isTermsAccepted = computed(() => termsStatus.value === "accepted");
 const { isCloudAccessAllowed: canLaunch } = useCloudAccess();
 
 // Watches the verification too: it can change without a new user object
@@ -53,9 +52,9 @@ watch(
 );
 
 watch(
-  isTermsAccepted,
-  (isAccepted) => {
-    if (isAccepted) {
+  canLaunch,
+  (isReady) => {
+    if (isReady) {
       runFunctionWhenMicroservicesConnected(updateExtensions);
     }
   },
