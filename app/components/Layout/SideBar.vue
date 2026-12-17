@@ -126,7 +126,7 @@ function onDrop(event: DragEvent, dropIndex: Index): void {
       @mousedown.stop
     >
       <div v-for="(item, index) in topPages" :key="index" class="mb-2 rail-item">
-        <span v-if="item.isActive?.()" class="brand-dot rail-item__dot" aria-hidden="true" />
+        <span v-if="item.isActive?.()" class="rail-item__bar" aria-hidden="true" />
         <v-tooltip :text="item.title" location="right">
           <template v-slot:activator="{ props }">
             <v-btn
@@ -153,7 +153,7 @@ function onDrop(event: DragEvent, dropIndex: Index): void {
       <v-spacer />
 
       <div v-for="(item, index) in bottomPages" :key="index" class="mb-2 rail-item">
-        <span v-if="item.isActive?.()" class="brand-dot rail-item__dot" aria-hidden="true" />
+        <span v-if="item.isActive?.()" class="rail-item__bar" aria-hidden="true" />
         <v-tooltip :text="item.title" location="right">
           <template v-slot:activator="{ props }">
             <!-- On the button, not the icon: the count sits on the edge of the circle -->
@@ -192,10 +192,15 @@ function onDrop(event: DragEvent, dropIndex: Index): void {
   position: relative;
 }
 
-.rail-item__dot {
+/* The active page. Not a dot: a dot marks the new data in the objects tree */
+.rail-item__bar {
   position: absolute;
   top: 50%;
-  left: -10px;
+  left: -16px;
+  width: 4px;
+  height: 28px;
+  border-radius: 0 4px 4px 0;
+  background: rgb(var(--v-theme-accent));
   transform: translateY(-50%);
 }
 
