@@ -11,7 +11,11 @@ import { type Browser, type Page, expect } from "@playwright/test";
 import { runBrowser } from "@geode/opengeodeweb-front/server/utils/scripts.js";
 
 // Local imports
-import { assertUserCredentials, fillAndSubmitSignIn } from "./navigate_sign_in";
+import {
+  TERMS_NOT_ACCEPTED_MESSAGE,
+  assertUserCredentials,
+  fillAndSubmitSignIn,
+} from "./navigate_sign_in";
 import { cloudAppUrl, navigateToCloudApp } from "./navigate_cloud";
 import { WAIT_TIMES } from "./navigate_config";
 import { newBrowserPage } from "./navigate_page";
@@ -38,10 +42,9 @@ async function signInToBrowserApp(page: Page): Promise<void> {
     "Sign in failed: check GEODE_USER_EMAIL and GEODE_USER_PASSWORD",
   ).toBeHidden({ timeout: WAIT_TIMES.browser });
   // Replaces the form until the terms of use are checked, and stays when the user has to accept them
-  await expect(
-    page.getByTestId("termsScreen"),
-    "Terms of use not accepted: accept the version in force once with the e2e user",
-  ).toBeHidden({ timeout: WAIT_TIMES.browser });
+  await expect(page.getByTestId("termsScreen"), TERMS_NOT_ACCEPTED_MESSAGE).toBeHidden({
+    timeout: WAIT_TIMES.browser,
+  });
 }
 
 async function signInAndSaveSession(browser: Browser): Promise<void> {
