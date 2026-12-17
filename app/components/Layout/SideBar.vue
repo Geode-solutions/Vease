@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Count, IconName, Index, TestId, Title } from "@ogw_front/types/ui";
+import type { Count, IconName, Index, Pixels, TestId, Title } from "@ogw_front/types/ui";
 import type { Route } from "@ogw_front/types/server";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import { useAuth } from "@vease/composables/auth";
@@ -13,6 +13,11 @@ interface SidebarPage {
   isActive?: () => boolean;
   click: () => unknown;
 }
+
+const RAIL_WIDTH: Pixels = 80;
+const BUTTON_SIZE: Pixels = 48;
+// From the centered button to the edge of the window
+const BAR_LEFT = `${(BUTTON_SIZE - RAIL_WIDTH) / 2}px`;
 
 const { isUserAuthenticated } = useAuth();
 const userInterfaceStore = useUserInterfaceStore();
@@ -113,7 +118,7 @@ function onDrop(event: DragEvent, dropIndex: Index): void {
 <template>
   <v-navigation-drawer
     v-model="drawer"
-    width="80"
+    :width="RAIL_WIDTH"
     color="transparent"
     class="border-0 pb-2 pt-0"
     elevation="0"
@@ -137,8 +142,8 @@ function onDrop(event: DragEvent, dropIndex: Index): void {
               :data-testid="item.testId"
               @click="item.click"
               class="icon-style"
-              width="48"
-              height="48"
+              :width="BUTTON_SIZE"
+              :height="BUTTON_SIZE"
               draggable="false"
               @dragstart="startDrag($event, item)"
               @drop="onDrop($event, index)"
@@ -173,8 +178,8 @@ function onDrop(event: DragEvent, dropIndex: Index): void {
                 :data-testid="item.testId"
                 @click="item.click"
                 class="icon-style"
-                width="48"
-                height="48"
+                :width="BUTTON_SIZE"
+                :height="BUTTON_SIZE"
                 draggable="false"
               >
                 <v-icon :icon="item.icon" size="24" />
@@ -196,7 +201,7 @@ function onDrop(event: DragEvent, dropIndex: Index): void {
 .rail-item__bar {
   position: absolute;
   top: 50%;
-  left: -16px;
+  left: v-bind(BAR_LEFT);
   width: 4px;
   height: 28px;
   border-radius: 0 4px 4px 0;
