@@ -16,6 +16,7 @@ import { transportOptions } from "@vease_tests/utils/chat_transport_harness";
 import type { useAppStore } from "@ogw_front/stores/app";
 import type { useAuth } from "@vease/composables/auth";
 import type { useChat } from "@ai-sdk/vue";
+import { useState } from "#imports";
 import { useVeaseChat } from "@vease/composables/chat";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -131,6 +132,21 @@ describe("the useVeaseChat composable with a logged in user", () => {
     await expect(lastTransportOptions(transportOptions).headers()).resolves.toStrictEqual({
       Authorization: "Bearer token-123",
     });
+  });
+
+  test("checks the entitlement only once the terms of use are accepted", async () => {
+    const termsStatus = useState("terms_status");
+    termsStatus.value = "required";
+    const apiSpy = mockCloudApi(true);
+    useVeaseChat();
+    await flushPromises();
+
+    expect(apiSpy).not.toHaveBeenCalled();
+
+    termsStatus.value = "accepted";
+    await flushPromises();
+
+    expect(requestedSchemaIds(apiSpy)).toStrictEqual([ENTITLEMENT_SCHEMA_ID, KEY_SCHEMA_ID]);
   });
 
   test("forgets the entitlement and the gateway key on logout", async () => {

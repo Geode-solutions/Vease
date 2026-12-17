@@ -1,10 +1,11 @@
 import { type MockInstance, vi } from "vitest";
+import { computed, ref } from "vue";
 import type { UIMessage } from "ai";
-import { ref } from "vue";
 import { useAPIStore } from "@ogw_front/stores/api";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useAuth } from "@vease/composables/auth";
 import { useChat } from "@ai-sdk/vue";
+import { useState } from "#imports";
 
 // The subset of the transport options the composable sets, with the
 // Callback shapes it uses (the SDK types them as wider `Resolvable`s).
@@ -39,10 +40,15 @@ const chatState = {
 };
 
 function mockAuth(authenticated: boolean): void {
-  chatState.userRef.value = authenticated ? mockUser : undefined;
+  const { userRef } = chatState;
+  userRef.value = authenticated ? mockUser : undefined;
+  useState("terms_status").value = "accepted";
   vi.mocked(useAuth).mockReturnValue(
     // oxlint-disable-next-line no-unsafe-type-assertion -- simplified mock cast to full composable return type, established repo pattern.
-    { user: chatState.userRef } as unknown as ReturnType<typeof useAuth>,
+    {
+      user: userRef,
+      isUserAuthenticated: computed(() => userRef.value !== undefined),
+    } as unknown as ReturnType<typeof useAuth>,
   );
 }
 

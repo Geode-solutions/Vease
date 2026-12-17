@@ -1,6 +1,7 @@
 import { computed, ref } from "vue";
 import type { mountWithPlugins } from "@vease_tests/utils";
 import { useAuth } from "@vease/composables/auth";
+import { useState } from "#imports";
 import { useVeaseChat } from "@vease/composables/chat";
 import { vi } from "vitest";
 
@@ -36,7 +37,8 @@ const chatPipMocks = {
 };
 
 // Requires the test file to vi.mock the auth composable
-function mockAuth(isAuthenticated: boolean): void {
+function mockAuth(isAuthenticated: boolean, termsStatus = "accepted"): void {
+  useState("terms_status").value = termsStatus;
   vi.mocked(useAuth).mockReturnValue(
     // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for casting a plain mock object to a composable's return type
     {

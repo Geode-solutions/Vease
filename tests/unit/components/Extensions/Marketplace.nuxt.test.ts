@@ -1,5 +1,6 @@
 import { GLASS_CARD_STUB, mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import type GlassCardComponent from "@ogw_front/components/GlassCard.vue";
 import Marketplace from "@vease/components/Extensions/Marketplace.vue";
 import MarketplaceDetails from "@vease/components/Extensions/MarketplaceDetails.vue";
@@ -9,6 +10,7 @@ import { nextTick } from "vue";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useAuth } from "@vease/composables/auth";
 import { useExtensions } from "@vease/composables/extensions";
+import { useState } from "#imports";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -35,11 +37,15 @@ const sampleExtension: MarketplaceExtension = {
   version: "1.0.0",
 };
 
+// A mounted instance keeps its handler on the shared "extensions" data
+enableAutoUnmount(afterEach);
+
 describe("the Marketplace component", () => {
   const allowedExtensionsMock = vi.fn<() => Promise<MarketplaceExtension[]>>();
 
   beforeEach(() => {
     setupActivePinia();
+    useState("terms_status").value = "accepted";
 
     allowedExtensionsMock.mockReset();
     allowedExtensionsMock.mockResolvedValue([sampleExtension]);
@@ -106,6 +112,22 @@ describe("the Marketplace component", () => {
 
     expect(wrapper.findComponent(MarketplaceSidebar).exists()).toBe(true);
     expect(wrapper.findComponent(MarketplaceDetails).exists()).toBe(true);
+  });
+
+  test("asks to accept the terms of use before listing the extensions", async () => {
+    const termsStatus = useState("terms_status");
+    termsStatus.value = "required";
+    const wrapper = mountWithPlugins(Marketplace);
+    await flushPromises();
+
+    expect(wrapper.text()).toContain("You must accept the Terms of Use");
+    expect(allowedExtensionsMock).not.toHaveBeenCalled();
+
+    termsStatus.value = "accepted";
+    await flushPromises();
+
+    expect(wrapper.findComponent(MarketplaceSidebar).exists()).toBe(true);
+    expect(allowedExtensionsMock).toHaveBeenCalledWith();
   });
 
   test("updates selected extension in details when sidebar emits update:modelValue", async () => {

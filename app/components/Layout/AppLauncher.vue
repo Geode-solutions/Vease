@@ -6,6 +6,7 @@ import { runFunctionWhenMicroservicesConnected } from "@ogw_front/composables/ru
 import AuthWrapper from "@vease/components/Auth/Wrapper.vue";
 import { getInfraStore } from "@vease/utils/external_stores";
 import { useAuth } from "@vease/composables/auth";
+import { useCloudAccess } from "@vease/composables/cloud_access";
 import { useColorTheme } from "@vease/composables/color_theme";
 import { useExtensions } from "@vease/composables/extensions";
 import { useTerms } from "@vease/composables/terms";
@@ -24,7 +25,7 @@ const logo = computed(() => (isDark.value ? "/logo_dark.svg" : "/logo_light.svg"
 const authToken = ref<string>();
 // The app starts only for a verified user who accepted the terms of use in force
 const isTermsAccepted = computed(() => termsStatus.value === "accepted");
-const canLaunch = computed(() => isUserAuthenticated.value && isTermsAccepted.value);
+const { isCloudAccessAllowed: canLaunch } = useCloudAccess();
 
 // Watches the verification too: it can change without a new user object
 watch(

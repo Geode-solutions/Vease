@@ -8,6 +8,7 @@ import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
 import cloud_api_schemas from "@geode/cloud-api/cloud_api_typed_schemas.js";
 import { useAPIStore } from "@ogw_front/stores/api";
 import { useAuth } from "@vease/composables/auth";
+import { useCloudAccess } from "@vease/composables/cloud_access";
 
 const CHAT_ROUTE = "/api/llm/chat";
 
@@ -31,6 +32,7 @@ interface VeaseChatReturn extends Pick<
 // The cloud AI entitlement of the signed in user, and the AI Gateway key fetched for an entitled one
 function useCloudAiAccess(user: AuthUser): CloudAiAccess {
   const APIStore = useAPIStore();
+  const { isCloudAccessAllowed } = useCloudAccess();
   // Undefined until the entitlement of the signed in user is known, or if it could not be checked
   const isCloudAiAllowed = ref<boolean | undefined>(undefined);
   const isEntitlementPending = ref(false);
@@ -40,7 +42,7 @@ function useCloudAiAccess(user: AuthUser): CloudAiAccess {
   const notEntitled = computed(() => Boolean(user.value) && isCloudAiAllowed.value === false);
 
   async function ensureGatewayKey(): Promise<void> {
-    if (gatewayApiKey.value !== undefined || !user.value) {
+    if (gatewayApiKey.value !== undefined || !isCloudAccessAllowed.value || !user.value) {
       return;
     }
     const { apiKeyString } = await APIStore.request({
@@ -53,7 +55,7 @@ function useCloudAiAccess(user: AuthUser): CloudAiAccess {
   async function refreshCloudEntitlement(): Promise<void> {
     isCloudAiAllowed.value = undefined;
     gatewayApiKey.value = undefined;
-    if (!user.value) {
+    if (!isCloudAccessAllowed.value || !user.value) {
       return;
     }
     isEntitlementPending.value = true;
@@ -73,7 +75,7 @@ function useCloudAiAccess(user: AuthUser): CloudAiAccess {
     }
   }
 
-  watch(user, refreshCloudEntitlement, { immediate: true });
+  watch([user, isCloudAccessAllowed], refreshCloudEntitlement, { immediate: true });
 
   return { isCheckingEntitlement, notEntitled, gatewayApiKey, ensureGatewayKey };
 }

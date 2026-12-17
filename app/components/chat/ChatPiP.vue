@@ -3,11 +3,13 @@ import { CLOUD_UNAVAILABLE_MESSAGE } from "@vease/utils/chat_messages";
 import ChatMessage from "@vease/components/chat/ChatMessage.vue";
 import ResizablePiP from "@vease/components/Layout/ResizablePiP.vue";
 import { useAuth } from "@vease/composables/auth";
+import { useCloudAccess } from "@vease/composables/cloud_access";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useVeaseChat } from "@vease/composables/chat";
 
 const userInterfaceStore = useUserInterfaceStore();
 const { isUserAuthenticated } = useAuth();
+const { isCloudAccessAllowed } = useCloudAccess();
 const {
   messages,
   sendMessage,
@@ -94,6 +96,24 @@ watch(
         to="/account"
       >
         Sign In
+      </v-btn>
+    </div>
+
+    <div
+      v-else-if="!isCloudAccessAllowed"
+      data-testid="chatTermsRequired"
+      class="d-flex flex-column align-center justify-center text-center fill-height px-6"
+    >
+      <v-icon size="36" color="primary" class="mb-2">ph-lock</v-icon>
+      <div class="text-subtitle-2 mb-4">Accept the Terms of Use to use the chat</div>
+      <v-btn
+        color="accent"
+        variant="flat"
+        rounded="pill"
+        class="text-none font-weight-bold"
+        to="/account"
+      >
+        Review the terms
       </v-btn>
     </div>
 

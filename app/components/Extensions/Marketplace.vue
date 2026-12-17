@@ -4,25 +4,34 @@ import MarketplaceDetails from "./MarketplaceDetails.vue";
 import type { MarketplaceExtension } from "@vease/types/marketplace_extension";
 import MarketplaceSidebar from "./MarketplaceSidebar.vue";
 import { useAuth } from "@vease/composables/auth";
+import { useCloudAccess } from "@vease/composables/cloud_access";
 import { useExtensions } from "@vease/composables/extensions";
 
 const { allowedExtensions } = useExtensions();
 const { user } = useAuth();
+const { isCloudAccessAllowed } = useCloudAccess();
+
+async function listExtensions(): Promise<MarketplaceExtension[]> {
+  if (!isCloudAccessAllowed.value) {
+    return [];
+  }
+  return await allowedExtensions();
+}
 
 const {
   data: extensions,
   pending,
   error: fetchError,
-} = useAsyncData<MarketplaceExtension[]>("extensions", () => allowedExtensions(), {
+} = useAsyncData<MarketplaceExtension[]>("extensions", () => listExtensions(), {
   lazy: true,
-  watch: [user],
+  watch: [user, isCloudAccessAllowed],
 });
 
 const selectedExtension = ref<MarketplaceExtension | undefined>(undefined);
 </script>
 
 <template>
-  <v-row v-if="user" class="responsive-height-row ma-0 pt-4">
+  <v-row v-if="isCloudAccessAllowed" class="responsive-height-row ma-0 pt-4">
     <v-col
       cols="12"
       md="4"
@@ -60,22 +69,27 @@ const selectedExtension = ref<MarketplaceExtension | undefined>(undefined);
           <v-icon icon="ph-lock" size="48" color="primary"></v-icon>
         </v-sheet>
 
-        <h2 class="text-h5 font-weight-bold mb-3">Authentication Required</h2>
+        <h2 class="text-h5 font-weight-bold mb-3">
+          {{ user ? "Terms of Use" : "Authentication Required" }}
+        </h2>
 
         <p class="text-body-1 text-medium-emphasis mb-8">
-          You must be logged in to access the marketplace, browse available extensions, and install
-          them on your project.
+          {{
+            user
+              ? "You must accept the Terms of Use to access the marketplace."
+              : "You must be logged in to access the marketplace, browse available extensions, and install them on your project."
+          }}
         </p>
 
         <v-btn
           color="accent"
           variant="flat"
-          prepend-icon="ph-sign-in"
+          :prepend-icon="user ? undefined : 'ph-sign-in'"
           rounded="pill"
           class="text-none px-8 font-weight-bold"
           to="/account"
         >
-          Sign In
+          {{ user ? "Review the terms" : "Sign In" }}
         </v-btn>
       </GlassCard>
     </v-col>
