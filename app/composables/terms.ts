@@ -19,6 +19,8 @@ interface TermsState {
   // The user accepted an earlier version
   isTermsUpdate: Ref<boolean>;
   isAccepting: Ref<boolean>;
+  // The last acceptance of the version shown could not be recorded
+  hasAcceptFailed: Ref<boolean>;
 }
 
 interface UseTermsReturn extends TermsState {
@@ -96,6 +98,7 @@ function useTermsState(): TermsState {
     termsText: useState<string | undefined>("terms_text", () => undefined),
     isTermsUpdate: useState("terms_update", () => false),
     isAccepting: useState("terms_accepting", () => false),
+    hasAcceptFailed: useState("terms_accept_failed", () => false),
   };
 }
 
@@ -107,6 +110,11 @@ function showTerms(state: TermsState, terms: RequiredTerms | undefined): void {
   state.isTermsUpdate.value = terms?.isUpdate ?? false;
 }
 
+// Whether the same version is still to accept: a newer one explains itself on the screen
+function isStillRequired({ termsStatus, termsVersion }: TermsState, version: string): boolean {
+  return termsStatus.value === "required" && termsVersion.value === version;
+}
+
 // Drops the answer of the requests in flight, e.g. after a logout
 function resetTermsState(state: TermsState, latestRequest: Ref<number>): void {
   startRequest(latestRequest);
@@ -114,6 +122,7 @@ function resetTermsState(state: TermsState, latestRequest: Ref<number>): void {
   state.termsVersion.value = undefined;
   state.termsText.value = undefined;
   state.isTermsUpdate.value = false;
+  state.hasAcceptFailed.value = false;
 }
 
 // Whether the signed in user accepted the terms of use in force, and the text to accept otherwise
@@ -121,7 +130,7 @@ function useTerms(): UseTermsReturn {
   const { user } = useAuth();
   const { VERSION } = useRuntimeConfig().public;
   const state = useTermsState();
-  const { termsStatus, termsVersion, isAccepting } = state;
+  const { termsStatus, termsVersion, isAccepting, hasAcceptFailed } = state;
   const latestRequest = useState("terms_request", () => 0);
 
   async function checkTerms(): Promise<void> {
@@ -129,10 +138,9 @@ function useTerms(): UseTermsReturn {
     termsStatus.value = "checking";
     try {
       const terms = await fetchRequiredTerms(user.value);
-      if (!isCurrent()) {
-        return;
+      if (isCurrent()) {
+        showTerms(state, terms);
       }
-      showTerms(state, terms);
     } catch (error) {
       consola.error("[Terms] Failed to check the terms of use:", error);
       if (isCurrent()) {
@@ -148,6 +156,7 @@ function useTerms(): UseTermsReturn {
     }
     const isCurrent = startRequest(latestRequest);
     isAccepting.value = true;
+    hasAcceptFailed.value = false;
     try {
       const params = { version, appVersion: VERSION, platform: getPlatform() };
       await requestTerms(user.value, cloud_api_schemas.cloud_api.terms.accept, params);
@@ -159,6 +168,7 @@ function useTerms(): UseTermsReturn {
       consola.error("[Terms] Failed to accept the terms of use:", error);
       if (isCurrent()) {
         await checkTerms();
+        hasAcceptFailed.value = isStillRequired(state, version);
       }
     } finally {
       isAccepting.value = false;

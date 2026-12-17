@@ -20,6 +20,7 @@ describe("terms component", () => {
   const termsStatus = ref<ReturnType<typeof useTerms>["termsStatus"]["value"]>("required");
   const termsVersion = ref("2026-12-v1");
   const isTermsUpdate = ref(false);
+  const hasAcceptFailed = ref(false);
   const logoutMock = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
   const checkTermsMock = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
   const acceptTermsMock = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
@@ -30,6 +31,7 @@ describe("terms component", () => {
     termsStatus.value = "required";
     termsVersion.value = "2026-12-v1";
     isTermsUpdate.value = false;
+    hasAcceptFailed.value = false;
     vi.mocked(useAuth, { partial: true }).mockReturnValue({ logout: logoutMock });
     vi.mocked(useTerms, { partial: true }).mockReturnValue({
       termsStatus,
@@ -37,6 +39,7 @@ describe("terms component", () => {
       isTermsUpdate,
       termsText: ref("## Article 1\n- First rule <img src=x>"),
       isAccepting: ref(false),
+      hasAcceptFailed,
       checkTerms: checkTermsMock,
       acceptTerms: acceptTermsMock,
     });
@@ -62,6 +65,7 @@ describe("terms component", () => {
     await wrapper.find("[data-testid='termsLink']").trigger("click");
 
     const termsText = wrapper.findComponent(MarkdownText);
+
     expect(termsText.find("h2").text()).toBe("Article 1");
     expect(termsText.find("li").text()).toBe("First rule <img src=x>");
     expect(wrapper.find<HTMLInputElement>("input[type='checkbox']").element.checked).toBe(false);
@@ -77,6 +81,15 @@ describe("terms component", () => {
 
     expect(wrapper.text()).toContain("We've updated our Terms of Use");
     expect(wrapper.find<HTMLInputElement>("input[type='checkbox']").element.checked).toBe(false);
+  });
+
+  test("tells that the acceptance could not be recorded", () => {
+    hasAcceptFailed.value = true;
+    const wrapper = mountWithPlugins(Terms, { attachTo: document.body });
+
+    expect(wrapper.find("[data-testid='termsAcceptError']").text()).toContain(
+      "could not be recorded",
+    );
   });
 
   test("logs out when the terms are declined", async () => {

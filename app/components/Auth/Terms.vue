@@ -11,6 +11,7 @@ const {
   termsText,
   isTermsUpdate,
   isAccepting,
+  hasAcceptFailed,
   checkTerms,
   acceptTerms,
 } = useTerms();
@@ -28,7 +29,7 @@ watch(termsVersion, () => {
 </script>
 
 <template>
-  <v-row no-gutters class="fill-height align-center justify-center">
+  <v-row no-gutters class="fill-height align-center justify-center" data-testid="termsScreen">
     <v-col cols="12" class="terms-column pa-6">
       <v-sheet color="transparent" class="d-flex flex-column align-center w-100 px-4">
         <v-progress-circular v-if="termsStatus === 'checking'" indeterminate color="primary" />
@@ -62,6 +63,15 @@ watch(termsVersion, () => {
             :version="termsVersion ?? ''"
             :text="termsText ?? ''"
           />
+          <v-alert
+            v-if="hasAcceptFailed"
+            type="error"
+            variant="elevated"
+            class="w-100 mb-6 rounded-lg"
+            data-testid="termsAcceptError"
+          >
+            Your acceptance could not be recorded. Please try again.
+          </v-alert>
           <div class="d-flex justify-end w-100 ga-4">
             <v-btn
               text="Decline"

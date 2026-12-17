@@ -28,6 +28,7 @@ const TERMS_STATES = [
   "terms_text",
   "terms_update",
   "terms_accepting",
+  "terms_accept_failed",
   "terms_request",
 ];
 
@@ -178,11 +179,25 @@ describe("the useTerms composable", () => {
         .mockResolvedValueOnce({ accepted: false, version: newVersion })
         .mockResolvedValueOnce({ version: newVersion, text: TEXT });
 
-      const { acceptTerms, termsStatus, termsVersion } = useTerms();
+      const { acceptTerms, termsStatus, termsVersion, hasAcceptFailed } = useTerms();
       await acceptTerms();
 
       expect(termsStatus.value).toBe("required");
       expect(termsVersion.value).toBe(newVersion);
+      expect(hasAcceptFailed.value).toBe(false);
+    });
+
+    test("tells the failure when the same version is still to accept", async () => {
+      vi.mocked(fetchSchema)
+        .mockRejectedValueOnce(new Error("Failed to record the terms acceptance"))
+        .mockResolvedValueOnce({ accepted: false, version: VERSION })
+        .mockResolvedValueOnce({ version: VERSION, text: TEXT });
+
+      const { acceptTerms, termsStatus, hasAcceptFailed } = useTerms();
+      await acceptTerms();
+
+      expect(termsStatus.value).toBe("required");
+      expect(hasAcceptFailed.value).toBe(true);
     });
   });
 });
