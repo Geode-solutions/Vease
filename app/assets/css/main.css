@@ -3,10 +3,11 @@
 :root {
   --v-font-body: var(--geode-font-body);
   --v-font-heading: var(--geode-font-heading);
-  /* Shape and spacing system (8 px grid). Two radii only, as the brand book frames are near-square:
-     controls (buttons, fields, list items, tooltips) 6 px, containers (island, panels, drawers, menus,
-     dialogs) 12 px, nested containers fall back to the control radius; circles are reserved for icon
-     buttons (side bar, viewer toolbar, radial menu), where the round shape reads as the brand circle. */
+  /* Shape and spacing system (8 px grid). Two radii only, defined in @geode/style (radius group of its
+     style.json): controls (buttons, fields, list items, tooltips) take the control radius, containers
+     (island, panels, drawers, menus, dialogs) the container one, nested containers fall back to the
+     control radius; circles are reserved for icon buttons (side bar, viewer toolbar, radial menu),
+     where the round shape reads as the brand circle. */
   --vease-radius-control: var(--geode-radius-control);
   --vease-radius-container: var(--geode-radius-container);
   --vease-shell-gutter: 16px;
