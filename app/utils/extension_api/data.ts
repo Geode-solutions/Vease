@@ -7,7 +7,7 @@ import type { ModelId } from "@ogw_front/types/identifiers";
 import { consola } from "consola";
 import { dataDb } from "@ogw_internal/database/accessors";
 import { deleteData } from "@vease/utils/data_actions";
-import { importOnce } from "@ogw_front/utils/import_workflow";
+import { importItem } from "@vease/utils/extension_imports";
 import { liveObservable } from "@ogw_front/utils/live_observable";
 
 // The rows of a model, as long as the scope of the caller lives
@@ -52,7 +52,7 @@ function createData(): ExtensionAPI["data"] {
       const item = await dataDb().get(dataId);
       return item;
     },
-    import: importOnce,
+    import: importItem,
     update: async (dataId, changes): Promise<void> => {
       await useDataStore().updateItem(dataId, changes);
     },

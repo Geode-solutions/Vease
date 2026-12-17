@@ -9,6 +9,7 @@ import type { getBackStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { useCreateObjectTool } from "@vease/composables/create_object";
+import { useCrsStore } from "@ogw_front/stores/crs";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
@@ -88,6 +89,35 @@ describe("useCreateObjectTool composable interactions", () => {
       expect(renderEveryViewer).toHaveBeenCalledWith();
       // The composable resets the points to empty right after this call.
       expect(result.points.value.every((point) => point.x === "")).toBe(true);
+    });
+
+    test("creates the object in the project crs", async () => {
+      const crs = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
+      useCrsStore().setProjectCrs(crs);
+      const { result } = mountTool(() =>
+        useCreateObjectTool({ namePrefix: "Point", minPoints: 1, schema }),
+      );
+      result.points.value[0] = { x: 1, y: 2, z: 3 };
+
+      await result.createObject();
+
+      expect(requestMock).toHaveBeenCalledWith({
+        schema,
+        params: { name: "Point", points: [{ x: 1, y: 2, z: 3 }], crs },
+      });
+    });
+
+    test("sends no crs without a project crs", async () => {
+      const { result } = mountTool(() =>
+        useCreateObjectTool({ namePrefix: "Point", minPoints: 1, schema }),
+      );
+      result.points.value[0] = { x: 1, y: 2, z: 3 };
+
+      await result.createObject();
+
+      expect(requestMock.mock.calls).toStrictEqual([
+        [{ schema, params: { name: "Point", points: [{ x: 1, y: 2, z: 3 }] } }],
+      ]);
     });
 
     test("resets loading state even if the request fails", async () => {

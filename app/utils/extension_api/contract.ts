@@ -67,6 +67,7 @@ interface ExtensionAPI {
     get: (dataId: DataId) => Promise<DataItem | undefined>;
     // Shows the data in every viewer. A data already imported is left as is, and an import in progress is waited
     // For: the tool that asks for a data and the back event of its creation can both import it
+    // It is then converted to the CRS of the project, without keeping the extension waiting
     import: (item: ImportedItem) => Promise<DataId>;
     update: (dataId: DataId, changes: Partial<DataItem> & Record<string, unknown>) => Promise<void>;
     // From the data, every viewer and their trees together

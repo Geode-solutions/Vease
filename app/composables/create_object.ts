@@ -13,6 +13,7 @@ import { getBackStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
 import { onKeyStroke } from "@vueuse/core";
 import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
+import { useCrsStore } from "@ogw_front/stores/crs";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { viewerIds } from "@ogw_front/utils/every_viewer";
@@ -188,11 +189,14 @@ export function useCreateObjectTool({
       return;
     }
     loading.value = true;
+    const { projectCrs } = useCrsStore();
     try {
       const params = {
         name: name.value,
         points: formatPoints(validPoints.value),
         ...getAdditionalPayload(validPoints.value),
+        // The points are typed or picked in the project CRS
+        ...(projectCrs !== undefined && { crs: projectCrs }),
       };
       const resp = await backStore.request({ schema, params });
       // oxlint-disable-next-line no-unsafe-type-assertion -- trusted API boundary; response shape matches NewDataItem, except for its legacy id.
