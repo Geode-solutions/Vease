@@ -20,6 +20,8 @@
     "url": "git+https://github.com/Geode-solutions/Vease.git"
   },
   "files": [
+    "app/utils/extension_api/contract.ts",
+    "app/utils/extension_api/contract_requests.ts",
     "tests/e2e/utils",
     ".build/tests/e2e/utils",
     "utils/browser_console.ts",
@@ -47,6 +49,10 @@
     "./vease_typed_schemas.js": {
       "types": "./vease_typed_schemas.d.ts",
       "default": "./vease_typed_schemas.js"
+    },
+    "./extension_api": {
+      "types": "./app/utils/extension_api/contract.ts",
+      "default": "./app/utils/extension_api/contract.ts"
     },
     "./tests/e2e/utils/*.js": {
       "types": "./tests/e2e/utils/*.ts",
@@ -100,6 +106,7 @@
     "@geode/opengeodeweb-front": "0.0.0",
     "@geode/opengeodeweb-microservice": "0.0.0",
     "@geode/opengeodeweb-viewer": "0.0.0",
+    "@geode/style": "0.0.0",
     "@geode/vease-back": "0.0.0",
     "@geode/vease-viewer": "0.0.0",
     "@nuxtjs/mcp-toolkit": "0.18.1",
@@ -124,6 +131,7 @@
     "electron": "36.4.0",
     "electron-builder": "26.15.3",
     "electron-playwright-helpers": "1.7.1",
+    "jszip": "3.10.1",
     "nuxt-electron": "0.7.0",
     "oxlint": "latest",
     "oxlint-tsgolint": "latest"

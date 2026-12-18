@@ -55,13 +55,31 @@ async function exportProject(
   await closeFeedbackSnackbar(window);
 }
 
-async function importProject(window: Page, projectFilePath: string): Promise<void> {
+async function selectProjectFile(window: Page, projectFilePath: string): Promise<void> {
   await window.getByTestId("projectMenuButton").click();
   await waitForActionSettled(window);
-  const fileInput = window.getByTestId("importProjectInput");
-  await fileInput.setInputFiles(projectFilePath);
+  await window.getByTestId("importProjectInput").setInputFiles(projectFilePath);
+}
+
+// Opening over open data first asks whether to save it: the open data is dropped.
+// Without open data, the project loads at once and ends on a feedback snackbar
+async function discardOpenData(window: Page): Promise<void> {
+  const discardButton = window.getByTestId("saveBeforeOpenDiscard");
+  await discardButton
+    .or(window.getByTestId("feedbackSnackbar"))
+    .first()
+    .waitFor({ timeout: importProjectTimeout });
+  if (await discardButton.isVisible()) {
+    await discardButton.click();
+  }
+}
+
+async function importProject(window: Page, projectFilePath: string): Promise<void> {
+  await closeFeedbackSnackbar(window);
+  await selectProjectFile(window, projectFilePath);
+  await discardOpenData(window);
   await waitForActionSettled(window, importProjectTimeout);
   await closeFeedbackSnackbar(window);
 }
 
-export { exportProject, importProject };
+export { exportProject, importProject, selectProjectFile };

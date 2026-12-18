@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Pixels } from "@ogw_front/types/ui";
-import markUrl from "@vease/assets/img/brand/geode_mark.svg";
+import markUrl from "@geode/style/logos/mark.svg";
 
 interface Props {
   size: Pixels;

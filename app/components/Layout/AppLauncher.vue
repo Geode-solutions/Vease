@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import markDarkUrl from "@geode/style/logos/mark-dark.svg";
+import markLightUrl from "@geode/style/logos/mark-light.svg";
+
 import Launcher from "@ogw_front/components/Launcher.vue";
 import { Status } from "@ogw_front/utils/status";
 import { runFunctionWhenMicroservicesConnected } from "@ogw_front/composables/run_function_when_microservices_connected";
@@ -15,7 +18,7 @@ const { requireLogin } = useAppConfig().vease;
 const { updateExtensions } = useExtensions();
 const { isUserAuthenticated, isAutoLoginPending, user } = useAuth();
 const { isDark } = useColorTheme();
-const logo = computed(() => (isDark.value ? "/logo_dark.svg" : "/logo_light.svg"));
+const logo = computed(() => (isDark.value ? markDarkUrl : markLightUrl));
 
 // Token sent to the Cloud API on launch; it expires after an hour, reloading the page gets a new one.
 // Only for a verified user: the launcher starts the app as soon as it gets one
