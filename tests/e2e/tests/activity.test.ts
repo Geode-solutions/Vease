@@ -31,7 +31,7 @@ test.use({ suiteId: import.meta.url });
 
 test.describe.configure({ mode: "serial" });
 
-test("an import shows up in the activity panel", async ({ window, mode, screenshotMask }) => {
+test("an import shows up in the activity panel", async ({ window, screenshotMask }) => {
   await loadVeaseTestDatas(window, [BREP_FILE]);
   await openActivity(window);
 
@@ -41,7 +41,7 @@ test("an import shows up in the activity panel", async ({ window, mode, screensh
   ).toBeVisible();
 
   // The back requests of an import run one after the other: the same lines at every run
-  await showOnlyBackSource(window, mode);
+  await showOnlyBackSource(window);
   await moveMouseOutOfTheWay(window);
   maskRunDetails(window, screenshotMask.locators);
 });
