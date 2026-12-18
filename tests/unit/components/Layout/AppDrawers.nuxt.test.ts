@@ -2,15 +2,16 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import type DrawerManager from "@vease/components/Layout/DrawerManager.vue";
 import type InfraConnected from "@ogw_front/components/InfraConnected.vue";
 import { dropFiles } from "@vease_tests/utils/app_drawers_harness";
-import { importProject } from "@ogw_front/composables/project_manager";
+import { mockOpenProject } from "@vease_tests/utils/open_project_harness";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import type { useOpenProject } from "@vease/composables/open_project";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-vi.mock(import("@ogw_front/composables/project_manager"), () => ({
-  importProject: vi.fn<typeof importProject>(),
+vi.mock(import("@vease/composables/open_project"), () => ({
+  useOpenProject: vi.fn<typeof useOpenProject>(),
 }));
 
 vi.mock(import("@ogw_front/components/InfraConnected.vue"), () => ({
@@ -32,9 +33,11 @@ vi.mock(import("@vease/components/Layout/DrawerManager.vue"), () => ({
 }));
 
 describe("appdrawers component", () => {
+  let openProject = mockOpenProject();
+
   beforeEach(() => {
     setupActivePinia();
-    vi.mocked(importProject).mockClear();
+    openProject = mockOpenProject();
   });
 
   test("dropping data files opens the import stepper", () => {
@@ -46,13 +49,13 @@ describe("appdrawers component", () => {
       "surface.og_tsf3d",
       "points.csv",
     ]);
-    expect(importProject).not.toHaveBeenCalled();
+    expect(openProject).not.toHaveBeenCalled();
   });
 
   test("dropping a .vease file opens the project", () => {
     dropFiles(["My_Project.VEASE"]);
 
-    expect(importProject).toHaveBeenCalledExactlyOnceWith(
+    expect(openProject).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ name: "My_Project.VEASE" }),
     );
     expect(useUserInterfaceStore().showStepper).toBe(false);
@@ -61,7 +64,7 @@ describe("appdrawers component", () => {
   test("dropping a .vease file with other files warns and opens nothing", () => {
     dropFiles(["project.vease", "surface.og_tsf3d"]);
 
-    expect(importProject).not.toHaveBeenCalled();
+    expect(openProject).not.toHaveBeenCalled();
     expect(useUserInterfaceStore().showStepper).toBe(false);
     expect(useFeedbackStore().feedbacks.map((feedback) => feedback.type)).toStrictEqual([
       "warning",

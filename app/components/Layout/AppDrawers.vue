@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import InfraConnected from "@ogw_front/components/InfraConnected.vue";
 import { foldersIgnoredWarning } from "@ogw_front/utils/upload_path";
-import { importProject } from "@ogw_front/composables/project_manager";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
 import DrawerManager from "@vease/components/Layout/DrawerManager.vue";
+import { useOpenProject } from "@vease/composables/open_project";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 const userInterfaceStore = useUserInterfaceStore();
+const { openProject } = useOpenProject();
 
 function isProjectFile(file: File): boolean {
   return file.name.toLowerCase().endsWith(".vease");
@@ -21,7 +22,7 @@ function handleFilesDropped(files: File[]): void {
   if (files.some((file) => isProjectFile(file))) {
     const [projectFile] = files;
     if (files.length === 1 && projectFile !== undefined) {
-      importProject(projectFile);
+      openProject(projectFile);
     } else {
       useFeedbackStore().add_warning("Drop a .vease project on its own to open it");
     }

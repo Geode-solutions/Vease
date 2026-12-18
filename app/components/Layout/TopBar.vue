@@ -1,20 +1,32 @@
 <script setup lang="ts">
-import { exportProject, importProject } from "@ogw_front/composables/project_manager";
 import BrandMark from "@vease/components/Layout/BrandMark.vue";
 import ColorThemeToggle from "@vease/components/Layout/ColorThemeToggle.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
+import SaveBeforeOpenDialog from "@vease/components/Layout/SaveBeforeOpenDialog.vue";
 import { Status } from "@ogw_front/utils/status";
 import ViewersLayoutSwitcher from "@ogw_front/components/Viewers/ViewersLayoutSwitcher.vue";
+import { exportProject } from "@ogw_front/composables/project_manager";
 import { getInfraStore } from "@vease/utils/external_stores";
+import { useOpenProject } from "@vease/composables/open_project";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 const userInterfaceStore = useUserInterfaceStore();
 const infraStore = getInfraStore();
+const { openProject, pendingChoice, choose } = useOpenProject();
 
+// GlassCard stops the clicks the menu would close on: its actions close it
+const showProjectMenu = ref(false);
 const importFileInput = useTemplateRef("importFileInput");
 
 function triggerImport(): void {
+  showProjectMenu.value = false;
   importFileInput.value?.click();
+}
+
+function triggerExport(): void {
+  showProjectMenu.value = false;
+  userInterfaceStore.closeAllDrawers();
+  exportProject();
 }
 
 function onImportFileSelected(event): void {
@@ -26,7 +38,7 @@ function onImportFileSelected(event): void {
     event.target.value = "";
     return;
   }
-  importProject(project);
+  openProject(project);
   event.target.value = "";
 }
 </script>
@@ -46,7 +58,7 @@ function onImportFileSelected(event): void {
     </div>
 
     <div class="d-flex ga-2">
-      <v-menu transition="slide-y-transition">
+      <v-menu v-model="showProjectMenu" transition="slide-y-transition">
         <template v-slot:activator="{ props }">
           <v-btn
             variant="text"
@@ -73,7 +85,7 @@ function onImportFileSelected(event): void {
               title="Export Project"
               class="rounded-md"
               data-testid="exportProjectButton"
-              @click="exportProject()"
+              @click="triggerExport()"
             />
           </v-list>
         </GlassCard>
@@ -122,6 +134,7 @@ function onImportFileSelected(event): void {
       data-testid="importProjectInput"
       @change="onImportFileSelected"
     />
+    <SaveBeforeOpenDialog :show="pendingChoice" @choose="choose" />
   </v-app-bar>
 </template>
 

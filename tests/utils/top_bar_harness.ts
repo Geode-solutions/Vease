@@ -29,6 +29,9 @@ function mountTopBar(): ReturnType<typeof mountWithPlugins> {
       global: {
         stubs: {
           VMenu: {
+            name: "VMenu",
+            props: ["modelValue"],
+            emits: ["update:modelValue"],
             template: "<div><slot name='activator' :props='{}' /><slot /></div>",
           },
         },

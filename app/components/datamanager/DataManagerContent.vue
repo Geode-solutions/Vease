@@ -27,6 +27,15 @@ const crsStore = useCrsStore();
 const search = ref("");
 const viewMode = ref("list");
 const activeTab = ref("data");
+// The tab of an extension that gets disabled is hidden: the data tab is shown instead
+watch(
+  () => userInterfaceStore.activeDataManagerTabs,
+  (tabs) => {
+    if (activeTab.value !== "data" && !tabs.some(({ id }) => id === activeTab.value)) {
+      activeTab.value = "data";
+    }
+  },
+);
 const selectedIds = ref<DataItem[]>([]);
 
 const deleteSelectedDialog = ref(false);
@@ -175,7 +184,7 @@ useEventListener(document, "keydown", (event) => {
         <DataManagerHeader
           v-model:search-value="search"
           v-model:active-tab="activeTab"
-          :tabs="userInterfaceStore.dataManagerTabs"
+          :tabs="userInterfaceStore.activeDataManagerTabs"
           :compact="compact"
           ref="headerRef"
           :class="compact ? 'mb-0' : 'mb-6'"
@@ -204,7 +213,7 @@ useEventListener(document, "keydown", (event) => {
           </v-window-item>
 
           <v-window-item
-            v-for="tab in userInterfaceStore.dataManagerTabs"
+            v-for="tab in userInterfaceStore.activeDataManagerTabs"
             :key="tab.id"
             :value="tab.id"
             class="fill-height overflow-y-auto overflow-x-hidden pa-4"

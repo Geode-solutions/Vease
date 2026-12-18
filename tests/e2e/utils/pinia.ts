@@ -1,0 +1,59 @@
+// Third party imports
+import type { Page } from "@playwright/test";
+
+// Vue gives the root element its app, in production builds too
+const PINIA_PATH = ["__vue_app__", "config", "globalProperties", "$pinia"];
+
+interface Found {
+  // The own keys of what the path leads to, when it is an object
+  keys: string[];
+  // What the path leads to, when it is a string
+  text: string | undefined;
+}
+
+// Follows the path from the root element of the app, in the page: the Pinia itself cannot leave it.
+// A key of a Map is read as an entry of the Map, and so is the id of a store in the stores of Pinia.
+async function findInPage(window: Page, path: string[]): Promise<Found | undefined> {
+  const found = await window.evaluate((keys) => {
+    let current: unknown = document.querySelector("#__nuxt");
+    for (const key of keys) {
+      if (typeof current !== "object" || current === null) {
+        return undefined;
+      }
+      if (current instanceof Map) {
+        current = current.get(key);
+      } else {
+        current = Reflect.get(current, key);
+      }
+    }
+    if (typeof current === "string") {
+      return { keys: [], text: current };
+    }
+    if (typeof current === "object" && current !== null) {
+      return { keys: Object.keys(current), text: undefined };
+    }
+    return undefined;
+  }, path);
+  return found;
+}
+
+// The ids of the stores of the app, in its Pinia
+async function hostStoreIds(window: Page): Promise<string[]> {
+  const found = await findInPage(window, [...PINIA_PATH, "state", "value"]);
+  if (found === undefined) {
+    throw new Error("The Pinia of the app is not found on the page: is the app mounted?");
+  }
+  return found.keys;
+}
+
+// The url of the app server, as the app store computes it: a computed is not in the state of Pinia,
+// So the store is read in the stores of Pinia
+async function appStoreBaseUrl(window: Page): Promise<string> {
+  const found = await findInPage(window, [...PINIA_PATH, "_s", "app", "base_url"]);
+  if (found?.text === undefined) {
+    throw new Error("The base_url of the app store is not found in the Pinia of the app");
+  }
+  return found.text;
+}
+
+export { appStoreBaseUrl, hostStoreIds };
