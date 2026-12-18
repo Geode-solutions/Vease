@@ -12,7 +12,8 @@
 Vease.launch() runs the Vease found in folder=, installed by `python -m vease install`, or
 on PATH; launch(install=True) installs the Vease release this package drives first, if needed.
 Vease starts only once logged in: launch(email=..., password=...) logs it in, as do
-$VEASE_EMAIL and $VEASE_PASSWORD, or a login done once in the app.
+$VEASE_EMAIL and $VEASE_PASSWORD, or a login done once in the app. The account must have
+accepted the terms of use in force: open the app once to read and accept each new version.
 
 This package X.Y.Z drives Vease X.Y.Z only: launch() and connect() raise
 VersionMismatchError for another Vease (check_version=False skips that), and log a warning
@@ -186,8 +187,9 @@ class Vease:
         Vease starts only once logged in to a Vease account with a verified email: with
         email and password, it logs in with them and remembers them, as a login in the
         app does; without, it logs in with $VEASE_EMAIL and $VEASE_PASSWORD if both are
-        set, else with the account last logged in on this machine. Raises TimeoutError
-        when it is not ready after ready_timeout seconds, most likely for lack of a login.
+        set, else with the account last logged in on this machine. The account must have
+        accepted the terms of use in force, in the app. Raises TimeoutError when Vease is
+        not ready after ready_timeout seconds, most likely for lack of one of the two.
         """
         if install and folder is None:
             _install_matching()
@@ -247,11 +249,14 @@ def _wait_until_ready(
     try:
         client.wait_until_ready(timeout, process.is_alive)
     except TimeoutError as error:
-        # Vease serves its page at once, but starts its servers only once logged in
+        # Vease serves its page at once, but starts its servers only once logged in and
+        # the terms of use accepted
         raise TimeoutError(
-            f"{error}: it starts only once logged in. Pass email= and password= to "
-            "Vease.launch(), set $VEASE_EMAIL and $VEASE_PASSWORD, or log in once in "
-            f"the app; see {process.log_path}"
+            f"{error}: it starts only once logged in, with an account that accepted the "
+            "terms of use in force. To log in, pass email= and password= to "
+            "Vease.launch(), set $VEASE_EMAIL and $VEASE_PASSWORD, or log in once in the "
+            "app. To accept the terms of use, open the app once with this account; "
+            f"see {process.log_path}"
         ) from error
 
 

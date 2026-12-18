@@ -11,6 +11,8 @@ import { MILLISECONDS } from "./navigate_config";
 
 // Constants
 const SECONDS_BEFORE_SIGN_IN = 2;
+const TERMS_NOT_ACCEPTED_MESSAGE =
+  "Terms of use not accepted: accept the version in force once with the e2e user";
 
 interface UserCredentials {
   email: string;
@@ -41,4 +43,9 @@ async function fillAndSubmitSignIn(page: Page): Promise<void> {
   await page.getByTestId("signInButton").click();
 }
 
-export { assertUserCredentials, fillAndSubmitSignIn, getUserCredentials };
+export {
+  TERMS_NOT_ACCEPTED_MESSAGE,
+  assertUserCredentials,
+  fillAndSubmitSignIn,
+  getUserCredentials,
+};

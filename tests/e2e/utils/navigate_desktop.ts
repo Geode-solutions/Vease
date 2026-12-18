@@ -11,9 +11,9 @@ import { consola } from "consola";
 // Local imports
 import { LOCALE, MILLISECONDS, PAGE_HEIGHT, PAGE_WIDTH, WAIT_TIMES } from "./navigate_config";
 import { LOCAL_STATE_FILE, hasEncryptionKey } from "@vease_utils/desktop_local_state";
+import { TERMS_NOT_ACCEPTED_MESSAGE, getUserCredentials } from "./navigate_sign_in";
 import { desktopSessionPath, hasSavedDesktopSession } from "./navigate_desktop_session";
 import { findAppExecutable } from "./navigate_executable";
-import { getUserCredentials } from "./navigate_sign_in";
 import { waitForAppReady } from "./navigate_ready";
 
 // Constants
@@ -63,6 +63,9 @@ async function waitForAutoLogin(firstWindow: Page): Promise<void> {
   } catch (error) {
     if (!(error instanceof errors.TimeoutError)) {
       throw error;
+    }
+    if (await firstWindow.getByTestId("termsScreen").isVisible()) {
+      throw new Error(TERMS_NOT_ACCEPTED_MESSAGE, { cause: error });
     }
     throw new Error(
       `Desktop app did not sign in or become ready within ${AUTO_SIGN_IN_TIMEOUT / MILLISECONDS} seconds`,

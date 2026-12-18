@@ -71,6 +71,16 @@ describe("the ChatPiP entitlement states", () => {
     expect(wrapper.find('[data-testid="chatNotEntitled"]').exists()).toBe(false);
   });
 
+  test("asks to accept the terms of use before the chat", () => {
+    mockAuth(true, "required");
+    mockChat();
+
+    const wrapper = mountWithPlugins(ChatPiP);
+
+    expect(wrapper.find('[data-testid="chatTermsRequired"]').exists()).toBe(true);
+    expect(wrapper.find("form").exists()).toBe(false);
+  });
+
   test("opens the chat to an entitled account, with a single AI", () => {
     mockChat();
 

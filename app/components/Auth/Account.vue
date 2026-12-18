@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AuthDeleteAccountDialog from "@vease/components/Auth/DeleteAccountDialog.vue";
+import AuthTermsEntry from "@vease/components/Auth/TermsEntry.vue";
 import LoadAppButton from "@ogw_front/components/LoadAppButton.vue";
 import { Status } from "@ogw_front/utils/status";
 import { useAuth } from "@vease/composables/auth";
@@ -69,6 +70,10 @@ const showDeleteAccount = ref(false);
               Logout
             </v-btn>
           </v-col>
+        </v-row>
+
+        <v-row class="pa-1">
+          <AuthTermsEntry />
         </v-row>
 
         <v-row class="pa-1">

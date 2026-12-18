@@ -231,6 +231,7 @@ export default defineNuxtConfig({
         "ai",
         "bowser",
         "compare-versions",
+        "markdown-it",
         "vuefire",
       ],
     },

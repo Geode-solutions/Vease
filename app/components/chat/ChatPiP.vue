@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { CLOUD_UNAVAILABLE_MESSAGE } from "@vease/utils/chat_messages";
+import ChatLocked from "@vease/components/chat/ChatLocked.vue";
 import ChatMessage from "@vease/components/chat/ChatMessage.vue";
 import ResizablePiP from "@vease/components/Layout/ResizablePiP.vue";
 import { useAuth } from "@vease/composables/auth";
+import { useCloudAccess } from "@vease/composables/cloud_access";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useVeaseChat } from "@vease/composables/chat";
 
 const userInterfaceStore = useUserInterfaceStore();
 const { isUserAuthenticated } = useAuth();
+const { isCloudAccessAllowed } = useCloudAccess();
 const {
   messages,
   sendMessage,
@@ -75,27 +78,21 @@ watch(
       </div>
     </template>
 
-    <div
+    <ChatLocked
       v-if="!isUserAuthenticated"
       data-testid="chatSignInRequired"
-      class="d-flex flex-column align-center justify-center text-center fill-height px-6"
-    >
-      <v-icon size="36" color="primary" class="mb-2">ph-lock</v-icon>
-      <div class="text-subtitle-2">Sign in to use the chat</div>
-      <div class="text-caption text-medium-emphasis mt-1 mb-4">
-        The assistant is available to signed in users.
-      </div>
-      <v-btn
-        color="accent"
-        variant="flat"
-        rounded="pill"
-        prepend-icon="ph-sign-in"
-        class="text-none font-weight-bold"
-        to="/account"
-      >
-        Sign In
-      </v-btn>
-    </div>
+      title="Sign in to use the chat"
+      description="The assistant is available to signed in users."
+      account-label="Sign In"
+      account-icon="ph-sign-in"
+    />
+
+    <ChatLocked
+      v-else-if="!isCloudAccessAllowed"
+      data-testid="chatTermsRequired"
+      title="Accept the Terms of Use to use the chat"
+      account-label="Review the terms"
+    />
 
     <div
       v-else-if="isCheckingEntitlement"
@@ -106,14 +103,11 @@ watch(
       Checking access to the AI chat...
     </div>
 
-    <div
+    <ChatLocked
       v-else-if="notEntitled"
       data-testid="chatNotEntitled"
-      class="d-flex flex-column align-center justify-center text-center fill-height px-6"
-    >
-      <v-icon size="36" color="primary" class="mb-2">ph-lock</v-icon>
-      <div class="text-subtitle-2">{{ CLOUD_UNAVAILABLE_MESSAGE }}</div>
-    </div>
+      :title="CLOUD_UNAVAILABLE_MESSAGE"
+    />
 
     <div v-else class="d-flex flex-column fill-height overflow-hidden">
       <div class="messages flex-grow-1 overflow-y-auto px-4 py-2">

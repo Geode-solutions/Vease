@@ -8,6 +8,7 @@ import cloud_api_schemas, {
 import { Status } from "@ogw_front/utils/status";
 import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
 import { fetchSchema } from "@ogw_shared/utils/fetch_schema";
+import { getPlatform } from "@vease/utils/platform";
 import { useAuth } from "@vease/composables/auth";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
@@ -17,15 +18,8 @@ type UsageMode = UsageSessionParams["mode"];
 const USAGE_MODES: readonly string[] =
   cloud_api_schemas.cloud_api.usage.session.properties.mode.enum;
 
-const UNKNOWN_PLATFORM = "unknown";
-
 function isUsageMode(mode: string): mode is UsageMode {
   return USAGE_MODES.includes(mode);
-}
-
-function getPlatform(): string {
-  const platform = navigator.platform.trim();
-  return platform === "" ? UNKNOWN_PLATFORM : platform;
 }
 
 interface UseUsageReturn {
