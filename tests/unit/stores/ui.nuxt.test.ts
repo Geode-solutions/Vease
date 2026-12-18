@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { DataItem } from "@ogw_front/stores/data";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useCrsStore } from "@ogw_front/stores/crs";
+import { useExtensionsStore } from "@vease/stores/extensions";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -141,6 +142,29 @@ describe("the UI store", () => {
 
       expect(userInterfaceStore.dataManagerTabs).toHaveLength(1);
       expect(userInterfaceStore.dataManagerTabs[0]?.id).toBe("tab1");
+    });
+
+    test("hides the data manager tabs of a disabled extension", () => {
+      const userInterfaceStore = useUserInterfaceStore();
+      vi.mocked(useExtensionsStore().getExtensionEnabled).mockImplementation(
+        (extensionId) => extensionId === "enabled",
+      );
+      userInterfaceStore.registerDataManagerTab({ id: "vease", component: {} });
+      userInterfaceStore.registerDataManagerTab({
+        id: "on",
+        component: {},
+        extensionId: "enabled",
+      });
+      userInterfaceStore.registerDataManagerTab({
+        id: "off",
+        component: {},
+        extensionId: "disabled",
+      });
+
+      expect(userInterfaceStore.activeDataManagerTabs.map(({ id }) => id)).toStrictEqual([
+        "vease",
+        "on",
+      ]);
     });
   });
 });

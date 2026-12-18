@@ -111,6 +111,7 @@ function useToolsRegistry(): ToolsRegistry {
 
 interface DataManagerTabs {
   dataManagerTabs: Ref<DataManagerTab[]>;
+  activeDataManagerTabs: ComputedRef<DataManagerTab[]>;
   registerDataManagerTab: (tabDefinition: DataManagerTab) => void;
   unregisterTabsByExtension: (extensionId: ExtensionId) => void;
 }
@@ -128,7 +129,21 @@ function useDataManagerTabs(): DataManagerTabs {
     dataManagerTabs.value = dataManagerTabs.value.filter((tab) => tab.extensionId !== extensionId);
   }
 
-  return { dataManagerTabs, registerDataManagerTab, unregisterTabsByExtension };
+  // A disabled extension is not saved: its tab is hidden, like its tools, so that nothing is done there
+  const activeDataManagerTabs = computed(() => {
+    const extensionsStore = useExtensionsStore();
+    return dataManagerTabs.value.filter(
+      ({ extensionId }) =>
+        extensionId === undefined || extensionsStore.getExtensionEnabled(extensionId),
+    );
+  });
+
+  return {
+    dataManagerTabs,
+    activeDataManagerTabs,
+    registerDataManagerTab,
+    unregisterTabsByExtension,
+  };
 }
 
 export type { DataManagerTab, ToolDefinition };
