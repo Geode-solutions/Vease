@@ -1,17 +1,22 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { assertDefined, mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { getDataStyleStore, getHybridViewerStore } from "@vease/utils/external_stores";
 import DataManagerContent from "@vease/components/datamanager/DataManagerContent.vue";
 import type DataManagerHeader from "@vease/components/datamanager/DataManagerHeader.vue";
 import DataTable from "@vease/components/datamanager/DataTable.vue";
 import DeleteDialog from "@ogw_front/components/DeleteDialog.vue";
 import RenameDialog from "@vease/components/datamanager/RenameDialog.vue";
-import { flushPromises } from "@vue/test-utils";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
+
+// Vuetify renders the window items again one frame after their mount: a component left mounted by the last test would
+// Render once the window is gone
+enableAutoUnmount(afterEach);
 
 vi.mock(import("@vease/components/datamanager/DataManagerHeader.vue"), () => ({
   // oxlint-disable-next-line no-unsafe-type-assertion -- stub only implements the subset of the component this suite touches
@@ -110,15 +115,20 @@ describe("data manager content component", () => {
     vi.spyOn(dataStore, "deregisterObject").mockImplementation(mockDeregisterObject);
     vi.spyOn(dataStore, "deleteItem").mockImplementation(mockDeleteItem);
 
-    const treeviewStore = useTreeviewStore();
+    // Both items are shown in the first viewer
+    const viewersStore = useViewersStore();
+    viewersStore.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "1" }];
+    viewersStore.contents = { viewer_1: [mockItem1.data_id, mockItem2.data_id] };
+
+    const treeviewStore = useTreeviewStore("viewer_1");
     vi.spyOn(treeviewStore, "addItem").mockImplementation(mockAddItem);
     vi.spyOn(treeviewStore, "removeItem").mockImplementation(mockRemoveItem);
     vi.spyOn(treeviewStore, "renameItem").mockImplementation(mockRenameItem);
     vi.spyOn(treeviewStore, "closeView").mockImplementation(mockCloseView);
 
-    vi.spyOn(getDataStyleStore(), "setVisibility").mockImplementation(mockSetVisibility);
+    vi.spyOn(getDataStyleStore("viewer_1"), "setVisibility").mockImplementation(mockSetVisibility);
 
-    const hybridViewerStore = getHybridViewerStore();
+    const hybridViewerStore = getHybridViewerStore("viewer_1");
     vi.spyOn(hybridViewerStore, "focusCameraOnObject").mockImplementation(mockFocusCameraOnObject);
     vi.spyOn(hybridViewerStore, "removeItem").mockImplementation(mockRemoveViewerItem);
   });

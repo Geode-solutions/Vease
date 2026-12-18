@@ -131,7 +131,7 @@ describe("useAuthPage composable", () => {
       expect(registerMock).toHaveBeenCalledWith("new@example.com", "abc123");
       expect(authPage.isLogin.value).toBe(true);
       expect(authPage.successMessage.value).toBe(
-        "Account created! Please check your email for verification.",
+        "Account created! Please check your email for verification, including your spam or quarantine folder.",
       );
       expect(authPage.password.value).toBe("");
       expect(authPage.confirmPassword.value).toBe("");

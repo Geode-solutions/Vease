@@ -11,6 +11,7 @@ import { vi } from "vitest";
 // Local imports
 import { DEPTH, MESH, OTHER } from "@vease_tests/utils/filter_fixtures";
 import type { RequestArgs } from "@vease_tests/utils/request_answers";
+import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 
 // Store mocks of the filter controller handler tests, which vi.mock @ogw_front/stores/data and @vease/utils/external_stores
 
@@ -61,6 +62,7 @@ const styleStore = { getStyle: vi.fn<(id: string) => Record<string, unknown>>() 
 
 function setupFilterStores(): void {
   vi.clearAllMocks();
+  openViewer();
   /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
   vi.mocked(getDataStyleStore).mockReturnValue(
     styleStore as unknown as ReturnType<typeof getDataStyleStore>,

@@ -3,19 +3,22 @@ import {
   type ToolId,
   useUserInterfaceStore,
 } from "@vease/stores/user_interface";
+import { importItem, importItems } from "@vease/utils/extension_imports";
 import { Database } from "@geode/opengeodeweb-front/internal/database/database.js";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { deleteData } from "@vease/utils/data_actions";
 import { getInfraStore } from "@vease/utils/external_stores";
-import { importItem } from "@ogw_front/utils/import_workflow.js";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 // oxlint-disable-next-line eslint/no-duplicate-imports
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import vease_back_schemas from "@geode/vease-back/vease_back_typed_schemas.js";
 
 import type { ExtensionId, MicroserviceId, StoreId } from "@ogw_front/types/identifiers";
-import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
 import { type RegisterableStore, useAppStore } from "@ogw_front/stores/app";
+import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
+import { useDataStore } from "@ogw_front/stores/data";
 
 export const VeaseExtensionAPI = {
   registerTool(extensionId: ExtensionId, toolDefinition: ToolDefinition): void {
@@ -46,10 +49,12 @@ export const VeaseExtensionAPI = {
     };
   },
 
-  async importItem(item: unknown): Promise<DataId> {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- this is the trusted API boundary; extension-provided items are expected to match NewDataItem, with the legacy id of the back-end.
-    const dataId = await importItem(item as LegacyDataId<NewDataItem>);
-    return dataId;
+  importItem,
+  importItems,
+
+  // The data leaves the project: every viewer drops it, as it does for the app's own deletions
+  async deleteData(dataId: DataId): Promise<void> {
+    await deleteData(dataId);
   },
 
   registerStore(store: unknown): void {
@@ -71,8 +76,23 @@ export const VeaseExtensionAPI = {
     return useDataStore();
   },
 
-  get HybridViewerStore(): ReturnType<typeof useHybridViewerStore> {
-    return useHybridViewerStore();
+  // Functions of the viewer, which the extensions take out of the API
+  getHybridViewerStore: (viewerId: ViewerId): ReturnType<typeof useHybridViewerStore> =>
+    useHybridViewerStore(viewerId),
+
+  getTreeviewStore: (viewerId: ViewerId): ReturnType<typeof useTreeviewStore> =>
+    useTreeviewStore(viewerId),
+
+  // Every viewer shows all the data of the project
+  viewerIds: (): ViewerId[] => [...useViewersStore().viewerIdList],
+
+  // A change to the shared data shows in every viewer once each one rendered
+  async renderEveryViewer(): Promise<void> {
+    await renderEveryViewer();
+  },
+
+  get ViewersStore(): ReturnType<typeof useViewersStore> {
+    return useViewersStore();
   },
 
   get AppStore(): ReturnType<typeof useAppStore> {

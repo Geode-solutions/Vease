@@ -3,11 +3,12 @@ import { consola } from "consola";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 
 // Local imports
+import { harmonizeCrs, importItem } from "@ogw_front/utils/import_workflow.js";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { NewDataItem } from "@ogw_front/stores/data";
-import { getHybridViewerStore } from "@vease/utils/external_stores";
-import { importItem } from "@ogw_front/utils/import_workflow.js";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { trackImport } from "@vease/utils/controller/pending_imports";
+import { useCrsStore } from "@ogw_front/stores/crs";
 
 // The back-end still names the data id `id`
 function isNewDataItem(value: unknown): value is LegacyDataId<NewDataItem> {
@@ -36,14 +37,24 @@ function isSavedDataPayload(
   );
 }
 
-// One file may hold several objects: all are imported, then the scene is rendered once
+// One file may hold several objects: all are imported, then every viewer is rendered once
 async function importAllAndRender(items: readonly LegacyDataId<NewDataItem>[]): Promise<void> {
   await Promise.all(
     items.map(async (item) => {
       await importItem(item);
     }),
   );
-  await getHybridViewerStore().remoteRender();
+  await renderEveryViewer();
+}
+
+// The project CRS is read before the import, as the project follows the data as they land
+async function importHarmonized(items: readonly LegacyDataId<NewDataItem>[]): Promise<void> {
+  const { projectCrs } = useCrsStore();
+  await importAllAndRender(items);
+  await harmonizeCrs(
+    items.map((item) => item.id),
+    projectCrs,
+  );
 }
 
 const backEventHandlers = {
@@ -55,12 +66,12 @@ const backEventHandlers = {
       return;
     }
     consola.debug("[GEODE] save_viewable_file:", payload);
-    const rendered = importAllAndRender(payload.data);
-    // Each id is awaited by the controller until the final render is done
+    const imported = importHarmonized(payload.data);
+    // Each id is awaited by the controller until the data is rendered, in the project CRS
     for (const item of payload.data) {
-      trackImport(item.id, rendered);
+      trackImport(item.id, imported);
     }
-    await rendered;
+    await imported;
   },
 };
 

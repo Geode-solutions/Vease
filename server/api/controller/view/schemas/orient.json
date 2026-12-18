@@ -6,6 +6,10 @@
     "orientation": {
       "type": "string",
       "enum": ["xplus", "xminus", "yplus", "yminus", "zplus", "zminus"]
+    },
+    "viewerId": {
+      "type": "string",
+      "pattern": "^viewer_[0-9]+$"
     }
   },
   "required": ["orientation"],

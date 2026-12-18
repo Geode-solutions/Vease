@@ -6,6 +6,8 @@ import {
   routeParts,
   shortRoute,
   sortSources,
+  sortViewers,
+  viewerLabel,
 } from "@vease/utils/activity_display";
 import type { ActivityEntry } from "@ogw_front/stores/activity";
 
@@ -79,5 +81,18 @@ describe("activity display", () => {
     expect(matchesSearch(entry, "HORIZONS")).toBe(true);
     expect(matchesSearch(entry, "timed out")).toBe(true);
     expect(matchesSearch(entry, "viewer")).toBe(false);
+  });
+
+  test("a viewer shows its name, or its id once closed", () => {
+    expect(viewerLabel("viewer_2", [{ id: "viewer_2", name: "Viewer 2", view_id: "v" }])).toBe(
+      "Viewer 2",
+    );
+    expect(viewerLabel("viewer_3", [])).toBe("viewer_3");
+  });
+
+  test("open viewers come first, in their order", () => {
+    expect(
+      sortViewers(["viewer_3", "viewer_1", "viewer_9", "viewer_1"], ["viewer_1", "viewer_3"]),
+    ).toStrictEqual(["viewer_1", "viewer_3", "viewer_9"]);
   });
 });

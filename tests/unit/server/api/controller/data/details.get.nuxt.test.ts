@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { consola } from "consola";
+import { createMockEvent } from "@vease_tests/utils/server_utils";
 import { detailsEvent } from "@vease_tests/utils/controller_route_events";
 import { dispatchCommand } from "@vease_server/utils/command_bus";
 import { getResponseStatus } from "h3";
@@ -30,6 +31,21 @@ describe("the GET /api/controller/data/details endpoint", () => {
       response: result,
     });
     expect(dispatchCommand).toHaveBeenCalledWith("data-details", { id: DATA_ID });
+  });
+
+  test("forwards the viewerId to data-details", async () => {
+    vi.mocked(dispatchCommand).mockResolvedValue({});
+    const event = createMockEvent({
+      method: "GET",
+      url: `/api/controller/data/details?id=${DATA_ID}&viewerId=viewer_2`,
+    });
+
+    await handler(event);
+
+    expect(dispatchCommand).toHaveBeenCalledWith("data-details", {
+      id: DATA_ID,
+      viewerId: "viewer_2",
+    });
   });
 
   test("details rejects an id that is not 32 chars", async () => {

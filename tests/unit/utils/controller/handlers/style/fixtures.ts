@@ -6,6 +6,7 @@ import {
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
 import { controllerHandlers } from "@vease/utils/controller/index";
+import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 
 // The test files mock @ogw_front/stores/data and @vease/utils/external_stores; these helpers fill the mocks
 
@@ -121,6 +122,7 @@ function answerComponents(stores: Stores, geodeIdsByType: Record<string, string[
 
 // Resets the stores for a test: the mesh has points and polygons, the model surfaces s1 and s2
 function setupStores(stores: Stores): void {
+  openViewer();
   for (const name of Object.keys(stores.styleMethods)) {
     Reflect.deleteProperty(stores.styleMethods, name);
   }

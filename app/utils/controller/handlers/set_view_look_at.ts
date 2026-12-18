@@ -3,21 +3,22 @@ import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useDataStore } from "@ogw_front/stores/data";
 
 // Local imports
-import { currentCamera, settleCamera, waitCameraIdle } from "@vease/utils/controller/camera";
+import { currentCamera, waitCameraIdle, waitCameraSynced } from "@vease/utils/controller/camera";
 import { getDataItem, resolveComponentIds } from "@vease/utils/controller/targets";
 import type { Angle } from "@ogw_front/types/geometry";
+import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { Vector3 } from "@kitware/vtk.js/types";
-import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ViewerId } from "@ogw_front/stores/viewers";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 
-// The viewer ids of some components (geode ids) of a model, none for the whole data
+// The block ids of some components (geode ids) of a model, none for the whole data
 async function viewerBlockIds(
   id: DataId,
   componentIds: ModelComponentId[] | undefined,
-): Promise<ViewerId[]> {
+): Promise<BlockId[]> {
   const item = await getDataItem(id);
   if (componentIds !== undefined && !isModel(item)) {
     throw new ControllerError("componentIds only applies to models");
@@ -26,7 +27,7 @@ async function viewerBlockIds(
     return [];
   }
   const resolved = await resolveComponentIds(item, undefined, componentIds);
-  return useDataStore().getMeshComponentsViewerIds(id, resolved);
+  return useDataStore().getMeshComponentsBlockIds(id, resolved);
 }
 
 interface LookAtParams {
@@ -39,7 +40,7 @@ interface LookAtParams {
 }
 
 // Starts from the camera at rest, and returns the final camera once the animated move settles
-async function lookAt(params: LookAtParams): Promise<Record<string, unknown>> {
+async function lookAt(params: LookAtParams, viewerId: ViewerId): Promise<Record<string, unknown>> {
   const { id, center, direction, viewUp, viewAngle } = params;
   if (id === undefined && params.componentIds !== undefined) {
     throw new ControllerError("componentIds needs the id of their model");
@@ -47,12 +48,12 @@ async function lookAt(params: LookAtParams): Promise<Record<string, unknown>> {
   if (id === undefined && center === undefined) {
     throw new ControllerError("look_at needs a center or an id");
   }
-  let blockIds: ViewerId[] = [];
+  let blockIds: BlockId[] = [];
   if (id !== undefined) {
     blockIds = await viewerBlockIds(id, params.componentIds);
   }
-  await waitCameraIdle();
-  await getHybridViewerStore().lookAt({
+  await waitCameraIdle(viewerId);
+  await getHybridViewerStore(viewerId).lookAt({
     center,
     direction,
     viewUp,
@@ -60,8 +61,8 @@ async function lookAt(params: LookAtParams): Promise<Record<string, unknown>> {
     blockIds,
     viewAngle,
   });
-  await settleCamera();
-  return { camera: currentCamera() };
+  await waitCameraSynced(viewerId);
+  return { camera: currentCamera(viewerId) };
 }
 
 export { lookAt, viewerBlockIds };
