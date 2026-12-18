@@ -39,9 +39,10 @@ async function firstVisibleRowId(window: Page): Promise<string | undefined> {
 }
 
 // Hides every source but the back. The app source only logs the launch of the microservices by the app server:
-// On cloud they already run, so there is no app chip
+// On cloud they already run, so there is no app chip. The api source has extra requests on cloud (cloud_api/cloud/run)
 async function showOnlyBackSource(window: Page, mode: string): Promise<void> {
   await window.getByTestId("activitySource-viewer").click();
+  await window.getByTestId("activitySource-api").click();
   if (mode !== "CLOUD") {
     await window.getByTestId("activitySource-app").click();
   }

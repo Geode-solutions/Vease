@@ -346,9 +346,9 @@ function close(): void {
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
-/* On its own line once the panel is narrow, still aligned right */
+/* Always on its own line, aligned right: the list stays in place whatever the number of source chips */
 .activity-filters {
-  flex: 1 0 auto;
+  flex: 1 0 100%;
   justify-content: flex-end;
 }
 
