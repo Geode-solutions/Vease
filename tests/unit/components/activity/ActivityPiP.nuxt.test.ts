@@ -14,6 +14,21 @@ const FIRST_INDEX = 0;
 const SECOND_INDEX = 1;
 const SCROLLED_DOWN_PX = 200;
 
+// The panel has several selects: the status filter and the viewer filter
+async function selectValue(
+  wrapper: ReturnType<typeof mountWithPlugins>,
+  testId: string,
+  value: string,
+): Promise<void> {
+  const select = wrapper
+    .findAllComponents(VSelect)
+    .find((component) => component.attributes("data-testid") === testId);
+  if (select === undefined) {
+    throw new Error(`No select ${testId}`);
+  }
+  await select.setValue(value);
+}
+
 vi.mock(import("@vease/components/Layout/ResizablePiP.vue"), () => ({
   // oxlint-disable-next-line no-unsafe-type-assertion -- stub only implements the subset of ResizablePiP this suite touches; defineComponent() can't be used here as it would reference the "vue" import from inside the hoisted vi.mock factory, which breaks at runtime
   default: {
@@ -75,7 +90,7 @@ describe("activity pip component", () => {
     fillActivity();
     const wrapper = mountWithPlugins(ActivityPiP);
 
-    await wrapper.find("[data-testid='activityStatus-errors']").trigger("click");
+    await selectValue(wrapper, "activityStatusFilter", "errors");
 
     const rows = rowTexts(wrapper);
 
@@ -205,8 +220,8 @@ describe("activity pip component", () => {
     });
     const wrapper = mountWithPlugins(ActivityPiP);
 
-    await wrapper.find("[data-testid='activityStatus-running']").trigger("click");
-    await wrapper.findComponent(VSelect).setValue("viewer_2");
+    await selectValue(wrapper, "activityStatusFilter", "running");
+    await selectValue(wrapper, "activityViewerFilter", "viewer_2");
 
     const rows = rowTexts(wrapper);
 

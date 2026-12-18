@@ -4,9 +4,24 @@
 import { expect } from "@playwright/test";
 
 // Local imports
-import { beforeAllTimeout, brepGeodeObjectType } from "#ogw_e2e/constants.js";
+import { NEWER_PROJECT_VERSION, writeNewerProject } from "@vease_tests/utils/project_files";
+import {
+  beforeAllTimeout,
+  brepGeodeObjectType,
+  polygonalSurfaceGeodeObjectType,
+} from "#ogw_e2e/constants.js";
+import {
+  closeAllMenus,
+  closeFeedbackSnackbar,
+  moveMouseOutOfTheWay,
+} from "#ogw_e2e/app_interaction.js";
 import { confirmAssign, selectCrs } from "#ogw_e2e/crs.js";
-import { exportProject, importProject } from "@vease_tests/utils/project_interaction";
+import { expandMainObjectTree, getMainObjectTree } from "#ogw_e2e/object_trees/main_object_tree.js";
+import {
+  exportProject,
+  importProject,
+  selectProjectFile,
+} from "@vease_tests/utils/project_interaction";
 import { navigateToDataManagerPage, navigateToViewerPage } from "@vease_tests/utils/navigate";
 import { openMeshMenu, toggleModelCorners } from "@vease_tests/utils/object_tree";
 import {
@@ -14,9 +29,7 @@ import {
   setMeshEdgesWidth,
   setMeshPolygonsVertexAttribute,
 } from "#ogw_e2e/data/index.js";
-import { expandMainObjectTree } from "#ogw_e2e/object_trees/main_object_tree.js";
 import { loadVeaseTestDatas } from "@vease_tests/utils/load";
-import { moveMouseOutOfTheWay } from "#ogw_e2e/app_interaction.js";
 import { openCrsByButton } from "@vease_tests/utils/crs";
 import { test } from "@vease_tests/utils/fixtures";
 
@@ -42,6 +55,22 @@ test("load mesh and model", async ({ window }) => {
   await loadVeaseTestDatas(window, [meshFilename]);
   await loadVeaseTestDatas(window, [brepFilename]);
   await expandMainObjectTree(window);
+});
+
+// A newer project is refused before anything is asked or changed
+test("refuses a project saved by a newer version", async ({ window }, testInfo) => {
+  const newerProjectPath = testInfo.outputPath("newer_project.vease");
+  await writeNewerProject(newerProjectPath);
+  await selectProjectFile(window, newerProjectPath);
+
+  await expect(window.getByTestId("feedbackSnackbar")).toContainText(
+    `project format ${NEWER_PROJECT_VERSION}`,
+  );
+  await expect(window.getByTestId("saveBeforeOpenDiscard")).toBeHidden();
+  await expect(getMainObjectTree(window)).toContainText(polygonalSurfaceGeodeObjectType);
+
+  await closeFeedbackSnackbar(window);
+  await closeAllMenus(window);
 });
 
 test("mesh vertex attribute", async ({ window }) => {

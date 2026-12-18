@@ -85,7 +85,7 @@ describe("the useAuth composable login and logout", () => {
       const auth = useAuth();
 
       await expect(auth.login("unverified@example.com", "password123")).rejects.toThrow(
-        "Please verify your email address before logging in.",
+        "Please verify your email address before logging in. If you did not receive the email, check your spam or quarantine folder.",
       );
       // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
       expect(signOut).toHaveBeenCalledOnce();

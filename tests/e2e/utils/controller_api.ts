@@ -19,30 +19,6 @@ interface AttributeSummary {
   name: string;
 }
 
-// Same declaration as the app's, which exposes its stores to extensions
-declare global {
-  var __VEASE_STORES__: Record<string, unknown> | undefined;
-}
-
-// The app server is the page origin on desktop and browser, but the session's Cloud Run instance on cloud
-async function appServerBaseUrl(window: Page): Promise<string> {
-  const baseUrl = await window.evaluate(() => {
-    const useAppStore = globalThis.__VEASE_STORES__?.useAppStore;
-    if (typeof useAppStore !== "function") {
-      return undefined;
-    }
-    const appStore: unknown = Reflect.apply(useAppStore, undefined, []);
-    if (typeof appStore !== "object" || appStore === null || !("base_url" in appStore)) {
-      return undefined;
-    }
-    return typeof appStore.base_url === "string" ? appStore.base_url : undefined;
-  });
-  if (baseUrl === undefined) {
-    throw new Error("The app store is not exposed on the page");
-  }
-  return baseUrl;
-}
-
 function controllerUrl(baseUrl: string, route: string): string {
   return `${baseUrl}/api/controller/${route}`;
 }
@@ -85,5 +61,5 @@ function findPolygonAttribute(
   return attribute;
 }
 
-export { appServerBaseUrl, controllerUrl, expectOk, findPolygonAttribute };
+export { controllerUrl, expectOk, findPolygonAttribute };
 export type { AttributeSummary, ControllerResponse, DataSummary };
