@@ -4,7 +4,6 @@
 import type { Locator, Page } from "@playwright/test";
 
 // Local imports
-import { getMainObjectTree } from "#ogw_e2e/object_trees/main_object_tree.js";
 import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";
 
 async function openDataManagerPiP(window: Page): Promise<void> {
@@ -66,18 +65,11 @@ async function confirmDelete(window: Page): Promise<void> {
   await waitForActionSettled(window);
 }
 
-async function expandObjectTree(window: Page): Promise<void> {
-  const mainObjectTree = getMainObjectTree(window);
-  await mainObjectTree.locator("button:has(.ph-arrows-out-line-vertical)").click();
-  await waitForActionSettled(window);
-}
-
 export {
   clickdeleteDataButton,
   confirmDelete,
   confirmRename,
   expandDataManagerPiP,
-  expandObjectTree,
   focusRowItem,
   getDataTableRow,
   isolateRowItem,

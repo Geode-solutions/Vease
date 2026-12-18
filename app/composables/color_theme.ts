@@ -3,7 +3,7 @@ import { defineUserSetting, useUserSetting } from "@ogw_front/composables/user_s
 import { useTheme } from "vuetify";
 import { z } from "zod";
 
-import { DARK_THEME_NAME, LIGHT_THEME_NAME } from "@vease/utils/brand_themes";
+import { DARK_THEME_NAME, LIGHT_THEME_NAME } from "@geode/style";
 
 type ColorTheme = typeof LIGHT_THEME_NAME | typeof DARK_THEME_NAME;
 

@@ -133,7 +133,8 @@ export function useAuthPage(): UseAuthPageReturn {
         await login(email.value, password.value);
       } else {
         await register(email.value, password.value);
-        successMessage.value = "Account created! Please check your email for verification.";
+        successMessage.value =
+          "Account created! Please check your email for verification, including your spam or quarantine folder.";
         isLogin.value = true;
         password.value = "";
         confirmPassword.value = "";
