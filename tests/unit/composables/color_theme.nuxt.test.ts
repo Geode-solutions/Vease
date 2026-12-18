@@ -1,4 +1,4 @@
-import { DARK_THEME_NAME, LIGHT_THEME_NAME } from "@vease/utils/brand_themes";
+import { DARK_THEME_NAME, LIGHT_THEME_NAME } from "@geode/style";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   clearDesktopSettings,

@@ -11,7 +11,6 @@ import {
   confirmDelete,
   confirmRename,
   expandDataManagerPiP,
-  expandObjectTree,
   focusRowItem,
   isolateRowItem,
   openDataManagerPiP,
@@ -20,6 +19,7 @@ import {
   toggleRowVisibility,
 } from "@vease_tests/utils/data_manager";
 import { closeFeedbackSnackbar, moveMouseOutOfTheWay } from "#ogw_e2e/viewer_interaction.js";
+import { expandMainObjectTree } from "#ogw_e2e/object_trees/main_object_tree.js";
 import { loadVeaseTestDatas } from "@vease_tests/utils/load";
 import { navigateToDataManagerPage } from "@vease_tests/utils/navigate";
 import { test } from "@vease_tests/utils/fixtures";
@@ -65,7 +65,7 @@ test("toggle visibility off", async ({ window }) => {
 
 test("open picture in picture and expand objects", async ({ window }) => {
   await openDataManagerPiP(window);
-  await expandObjectTree(window);
+  await expandMainObjectTree(window);
 });
 
 test("focus object from pip", async ({ window }) => {

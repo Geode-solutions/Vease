@@ -106,6 +106,7 @@
     "@geode/opengeodeweb-front": "0.0.0",
     "@geode/opengeodeweb-microservice": "0.0.0",
     "@geode/opengeodeweb-viewer": "0.0.0",
+    "@geode/style": "0.0.0",
     "@geode/vease-back": "0.0.0",
     "@geode/vease-viewer": "0.0.0",
     "@nuxtjs/mcp-toolkit": "0.18.1",
