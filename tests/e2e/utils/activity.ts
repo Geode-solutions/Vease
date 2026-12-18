@@ -38,13 +38,22 @@ async function firstVisibleRowId(window: Page): Promise<string | undefined> {
   return rowId;
 }
 
-// Hides every source but the back. The app source only logs the launch of the microservices by the app server:
-// On cloud they already run, so there is no app chip
-async function showOnlyBackSource(window: Page, mode: string): Promise<void> {
-  await window.getByTestId("activitySource-viewer").click();
-  if (mode !== "CLOUD") {
-    await window.getByTestId("activitySource-app").click();
+// Hides every source but the back. The other sources depend on the mode: the app source only logs the launch of the
+// Microservices by the app server (none on cloud), the api source only exists signed in, with more requests on cloud
+async function showOnlyBackSource(window: Page): Promise<void> {
+  const otherSources = window
+    .getByTestId("activity")
+    .locator('[data-testid^="activitySource-"]:not([data-testid="activitySource-back"])');
+  for (const source of await otherSources.all()) {
+    // oxlint-disable-next-line no-await-in-loop -- one after the other: each click re-renders the chips
+    await source.click();
   }
+}
+
+// Picks a status of the status filter select, by its title
+async function showStatus(window: Page, status: string): Promise<void> {
+  await window.getByTestId("activityStatusFilter").click();
+  await window.getByRole("option", { name: status, exact: true }).click();
 }
 
 export {
@@ -53,5 +62,6 @@ export {
   maskRunDetails,
   openActivity,
   showOnlyBackSource,
+  showStatus,
   unseenErrorsBadge,
 };

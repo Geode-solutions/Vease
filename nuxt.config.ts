@@ -1,17 +1,22 @@
 // Node imports
+import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 
 // Third party imports
+import { DARK_THEME_NAME, LIGHT_THEME_NAME, THEMES } from "@geode/style";
 import { defaultClientConditions, searchForWorkspaceRoot } from "vite";
 
 // Local imports
-import { DARK_THEME_NAME, LIGHT_THEME_NAME, darkTheme, lightTheme } from "./app/utils/brand_themes";
 import { FIREBASE_PROJECT_ID } from "./shared/firebase";
 import { sourceConditions } from "./utils/source_conditions";
 import package_json from "./package.json" with { type: "json" };
 
 const __dirname = import.meta.dirname;
+// The Geode-solutions logos, served under /logos (favicon)
+const styleLogosDirectory = path.dirname(
+  createRequire(import.meta.url).resolve("@geode/style/logos/favicon.svg"),
+);
 
 const serverDirectories = ["local", "microservice", "cloud"];
 
@@ -116,6 +121,7 @@ export default defineNuxtConfig({
 
   nitro: {
     ignore: nitroIgnoreConfig(),
+    publicAssets: [{ dir: styleLogosDirectory, baseURL: "/logos" }],
   },
 
   mcp: {
@@ -164,8 +170,8 @@ export default defineNuxtConfig({
       theme: {
         defaultTheme: LIGHT_THEME_NAME,
         themes: {
-          [LIGHT_THEME_NAME]: lightTheme,
-          [DARK_THEME_NAME]: darkTheme,
+          [LIGHT_THEME_NAME]: THEMES.light,
+          [DARK_THEME_NAME]: THEMES.dark,
         },
       },
     },
@@ -195,7 +201,7 @@ export default defineNuxtConfig({
         },
       ],
       link: [
-        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+        { rel: "icon", type: "image/svg+xml", href: "/logos/favicon.svg" },
         { rel: "icon", type: "image/ico", href: "/favicon.ico", sizes: "32x32" },
       ],
     },
@@ -207,7 +213,7 @@ export default defineNuxtConfig({
     },
   },
 
-  css: ["@vease/assets/css/main.css"],
+  css: ["@geode/style/fonts.css", "@geode/style/style.css", "@vease/assets/css/main.css"],
 
   vite: {
     resolve: {

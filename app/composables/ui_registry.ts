@@ -1,26 +1,14 @@
-import type { Description, IconName, Title } from "@ogw_front/types/ui";
+import type { ExtensionTab, ExtensionTool, ToolId } from "@vease/utils/extension_api/contract";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ExtensionId } from "@ogw_front/types/identifiers";
-import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import type { IconName } from "@ogw_front/types/ui";
 import { consola } from "consola";
 import { useExtensionsStore } from "@vease/stores/extensions";
 
-// A tool of the create tools panel, by the id its definition declares
-type ToolId = string;
-// A tab of the data manager, by the id its definition declares
-type DataManagerTabId = string;
-
-interface ToolDefinition {
-  id: ToolId;
+interface ToolDefinition extends Omit<ExtensionTool, "component"> {
   component: unknown;
+  // The extension it belongs to, none for a tool of Vease
   extensionPath?: ExtensionId;
-  title?: Title;
-  description?: Description;
-  // "icon": iconSource is an icon of the app icon set (ph-...), "svg": the url of an svg image
-  iconType?: string;
-  iconSource?: IconName;
-  // The data types the tool opens, from the object tree: the tool is shown with the data id
-  opens?: GeodeObjectType[];
   [key: string]: unknown;
 }
 
@@ -30,9 +18,10 @@ interface OpenedObject {
   dataId: DataId;
 }
 
-interface DataManagerTab {
-  id: DataManagerTabId;
+interface DataManagerTab extends Omit<ExtensionTab, "component"> {
   component: unknown;
+  // The extension it belongs to, none for a tab of Vease
+  extensionId?: ExtensionId;
   props?: Record<string, unknown>;
   [key: string]: unknown;
 }
@@ -74,7 +63,7 @@ function upsertById<Item extends { id: string }>(list: Ref<Item[]>, newDefinitio
   if (existingIndex === -1) {
     list.value.push(newDefinition);
   } else {
-    list.value[existingIndex] = { ...list.value[existingIndex], ...newDefinition };
+    list.value[existingIndex] = newDefinition;
   }
 }
 
@@ -82,7 +71,6 @@ interface ToolsRegistry {
   toolsDefinitions: Ref<ToolDefinition[]>;
   activeTools: ComputedRef<ToolDefinition[]>;
   registerToolComponent: (toolDefinition: ToolDefinition, extensionPath?: ExtensionId) => void;
-  unregisterTool: (toolId: ToolId) => void;
   unregisterToolsByExtension: (extensionPath: ExtensionId) => void;
 }
 
@@ -95,15 +83,6 @@ function useToolsRegistry(): ToolsRegistry {
   ): void {
     const { id, component, ...rest } = withCurrentIcon(toolDefinition);
     upsertById(toolsDefinitions, { id, component, extensionPath, ...rest });
-  }
-
-  function unregisterTool(toolId: ToolId): void {
-    const index = toolsDefinitions.value.findIndex((tool) => tool.id === toolId);
-    if (index === -1) {
-      return;
-    }
-    toolsDefinitions.value.splice(index, 1);
-    consola.info(`[userInterfaceStore] Tool unregistered: ${toolId}`);
   }
 
   function unregisterToolsByExtension(extensionPath: ExtensionId): void {
@@ -133,7 +112,6 @@ function useToolsRegistry(): ToolsRegistry {
     toolsDefinitions,
     activeTools,
     registerToolComponent,
-    unregisterTool,
     unregisterToolsByExtension,
   };
 }
@@ -173,7 +151,9 @@ function useOpenedObjects(
 
 interface DataManagerTabs {
   dataManagerTabs: Ref<DataManagerTab[]>;
+  activeDataManagerTabs: ComputedRef<DataManagerTab[]>;
   registerDataManagerTab: (tabDefinition: DataManagerTab) => void;
+  unregisterTabsByExtension: (extensionId: ExtensionId) => void;
 }
 
 function useDataManagerTabs(): DataManagerTabs {
@@ -185,8 +165,27 @@ function useDataManagerTabs(): DataManagerTabs {
     upsertById(dataManagerTabs, { id, component, ...rest });
   }
 
-  return { dataManagerTabs, registerDataManagerTab };
+  function unregisterTabsByExtension(extensionId: ExtensionId): void {
+    dataManagerTabs.value = dataManagerTabs.value.filter((tab) => tab.extensionId !== extensionId);
+  }
+
+  // A disabled extension is not saved: its tab is hidden, like its tools, so that nothing is done there
+  const activeDataManagerTabs = computed(() => {
+    const extensionsStore = useExtensionsStore();
+    return dataManagerTabs.value.filter(
+      ({ extensionId }) =>
+        extensionId === undefined || extensionsStore.getExtensionEnabled(extensionId),
+    );
+  });
+
+  return {
+    dataManagerTabs,
+    activeDataManagerTabs,
+    registerDataManagerTab,
+    unregisterTabsByExtension,
+  };
 }
 
-export type { DataManagerTab, DataManagerTabId, OpenedObject, ToolDefinition, ToolId };
+export type { DataManagerTab, OpenedObject, ToolDefinition };
+export type { DataManagerTabId, ToolId } from "@vease/utils/extension_api/contract";
 export { useDataManagerTabs, useOpenedObjects, useToolsRegistry };

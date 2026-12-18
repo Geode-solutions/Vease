@@ -105,7 +105,9 @@ function useAuth(): UseAuthReturn {
     await loggedInUser.reload();
     if (!loggedInUser.emailVerified) {
       await signOut(auth);
-      throw new Error("Please verify your email address before logging in.");
+      throw new Error(
+        "Please verify your email address before logging in. If you did not receive the email, check your spam or quarantine folder.",
+      );
     }
     if (infraStore.app_mode === appMode.DESKTOP) {
       getDesktopElectronAPI().save_credentials({
