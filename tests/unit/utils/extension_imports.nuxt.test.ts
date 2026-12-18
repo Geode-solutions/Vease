@@ -1,8 +1,12 @@
+// Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { harmonizeCrs, importOnce } from "@ogw_front/utils/import_workflow";
-import { VeaseExtensionAPI } from "@vease/utils/extension_api";
-import { setupActivePinia } from "@vease_tests/utils";
 import { useCrsStore } from "@ogw_front/stores/crs";
+
+// Local imports
+import { ITEM } from "@vease_tests/utils/extension_api_harness";
+import { createData } from "@vease/utils/extension_api/data";
+import { setupActivePinia } from "@vease_tests/utils";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -11,42 +15,33 @@ vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
   harmonizeCrs: vi.fn<typeof harmonizeCrs>().mockResolvedValue(undefined),
 }));
 
-const projectCrs = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
+const PROJECT_CRS = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
+const DATA_CRS = { authority: "EPSG", code: "4326", name: "WGS 84" };
 
-describe("the imports of the VeaseExtensionAPI object", () => {
+describe("the imports of the extension api", () => {
   beforeEach(() => {
     setupActivePinia();
     vi.mocked(harmonizeCrs).mockClear();
-    useCrsStore().setProjectCrs(projectCrs);
+    useCrsStore().setProjectCrs(PROJECT_CRS);
   });
 
-  test("importItem imports the data once, then harmonizes it with the project crs", async () => {
-    const item = { id: "item-1" };
-    const id = await VeaseExtensionAPI.importItem(item);
+  test("import adds the data once, then harmonizes it with the project crs", async () => {
+    const id = await createData().import(ITEM);
 
-    expect(importOnce).toHaveBeenCalledWith(item);
+    expect(importOnce).toHaveBeenCalledWith(ITEM);
     expect(id).toBe("new-item-id");
-    expect(harmonizeCrs).toHaveBeenCalledExactlyOnceWith(["new-item-id"], projectCrs);
+    expect(harmonizeCrs).toHaveBeenCalledExactlyOnceWith(["new-item-id"], PROJECT_CRS);
   });
 
-  test("importItems imports the items, then harmonizes them together", async () => {
-    vi.mocked(importOnce).mockResolvedValueOnce("a").mockResolvedValueOnce("b");
+  test("import harmonizes with the crs the project had before the data landed", async () => {
+    vi.mocked(importOnce).mockImplementationOnce(async () => {
+      useCrsStore().setProjectCrs(DATA_CRS);
+      const dataId = await Promise.resolve("new-item-id");
+      return dataId;
+    });
 
-    const ids = await VeaseExtensionAPI.importItems([{ id: "a" }, { id: "b" }]);
+    await createData().import(ITEM);
 
-    expect(ids).toStrictEqual(["a", "b"]);
-    expect(harmonizeCrs).toHaveBeenCalledExactlyOnceWith(["a", "b"], projectCrs);
-  });
-
-  test("importItems harmonizes what was imported when an item fails", async () => {
-    vi.mocked(importOnce)
-      .mockRejectedValueOnce(new Error("cannot import"))
-      .mockResolvedValueOnce("b");
-
-    await expect(VeaseExtensionAPI.importItems([{ id: "a" }, { id: "b" }])).rejects.toThrow(
-      "cannot import",
-    );
-
-    expect(harmonizeCrs).toHaveBeenCalledExactlyOnceWith(["b"], projectCrs);
+    expect(harmonizeCrs).toHaveBeenCalledExactlyOnceWith(["new-item-id"], PROJECT_CRS);
   });
 });

@@ -1,0 +1,90 @@
+import { exportProject, loadProject } from "@ogw_front/composables/project_manager";
+import type { CheckedProject } from "@ogw_front/utils/project_file/types";
+import { ProjectFileError } from "@ogw_front/utils/project_file/errors";
+import type { Ref } from "vue";
+import { readProjectFile } from "@ogw_front/composables/project_manager_helpers/read";
+import { useDataStore } from "@ogw_front/stores/data";
+import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useUserInterfaceStore } from "@vease/stores/user_interface";
+
+type SaveChoice = "save" | "discard" | "cancel";
+
+// One question for the whole app: the dialog in the top bar answers it
+const pendingChoice = ref(false);
+let answer: ((choice: SaveChoice) => void) | undefined = undefined;
+
+function choose(choice: SaveChoice): void {
+  pendingChoice.value = false;
+  const resolve = answer;
+  answer = undefined;
+  resolve?.(choice);
+}
+
+async function askSaveChoice(): Promise<SaveChoice> {
+  // A question still open is dropped: the newest file is the one to open
+  choose("cancel");
+  const { promise, resolve } = Promise.withResolvers<SaveChoice>();
+  answer = resolve;
+  pendingChoice.value = true;
+  const choice = await promise;
+  return choice;
+}
+
+// False when the save failed: the export already shows its error
+async function saved(): Promise<boolean> {
+  try {
+    await exportProject();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function shouldLoad(): Promise<boolean> {
+  if (useDataStore().items.length === 0) {
+    return true;
+  }
+  const choice = await askSaveChoice();
+  if (choice === "cancel") {
+    return false;
+  }
+  if (choice === "save") {
+    return saved();
+  }
+  return true;
+}
+
+// Undefined when the file is refused: its error is shown and nothing changes
+async function readProject(file: File): Promise<CheckedProject | undefined> {
+  try {
+    const project = await readProjectFile(file);
+    return project;
+  } catch (error) {
+    if (error instanceof ProjectFileError) {
+      useFeedbackStore().add_error(0, "", "Project import", error.message);
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+// Opens a project in place of the open one, offering to save it first
+async function openProject(file: File): Promise<void> {
+  const project = await readProject(file);
+  if (project !== undefined && (await shouldLoad())) {
+    // The open panels act on the data being replaced
+    useUserInterfaceStore().closeAllDrawers();
+    await loadProject(file, project);
+  }
+}
+
+function useOpenProject(): {
+  openProject: (file: File) => Promise<void>;
+  pendingChoice: Ref<boolean>;
+  choose: (choice: SaveChoice) => void;
+} {
+  return { openProject, pendingChoice, choose };
+}
+
+export type { SaveChoice };
+export { useOpenProject };
