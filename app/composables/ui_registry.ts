@@ -1,5 +1,7 @@
 import type { Description, IconName, Title } from "@ogw_front/types/ui";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ExtensionId } from "@ogw_front/types/identifiers";
+import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import { consola } from "consola";
 import { useExtensionsStore } from "@vease/stores/extensions";
 
@@ -17,7 +19,15 @@ interface ToolDefinition {
   // "icon": iconSource is an icon of the app icon set (ph-...), "svg": the url of an svg image
   iconType?: string;
   iconSource?: IconName;
+  // The data types the tool opens, from the object tree: the tool is shown with the data id
+  opens?: GeodeObjectType[];
   [key: string]: unknown;
+}
+
+// A data of the object tree opened in the tool that opens its type
+interface OpenedObject {
+  toolId: ToolId;
+  dataId: DataId;
 }
 
 interface DataManagerTab {
@@ -128,6 +138,39 @@ function useToolsRegistry(): ToolsRegistry {
   };
 }
 
+interface OpenedObjects {
+  openedObject: Ref<OpenedObject | undefined>;
+  openObject: (item: { id?: unknown; geode_object_type?: unknown }) => boolean;
+  closeOpenedObject: () => void;
+}
+
+// A data of the object tree is opened in the active tool that opens its type
+function useOpenedObjects(
+  activeTools: ComputedRef<ToolDefinition[]>,
+  showTools: () => void,
+): OpenedObjects {
+  const openedObject = ref<OpenedObject | undefined>(undefined);
+
+  // False when no active tool opens the data type
+  function openObject(item: { id?: unknown; geode_object_type?: unknown }): boolean {
+    const tool = activeTools.value.find((activeTool) =>
+      (activeTool.opens ?? []).some((openedType) => openedType === item.geode_object_type),
+    );
+    if (tool === undefined || typeof item.id !== "string") {
+      return false;
+    }
+    openedObject.value = { toolId: tool.id, dataId: item.id };
+    showTools();
+    return true;
+  }
+
+  function closeOpenedObject(): void {
+    openedObject.value = undefined;
+  }
+
+  return { openedObject, openObject, closeOpenedObject };
+}
+
 interface DataManagerTabs {
   dataManagerTabs: Ref<DataManagerTab[]>;
   registerDataManagerTab: (tabDefinition: DataManagerTab) => void;
@@ -145,5 +188,5 @@ function useDataManagerTabs(): DataManagerTabs {
   return { dataManagerTabs, registerDataManagerTab };
 }
 
-export type { DataManagerTab, DataManagerTabId, ToolDefinition, ToolId };
-export { useToolsRegistry, useDataManagerTabs };
+export type { DataManagerTab, DataManagerTabId, OpenedObject, ToolDefinition, ToolId };
+export { useDataManagerTabs, useOpenedObjects, useToolsRegistry };

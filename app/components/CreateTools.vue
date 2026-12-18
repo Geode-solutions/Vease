@@ -9,16 +9,24 @@ function getToolComponent(toolId): unknown {
   return userInterfaceStore.toolsDefinitions.find((tool) => tool.id === toolId)?.component;
 }
 
+// The data the selected tool was opened with, from the object tree
+const openedDataId = computed(() => {
+  const { openedObject } = userInterfaceStore;
+  return openedObject?.toolId === selectedTool.value ? openedObject?.dataId : undefined;
+});
+
 function handleSelectTool(toolId): void {
+  userInterfaceStore.closeOpenedObject();
   selectedTool.value = toolId;
 }
 
 function handleBack(): void {
+  userInterfaceStore.closeOpenedObject();
   selectedTool.value = undefined;
 }
 
 function handleToolCreated(): void {
-  selectedTool.value = undefined;
+  handleBack();
   userInterfaceStore.setShowCreateTools(false);
 }
 
@@ -26,9 +34,19 @@ watch(
   () => userInterfaceStore.showCreateTools,
   (newVal) => {
     if (!newVal) {
-      selectedTool.value = undefined;
+      handleBack();
     }
   },
+);
+
+watch(
+  () => userInterfaceStore.openedObject,
+  (openedObject) => {
+    if (openedObject) {
+      selectedTool.value = openedObject.toolId;
+    }
+  },
+  { immediate: true },
 );
 
 function handleEscape(): void {
@@ -134,6 +152,8 @@ function handleEscape(): void {
       <component
         v-if="getToolComponent(selectedTool)"
         :is="getToolComponent(selectedTool)"
+        :key="`${selectedTool}-${openedDataId ?? ''}`"
+        :dataId="openedDataId"
         @close="handleBack"
         @created="handleToolCreated"
       />
