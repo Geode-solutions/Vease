@@ -12,6 +12,7 @@ import {
   maskRunDetails,
   openActivity,
   showOnlyBackSource,
+  showStatus,
   unseenErrorsBadge,
 } from "@vease_tests/utils/activity";
 import { closeFeedbackSnackbar, moveMouseOutOfTheWay } from "#ogw_e2e/viewer_interaction.js";
@@ -70,7 +71,7 @@ test("the activity panel shows the error and clears the badge", async ({
 
   await expect(unseenErrorsBadge(window)).toBeHidden();
 
-  await window.getByTestId("activityStatus-errors").click();
+  await showStatus(window, "Errors");
 
   await expect(activityRows(window)).toHaveCount(1);
 
@@ -84,7 +85,7 @@ test("the activity panel shows the error and clears the badge", async ({
 
 // Reopened at the previous test, the panel shows every source again
 test("a source chip hides its lines", async ({ window, screenshotMask }) => {
-  await window.getByTestId("activityStatus-all").click();
+  await showStatus(window, "All");
   const backSources = window.getByTestId("activity").locator(".src--back");
 
   await expect(backSources.first()).toBeVisible();

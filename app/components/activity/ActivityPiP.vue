@@ -12,10 +12,12 @@ import {
   sortViewers,
   viewerLabel,
 } from "@vease/utils/activity_display";
+import ActionButton from "@ogw_front/components/ActionButton.vue";
 import ActivityRow from "@vease/components/activity/ActivityRow.vue";
 import type { Label } from "@ogw_front/types/ui";
 import type { MicroserviceId } from "@ogw_front/types/identifiers";
 import ResizablePiP from "@vease/components/Layout/ResizablePiP.vue";
+import SearchBar from "@ogw_front/components/SearchBar.vue";
 import { useActivityFollow } from "@vease/composables/activity_follow";
 import { useNow } from "@vueuse/core";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
@@ -23,10 +25,10 @@ import { useUserInterfaceStore } from "@vease/stores/user_interface";
 type StatusFilter = "all" | "running" | "errors";
 
 const NOW_INTERVAL_MS = 100;
-const STATUS_OPTIONS: { value: StatusFilter; label: Label }[] = [
-  { value: "all", label: "All" },
-  { value: "running", label: "Running" },
-  { value: "errors", label: "Errors" },
+const STATUS_OPTIONS: { value: StatusFilter; title: Label }[] = [
+  { value: "all", title: "All" },
+  { value: "running", title: "Running" },
+  { value: "errors", title: "Errors" },
 ];
 
 const userInterfaceStore = useUserInterfaceStore();
@@ -42,6 +44,9 @@ const shownViewer = ref<ViewerId>(ALL_VIEWERS);
 const statusFilter = ref<StatusFilter>("all");
 // Vuetify sets a cleared field to null
 const search = ref<string | null>("");
+// The search field only shows once asked for, like the search of the objects tree
+const showSearch = ref(false);
+const searchCapsule = useTemplateRef<HTMLElement>("searchCapsule");
 const expandedIds = ref(new Set<ActivityEntryId>());
 
 const sources = computed(() => sortSources(activityStore.entries.map((entry) => entry.source)));
@@ -124,6 +129,24 @@ function toggled<Key>(keys: Set<Key>, key: Key): Set<Key> {
   return next;
 }
 
+// Hiding the search field clears its query
+watch(showSearch, (shown) => {
+  if (!shown) {
+    search.value = "";
+  }
+});
+
+// Leaving the search folds an empty field back; a search in progress stays shown with its query
+function onSearchFocusOut(event: FocusEvent): void {
+  const next = event.relatedTarget;
+  if (next instanceof Node && searchCapsule.value?.contains(next)) {
+    return;
+  }
+  if (!search.value) {
+    showSearch.value = false;
+  }
+}
+
 function toggleSource(source: MicroserviceId): void {
   hiddenSources.value = toggled(hiddenSources.value, source);
 }
@@ -174,7 +197,7 @@ function close(): void {
     </template>
 
     <div class="activity d-flex flex-column fill-height overflow-hidden" data-testid="activity">
-      <div class="activity-bar d-flex align-center flex-wrap ga-3 px-4 pb-3">
+      <div class="activity-bar d-flex align-center ga-3 px-4 pb-3">
         <div class="d-flex align-center ga-1">
           <v-chip
             v-for="source in sources"
@@ -205,34 +228,48 @@ function close(): void {
             Requests to every viewer always stay shown
           </v-tooltip>
         </v-select>
-        <div class="activity-filters d-flex align-center ga-3">
-          <div class="activity-status" role="radiogroup" aria-label="Status filter">
-            <button
-              v-for="option in STATUS_OPTIONS"
-              :key="option.value"
-              type="button"
-              role="radio"
-              class="activity-status__option"
-              :class="{ 'activity-status__option--active': statusFilter === option.value }"
-              :aria-checked="statusFilter === option.value"
-              :data-testid="`activityStatus-${option.value}`"
-              @click="statusFilter = option.value"
-            >
-              {{ option.label }}
-            </button>
-          </div>
-          <v-text-field
-            v-model="search"
-            placeholder="Filter…"
-            prepend-inner-icon="ph-magnifying-glass"
-            density="compact"
-            variant="outlined"
-            rounded="pill"
-            hide-details
-            clearable
-            class="activity-search"
-            data-testid="activitySearch"
+        <v-select
+          v-model="statusFilter"
+          :items="STATUS_OPTIONS"
+          prepend-inner-icon="ph-funnel-simple"
+          density="compact"
+          variant="outlined"
+          rounded="pill"
+          hide-details
+          aria-label="Status filter"
+          class="activity-status"
+          data-testid="activityStatusFilter"
+        />
+        <div
+          ref="searchCapsule"
+          class="activity-search d-flex align-center rounded-pill overflow-hidden ms-auto"
+          :class="{ 'activity-search--expanded': showSearch }"
+          @focusout="onSearchFocusOut"
+        >
+          <ActionButton
+            data-testid="activitySearchButton"
+            :tooltip="showSearch ? 'Hide search' : 'Show search'"
+            icon="ph-magnifying-glass"
+            :icon-size="18"
+            size="small"
+            tooltipLocation="top"
+            variant="text"
+            @click="showSearch = !showSearch"
           />
+          <v-expand-x-transition>
+            <div v-if="showSearch" class="flex-grow-1 text-no-wrap overflow-hidden">
+              <SearchBar
+                v-model="search"
+                placeholder="Filter…"
+                variant="plain"
+                density="compact"
+                prepend-inner-icon=""
+                clearable
+                autofocus
+                data-testid="activitySearch"
+              />
+            </div>
+          </v-expand-x-transition>
         </div>
       </div>
 
@@ -346,52 +383,28 @@ function close(): void {
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
-/* Always on its own line, aligned right: the list stays in place whatever the number of source chips */
-.activity-filters {
-  flex: 1 0 100%;
-  justify-content: flex-end;
-}
-
 .activity-status {
-  display: flex;
-  height: 30px;
-  flex-shrink: 0;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.25);
-  border-radius: 8px;
-  overflow: hidden;
+  flex: 0 0 130px;
 }
 
-.activity-status__option {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-  padding: 0 14px;
-  font-size: 12px;
-  color: rgb(var(--v-theme-on-surface));
-  transition: background-color 0.15s ease;
-}
-
-.activity-status__option + .activity-status__option {
-  border-left: 1px solid rgba(var(--v-theme-on-surface), 0.25);
-}
-
-.activity-status__option:hover {
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-
-.activity-status__option--active,
-.activity-status__option--active:hover {
-  background: rgba(var(--v-theme-on-surface), 0.12);
-  font-weight: 700;
-}
-
-/* Narrower first, so that the bar stays on one line in a small panel */
+/* Grows over the free space of the bar once shown, so the bar always stays on one line */
 .activity-search {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 30px;
+  border: 1px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.activity-search--expanded {
   flex: 1 1 180px;
-  min-width: 110px;
-  max-width: 180px;
+  max-width: 220px;
+  background-color: rgba(var(--v-theme-on-surface), 0.05);
+  border-color: rgba(var(--v-theme-on-surface), 0.08);
+}
+
+.activity-search:hover:not(.activity-search--expanded) {
+  background-color: rgba(var(--v-theme-on-surface), 0.05);
 }
 
 .activity-viewer {
@@ -399,12 +412,14 @@ function close(): void {
 }
 
 .activity-search :deep(.v-field),
+.activity-status :deep(.v-field),
 .activity-viewer :deep(.v-field) {
   font-size: 12px;
   --v-input-control-height: 30px;
 }
 
 .activity-search :deep(.v-field__input),
+.activity-status :deep(.v-field__input),
 .activity-viewer :deep(.v-field__input) {
   min-height: 30px;
   padding-top: 0;

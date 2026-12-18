@@ -50,11 +50,18 @@ async function showOnlyBackSource(window: Page): Promise<void> {
   }
 }
 
+// Picks a status of the status filter select, by its title
+async function showStatus(window: Page, status: string): Promise<void> {
+  await window.getByTestId("activityStatusFilter").click();
+  await window.getByRole("option", { name: status, exact: true }).click();
+}
+
 export {
   activityRows,
   firstVisibleRowId,
   maskRunDetails,
   openActivity,
   showOnlyBackSource,
+  showStatus,
   unseenErrorsBadge,
 };
