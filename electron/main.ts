@@ -41,7 +41,7 @@ consola.info(`App launched with args: ${JSON.stringify(appArgs)}`);
 isolateInstanceSessionData();
 
 process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = "true";
-let serverCleanup: (() => unknown) | undefined = undefined;
+let serverCleanup: (() => void | Promise<void>) | undefined = undefined;
 let projectFolderPath = "";
 
 ipcMain.handle("new_window", () => {
@@ -106,9 +106,8 @@ let cleaned = false;
 async function clean_up(): Promise<void> {
   consola.info("Shutting down microservices");
   await cleanupBackend(projectFolderPath);
-  if (serverCleanup) {
-    serverCleanup();
-  }
+  // Awaited: Vease must not quit, nor an update start installing, while the server stops the microservices
+  await serverCleanup?.();
   cleaned = true;
   consola.info("end clean");
 }
