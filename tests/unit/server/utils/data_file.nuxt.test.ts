@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   getAllowedFileExtensions,
   getAllowedGeodeObjectTypes,
@@ -12,6 +12,9 @@ import { getBackBaseUrl } from "@ogw_server/utils/server_config";
 
 vi.setConfig({ testTimeout: 10_000 });
 
+const INSTANCE_TOKEN = "instance-token";
+const AUTH_HEADERS = { Authorization: `Bearer ${INSTANCE_TOKEN}` };
+
 vi.mock(import("@ogw_shared/utils/fetch_schema"), () => ({
   fetchSchema: vi.fn<typeof fetchSchema>(),
 }));
@@ -22,7 +25,33 @@ vi.mock(import("@ogw_server/utils/server_config"), () => ({
 
 describe("server/utils/data_file", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv("OGW_MICROSERVICES_TOKEN", INSTANCE_TOKEN);
     vi.mocked(getBackBaseUrl).mockReturnValue("http://back.local");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  test("data_file requests send the Authorization header", async () => {
+    vi.mocked(fetchSchema).mockResolvedValue({
+      data_extensions: [],
+      objects_to_load: [],
+    });
+    vi.mocked(fetchRaw).mockResolvedValue({});
+    const file = { name: "file", filename: "model.msh", data: Buffer.from("binary") };
+
+    await getAllowedFileExtensions();
+    await getAllowedGeodeObjectTypes("model.msh");
+    await saveViewableFile("model.msh", "BRep");
+    await uploadFile(file);
+
+    const calls = [...vi.mocked(fetchSchema).mock.calls, ...vi.mocked(fetchRaw).mock.calls];
+
+    expect(calls.map(([options]) => options.headers)).toStrictEqual(
+      Array.from({ length: 4 }, () => AUTH_HEADERS),
+    );
   });
 
   describe("getAllowedFileExtensions()", () => {
@@ -36,7 +65,7 @@ describe("server/utils/data_file", () => {
       expect(fetchSchema).toHaveBeenCalledWith({
         schema: back_schemas.opengeodeweb_back.allowed_files,
         baseURL: "http://back.local",
-        headers: undefined,
+        headers: AUTH_HEADERS,
         timeout: undefined,
       });
       expect(result).toStrictEqual(["msh", "vtk"]);
@@ -69,7 +98,7 @@ describe("server/utils/data_file", () => {
         schema: back_schemas.opengeodeweb_back.allowed_objects,
         params: { filename: "model.msh" },
         baseURL: "http://back.local",
-        headers: undefined,
+        headers: AUTH_HEADERS,
         timeout: undefined,
       });
       expect(result).toStrictEqual(["TriangulatedSurface3D", "TetrahedralSolid3D"]);
@@ -137,7 +166,7 @@ describe("server/utils/data_file", () => {
         params: { filename: "model.msh", geode_object_type: "BRep" },
         baseURL: "http://back.local",
         expectEvent: true,
-        headers: undefined,
+        headers: AUTH_HEADERS,
         timeout: undefined,
       });
       expect(result).toStrictEqual({ data: [{ id: "item-1" }] });

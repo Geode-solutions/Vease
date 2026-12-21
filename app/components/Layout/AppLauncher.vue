@@ -20,6 +20,12 @@ const { isUserAuthenticated, isAutoLoginPending, user } = useAuth();
 const { isDark } = useColorTheme();
 const logo = computed(() => (isDark.value ? markDarkUrl : markLightUrl));
 
+/* The app needs the infra, and a signed in user when the login is required. A `?cloud_url=` link
+   connects at once: the login form stays until the user signs in, and comes back on a logout */
+const isAppShown = computed(
+  () => infraStore.status === Status.CREATED && (!requireLogin || isUserAuthenticated.value),
+);
+
 // Token sent to the Cloud API on launch; it expires after an hour, reloading the page gets a new one.
 // Only for a verified user: the launcher starts the app as soon as it gets one
 const authToken = ref<string>();
@@ -41,15 +47,11 @@ watch(
 useUsage();
 </script>
 <template>
-  <!-- NuxtPage is always rendered (Nuxt warns otherwise): the page itself only mounts once the infra is created.
-  The island clips its content for the viewer: the launcher scrolls instead, so a short window still reaches
-  The load button of the account card -->
+  <!-- NuxtPage is always rendered (Nuxt warns otherwise): the page itself only mounts once
+  isAppShown. The island clips its content for the viewer: the launcher scrolls instead, so a
+  short window still reaches the load button of the account card -->
   <NuxtPage v-slot="{ Component }">
-    <div
-      v-if="infraStore.status != Status.CREATED"
-      class="launcher-scroll"
-      data-testid="launcherScroll"
-    >
+    <div v-if="!isAppShown" class="launcher-scroll" data-testid="launcherScroll">
       <Launcher
         class="launcher-centered"
         app-name="Vease"
