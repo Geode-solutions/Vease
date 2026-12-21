@@ -1,49 +1,22 @@
-import { type EventSourceState, getEventSourceState } from "@vease_tests/utils/event_source_mock";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { type SseStream, sseStream } from "@vease_tests/utils/sse_stream";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { type harmonizeCrs, importItem } from "@ogw_front/utils/import_workflow";
 import { connectToEventSource } from "@vease/utils/events/index";
 import { flushPromises } from "@vue/test-utils";
-import { getBackStore } from "@vease/utils/external_stores";
 import opengeodeweb_back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
 import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useActivityStore } from "@ogw_front/stores/activity";
+import { useBackStore } from "@ogw_front/stores/back";
+import { useInfraStore } from "@ogw_front/stores/infra";
 
 vi.setConfig({ testTimeout: 10_000 });
 
 const saveViewableFileId = opengeodeweb_back_schemas.opengeodeweb_back.save_viewable_file.$id;
 
-// This runs before any import (including auto-imported `ref`), so the refs
-// Are created lazily inside the vi.mock factory below and stored onto this
-// Plain, hoisted holder that both the mock and the tests can access.
-const eventSourceStateHolder = vi.hoisted((): { current: EventSourceState | undefined } => ({
-  current: undefined,
-}));
-
-vi.mock(import("@vueuse/core"), async (importOriginal) => {
-  const actual = await importOriginal();
-  const eventSourceMock = await import("@vease_tests/utils/event_source_mock");
-  eventSourceStateHolder.current = {
-    event: ref<string | undefined>(undefined),
-    data: ref<string | undefined>(undefined),
-    status: ref("CLOSED"),
-    error: ref<unknown>(undefined),
-  };
-  const mocked = {
-    ...actual,
-    useEventSource: vi.fn<() => EventSourceState>(() =>
-      eventSourceMock.getEventSourceState(eventSourceStateHolder),
-    ),
-  };
-  // `useEventSource`'s real signature is a generic overload set; the mock only
-  // Implements the plain { event, data, status, error } shape this codebase reads.
-  // oxlint-disable-next-line no-unsafe-type-assertion -- mock can't reproduce useEventSource's full generic overload set
-  return mocked as unknown as typeof actual;
-});
-
-vi.mock(import("@vease/utils/external_stores"), () => ({
-  getBackStore: vi.fn<typeof getBackStore>(),
-}));
+function savedEvent(data: string): string {
+  return `event: ${saveViewableFileId}\ndata: ${data}\n\n`;
+}
 
 vi.mock(import("@ogw_front/utils/render_every_viewer"), () => ({
   renderEveryViewer: vi.fn<typeof renderEveryViewer>(),
@@ -55,15 +28,19 @@ vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
 }));
 
 describe("events/index", () => {
+  let stream: SseStream = sseStream();
+  const fetchMock = vi.fn<typeof fetch>();
+
   beforeEach(() => {
     setupActivePinia();
-    getEventSourceState(eventSourceStateHolder).event.value = undefined;
-    getEventSourceState(eventSourceStateHolder).data.value = undefined;
+    stream = sseStream();
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue(stream.response);
+    vi.stubGlobal("fetch", fetchMock);
+  });
 
-    // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking a partial store/return type, see tests/unit/server/utils/data_file.nuxt.test.ts
-    vi.mocked(getBackStore).mockReturnValue({
-      base_url: "http://localhost:5000",
-    } as unknown as ReturnType<typeof getBackStore>);
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   describe("connectToEventSource()", () => {
@@ -76,29 +53,29 @@ describe("events/index", () => {
 
     test("dispatches a matching event to its handler", async () => {
       const item = { id: "item-1", viewer_object_type: "model", geode_object_type: "BRep" };
-      getEventSourceState(eventSourceStateHolder).event.value = saveViewableFileId;
-      getEventSourceState(eventSourceStateHolder).data.value = JSON.stringify({ data: [item] });
+      stream.push(savedEvent(JSON.stringify({ data: [item] })));
 
       connectToEventSource();
-      await flushPromises();
 
-      expect(importItem).toHaveBeenCalledWith(item);
+      await vi.waitFor(() => {
+        expect(importItem).toHaveBeenCalledWith(item);
+      });
       expect(renderEveryViewer).toHaveBeenCalledWith();
     });
 
     test("a received event is logged in the activity panel", async () => {
       const item = { id: "item-3", viewer_object_type: "model", geode_object_type: "BRep" };
-      getEventSourceState(eventSourceStateHolder).event.value = saveViewableFileId;
-      getEventSourceState(eventSourceStateHolder).data.value = JSON.stringify({ data: [item] });
+      stream.push(savedEvent(JSON.stringify({ data: [item] })));
 
       connectToEventSource();
-      await flushPromises();
 
-      expect(useActivityStore().entries.at(-1)).toMatchObject({
-        source: "events",
-        kind: "event",
-        route: saveViewableFileId,
-        label: "1 object received",
+      await vi.waitFor(() => {
+        expect(useActivityStore().entries.at(-1)).toMatchObject({
+          source: "events",
+          kind: "event",
+          route: saveViewableFileId,
+          label: "1 object received",
+        });
       });
     });
 
@@ -107,16 +84,15 @@ describe("events/index", () => {
       await flushPromises();
 
       const item = { id: "item-2", viewer_object_type: "model", geode_object_type: "BRep" };
-      getEventSourceState(eventSourceStateHolder).event.value = saveViewableFileId;
-      getEventSourceState(eventSourceStateHolder).data.value = JSON.stringify({ data: [item] });
-      await flushPromises();
+      stream.push(savedEvent(JSON.stringify({ data: [item] })));
 
-      expect(importItem).toHaveBeenCalledWith(item);
+      await vi.waitFor(() => {
+        expect(importItem).toHaveBeenCalledWith(item);
+      });
     });
 
     test("logs and skips a malformed JSON payload instead of throwing", async () => {
-      getEventSourceState(eventSourceStateHolder).event.value = saveViewableFileId;
-      getEventSourceState(eventSourceStateHolder).data.value = "{not valid json";
+      stream.push(savedEvent("{not valid json"));
 
       expect(() => {
         connectToEventSource();
@@ -125,6 +101,21 @@ describe("events/index", () => {
       await flushPromises();
 
       expect(importItem).not.toHaveBeenCalled();
+    });
+
+    test("event stream sends the instance token header", async () => {
+      useInfraStore().set_microservices_token("instance-token");
+
+      connectToEventSource();
+
+      await vi.waitFor(() => {
+        expect(fetchMock).toHaveBeenCalledWith(
+          `${useBackStore().base_url}/events`,
+          expect.objectContaining({
+            headers: { Accept: "text/event-stream", Authorization: "Bearer instance-token" },
+          }),
+        );
+      });
     });
   });
 });
