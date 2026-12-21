@@ -10,6 +10,7 @@ import {
 } from "firebase/auth";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { FirebaseApp } from "firebase/app";
+import { UNVERIFIED_EMAIL_MESSAGE } from "@vease/utils/verified_login";
 import { parseNull } from "@vease_tests/utils/null_value";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import { useFirebaseApp } from "vuefire";
@@ -34,8 +35,6 @@ vi.mock(import("vuefire"), async (importOriginal) => {
 
 const TOKEN_UID = "user-1";
 const EMAIL = "test@example.com";
-const UNVERIFIED_EMAIL_ERROR =
-  "Please verify your email address before logging in. If you did not receive the email, check your spam or quarantine folder.";
 const OTHER_USER_ERROR = "Another user is signed in to Vease: log out first";
 const INVALID_TOKEN_ERROR = "Invalid custom token";
 
@@ -158,7 +157,7 @@ describe("the auth-login controller handler", () => {
   test("signs an unverified user out and propagates the unverified email error", async () => {
     signInResolvesWith(fakeUser({ emailVerified: false }));
 
-    await expect(login()).rejects.toThrow(UNVERIFIED_EMAIL_ERROR);
+    await expect(login()).rejects.toThrow(UNVERIFIED_EMAIL_MESSAGE);
     // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
     expect(signOut).toHaveBeenCalledOnce();
   });

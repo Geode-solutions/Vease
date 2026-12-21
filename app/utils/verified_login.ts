@@ -11,6 +11,9 @@ import {
 const JWT_PARTS = 3;
 const BASE64_BLOCK = 4;
 
+const UNVERIFIED_EMAIL_MESSAGE =
+  "Please verify your email address before logging in. If you did not receive the email, check your spam or quarantine folder.";
+
 interface VerifiedLogin {
   email: string;
 }
@@ -20,9 +23,7 @@ async function ensureVerifiedUser(auth: Auth, user: User): Promise<User> {
   await user.reload();
   if (!user.emailVerified) {
     await signOut(auth);
-    throw new Error(
-      "Please verify your email address before logging in. If you did not receive the email, check your spam or quarantine folder.",
-    );
+    throw new Error(UNVERIFIED_EMAIL_MESSAGE);
   }
   return user;
 }
@@ -69,7 +70,10 @@ function verifiedEmail(user: User): VerifiedLogin {
 }
 
 /* Signs the tab in as the user of the custom token, for as long as the tab lives. A verified user
-   already signed in stays signed in: the same user is a no-op, another user is refused */
+   already signed in stays signed in: the same user is a no-op, another user is refused.
+   The session persistence is a setting of the tab's whole Firebase Auth, not of this sign-in: a later
+   login in the same tab, after a logout, also lasts until the tab closes (it survives reloads). Other
+   tabs keep the default, stored persistence */
 async function loginTabWithCustomToken(auth: Auth, customToken: string): Promise<VerifiedLogin> {
   const uid = customTokenUid(customToken);
   const { currentUser } = auth;
@@ -83,5 +87,10 @@ async function loginTabWithCustomToken(auth: Auth, customToken: string): Promise
   return verifiedEmail(await loginWithCustomToken(auth, customToken));
 }
 
-export { ensureVerifiedUser, loginTabWithCustomToken, loginWithCustomToken };
+export {
+  UNVERIFIED_EMAIL_MESSAGE,
+  ensureVerifiedUser,
+  loginTabWithCustomToken,
+  loginWithCustomToken,
+};
 export type { VerifiedLogin };

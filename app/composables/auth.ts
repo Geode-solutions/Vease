@@ -20,8 +20,8 @@ import type { Email, Password } from "@vease/types/auth";
 import cloud_api_schemas, {
   type AuthSendPasswordResetResponse,
 } from "@geode/cloud-api/cloud_api_typed_schemas.js";
-import { ensureVerifiedUser, loginWithCustomToken } from "@vease/utils/verified_login";
 import type { Message } from "@ogw_front/types/ui";
+import { ensureVerifiedUser } from "@vease/utils/verified_login";
 import { useAPIStore } from "@ogw_front/stores/api";
 
 interface DesktopElectronAPI {
@@ -72,7 +72,6 @@ interface UseAuthReturn {
   deleteAccount: (password: Password) => Promise<void>;
   register: (email: Email, password: Password) => Promise<User>;
   login: (email: Email, password: Password) => Promise<User>;
-  loginWithCustomToken: (customToken: string) => Promise<User>;
   logout: () => Promise<void>;
   resetPassword: (email: Email) => Promise<unknown>;
 }
@@ -111,11 +110,6 @@ function useAuth(): UseAuthReturn {
         password,
       });
     }
-    return loggedInUser;
-  }
-
-  async function loginWithToken(customToken: string): Promise<User> {
-    const loggedInUser = await loginWithCustomToken(auth, customToken);
     return loggedInUser;
   }
 
@@ -217,7 +211,6 @@ function useAuth(): UseAuthReturn {
     deleteAccount,
     register,
     login,
-    loginWithCustomToken: loginWithToken,
     logout,
     resetPassword,
   };
