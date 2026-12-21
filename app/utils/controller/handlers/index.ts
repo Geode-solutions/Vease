@@ -31,6 +31,7 @@ import {
 import { exportProject, exportScreenshot } from "@vease/utils/controller/handlers/export";
 import type { ControllerHandler } from "@vease/utils/controller/index";
 import { STYLE_COMMANDS } from "@vease/utils/controller/handlers/style/index";
+import { authLogin } from "@vease/utils/controller/handlers/auth_login";
 import { awaitData } from "@vease/utils/controller/handlers/await_data";
 import { createData } from "@vease/utils/controller/handlers/create_data";
 import { dataDetails } from "@vease/utils/controller/handlers/data_details";
@@ -42,6 +43,7 @@ import { viewerState } from "@vease/utils/controller/handlers/viewer_state";
 
 // One command per controller route
 const commandHandlers: Record<string, ControllerHandler> = {
+  "auth-login": authLogin,
   "list-data": listData,
   "data-details": dataDetails,
   "viewer-state": viewerState,
