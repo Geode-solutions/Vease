@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { readAppSettings, writeAppSettings } from "~~/utils/desktop_settings";
 import type { BrowserWindow } from "electron";
-import { cleanupBackend } from "@geode/opengeodeweb-front/server/utils/cleanup.js";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -16,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   windowCreated: false,
   serverCleanup: vi.fn<() => Promise<void>>(),
   quit: vi.fn<() => void>(),
+  cleanupBackend: vi.fn<() => Promise<void>>(),
   // The token createNewWindow gave each window's server, by webContents id
   windowTokens: new Map([
     [1, "first-window-token"],
@@ -92,12 +92,14 @@ vi.mock(import("~~/utils/desktop_icon"), () => ({
 }));
 vi.mock(import("~~/electron/updater"), () => ({ initUpdater: vi.fn<() => void>() }));
 vi.mock(import("@geode/opengeodeweb-front/server/utils/cleanup.js"), () => ({
-  cleanupBackend: vi.fn<() => Promise<void>>(),
+  cleanupBackend: mocks.cleanupBackend,
 }));
 
 describe("the Electron main process", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+    // Each test imports a fresh main process: its quit state must not carry over
+    vi.resetModules();
   });
 
   test("logs in from $VEASE_EMAIL and $VEASE_PASSWORD, which no process it starts inherits", async () => {
@@ -155,7 +157,10 @@ describe("the Electron main process", () => {
     mocks.appListeners.get("before-quit")?.({ preventDefault: vi.fn<() => void>() });
 
     await vi.waitFor(() => {
-      expect(cleanupBackend).toHaveBeenCalledWith("/tmp/vease/project", "second-window-token");
+      expect(mocks.cleanupBackend).toHaveBeenCalledWith(
+        "/tmp/vease/project",
+        "second-window-token",
+      );
     });
   });
 });
