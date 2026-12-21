@@ -60,6 +60,7 @@ describe("events/index", () => {
       await vi.waitFor(() => {
         expect(importItem).toHaveBeenCalledWith(item);
       });
+
       expect(renderEveryViewer).toHaveBeenCalledWith();
     });
 

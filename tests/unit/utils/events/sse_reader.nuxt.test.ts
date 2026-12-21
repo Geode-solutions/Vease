@@ -59,6 +59,7 @@ describe("readEventStream()", () => {
     await vi.waitFor(() => {
       expect(onEvent).toHaveBeenCalledWith("save_viewable_file", '{"name": "é"}');
     });
+
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -132,6 +133,7 @@ describe("readEventStream()", () => {
     await vi.waitFor(() => {
       expect(onEvent).toHaveBeenCalledWith("done", "2");
     });
+
     // The end of a stream is no failure
     expect(warn).not.toHaveBeenCalled();
   });

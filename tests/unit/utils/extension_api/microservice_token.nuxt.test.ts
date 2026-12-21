@@ -72,6 +72,7 @@ describe("extension api microservice and the instance token", () => {
     await vi.waitFor(() => {
       expect(onEvent).toHaveBeenCalledWith("log", "plain text");
     });
+
     expect(onEvent.mock.calls).toStrictEqual([
       ["done", { id: 2 }],
       ["log", "plain text"],
