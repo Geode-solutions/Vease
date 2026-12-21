@@ -1,7 +1,7 @@
 const CLOUD_URL_PARAM = "cloud_url";
 const CLOUD_TOKEN_PARAM = "cloud_token";
-// The secrets of the cloud API responses: the instance token and the user's ID token
-const SECRET_FIELDS = new Set(["token", "idToken"]);
+// The secrets of the cloud API responses: the instance token and the ID and refresh tokens of the user
+const SECRET_FIELDS = new Set(["token", "idToken", "refreshToken"]);
 const REDACTED = "[redacted]";
 
 /**

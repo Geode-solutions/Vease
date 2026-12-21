@@ -22,10 +22,16 @@ describe("cloud_link", () => {
   });
 
   test("an error message never shows the tokens of a cloud API response", () => {
-    const description = describeResponse({ token: TOKEN, idToken: "id-token", status: "ready" });
+    const description = describeResponse({
+      token: TOKEN,
+      idToken: "id-token",
+      refreshToken: "refresh-token",
+      status: "ready",
+    });
 
     expect(description).not.toContain(TOKEN);
     expect(description).not.toContain("id-token");
+    expect(description).not.toContain("refresh-token");
     expect(description).toContain("ready");
   });
 });
