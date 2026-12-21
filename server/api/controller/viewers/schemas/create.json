@@ -1,7 +1,7 @@
 {
   "route": "/create",
   "methods": ["POST"],
-  "description": "Opens a new viewer that duplicates an open one: same data, same view. Fails when the most viewers are open already. Returns the id of the new viewer and the open viewers.",
+  "description": "Opens a new viewer that duplicates an open one: same data, same view. Fails when the most viewers are open already, or when the new viewer does not show within 10 s (the 3D view must be open): it is closed again. Returns the id of the new viewer and the open viewers.",
   "type": "object",
   "properties": {
     "sourceId": {

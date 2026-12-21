@@ -1,7 +1,7 @@
 {
   "route": "/count",
   "methods": ["POST"],
-  "description": "Opens or closes viewers until the given number is open, and returns the open viewers. New viewers duplicate the first one, and are linked to their neighbours when every camera is linked; the last viewers close first.",
+  "description": "Opens or closes viewers until the given number is open, and returns the open viewers. New viewers duplicate the first one, and are linked to their neighbours when every camera is linked; the last viewers close first. Fails when a new viewer does not show within 10 s (the 3D view must be open): the new viewers that did not show are closed again.",
   "type": "object",
   "properties": {
     "count": {

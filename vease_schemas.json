@@ -117,11 +117,12 @@
           "methods": [
             "POST"
           ],
-          "description": "Loads a file into Vease, sent as a multipart/form-data body. A file in any format Vease opens is loaded as one data per object it holds, and the request answers once they are ready to style. A .vease project replaces everything loaded in Vease.",
+          "description": "Loads a file into Vease, sent as a multipart/form-data body. A file in any format Vease opens is loaded as one or more data per kind of object the file holds, and the request answers once they are ready to style. A .vease project replaces everything loaded in Vease. A load waits for a project import still running: it answers 409 (Conflict) when that import is still running after 2 minutes, retry it later.",
           "type": "object",
           "properties": {
             "file": {
               "type": "string",
+              "contentMediaType": "application/octet-stream",
               "description": "The file to load, as the `file` field of the multipart/form-data body, with its file name: a file in any format Vease opens, or a .vease project (see POST /api/controller/export/project)."
             }
           },
@@ -146,7 +147,7 @@
                     "properties": {
                       "data": {
                         "type": "array",
-                        "description": "The loaded data: one per object the file holds.",
+                        "description": "The loaded data: one or more per kind of object the file holds.",
                         "items": {
                           "title": "ControllerDataLoadedItem",
                           "type": "object",
@@ -692,8 +693,7 @@
                               "green",
                               "blue",
                               "alpha"
-                            ],
-                            "additionalProperties": false
+                            ]
                           },
                           "textures": {
                             "type": "array",
@@ -718,8 +718,7 @@
                               "required": [
                                 "texture_name",
                                 "id"
-                              ],
-                              "additionalProperties": false
+                              ]
                             }
                           }
                         },
@@ -808,20 +807,16 @@
                                             "green",
                                             "blue",
                                             "alpha"
-                                          ],
-                                          "additionalProperties": false
+                                          ]
                                         }
                                       },
-                                      "required": [],
-                                      "additionalProperties": false
+                                      "required": []
                                     }
-                                  },
-                                  "additionalProperties": false
+                                  }
                                 }
                               }
                             },
-                            "required": [],
-                            "additionalProperties": false
+                            "required": []
                           }
                         }
                       },
@@ -896,8 +891,7 @@
                                   "green",
                                   "blue",
                                   "alpha"
-                                ],
-                                "additionalProperties": false
+                                ]
                               },
                               "textures": {
                                 "type": "array",
@@ -922,8 +916,7 @@
                                   "required": [
                                     "texture_name",
                                     "id"
-                                  ],
-                                  "additionalProperties": false
+                                  ]
                                 }
                               }
                             },
@@ -1012,20 +1005,16 @@
                                                 "green",
                                                 "blue",
                                                 "alpha"
-                                              ],
-                                              "additionalProperties": false
+                                              ]
                                             }
                                           },
-                                          "required": [],
-                                          "additionalProperties": false
+                                          "required": []
                                         }
-                                      },
-                                      "additionalProperties": false
+                                      }
                                     }
                                   }
                                 },
-                                "required": [],
-                                "additionalProperties": false
+                                "required": []
                               }
                             }
                           },
@@ -3224,7 +3213,7 @@
                 "methods": [
                   "POST"
                 ],
-                "description": "Colors the edges of the given meshes by an edge attribute (one value per edge) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with edges (see targets in GET /api/controller/data/details). The attribute must be a edge attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the edges of the given meshes by an edge attribute (one value per edge) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with edges (see targets in GET /api/controller/data/details). The attribute must be an edge attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -7492,7 +7481,7 @@
                 "methods": [
                   "POST"
                 ],
-                "description": "Colors the lines of the given models by an edge attribute (one value per edge) in a viewer, through a colormap over a value range, and makes it their active coloring: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. The attribute must be a edge attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the lines of the given models by an edge attribute (one value per edge) in a viewer, through a colormap over a value range, and makes it their active coloring: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. The attribute must be an edge attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -9883,7 +9872,7 @@
           "methods": [
             "POST"
           ],
-          "description": "Sets the camera of a viewer and returns the final camera: first the absolute settings (position, focalPoint, viewUp, viewAngle), then the relative moves around the focal point (azimuth, elevation, roll, zoom). Needs at least one of them. Points and directions are in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer); POST /api/controller/view/look_at takes data coordinates instead. Linked viewers follow the camera.",
+          "description": "Sets the camera of a viewer and returns the final camera: first the absolute settings (position, focalPoint, viewUp, viewAngle), then the relative moves around the focal point (azimuth, elevation, roll, zoom). Needs at least one of them. Points and directions are in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer); POST /api/controller/view/look_at takes data coordinates instead. Linked viewers follow the camera. Fails before the viewer has shown anything: the 3D view must be open.",
           "type": "object",
           "properties": {
             "position": {
@@ -10349,7 +10338,7 @@
           "methods": [
             "POST"
           ],
-          "description": "Opens a new viewer that duplicates an open one: same data, same view. Fails when the most viewers are open already. Returns the id of the new viewer and the open viewers.",
+          "description": "Opens a new viewer that duplicates an open one: same data, same view. Fails when the most viewers are open already, or when the new viewer does not show within 10 s (the 3D view must be open): it is closed again. Returns the id of the new viewer and the open viewers.",
           "type": "object",
           "properties": {
             "sourceId": {
@@ -10442,7 +10431,7 @@
           "methods": [
             "POST"
           ],
-          "description": "Opens or closes viewers until the given number is open, and returns the open viewers. New viewers duplicate the first one, and are linked to their neighbours when every camera is linked; the last viewers close first.",
+          "description": "Opens or closes viewers until the given number is open, and returns the open viewers. New viewers duplicate the first one, and are linked to their neighbours when every camera is linked; the last viewers close first. Fails when a new viewer does not show within 10 s (the 3D view must be open): the new viewers that did not show are closed again.",
           "type": "object",
           "properties": {
             "count": {

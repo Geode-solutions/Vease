@@ -75,8 +75,10 @@ export interface ControllerDataRenameResponseResponse {
 
 /**
  * Loads a file into Vease, sent as a multipart/form-data body. A file in any format Vease
- * opens is loaded as one data per object it holds, and the request answers once they are
- * ready to style. A .vease project replaces everything loaded in Vease.
+ * opens is loaded as one or more data per kind of object the file holds, and the request
+ * answers once they are ready to style. A .vease project replaces everything loaded in
+ * Vease. A load waits for a project import still running: it answers 409 (Conflict) when
+ * that import is still running after 2 minutes, retry it later.
  */
 export interface ControllerDataLoadParams {
     /**
@@ -104,7 +106,7 @@ export interface ControllerDataLoadResponse {
  * The imported project.
  */
 export interface ControllerDataLoaded {
-    data?:    ControllerDataLoadedItem[]; // The loaded data: one per object the file holds.
+    data?:    ControllerDataLoadedItem[]; // The loaded data: one or more per kind of object the file holds.
     project?: string; // File name of the imported .vease project.
 }
 
@@ -358,6 +360,7 @@ export interface ControllerDataColor {
     blue:  number; // Blue channel, from 0 to 255.
     green: number; // Green channel, from 0 to 255.
     red:   number; // Red channel, from 0 to 255.
+    [property: string]: any;
 }
 
 /**
@@ -366,6 +369,7 @@ export interface ControllerDataColor {
 export interface ControllerDataTexture {
     id:           DataId; // Id of the loaded data holding the texture image.
     texture_name: string; // Name of the texture.
+    [property: string]: any;
 }
 
 /**
@@ -1362,7 +1366,7 @@ export interface HilariousControllerStyleFailedItem {
  * Colors the edges of the given meshes by an edge attribute (one value per edge) in a
  * viewer, through a colormap over a value range, and makes it their active coloring. Each
  * data must be a mesh with edges (see targets in GET /api/controller/data/details). The
- * attribute must be a edge attribute of each data; item must be below its nb_items,
+ * attribute must be an edge attribute of each data; item must be below its nb_items,
  * timeStep one of its time values and colormap a known preset. A data that cannot be styled
  * is reported in `failed` without stopping the others: the request fails only when none
  * could be styled.
@@ -3196,7 +3200,7 @@ export interface ControllerStyleFailedItem24 {
  * Colors the lines of the given models by an edge attribute (one value per edge) in a
  * viewer, through a colormap over a value range, and makes it their active coloring: the
  * lines named in componentIds, else all of them. Each data must be a model with lines;
- * componentIds needs a single id in ids and lines of that model. The attribute must be a
+ * componentIds needs a single id in ids and lines of that model. The attribute must be an
  * edge attribute of each data; item must be below its nb_items, timeStep one of its time
  * values and colormap a known preset. A data that cannot be styled is reported in `failed`
  * without stopping the others: the request fails only when none could be styled.
@@ -4297,7 +4301,7 @@ export interface ControllerViewFocusResponseResponse {
  * (azimuth, elevation, roll, zoom). Needs at least one of them. Points and directions are
  * in scene coordinates (the data coordinates with z multiplied by the z scaling of the
  * viewer); POST /api/controller/view/look_at takes data coordinates instead. Linked viewers
- * follow the camera.
+ * follow the camera. Fails before the viewer has shown anything: the 3D view must be open.
  */
 export interface ControllerViewCameraParams {
     /**
@@ -4522,7 +4526,8 @@ export interface FluffyControllerViewer {
 
 /**
  * Opens a new viewer that duplicates an open one: same data, same view. Fails when the most
- * viewers are open already. Returns the id of the new viewer and the open viewers.
+ * viewers are open already, or when the new viewer does not show within 10 s (the 3D view
+ * must be open): it is closed again. Returns the id of the new viewer and the open viewers.
  */
 export interface ControllerViewersCreateParams {
     /**
@@ -4571,7 +4576,8 @@ export interface TentacledControllerViewer {
 /**
  * Opens or closes viewers until the given number is open, and returns the open viewers. New
  * viewers duplicate the first one, and are linked to their neighbours when every camera is
- * linked; the last viewers close first.
+ * linked; the last viewers close first. Fails when a new viewer does not show within 10 s
+ * (the 3D view must be open): the new viewers that did not show are closed again.
  */
 export interface ControllerViewersCountParams {
     count: number; // Number of viewers to show, from 1 to 4.

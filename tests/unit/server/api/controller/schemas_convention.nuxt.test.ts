@@ -10,6 +10,7 @@ import {
   undescribedRoutes,
   untypedResponseSchemas,
 } from "@vease_tests/utils/route_schemas";
+import { sourceRoutes, unsyncedRoutes } from "@vease_tests/utils/route_sources";
 import { api } from "~~/vease_schemas.json" with { type: "json" };
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -21,6 +22,10 @@ const routes = collectRoutes(controller);
 describe("the controller route schemas", () => {
   test("are found in vease_schemas.json", () => {
     expect(routes).not.toHaveLength(0);
+  });
+
+  test("are generated from the source schema files, with their description and request", () => {
+    expect(unsyncedRoutes(sourceRoutes(), routes)).toStrictEqual([]);
   });
 
   test("describe what every route does", () => {

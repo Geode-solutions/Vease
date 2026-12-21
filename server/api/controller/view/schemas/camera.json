@@ -1,7 +1,7 @@
 {
   "route": "/camera",
   "methods": ["POST"],
-  "description": "Sets the camera of a viewer and returns the final camera: first the absolute settings (position, focalPoint, viewUp, viewAngle), then the relative moves around the focal point (azimuth, elevation, roll, zoom). Needs at least one of them. Points and directions are in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer); POST /api/controller/view/look_at takes data coordinates instead. Linked viewers follow the camera.",
+  "description": "Sets the camera of a viewer and returns the final camera: first the absolute settings (position, focalPoint, viewUp, viewAngle), then the relative moves around the focal point (azimuth, elevation, roll, zoom). Needs at least one of them. Points and directions are in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer); POST /api/controller/view/look_at takes data coordinates instead. Linked viewers follow the camera. Fails before the viewer has shown anything: the 3D view must be open.",
   "type": "object",
   "properties": {
     "position": {

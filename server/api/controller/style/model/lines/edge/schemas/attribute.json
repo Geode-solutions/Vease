@@ -1,7 +1,7 @@
 {
   "route": "/attribute",
   "methods": ["POST"],
-  "description": "Colors the lines of the given models by an edge attribute (one value per edge) in a viewer, through a colormap over a value range, and makes it their active coloring: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. The attribute must be a edge attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+  "description": "Colors the lines of the given models by an edge attribute (one value per edge) in a viewer, through a colormap over a value range, and makes it their active coloring: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. The attribute must be an edge attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
   "type": "object",
   "properties": {
     "ids": {

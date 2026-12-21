@@ -239,8 +239,7 @@
                         "maximum": 1
                       }
                     },
-                    "required": ["red", "green", "blue", "alpha"],
-                    "additionalProperties": false
+                    "required": ["red", "green", "blue", "alpha"]
                   },
                   "textures": {
                     "type": "array",
@@ -259,8 +258,7 @@
                           "description": "Id of the loaded data holding the texture image."
                         }
                       },
-                      "required": ["texture_name", "id"],
-                      "additionalProperties": false
+                      "required": ["texture_name", "id"]
                     }
                   }
                 },
@@ -338,20 +336,16 @@
                                       "maximum": 1
                                     }
                                   },
-                                  "required": ["red", "green", "blue", "alpha"],
-                                  "additionalProperties": false
+                                  "required": ["red", "green", "blue", "alpha"]
                                 }
                               },
-                              "required": [],
-                              "additionalProperties": false
+                              "required": []
                             }
-                          },
-                          "additionalProperties": false
+                          }
                         }
                       }
                     },
-                    "required": [],
-                    "additionalProperties": false
+                    "required": []
                   }
                 }
               },
@@ -419,8 +413,7 @@
                             "maximum": 1
                           }
                         },
-                        "required": ["red", "green", "blue", "alpha"],
-                        "additionalProperties": false
+                        "required": ["red", "green", "blue", "alpha"]
                       },
                       "textures": {
                         "type": "array",
@@ -439,8 +432,7 @@
                               "description": "Id of the loaded data holding the texture image."
                             }
                           },
-                          "required": ["texture_name", "id"],
-                          "additionalProperties": false
+                          "required": ["texture_name", "id"]
                         }
                       }
                     },
@@ -518,20 +510,16 @@
                                           "maximum": 1
                                         }
                                       },
-                                      "required": ["red", "green", "blue", "alpha"],
-                                      "additionalProperties": false
+                                      "required": ["red", "green", "blue", "alpha"]
                                     }
                                   },
-                                  "required": [],
-                                  "additionalProperties": false
+                                  "required": []
                                 }
-                              },
-                              "additionalProperties": false
+                              }
                             }
                           }
                         },
-                        "required": [],
-                        "additionalProperties": false
+                        "required": []
                       }
                     }
                   },

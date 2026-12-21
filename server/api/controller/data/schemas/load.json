@@ -1,11 +1,12 @@
 {
   "route": "/load",
   "methods": ["POST"],
-  "description": "Loads a file into Vease, sent as a multipart/form-data body. A file in any format Vease opens is loaded as one data per object it holds, and the request answers once they are ready to style. A .vease project replaces everything loaded in Vease.",
+  "description": "Loads a file into Vease, sent as a multipart/form-data body. A file in any format Vease opens is loaded as one or more data per kind of object the file holds, and the request answers once they are ready to style. A .vease project replaces everything loaded in Vease. A load waits for a project import still running: it answers 409 (Conflict) when that import is still running after 2 minutes, retry it later.",
   "type": "object",
   "properties": {
     "file": {
       "type": "string",
+      "contentMediaType": "application/octet-stream",
       "description": "The file to load, as the `file` field of the multipart/form-data body, with its file name: a file in any format Vease opens, or a .vease project (see POST /api/controller/export/project)."
     }
   },
@@ -28,7 +29,7 @@
             "properties": {
               "data": {
                 "type": "array",
-                "description": "The loaded data: one per object the file holds.",
+                "description": "The loaded data: one or more per kind of object the file holds.",
                 "items": {
                   "title": "ControllerDataLoadedItem",
                   "type": "object",
