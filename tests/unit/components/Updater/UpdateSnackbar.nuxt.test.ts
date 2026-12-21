@@ -43,6 +43,29 @@ describe("the UpdateSnackbar component", () => {
     expect(document.body.textContent).toContain("50.0 / 100.0 MB");
   });
 
+  test("draws the download progress bar in a color contrasting with the snackbar", async () => {
+    const updaterStore = useUpdaterStore();
+    mountSnackbar();
+    updaterStore.status = { state: "downloading", version: "1.53.4", percent: HALF };
+    await flushPromises();
+    const progress = document.querySelector<HTMLElement>("[data-testid='updateProgress']");
+    const bar = progress?.querySelector<HTMLElement>(".v-progress-linear__determinate");
+
+    expect(progress?.outerHTML).not.toContain("bg-primary");
+    expect(bar?.classList).toContain("bg-surface");
+  });
+
+  test("draws the restart button in a color contrasting with the snackbar", async () => {
+    const updaterStore = useUpdaterStore();
+    mountSnackbar();
+    updaterStore.status = { state: "downloaded", version: "1.53.4" };
+    await flushPromises();
+    const button = document.querySelector<HTMLElement>("[data-testid='updateRestartButton']");
+
+    expect(button?.classList).not.toContain("bg-primary");
+    expect(button?.classList).toContain("bg-surface");
+  });
+
   test("restart button calls restart once downloaded", async () => {
     const updaterStore = useUpdaterStore();
     const restartSpy = vi.spyOn(updaterStore, "restart").mockResolvedValue();
