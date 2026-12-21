@@ -20,6 +20,7 @@ import type { Email, Password } from "@vease/types/auth";
 import cloud_api_schemas, {
   type AuthSendPasswordResetResponse,
 } from "@geode/cloud-api/cloud_api_typed_schemas.js";
+import { ensureVerifiedUser, loginWithCustomToken } from "@vease/utils/verified_login";
 import type { Message } from "@ogw_front/types/ui";
 import { useAPIStore } from "@ogw_front/stores/api";
 
@@ -71,6 +72,7 @@ interface UseAuthReturn {
   deleteAccount: (password: Password) => Promise<void>;
   register: (email: Email, password: Password) => Promise<User>;
   login: (email: Email, password: Password) => Promise<User>;
+  loginWithCustomToken: (customToken: string) => Promise<User>;
   logout: () => Promise<void>;
   resetPassword: (email: Email) => Promise<unknown>;
 }
@@ -101,20 +103,19 @@ function useAuth(): UseAuthReturn {
   }
 
   async function login(email: Email, password: Password): Promise<User> {
-    const { user: loggedInUser } = await signInWithEmailAndPassword(auth, email, password);
-    await loggedInUser.reload();
-    if (!loggedInUser.emailVerified) {
-      await signOut(auth);
-      throw new Error(
-        "Please verify your email address before logging in. If you did not receive the email, check your spam or quarantine folder.",
-      );
-    }
+    const { user: signedInUser } = await signInWithEmailAndPassword(auth, email, password);
+    const loggedInUser = await ensureVerifiedUser(auth, signedInUser);
     if (infraStore.app_mode === appMode.DESKTOP) {
       getDesktopElectronAPI().save_credentials({
         email,
         password,
       });
     }
+    return loggedInUser;
+  }
+
+  async function loginWithToken(customToken: string): Promise<User> {
+    const loggedInUser = await loginWithCustomToken(auth, customToken);
     return loggedInUser;
   }
 
@@ -216,6 +217,7 @@ function useAuth(): UseAuthReturn {
     deleteAccount,
     register,
     login,
+    loginWithCustomToken: loginWithToken,
     logout,
     resetPassword,
   };

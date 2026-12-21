@@ -1,6 +1,6 @@
 // Third party imports
+import { type Ref, computed, ref } from "vue";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { computed, ref } from "vue";
 import { flushPromises } from "@vue/test-utils";
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 
@@ -15,6 +15,7 @@ import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import AppLauncher from "@vease/components/Layout/AppLauncher.vue";
 import { Status } from "@ogw_front/utils/status";
 import type { getInfraStore } from "@vease/utils/external_stores";
+import { parseNull } from "@vease_tests/utils/null_value";
 import type { useAuth } from "@vease/composables/auth";
 import type { useColorTheme } from "@vease/composables/color_theme";
 import type { useExtensions } from "@vease/composables/extensions";
@@ -44,6 +45,15 @@ vi.mock(import("@vease/composables/usage"), () => ({
 
 const stubs = { NuxtPage: NUXT_PAGE_STUB, Launcher: LAUNCHER_STUB, AuthWrapper: true };
 
+// A signed in user whose email verification the test drives
+function mockSignedInUser(isVerified: Ref<boolean>): void {
+  mockLauncherAuth({
+    isUserAuthenticated: computed(() => isVerified.value),
+    isAutoLoginPending: ref(false),
+    user: ref({ getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue("id-token") }),
+  });
+}
+
 describe("app launcher", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -60,14 +70,60 @@ describe("app launcher", () => {
     expect(wrapper.find("[data-testid='pageStub']").exists()).toBe(false);
   });
 
-  test("shows the page once the infra is created", () => {
+  test("shows the page to a signed in user once the infra is created", () => {
     mockAppLauncherDependencies(Status.CREATED);
+    mockSignedInUser(ref(true));
     const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
     const page = wrapper.find("[data-testid='pageStub']");
 
     expect(page.exists()).toBe(true);
     expect(page.classes()).toContain("fill-height");
     expect(wrapper.find("[data-testid='launcherScroll']").exists()).toBe(false);
+  });
+
+  test("keeps the launcher for a user not signed in, even once the infra is created", () => {
+    mockAppLauncherDependencies(Status.CREATED);
+    const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
+
+    expect(wrapper.find("[data-testid='launcherStub']").exists()).toBe(true);
+    expect(wrapper.find("[data-testid='pageStub']").exists()).toBe(false);
+  });
+
+  test("shows the page with no user once the infra is created when login is off", () => {
+    appConfig.vease.requireLogin = false;
+    mockAppLauncherDependencies(Status.CREATED);
+    const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
+
+    expect(wrapper.find("[data-testid='pageStub']").exists()).toBe(true);
+    expect(wrapper.find("[data-testid='launcherScroll']").exists()).toBe(false);
+  });
+
+  test("shows the page on login and the launcher again on logout", async () => {
+    mockAppLauncherDependencies(Status.CREATED);
+    // As vuefire's current user: null when nobody is signed in, a verified user once logged in
+    const user = ref<{ emailVerified: boolean; getIdToken: () => Promise<string> } | null>(
+      parseNull(),
+    );
+    mockLauncherAuth({
+      isUserAuthenticated: computed(() => user.value?.emailVerified === true),
+      isAutoLoginPending: ref(false),
+      user,
+    });
+    const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
+    await flushPromises();
+    expect(wrapper.find("[data-testid='pageStub']").exists()).toBe(false);
+
+    user.value = {
+      emailVerified: true,
+      getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue("id-token"),
+    };
+    await flushPromises();
+    expect(wrapper.find("[data-testid='pageStub']").exists()).toBe(true);
+
+    user.value = parseNull();
+    await flushPromises();
+    expect(wrapper.find("[data-testid='pageStub']").exists()).toBe(false);
+    expect(wrapper.find("[data-testid='launcherStub']").exists()).toBe(true);
   });
 
   test("requires the login before launching and waits for the auto login", () => {

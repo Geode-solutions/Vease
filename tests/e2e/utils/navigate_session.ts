@@ -88,5 +88,12 @@ function atOrigin(
   };
 }
 
-export { atOrigin, savedBrowserSession, saveSession, savedSessionPath, sessionPath };
+export {
+  atOrigin,
+  browserNeedsSession,
+  savedBrowserSession,
+  saveSession,
+  savedSessionPath,
+  sessionPath,
+};
 export type { SessionMode };

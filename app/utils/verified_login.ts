@@ -1,0 +1,87 @@
+// Third-party imports
+import {
+  type Auth,
+  type User,
+  browserSessionPersistence,
+  setPersistence,
+  signInWithCustomToken,
+  signOut,
+} from "firebase/auth";
+
+const JWT_PARTS = 3;
+const BASE64_BLOCK = 4;
+
+interface VerifiedLogin {
+  email: string;
+}
+
+// A signed-in user whose email is not verified is signed out again
+async function ensureVerifiedUser(auth: Auth, user: User): Promise<User> {
+  await user.reload();
+  if (!user.emailVerified) {
+    await signOut(auth);
+    throw new Error(
+      "Please verify your email address before logging in. If you did not receive the email, check your spam or quarantine folder.",
+    );
+  }
+  return user;
+}
+
+// Callable outside a component (the controller handlers): the caller passes the auth
+async function loginWithCustomToken(auth: Auth, customToken: string): Promise<User> {
+  const { user } = await signInWithCustomToken(auth, customToken);
+  return ensureVerifiedUser(auth, user);
+}
+
+function decodeBase64url(text: string): string {
+  const base64 = text.replaceAll("-", "+").replaceAll("_", "/");
+  const padded = base64.padEnd(Math.ceil(base64.length / BASE64_BLOCK) * BASE64_BLOCK, "=");
+  const bytes = Uint8Array.from(atob(padded), (char) => char.codePointAt(0) ?? 0);
+  return new TextDecoder().decode(bytes);
+}
+
+/* A custom token is a JWT whose payload carries the uid to sign in as. It is read without
+   verification: signInWithCustomToken verifies the token itself */
+function customTokenUid(customToken: string): string {
+  const parts = customToken.split(".");
+  try {
+    if (parts.length !== JWT_PARTS) {
+      throw new Error("Not a JWT");
+    }
+    const claims: unknown = JSON.parse(decodeBase64url(parts[1] ?? ""));
+    if (typeof claims === "object" && claims !== null && "uid" in claims) {
+      const { uid } = claims;
+      if (typeof uid === "string" && uid !== "") {
+        return uid;
+      }
+    }
+  } catch {
+    // Reported below with the other malformed tokens
+  }
+  throw new Error("Invalid custom token");
+}
+
+function verifiedEmail(user: User): VerifiedLogin {
+  if (user.email === null) {
+    throw new Error("The signed-in user has no email address");
+  }
+  return { email: user.email };
+}
+
+/* Signs the tab in as the user of the custom token, for as long as the tab lives. A verified user
+   already signed in stays signed in: the same user is a no-op, another user is refused */
+async function loginTabWithCustomToken(auth: Auth, customToken: string): Promise<VerifiedLogin> {
+  const uid = customTokenUid(customToken);
+  const { currentUser } = auth;
+  if (currentUser?.emailVerified === true) {
+    if (currentUser.uid !== uid) {
+      throw new Error("Another user is signed in to Vease: log out first");
+    }
+    return verifiedEmail(currentUser);
+  }
+  await setPersistence(auth, browserSessionPersistence);
+  return verifiedEmail(await loginWithCustomToken(auth, customToken));
+}
+
+export { ensureVerifiedUser, loginTabWithCustomToken, loginWithCustomToken };
+export type { VerifiedLogin };
