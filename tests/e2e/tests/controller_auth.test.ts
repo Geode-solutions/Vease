@@ -39,6 +39,7 @@ test.use({ trace: "off" });
 // The cloud project drives the deployed app, which has no auth/login controller route before its release.
 // Remove this skip once the deployed app ships api/controller/auth/login
 test.skip(({ mode }) => mode === "CLOUD", "The deployed app has no controller login route yet");
+
 test.skip(
   ({ mode }) => mode === "DESKTOP",
   "Logging out deletes the saved desktop credentials of the worker",
@@ -123,6 +124,7 @@ async function logOutWhenLoginRequired(window: Page): Promise<void> {
   }
   await navigateToAccountPage(window);
   await window.getByRole("button", { name: "Logout" }).click();
+
   await expect(window.getByTestId("eMailInput")).toBeVisible();
   await expect(window.getByTestId("launcherScroll")).toBeVisible();
 }
@@ -168,6 +170,8 @@ test("controller signs the tab in with a custom token", async ({ window }) => {
   // The app is shown, and the login form is not
   await expect(window.getByTestId("launcherScroll")).toBeHidden();
   await expect(window.getByTestId("eMailInput")).toBeHidden();
+
   await backToViewerWhenLoginRequired(window);
+
   await expect(window.getByTestId("layoutImportButton")).toBeVisible();
 });
