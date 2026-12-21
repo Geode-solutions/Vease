@@ -158,6 +158,7 @@ describe("the view controller look_at handler", () => {
     });
     expect(movingWhenSynced).toStrictEqual([false]);
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
+
     expectRouteResponse("view/look_at", result);
   });
 

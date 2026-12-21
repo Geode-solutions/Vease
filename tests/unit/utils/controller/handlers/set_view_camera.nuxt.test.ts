@@ -72,6 +72,7 @@ describe("the view controller handlers", () => {
     expect(result).toMatchObject({
       camera: { focalPoint: [0, 0, 0], viewAngle: camera.getViewAngle() },
     });
+
     expectRouteResponse("view/camera", result);
   });
 
@@ -105,7 +106,9 @@ describe("the view controller handlers", () => {
     const result = await runControllerCommand("orient-view", { orientation: "zplus" });
 
     expect(result).toStrictEqual({ orientation: "zplus" });
+
     expectRouteResponse("view/orient", result);
+
     expect(hybridViewerStore.setCameraOrientation).toHaveBeenCalledWith("zplus");
   });
 });

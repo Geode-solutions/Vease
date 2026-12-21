@@ -117,7 +117,9 @@ describe("the style commands", () => {
         { id: MODEL.data_id, error: '"brep" is a model; use the style/model routes' },
       ],
     });
+
     expectRouteResponse("style/mesh/color", result);
+
     expect(styleSetter(stores, "setMeshRemoteColor")).toHaveBeenCalledExactlyOnceWith(
       MESH.data_id,
       ORANGE,

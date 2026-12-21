@@ -138,6 +138,7 @@ describe("the style/mesh attribute controller commands", () => {
           },
         ],
       });
+
       expectRouteResponse(command, result);
     },
   );

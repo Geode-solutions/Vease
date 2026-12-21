@@ -81,6 +81,7 @@ describe("the style/image controller commands", () => {
     });
 
     expect(result).toStrictEqual({ ids: [IMAGE_2D.data_id, IMAGE_3D.data_id] });
+
     expectRouteResponse("style/image/visibility", result);
 
     expect(vi.mocked(setDataVisibility).mock.calls).toStrictEqual([
@@ -98,6 +99,7 @@ describe("the style/image controller commands", () => {
     });
 
     expect(result).toStrictEqual({ ids: [IMAGE_2D.data_id, IMAGE_3D.data_id] });
+
     expectRouteResponse("style/image/opacity", result);
 
     const setImageRemoteOpacity = styleSetter(stores, "setImageRemoteOpacity");
@@ -123,6 +125,7 @@ describe("the style/image controller commands", () => {
         { id: MODEL.data_id, error: '"brep" is a model; use the style/model routes' },
       ],
     });
+
     expectRouteResponse(command, result);
   });
 

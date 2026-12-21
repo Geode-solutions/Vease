@@ -135,6 +135,7 @@ describe("the style/mesh controller commands", () => {
     });
 
     expect(result).toStrictEqual({ ids: [MESH.data_id] });
+
     expectRouteResponse("style/mesh/visibility", result);
 
     expect(setDataVisibility).toHaveBeenCalledExactlyOnceWith(MESH.data_id, false, ["viewer_1"]);
@@ -148,6 +149,7 @@ describe("the style/mesh controller commands", () => {
       const result = await runCommand(command, { ids: [MESH.data_id], ...params });
 
       expect(result).toStrictEqual({ ids: [MESH.data_id] });
+
       expectRouteResponse(command, result);
 
       expect(calls.map(([setter]) => styleSetter(stores, setter).mock.calls)).toStrictEqual(

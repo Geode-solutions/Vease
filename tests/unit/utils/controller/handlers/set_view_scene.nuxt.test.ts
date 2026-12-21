@@ -44,6 +44,7 @@ describe("the view controller handlers", () => {
     expect(result).toStrictEqual({
       positions: [{ id: saved?.id, name: "top" }],
     });
+
     expectRouteResponse("view/save", result);
   });
 
@@ -54,7 +55,9 @@ describe("the view controller handlers", () => {
     const result = await runControllerCommand("restore-view", { positionId: saved?.id });
 
     expect(result).toStrictEqual({ positionId: saved?.id, name: "top" });
+
     expectRouteResponse("view/restore", result);
+
     expect(hybridViewerStore.setCamera).toHaveBeenCalledWith(CAMERA_OPTIONS);
   });
 
@@ -87,7 +90,9 @@ describe("the view controller handlers", () => {
     const result = await runControllerCommand("set-scene", { zScaling: Z_SCALING });
 
     expect(result).toStrictEqual({ zScaling: Z_SCALING });
+
     expectRouteResponse("view/scene", result);
+
     expect(hybridViewerStore.setZScaling).toHaveBeenCalledWith(Z_SCALING);
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });

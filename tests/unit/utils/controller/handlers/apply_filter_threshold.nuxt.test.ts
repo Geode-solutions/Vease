@@ -44,7 +44,9 @@ describe("the filter controller handlers", () => {
       minimum: 0,
       maximum: DEPTH_MAX,
     });
+
     expectRouteResponse("filter/threshold", result);
+
     expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
       [MESH.data_id],
       [

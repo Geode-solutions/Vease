@@ -50,7 +50,9 @@ describe("the delete-data controller handler", () => {
     const deleted = await runControllerCommand("delete-data", { ids: [ITEM.data_id, OTHER_ID] });
 
     expect(deleted).toStrictEqual({ ids: [ITEM.data_id, OTHER_ID] });
+
     expectRouteResponse("data/delete", deleted);
+
     expect(deleteData).toHaveBeenCalledWith(ITEM.data_id);
     expect(deleteData).toHaveBeenCalledWith(OTHER_ID);
     expect(renderEveryViewer).toHaveBeenCalledTimes(ONCE);
@@ -72,7 +74,9 @@ describe("the delete-data controller handler", () => {
         },
       ],
     });
+
     expectRouteResponse("data/delete", deleted);
+
     expect(deleteData).toHaveBeenCalledTimes(ONCE);
   });
 

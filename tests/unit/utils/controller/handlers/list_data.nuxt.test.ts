@@ -59,6 +59,7 @@ describe("the list-data controller handler", () => {
         },
       ],
     });
+
     expectRouteResponse("data/list", list);
   });
 });

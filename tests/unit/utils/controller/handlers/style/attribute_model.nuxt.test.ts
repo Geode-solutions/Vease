@@ -137,7 +137,9 @@ describe("the style/model attribute controller commands", () => {
           },
         ],
       });
+
       expectRouteResponse(command, result);
+
       expect(styleSetter(stores, attributeSetter)).toHaveBeenCalledExactlyOnceWith(
         MODEL.data_id,
         geodeIds,

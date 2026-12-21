@@ -125,6 +125,7 @@ describe("the style/model controller commands", () => {
     });
 
     expect(result).toStrictEqual({ ids: [MODEL.data_id] });
+
     expectRouteResponse("style/model/visibility", result);
 
     expect(setDataVisibility).toHaveBeenCalledExactlyOnceWith(MODEL.data_id, false, ["viewer_1"]);
@@ -138,6 +139,7 @@ describe("the style/model controller commands", () => {
       const result = await runCommand(command, { ids: [MODEL.data_id], ...params });
 
       expect(result).toStrictEqual({ ids: [MODEL.data_id] });
+
       expectRouteResponse(command, result);
 
       expect(calls.map(([setter]) => styleSetter(stores, setter).mock.calls)).toStrictEqual(
@@ -154,6 +156,7 @@ describe("the style/model controller commands", () => {
       const result = await runCommand(command, { ids: [MODEL.data_id], ...params });
 
       expect(result).toStrictEqual({ ids: [MODEL.data_id] });
+
       expectRouteResponse(command, result);
 
       expect(stores.dataStore.getMeshComponentGeodeIds).toHaveBeenCalledWith(MODEL.data_id, type);

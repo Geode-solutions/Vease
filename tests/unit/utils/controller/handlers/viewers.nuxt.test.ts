@@ -46,6 +46,7 @@ describe("the viewer management controller handlers", () => {
       links: [["viewer_1", "viewer_2"]],
       maxViewers: MAX_VIEWERS,
     });
+
     expectRouteResponse("viewers/list", list);
   });
 
@@ -57,6 +58,7 @@ describe("the viewer management controller handlers", () => {
 
     expect(createViewer).toHaveBeenCalledWith("duplicate_linked", "viewer_1");
     expect(result).toMatchObject({ id: "viewer_3" });
+
     expectRouteResponse("viewers/create", result);
   });
 
@@ -120,6 +122,7 @@ describe("the viewer management controller handlers", () => {
       links: [],
       maxViewers: MAX_VIEWERS,
     });
+
     expectRouteResponse("viewers/close", result);
   });
 
@@ -139,6 +142,7 @@ describe("the viewer management controller handlers", () => {
     const result = await controllerHandlers["sync-viewers"]?.({ synced: true, viewerIds });
 
     expect(toggleSync).not.toHaveBeenCalled();
+
     expectRouteResponse("viewers/sync", result);
 
     useViewersStore().links = [];
@@ -162,6 +166,7 @@ describe("the viewer management controller handlers", () => {
     const result = await controllerHandlers["set-viewer-count"]?.({ count: 3 });
 
     expect(setViewerCount).toHaveBeenCalledWith(3);
+
     expectRouteResponse("viewers/count", result);
   });
 

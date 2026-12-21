@@ -53,7 +53,9 @@ describe("the rename-data controller handler", () => {
     });
 
     expect(renamed).toStrictEqual({ id: ITEM.data_id, name: "renamed" });
+
     expectRouteResponse("data/rename", renamed);
+
     expect(renameData).toHaveBeenCalledWith(ITEM.data_id, "renamed");
     expect(hybridViewerStore.remoteRender).not.toHaveBeenCalled();
   });

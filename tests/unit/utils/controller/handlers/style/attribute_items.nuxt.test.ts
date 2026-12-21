@@ -128,6 +128,7 @@ describe("the style/mesh attribute controller commands", () => {
     });
 
     expect(result).toMatchObject({ attributes: [{ timeStep: TIME_STEP }] });
+
     expectRouteResponse(POLYGON_COMMAND, result);
 
     expect(
@@ -195,6 +196,7 @@ describe("the style/mesh attribute controller commands", () => {
       attributes: [{ id: MESH.data_id, attribute: "depth" }],
       failed: [{ id: MODEL.data_id, error: '"brep" is a model; use the style/model routes' }],
     });
+
     expectRouteResponse(POLYGON_COMMAND, result);
   });
 });

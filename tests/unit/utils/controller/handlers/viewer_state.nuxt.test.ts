@@ -55,6 +55,7 @@ describe("the viewer-state controller handler", () => {
       ],
       orientations: ["xplus", "xminus", "yplus", "yminus", "zplus", "zminus"],
     });
+
     expectRouteResponse("viewer/state", state);
   });
 
@@ -77,6 +78,7 @@ describe("the viewer-state controller handler", () => {
         distance: 1,
       },
     });
+
     expectRouteResponse("viewer/state", state);
   });
 });

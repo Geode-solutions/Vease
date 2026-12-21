@@ -162,7 +162,9 @@ describe("the create-data controller handler", () => {
     });
 
     expect(result).toStrictEqual({ id: ITEM.id, name: ITEM.name });
+
     expectRouteResponse("data/create", result);
+
     expect(importItem).toHaveBeenCalledWith(ITEM);
     expect(renderEveryViewer).toHaveBeenCalledTimes(ONCE);
   });

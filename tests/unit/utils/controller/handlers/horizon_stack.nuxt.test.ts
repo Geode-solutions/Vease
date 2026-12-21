@@ -47,6 +47,7 @@ describe("the horizon stack controller handlers", () => {
     });
 
     expect(created).toStrictEqual({ id: STACK_ID, name: "stack" });
+
     expectRouteResponse("horizon_stack/create", created);
 
     expect(backStore.request).toHaveBeenCalledWith({
@@ -82,7 +83,9 @@ describe("the horizon stack controller handlers", () => {
     const info = await runControllerCommand("horizon-stack-info", { id: STACK_ID });
 
     expect(info).toStrictEqual(INFO);
+
     expectRouteResponse("horizon_stack/info", info);
+
     expect(backStore.request).toHaveBeenCalledWith({
       schema: schemas.horizon_stack_info,
       params: { id: STACK_ID },

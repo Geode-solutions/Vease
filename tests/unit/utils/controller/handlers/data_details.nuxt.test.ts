@@ -64,6 +64,7 @@ describe("the data-details controller handler", () => {
       ],
     });
     expect(getComponentStyle).toHaveBeenCalledWith(MODEL.data_id, fakeGeodeId("s1"));
+
     expectRouteResponse("data/details", details);
   });
 
@@ -100,6 +101,7 @@ describe("the data-details controller handler", () => {
     expect(requestedSchemaIds(request).toSorted()).toStrictEqual(
       [backSchemas.vertex_attribute_names.$id, backSchemas.polygon_attribute_names.$id].toSorted(),
     );
+
     expectRouteResponse("data/details", details);
   });
 

@@ -87,6 +87,7 @@ describe("the data-details controller handler", () => {
       schema: backSchemas.model_component_vertex_attribute_names,
       params: { id: MODEL.data_id, component_ids: [fakeGeodeId("c1")] },
     });
+
     expectRouteResponse("data/details", details);
   });
 
@@ -111,6 +112,7 @@ describe("the data-details controller handler", () => {
       });
       expect(request).not.toHaveBeenCalled();
       expect(getAllMeshComponents).not.toHaveBeenCalled();
+
       expectRouteResponse("data/details", details);
     },
   );
@@ -174,6 +176,7 @@ describe("the data-details controller handler", () => {
     });
     expect(details).not.toHaveProperty("collections");
     expect(fetchAllCollectionComponents).toHaveBeenCalledWith(MODEL.data_id);
+
     expectRouteResponse("data/details", details);
   });
 
@@ -190,6 +193,7 @@ describe("the data-details controller handler", () => {
 
     expect(model).toMatchObject({ components: [] });
     expect(mesh).not.toHaveProperty("components");
+
     expectRouteResponse("data/details", model);
     expectRouteResponse("data/details", mesh);
   });

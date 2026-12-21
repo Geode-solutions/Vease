@@ -108,6 +108,7 @@ describe("the filter controller handlers", () => {
     });
 
     expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith([MESH.data_id], []);
+
     expectRouteResponse("filter/threshold", removed);
   });
 

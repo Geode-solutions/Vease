@@ -40,7 +40,9 @@ describe("the view controller handlers", () => {
     const result = await runControllerCommand("reset-view", {});
 
     expect(result).toStrictEqual({});
+
     expectRouteResponse("view/reset", result);
+
     expect(hybridViewerStore.resetCamera).toHaveBeenCalledTimes(ONCE);
   });
 
@@ -109,6 +111,7 @@ describe("the view controller handlers", () => {
     const result = await runControllerCommand("focus-view", { id: MODEL.data_id });
 
     expect(hybridViewerStore.focusCameraOnObject).toHaveBeenCalledWith(MODEL.data_id, []);
+
     expectRouteResponse("view/focus", result);
   });
 

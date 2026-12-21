@@ -44,7 +44,9 @@ describe("the filter controller handlers", () => {
     const result = await runControllerCommand("apply-shrink", { ids: [MESH.data_id] });
 
     expect(result).toStrictEqual({ ids: [MESH.data_id], factor: DEFAULT_SHRINK_FACTOR });
+
     expectRouteResponse("filter/shrink", result);
+
     expect(hybridViewerStore.setShrink).toHaveBeenCalledWith([MESH.data_id], DEFAULT_SHRINK_FACTOR);
     expect(hybridViewerStore.remoteRender).not.toHaveBeenCalled();
   });
@@ -95,6 +97,7 @@ describe("the filter controller handlers", () => {
     );
     expect(hybridViewerStore.setExplode).toHaveBeenNthCalledWith(2, [MESH.data_id], 0);
     expect(hybridViewerStore.setExplode).toHaveBeenNthCalledWith(3, [MESH.data_id], EXPLODE_FACTOR);
+
     expectRouteResponse("filter/explode", exploded);
     expectRouteResponse("filter/explode", removed);
   });
@@ -105,7 +108,9 @@ describe("the filter controller handlers", () => {
     const result = await runControllerCommand("apply-slice", { ids: [MESH.data_id], slices });
 
     expect(result).toStrictEqual({ ids: [MESH.data_id], maxIndices: MAX_INDICES });
+
     expectRouteResponse("filter/slice", result);
+
     expect(hybridViewerStore.setSlice).toHaveBeenCalledWith([MESH.data_id], slices);
   });
 
@@ -129,8 +134,10 @@ describe("the filter controller handlers", () => {
 
     expect(hybridViewerStore.setClippingPlanes).toHaveBeenNthCalledWith(1, [MESH.data_id], PLANES);
     expect(hybridViewerStore.setClippingPlanes).toHaveBeenNthCalledWith(2, [MESH.data_id], []);
+
     expectRouteResponse("filter/clip", clipped);
     expectRouteResponse("filter/clip", removed);
+
     await expect(runControllerCommand("apply-clip", { ids: [MESH.data_id] })).rejects.toThrow(
       "clip needs planes",
     );
