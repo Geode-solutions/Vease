@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { readAppSettings, writeAppSettings } from "~~/utils/desktop_settings";
 import type { BrowserWindow } from "electron";
+import { cleanupBackend } from "@geode/opengeodeweb-front/server/utils/cleanup.js";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -15,6 +16,11 @@ const mocks = vi.hoisted(() => ({
   windowCreated: false,
   serverCleanup: vi.fn<() => Promise<void>>(),
   quit: vi.fn<() => void>(),
+  // The token createNewWindow gave each window's server, by webContents id
+  windowTokens: new Map([
+    [1, "first-window-token"],
+    [2, "second-window-token"],
+  ]),
 }));
 
 /* oxlint-disable eslint/id-length -- `on` is Electron's own API */
@@ -56,8 +62,16 @@ vi.mock(import("~~/utils/desktop"), async (importOriginal) => {
     createNewWindow: vi.fn<typeof actual.createNewWindow>(async () => {
       mocks.envAtWindowCreation = { ...process.env };
       mocks.windowCreated = true;
-      return { window, baseUrl: "http://localhost:1", cleanup: mocks.serverCleanup };
+      return {
+        window,
+        baseUrl: "http://localhost:1",
+        cleanup: mocks.serverCleanup,
+        token: "first-window-token",
+      };
     }),
+    windowMicroservicesToken: vi.fn<typeof actual.windowMicroservicesToken>((webContentsId) =>
+      mocks.windowTokens.get(webContentsId),
+    ),
   };
 });
 
@@ -130,6 +144,18 @@ describe("the Electron main process", () => {
     stopServer(undefined);
     await vi.waitFor(() => {
       expect(mocks.quit).toHaveBeenCalledWith();
+    });
+  });
+
+  test("cleanup kills the microservices with the token of the window that sent the project folder", async () => {
+    await import("~~/electron/main");
+    const projectFolderPath = mocks.handlers.get("project_folder_path");
+    projectFolderPath?.({ sender: { id: 2 } }, { projectFolderPath: "/tmp/vease/project" });
+
+    mocks.appListeners.get("before-quit")?.({ preventDefault: vi.fn<() => void>() });
+
+    await vi.waitFor(() => {
+      expect(cleanupBackend).toHaveBeenCalledWith("/tmp/vease/project", "second-window-token");
     });
   });
 });

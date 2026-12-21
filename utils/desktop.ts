@@ -11,11 +11,11 @@ import {
   type WebFrameMain,
   app,
   shell,
-  utilityProcess,
 } from "electron";
+import { createServer, recordWindowToken } from "./desktop_server";
 import { setAppBaseUrl, setIsAppReady } from "@geode/opengeodeweb-front/shared/scripts.js";
 import { consola } from "consola";
-import { getAvailablePort } from "@geode/opengeodeweb-front/server/utils/scripts.js";
+import { getMicroservicesToken } from "@geode/opengeodeweb-front/server/utils/microservices_token.js";
 
 // Local imports
 import { logBrowserConsole } from "./browser_console";
@@ -27,6 +27,13 @@ import { withWildcardCors } from "./desktop_cors";
 const __dirname = import.meta.dirname;
 const MIN_WINDOW_WIDTH = 1000;
 const MIN_WINDOW_HEIGHT = 700;
+
+interface NewWindow {
+  window: BrowserWindow;
+  baseUrl: string;
+  cleanup: () => void | Promise<void>;
+  token: string;
+}
 
 function frameStreams(frame: WebFrameMain | null): Streams {
   if (frame) {
@@ -84,31 +91,6 @@ function setupBrowserWindow(): BrowserWindow {
     logBrowserConsole(details.level, details.message);
   });
   return window;
-}
-
-async function createServer(): Promise<{ server: UtilityProcess; PORT: number }> {
-  const serverPath = path.join(process.resourcesPath, "web", "server", "index.mjs");
-
-  consola.info(`Starting server ${serverPath}`);
-
-  const PORT = await getAvailablePort();
-  const server = utilityProcess.fork(serverPath, [], {
-    env: {
-      ...process.env,
-      MODE: "DESKTOP",
-      PORT: String(PORT),
-      RESOURCES_PATH: process.resourcesPath,
-    },
-    stdio: "pipe",
-  });
-
-  server.stdout?.on("data", (data: Buffer) => {
-    consola.info(`[NITRO] ${data.toString()}`);
-  });
-  server.stderr?.on("data", (data: Buffer) => {
-    consola.info(`[NITRO] ${data.toString()}`);
-  });
-  return { server, PORT };
 }
 
 // oxlint-disable-next-line eslint/require-await
@@ -174,39 +156,43 @@ async function loadDevServer(window: BrowserWindow): Promise<string> {
   return devServerUrl;
 }
 
-async function createNewWindow(): Promise<{
-  window: BrowserWindow;
-  baseUrl: string;
-  cleanup: () => void | Promise<void>;
-}> {
-  const window = setupBrowserWindow();
+function logMissingCleanup(): void {
+  consola.info("No cleanup function defined");
+}
 
-  // oxlint-disable-next-line eslint/func-names, eslint/func-style, unicorn/consistent-function-scoping
-  let cleanup: () => void | Promise<void> = function () {
-    consola.info("No cleanup function defined");
-  };
+async function startPackagedServer(window: BrowserWindow): Promise<Omit<NewWindow, "window">> {
+  const { server, PORT, token } = await createServer();
+  // Recorded before the page loads: it sends its project folder as soon as it starts
+  recordWindowToken(window, token);
+
+  const controller = new AbortController();
+  const expectedResponse = `Listening on http://[::]:${PORT}`;
+  await waitForServerReady(server, expectedResponse, controller.signal);
+  const baseUrl = `http://localhost:${PORT}`;
+  void window.loadURL(baseUrl);
+  await setAppBaseUrl(baseUrl);
+
+  async function cleanup(): Promise<void> {
+    await stopServer(server, PORT);
+  }
+  return { baseUrl, cleanup, token };
+}
+
+async function createNewWindow(): Promise<NewWindow> {
+  const window = setupBrowserWindow();
 
   consola.info("app.isPackaged", app.isPackaged);
   await window.webContents.session.clearStorageData();
 
   if (app.isPackaged) {
-    const { server, PORT } = await createServer();
-
-    const controller = new AbortController();
-    const expectedResponse = `Listening on http://[::]:${PORT}`;
-    await waitForServerReady(server, expectedResponse, controller.signal);
-    const baseUrl = `http://localhost:${PORT}`;
-    void window.loadURL(baseUrl);
-    await setAppBaseUrl(baseUrl);
-
-    cleanup = async (): Promise<void> => {
-      await stopServer(server, PORT);
-    };
-    return { window, baseUrl, cleanup };
+    return { window, ...(await startPackagedServer(window)) };
   }
 
+  // Every window shares the dev server, whose token is the one of the environment when it is set
+  const token = getMicroservicesToken();
+  recordWindowToken(window, token);
   const baseUrl = await loadDevServer(window);
-  return { window, baseUrl, cleanup };
+  return { window, baseUrl, cleanup: logMissingCleanup, token };
 }
 
 interface ParsedArgs {
@@ -225,6 +211,7 @@ function parseArgs(): ParsedArgs {
 }
 
 export { createNewWindow, parseArgs };
+export { windowMicroservicesToken } from "./desktop_server";
 export {
   saveCredentials,
   getCredentials,

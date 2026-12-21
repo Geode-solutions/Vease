@@ -14,6 +14,7 @@ import {
   rejectCredentials,
   saveCredentials,
   takeEnvCredentials,
+  windowMicroservicesToken,
   // oxlint-disable-next-line import/no-relative-parent-imports
 } from "../utils/desktop";
 import {
@@ -43,13 +44,16 @@ isolateInstanceSessionData();
 process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = "true";
 let serverCleanup: (() => void | Promise<void>) | undefined = undefined;
 let projectFolderPath = "";
+// The token of the server of the window that sent projectFolderPath: its microservices only obey it
+let microservicesToken = "";
 
 ipcMain.handle("new_window", () => {
   void createNewWindow();
 });
 
-ipcMain.handle("project_folder_path", (_event, args: { projectFolderPath: string }) => {
+ipcMain.handle("project_folder_path", (event, args: { projectFolderPath: string }) => {
   ({ projectFolderPath } = args);
+  microservicesToken = windowMicroservicesToken(event.sender.id) ?? "";
   consola.info(`[Electron] Updated projectFolderPath: ${projectFolderPath}`);
 });
 
@@ -105,7 +109,8 @@ let cleaned = false;
 
 async function clean_up(): Promise<void> {
   consola.info("Shutting down microservices");
-  await cleanupBackend(projectFolderPath);
+  // Always explicit: without it, cleanupBackend would use a token of this process, unknown to the microservices
+  await cleanupBackend(projectFolderPath, microservicesToken);
   // Awaited: Vease must not quit, nor an update start installing, while the server stops the microservices
   await serverCleanup?.();
   cleaned = true;

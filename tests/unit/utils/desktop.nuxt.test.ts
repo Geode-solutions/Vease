@@ -1,5 +1,9 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { deleteCredentials, getCredentials, parseArgs, saveCredentials } from "~~/utils/desktop";
+import { forkedEnv, setProcessValue } from "@vease_tests/utils/desktop_main_harness";
+import { MICROSERVICES_TOKEN_ENV } from "@geode/opengeodeweb-front/server/utils/microservices_token.js";
+import type { PassThrough } from "node:stream";
+import { createServer } from "~~/utils/desktop_server";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -19,6 +23,13 @@ const electronMocks = vi.hoisted(() => ({
   decryptString: vi.fn<(buffer: Buffer) => string>((buffer) =>
     buffer.toString("utf8").replace(/^encrypted:/u, ""),
   ),
+  fork: vi.fn<
+    (
+      modulePath: string,
+      args?: string[],
+      options?: Electron.ForkOptions,
+    ) => { stdout: PassThrough; stderr: PassThrough }
+  >(),
 }));
 
 const fsMocks = vi.hoisted(() => ({
@@ -28,7 +39,10 @@ const fsMocks = vi.hoisted(() => ({
   unlinkSync: vi.fn<(path: string) => void>(),
 }));
 
-vi.mock(import("electron"), () => {
+vi.mock(import("electron"), async () => {
+  const { PassThrough } = await import("node:stream");
+  // Only the output streams of the server process are read
+  electronMocks.fork.mockReturnValue({ stdout: new PassThrough(), stderr: new PassThrough() });
   const mocked = {
     app: {
       getPath: electronMocks.getPath,
@@ -44,7 +58,7 @@ vi.mock(import("electron"), () => {
     },
     shell: { openExternal: vi.fn<(url: string) => Promise<void>>() },
     BrowserWindow: vi.fn<new () => unknown>(),
-    utilityProcess: { fork: vi.fn<(path: string) => unknown>() },
+    utilityProcess: { fork: electronMocks.fork },
   };
   // Electron can't be imported for real outside an Electron process (see comment
   // Above); the mock only implements the members this codebase uses, not the
@@ -184,6 +198,33 @@ describe("desktop (electron main process) utils", () => {
       const result = deleteCredentials();
 
       expect(result).toStrictEqual({ success: false, error: "busy" });
+    });
+  });
+
+  describe("createServer()", () => {
+    const originalResourcesPath = process.resourcesPath;
+
+    beforeEach(() => {
+      setProcessValue("resourcesPath", "/fake/resources");
+    });
+
+    afterEach(() => {
+      setProcessValue("resourcesPath", originalResourcesPath);
+    });
+
+    test("createServer passes a fresh token per call", async () => {
+      const first = await createServer();
+      const second = await createServer();
+
+      const forkCalls = electronMocks.fork.mock.calls;
+      const firstToken = forkedEnv(forkCalls[0])[MICROSERVICES_TOKEN_ENV];
+      const secondToken = forkedEnv(forkCalls[1])[MICROSERVICES_TOKEN_ENV];
+
+      expect(firstToken).toMatch(/^[\w-]{43}$/u);
+      expect(secondToken).toMatch(/^[\w-]{43}$/u);
+      expect(firstToken).not.toBe(secondToken);
+      expect(first.token).toBe(firstToken);
+      expect(second.token).toBe(secondToken);
     });
   });
 
