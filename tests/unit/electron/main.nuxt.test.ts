@@ -15,6 +15,12 @@ const mocks = vi.hoisted(() => ({
   windowCreated: false,
   serverCleanup: vi.fn<() => Promise<void>>(),
   quit: vi.fn<() => void>(),
+  cleanupBackend: vi.fn<() => Promise<void>>(),
+  // The token createNewWindow gave each window's server, by webContents id
+  windowTokens: new Map([
+    [1, "first-window-token"],
+    [2, "second-window-token"],
+  ]),
 }));
 
 /* oxlint-disable eslint/id-length -- `on` is Electron's own API */
@@ -56,8 +62,16 @@ vi.mock(import("~~/utils/desktop"), async (importOriginal) => {
     createNewWindow: vi.fn<typeof actual.createNewWindow>(async () => {
       mocks.envAtWindowCreation = { ...process.env };
       mocks.windowCreated = true;
-      return { window, baseUrl: "http://localhost:1", cleanup: mocks.serverCleanup };
+      return {
+        window,
+        baseUrl: "http://localhost:1",
+        cleanup: mocks.serverCleanup,
+        token: "first-window-token",
+      };
     }),
+    windowMicroservicesToken: vi.fn<typeof actual.windowMicroservicesToken>((webContentsId) =>
+      mocks.windowTokens.get(webContentsId),
+    ),
   };
 });
 
@@ -78,12 +92,14 @@ vi.mock(import("~~/utils/desktop_icon"), () => ({
 }));
 vi.mock(import("~~/electron/updater"), () => ({ initUpdater: vi.fn<() => void>() }));
 vi.mock(import("@geode/opengeodeweb-front/server/utils/cleanup.js"), () => ({
-  cleanupBackend: vi.fn<() => Promise<void>>(),
+  cleanupBackend: mocks.cleanupBackend,
 }));
 
 describe("the Electron main process", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+    // Each test imports a fresh main process: its quit state must not carry over
+    vi.resetModules();
   });
 
   test("logs in from $VEASE_EMAIL and $VEASE_PASSWORD, which no process it starts inherits", async () => {
@@ -130,6 +146,21 @@ describe("the Electron main process", () => {
     stopServer(undefined);
     await vi.waitFor(() => {
       expect(mocks.quit).toHaveBeenCalledWith();
+    });
+  });
+
+  test("cleanup kills the microservices with the token of the window that sent the project folder", async () => {
+    await import("~~/electron/main");
+    const projectFolderPath = mocks.handlers.get("project_folder_path");
+    projectFolderPath?.({ sender: { id: 2 } }, { projectFolderPath: "/tmp/vease/project" });
+
+    mocks.appListeners.get("before-quit")?.({ preventDefault: vi.fn<() => void>() });
+
+    await vi.waitFor(() => {
+      expect(mocks.cleanupBackend).toHaveBeenCalledWith(
+        "/tmp/vease/project",
+        "second-window-token",
+      );
     });
   });
 });

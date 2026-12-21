@@ -5,6 +5,7 @@ import { fetchRaw } from "@ogw_shared/utils/fetch_raw";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+import { withInstanceToken } from "@ogw_internal/utils/instance_token";
 
 // Local imports
 import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
@@ -67,11 +68,13 @@ async function screenshotBlob(
 async function projectBlob(): Promise<Blob> {
   const snapshot = await useAppStore().exportStores();
   const schema = back_schemas.opengeodeweb_back.export_project;
+  const backStore = getBackStore();
   const result = await fetchRaw({
     route: schema.$id,
     params: { snapshot, filename: PROJECT_FILENAME },
     method: schema.methods[0],
-    baseURL: getBackStore().base_url,
+    baseURL: backStore.base_url,
+    headers: withInstanceToken({ instance_token: true }),
   });
   if (!isFileDownloadData(result)) {
     throw new ControllerError("Unexpected export_project response type");

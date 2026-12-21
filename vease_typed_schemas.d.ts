@@ -7,6 +7,19 @@ import type {
   ViewerObjectType,
 } from "@geode/opengeodeweb-microservice/data_types";
 
+export interface ControllerAuthLoginParams {
+  custom_token: string;
+}
+
+export interface ControllerAuthLoginResponse {
+  response: ControllerAuthLoginResponseResponse;
+  statusCode: number;
+}
+
+export interface ControllerAuthLoginResponseResponse {
+  email: string;
+}
+
 export interface ControllerCommandsStreamParams {}
 
 export interface ControllerCommandsStreamResponse {
@@ -1108,6 +1121,10 @@ export type TypedSchema<Params, Response> = {
 export interface Schemas {
   readonly api: {
     readonly controller: {
+      readonly auth: {
+        readonly login: (typeof json)["api"]["controller"]["auth"]["login"] &
+          TypedSchema<ControllerAuthLoginParams, ControllerAuthLoginResponse>;
+      };
       readonly commands: {
         readonly stream: (typeof json)["api"]["controller"]["commands"]["stream"] &
           TypedSchema<ControllerCommandsStreamParams, ControllerCommandsStreamResponse>;

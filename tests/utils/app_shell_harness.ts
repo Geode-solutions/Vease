@@ -55,7 +55,8 @@ const VIEWERS_LAYOUT_STUB = {
 interface LauncherAuth {
   isUserAuthenticated: ComputedRef<boolean>;
   isAutoLoginPending: Ref<boolean>;
-  user: Ref<{ getIdToken: () => Promise<string> } | undefined>;
+  // Null once signed out, as the current user of vuefire
+  user: Ref<{ getIdToken: () => Promise<string> } | null | undefined>;
 }
 
 // Requires the test file to vi.mock the auth module

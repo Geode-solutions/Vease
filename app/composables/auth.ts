@@ -21,6 +21,7 @@ import cloud_api_schemas, {
   type AuthSendPasswordResetResponse,
 } from "@geode/cloud-api/cloud_api_typed_schemas.js";
 import type { Message } from "@ogw_front/types/ui";
+import { ensureVerifiedUser } from "@vease/utils/verified_login";
 import { useAPIStore } from "@ogw_front/stores/api";
 
 interface DesktopElectronAPI {
@@ -101,14 +102,8 @@ function useAuth(): UseAuthReturn {
   }
 
   async function login(email: Email, password: Password): Promise<User> {
-    const { user: loggedInUser } = await signInWithEmailAndPassword(auth, email, password);
-    await loggedInUser.reload();
-    if (!loggedInUser.emailVerified) {
-      await signOut(auth);
-      throw new Error(
-        "Please verify your email address before logging in. If you did not receive the email, check your spam or quarantine folder.",
-      );
-    }
+    const { user: signedInUser } = await signInWithEmailAndPassword(auth, email, password);
+    const loggedInUser = await ensureVerifiedUser(auth, signedInUser);
     if (infraStore.app_mode === appMode.DESKTOP) {
       getDesktopElectronAPI().save_credentials({
         email,

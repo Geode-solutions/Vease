@@ -64,8 +64,8 @@ describe("the extension api", () => {
   });
 
   test("gives its version", () => {
-    expect(API_VERSION).toBe("1.0.0");
-    expect(createExtensionAPI(MODELING).api.apiVersion).toBe("1.0.0");
+    expect(API_VERSION).toBe("2.0.0");
+    expect(createExtensionAPI(MODELING).api.apiVersion).toBe("2.0.0");
   });
 
   test("app follows the infra store", () => {

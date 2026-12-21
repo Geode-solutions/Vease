@@ -2,6 +2,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
+// Third party imports
+import type { ForkOptions } from "electron";
+
 // Local imports
 import { LOCAL_STATE_FILE } from "~~/utils/desktop_local_state";
 
@@ -11,6 +14,38 @@ function mergedHeader(headers: Record<string, string[]>, name: string): string {
     .filter(([headerName]) => headerName.toLowerCase() === name.toLowerCase())
     .flatMap(([, values]) => values)
     .join(", ");
+}
+
+// The environment a utilityProcess.fork call gave the forked process
+function forkedEnv(
+  forkCall: readonly [string, string[]?, ForkOptions?] | undefined,
+): Record<string, unknown> {
+  const env = forkCall?.[2]?.env;
+  if (env === undefined) {
+    return {};
+  }
+  return { ...env };
+}
+
+// A window the token record can follow, and what closes it
+function fakeTokenWindow(id: number): {
+  window: { webContents: { id: number }; once: (event: "closed", listener: () => void) => void };
+  close: () => void;
+} {
+  const closedListeners: (() => void)[] = [];
+  return {
+    window: {
+      webContents: { id },
+      once: (_event, listener): void => {
+        closedListeners.push(listener);
+      },
+    },
+    close: (): void => {
+      for (const listener of closedListeners) {
+        listener();
+      }
+    },
+  };
 }
 
 function setProcessValue(key: "execPath" | "platform" | "resourcesPath", value: string): void {
@@ -51,6 +86,8 @@ function projectResponse(filename = "scene.vease"): Response {
 
 export {
   desktopFile,
+  fakeTokenWindow,
+  forkedEnv,
   iconFile,
   loadResponse,
   localStateContent,
