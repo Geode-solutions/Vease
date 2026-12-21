@@ -1,0 +1,112 @@
+// Third party imports
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { useInfraStore } from "@ogw_front/stores/infra";
+
+// Local imports
+import { MODELING, fakeMicroservice } from "@vease_tests/utils/extension_api_harness";
+import { type SseStream, sseStream } from "@vease_tests/utils/sse_stream";
+import { createMicroservice } from "@vease/utils/extension_api/microservice";
+import { fetchSignal } from "@vease_tests/utils/fetch_response";
+import { setupActivePinia } from "@vease_tests/utils";
+
+vi.setConfig({ testTimeout: 10_000 });
+
+const TOKEN = "instance-token";
+const AUTHORIZATION = `Bearer ${TOKEN}`;
+
+describe("extension api microservice and the instance token", () => {
+  let stream: SseStream = sseStream();
+  const fetchMock = vi.fn<typeof fetch>();
+
+  beforeEach(() => {
+    setupActivePinia();
+    useInfraStore().set_microservices_token(TOKEN);
+    stream = sseStream();
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue(stream.response);
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  test("events and authHeaders need a registered microservice", () => {
+    const { microservice } = createMicroservice(MODELING);
+    const message = "No microservice is registered";
+
+    expect(() => microservice.events(["done"], vi.fn<() => void>())).toThrow(message);
+    expect(() => microservice.authHeaders()).toThrow(message);
+  });
+
+  test("events reads the events of the registered microservice with the instance token", async () => {
+    const { microservice } = createMicroservice(MODELING);
+    await microservice.register(fakeMicroservice("compute"));
+
+    microservice.events(["done"], vi.fn<() => void>());
+
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/compute/events",
+        expect.objectContaining({
+          headers: { Accept: "text/event-stream", Authorization: AUTHORIZATION },
+        }),
+      );
+    });
+  });
+
+  test("events delivers the listened events only, their JSON data parsed", async () => {
+    const { microservice } = createMicroservice(MODELING);
+    await microservice.register(fakeMicroservice("compute"));
+    const onEvent = vi.fn<(event: string, data: unknown) => void>();
+
+    microservice.events(["done", "log"], onEvent);
+    stream.push('event: other\ndata: {"id": 1}\n\n');
+    stream.push('event: done\ndata: {"id": 2}\n\n');
+    stream.push("event: log\ndata: plain text\n\n");
+
+    await vi.waitFor(() => {
+      expect(onEvent).toHaveBeenCalledWith("log", "plain text");
+    });
+    expect(onEvent.mock.calls).toStrictEqual([
+      ["done", { id: 2 }],
+      ["log", "plain text"],
+    ]);
+  });
+
+  test("the function events returns closes the stream", async () => {
+    const { microservice } = createMicroservice(MODELING);
+    await microservice.register(fakeMicroservice("compute"));
+
+    const close = microservice.events(["done"], vi.fn<() => void>());
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith("/compute/events", expect.anything());
+    });
+
+    expect(fetchSignal(fetchMock).aborted).toBe(false);
+
+    close();
+
+    expect(fetchSignal(fetchMock).aborted).toBe(true);
+  });
+
+  test("dispose closes the streams still open", async () => {
+    const { microservice, dispose } = createMicroservice(MODELING);
+    await microservice.register(fakeMicroservice("compute"));
+
+    microservice.events(["done"], vi.fn<() => void>());
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith("/compute/events", expect.anything());
+    });
+    dispose();
+
+    expect(fetchSignal(fetchMock).aborted).toBe(true);
+  });
+
+  test("authHeaders gives the instance token for the requests outside `request`, such as a ping", async () => {
+    const { microservice } = createMicroservice(MODELING);
+    await microservice.register(fakeMicroservice("compute"));
+
+    expect(microservice.authHeaders()).toStrictEqual({ Authorization: AUTHORIZATION });
+  });
+});

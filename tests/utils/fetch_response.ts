@@ -1,3 +1,6 @@
+// Third party imports
+import type { Mock } from "vitest";
+
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
 
@@ -12,4 +15,13 @@ function fakeFetchResponse(
   return Object.assign(response, { json: options.json });
 }
 
-export { fakeFetchResponse };
+// The abort signal of the last request of a fetch mock
+function fetchSignal(fetchMock: Mock<typeof fetch>): AbortSignal {
+  const signal = fetchMock.mock.lastCall?.[1]?.signal;
+  if (!signal) {
+    throw new Error("The last request has no abort signal");
+  }
+  return signal;
+}
+
+export { fakeFetchResponse, fetchSignal };
