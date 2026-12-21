@@ -11,6 +11,10 @@ type Handler = (...args: unknown[]) => unknown;
 const mocks = vi.hoisted(() => ({
   handlers: new Map<string, (...args: unknown[]) => unknown>(),
   envAtWindowCreation: undefined as Record<string, string | undefined> | undefined,
+  appListeners: new Map<string, Handler>(),
+  windowCreated: false,
+  serverCleanup: vi.fn<() => Promise<void>>(),
+  quit: vi.fn<() => void>(),
 }));
 
 /* oxlint-disable eslint/id-length -- `on` is Electron's own API */
@@ -18,8 +22,10 @@ vi.mock(import("electron"), () => {
   const mocked = {
     app: {
       whenReady: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-      on: vi.fn<(event: string, listener: Handler) => void>(),
-      quit: vi.fn<() => void>(),
+      on: vi.fn<(event: string, listener: Handler) => void>((event, listener) => {
+        mocks.appListeners.set(event, listener);
+      }),
+      quit: mocks.quit,
       isPackaged: false,
     },
     ipcMain: {
@@ -49,7 +55,8 @@ vi.mock(import("~~/utils/desktop"), async (importOriginal) => {
     // oxlint-disable-next-line eslint/require-await
     createNewWindow: vi.fn<typeof actual.createNewWindow>(async () => {
       mocks.envAtWindowCreation = { ...process.env };
-      return { window, baseUrl: "http://localhost:1", cleanup: vi.fn<() => void>() };
+      mocks.windowCreated = true;
+      return { window, baseUrl: "http://localhost:1", cleanup: mocks.serverCleanup };
     }),
   };
 });
@@ -103,5 +110,26 @@ describe("the Electron main process", () => {
     mocks.handlers.get("delete_credentials")?.();
 
     expect(getCredentials?.()).toStrictEqual({ success: true, credentials: undefined });
+  });
+
+  test("quits only once the server has stopped", async () => {
+    await import("~~/electron/main");
+    await vi.waitFor(() => {
+      expect(mocks.windowCreated).toBe(true);
+    });
+    const { promise: serverStopped, resolve: stopServer } = Promise.withResolvers<undefined>();
+    mocks.serverCleanup.mockReturnValue(serverStopped);
+
+    mocks.appListeners.get("before-quit")?.({ preventDefault: vi.fn<() => void>() });
+    await vi.waitFor(() => {
+      expect(mocks.serverCleanup).toHaveBeenCalledWith();
+    });
+
+    expect(mocks.quit).not.toHaveBeenCalled();
+
+    stopServer(undefined);
+    await vi.waitFor(() => {
+      expect(mocks.quit).toHaveBeenCalledWith();
+    });
   });
 });
