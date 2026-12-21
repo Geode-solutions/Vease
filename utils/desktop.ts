@@ -19,6 +19,7 @@ import { getAvailablePort } from "@geode/opengeodeweb-front/server/utils/scripts
 
 // Local imports
 import { logBrowserConsole } from "./browser_console";
+import { stopServer } from "./desktop_server_stop";
 import { windowIconPath } from "./desktop_icon";
 import { withWildcardCors } from "./desktop_cors";
 
@@ -198,10 +199,8 @@ async function createNewWindow(): Promise<{
     void window.loadURL(baseUrl);
     await setAppBaseUrl(baseUrl);
 
-    // oxlint-disable-next-line eslint/func-names
-    cleanup = async function (): Promise<void> {
-      consola.info("Killing server process", { PORT });
-      await fetch(`http://localhost:${PORT}/api/local/app/kill`, { method: "POST" });
+    cleanup = async (): Promise<void> => {
+      await stopServer(server, PORT);
     };
     return { window, baseUrl, cleanup };
   }
