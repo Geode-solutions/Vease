@@ -50,7 +50,13 @@ describe("the horizon stack controller routes", () => {
   });
 
   test("info dispatches horizon-stack-info with the requested id", async () => {
-    const result = { horizons: [], units: [] };
+    const result = {
+      horizons: [{ id: "00000000-0000-0000-0000-000000000001", name: "Top" }],
+      units: [
+        { id: "00000000-0000-0000-0000-000000000002", name: "A" },
+        { id: "00000000-0000-0000-0000-000000000003", name: "" },
+      ],
+    };
     vi.mocked(dispatchCommand).mockResolvedValue(result);
     const event = createMockEvent({
       method: "GET",

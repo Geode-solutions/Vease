@@ -1,15 +1,16 @@
 {
   "route": "/rename",
   "methods": ["POST"],
+  "description": "Renames a loaded data.",
   "type": "object",
   "properties": {
     "id": {
-      "type": "string",
-      "minLength": 32,
-      "maxLength": 32
+      "title": "DataId",
+      "description": "Id of the data, as GET /api/controller/data/list returns it."
     },
     "name": {
       "type": "string",
+      "description": "New name of the data.",
       "minLength": 1
     }
   },
@@ -19,9 +20,25 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "id": {
+            "title": "DataId",
+            "description": "Id of the renamed data."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the renamed data, as Vease shows it."
+          }
+        },
+        "required": ["id", "name"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

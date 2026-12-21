@@ -1,22 +1,28 @@
 {
   "route": "/create",
   "methods": ["POST"],
+  "description": "Creates a point set, a curve or a surface from a list of points and loads it into Vease. The points are in the coordinate reference system of the project.",
   "type": "object",
   "properties": {
     "kind": {
       "type": "string",
+      "description": "What to create: \"point\" for a point set (one vertex per point), \"curve\" for an edged curve joining the points in order, \"surface\" for a surface made of a single polygon through the points.",
       "enum": ["point", "curve", "surface"]
     },
     "name": {
       "type": "string",
+      "description": "Name of the new data, as Vease shows it.",
       "minLength": 1
     },
     "points": {
       "type": "array",
+      "description": "The points, in order, in the coordinate reference system of the project: at least 1 for a point set, 2 for a curve and 3 for a surface.",
       "items": {
         "type": "array",
+        "description": "A point, as its [x, y, z] coordinates.",
         "items": {
-          "type": "number"
+          "type": "number",
+          "description": "A coordinate."
         },
         "minItems": 3,
         "maxItems": 3
@@ -24,7 +30,8 @@
       "minItems": 1
     },
     "closed": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "For a curve, whether an edge also joins the last point to the first one. Defaults to false; ignored for a point set or a surface."
     }
   },
   "required": ["kind", "name", "points"],
@@ -33,9 +40,25 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "id": {
+            "title": "DataId",
+            "description": "Id of the created data."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the created data, as Vease shows it."
+          }
+        },
+        "required": ["id", "name"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

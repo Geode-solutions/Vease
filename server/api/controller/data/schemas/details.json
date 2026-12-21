@@ -1,15 +1,16 @@
 {
   "route": "/details",
   "methods": ["GET"],
+  "description": "Describes a loaded data: its type, what the style routes can target on it, its model components, its attributes with their value range and its current style, in one viewer.",
   "type": "object",
   "properties": {
     "id": {
-      "type": "string",
-      "minLength": 32,
-      "maxLength": 32
+      "title": "DataId",
+      "description": "Id of the data, as GET /api/controller/data/list returns it."
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -19,9 +20,245 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "id": {
+            "title": "DataId",
+            "description": "Id of the data."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the data, as Vease shows it."
+          },
+          "geode_object_type": {
+            "title": "GeodeObjectType",
+            "description": "Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep."
+          },
+          "viewer_object_type": {
+            "title": "ViewerObjectType",
+            "description": "How Vease displays the data: image, mesh or model."
+          },
+          "dimension": {
+            "type": "integer",
+            "description": "Dimension of an image: 2 or 3. Only for an image.",
+            "enum": [2, 3]
+          },
+          "targets": {
+            "type": "array",
+            "description": "What the style routes can target on the data: its elements (points, edges, cells, polygons, polyhedra) for a mesh; points, edges and the component types it has (corners, lines, surfaces, blocks) for a model; none for an image.",
+            "items": {
+              "title": "ControllerDataTarget",
+              "type": "string",
+              "description": "A target of the data.",
+              "enum": [
+                "points",
+                "edges",
+                "cells",
+                "polygons",
+                "polyhedra",
+                "corners",
+                "lines",
+                "surfaces",
+                "blocks"
+              ]
+            }
+          },
+          "components": {
+            "type": "array",
+            "description": "The components of a model: its mesh components (corners, lines, surfaces, blocks) with their style, then its collection components with the components they hold. Only for a model.",
+            "items": {
+              "title": "ControllerDataComponent",
+              "type": "object",
+              "description": "A component of the model.",
+              "properties": {
+                "geode_id": {
+                  "title": "GeodeId",
+                  "description": "Geode id of the component in the model."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name of the component."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Type of the component: Corner, Line, Surface or Block for a mesh component, its collection type for a collection component."
+                },
+                "style": {
+                  "title": "ControllerDataComponentStyle",
+                  "type": "object",
+                  "description": "Style set on the mesh component itself in the viewer: a value it takes from the style of its component type is absent. Only for a mesh component.",
+                  "properties": {
+                    "visibility": {
+                      "type": "boolean",
+                      "description": "Whether the component is shown."
+                    },
+                    "coloring": {
+                      "type": "string",
+                      "description": "How the component is colored: \"constant\" for its color, else the location of the attribute it is colored by (e.g. \"vertex\")."
+                    },
+                    "color": {
+                      "type": "string",
+                      "description": "Constant color of the component, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "items": {
+                  "type": "array",
+                  "description": "Geode ids of the components a collection component holds. Only for a collection component.",
+                  "items": {
+                    "title": "GeodeId",
+                    "description": "Geode id of a component of the model."
+                  }
+                }
+              },
+              "required": ["geode_id", "name", "type"],
+              "additionalProperties": false
+            }
+          },
+          "attributes": {
+            "type": "array",
+            "description": "The attributes the data can be colored by, with their value range. Empty for an image.",
+            "items": {
+              "title": "ControllerDataAttribute",
+              "type": "object",
+              "description": "An attribute of the data.",
+              "properties": {
+                "target": {
+                  "title": "ControllerDataTarget",
+                  "type": "string",
+                  "description": "Target the attribute is on (see targets).",
+                  "enum": [
+                    "points",
+                    "edges",
+                    "cells",
+                    "polygons",
+                    "polyhedra",
+                    "corners",
+                    "lines",
+                    "surfaces",
+                    "blocks"
+                  ]
+                },
+                "location": {
+                  "title": "ControllerDataAttributeLocation",
+                  "type": "string",
+                  "description": "Element kind the attribute is stored on.",
+                  "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
+                },
+                "name": {
+                  "title": "AttributeName",
+                  "description": "Name of the attribute."
+                },
+                "nb_items": {
+                  "type": "integer",
+                  "description": "Number of components of each value: 1 for a scalar, 3 for a 3D vector."
+                },
+                "min": {
+                  "title": "AttributeRangeMinimum",
+                  "description": "Smallest value of the attribute (of its first component)."
+                },
+                "max": {
+                  "title": "AttributeRangeMaximum",
+                  "description": "Largest value of the attribute (of its first component)."
+                },
+                "time_steps": {
+                  "type": "array",
+                  "description": "Time values of an attribute that varies in time. Absent otherwise.",
+                  "items": {
+                    "type": "number",
+                    "description": "A time value."
+                  }
+                }
+              },
+              "required": ["target", "location", "name", "nb_items", "min", "max"],
+              "additionalProperties": false
+            }
+          },
+          "style": {
+            "title": "ControllerDataStyle",
+            "type": "object",
+            "description": "Current style of the data in the viewer, as Vease stores it. Only the keys below are described; the style may hold others.",
+            "properties": {
+              "data_id": {
+                "title": "DataId",
+                "description": "Id of the data."
+              },
+              "visibility": {
+                "type": "boolean",
+                "description": "Whether the data is shown."
+              },
+              "opacity": {
+                "type": "number",
+                "description": "Opacity of an image, from 0 (transparent) to 1 (opaque).",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "coloring": {
+                "type": "object",
+                "description": "Coloring of a model as a whole: its active coloring and constant color."
+              },
+              "points": {
+                "type": "object",
+                "description": "Style of the points (vertices): their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
+              },
+              "edges": {
+                "type": "object",
+                "description": "Style of the edges: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
+              },
+              "cells": {
+                "type": "object",
+                "description": "Style of the cells of a grid: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
+              },
+              "polygons": {
+                "type": "object",
+                "description": "Style of the polygons of a surface or a solid: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
+              },
+              "polyhedra": {
+                "type": "object",
+                "description": "Style of the polyhedra of a solid or a 3D grid: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
+              },
+              "corners": {
+                "type": "object",
+                "description": "Style of the corners of a model, defaults of every corner: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
+              },
+              "lines": {
+                "type": "object",
+                "description": "Style of the lines of a model, defaults of every line: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
+              },
+              "surfaces": {
+                "type": "object",
+                "description": "Style of the surfaces of a model, defaults of every surface: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
+              },
+              "blocks": {
+                "type": "object",
+                "description": "Style of the blocks of a model, defaults of every block: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
+              },
+              "timeSteps": {
+                "type": "object",
+                "description": "Time step chosen for each time dependent attribute shown."
+              }
+            },
+            "required": ["data_id"]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "geode_object_type",
+          "viewer_object_type",
+          "targets",
+          "attributes",
+          "style"
+        ],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

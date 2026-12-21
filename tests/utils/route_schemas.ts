@@ -162,6 +162,12 @@ function untypedResponseSchemas(routes: RouteSchema[]): string[] {
   );
 }
 
+// The generator's marker of a route that streams a file instead of JSON (isBinaryResponse in generate_schemas.js).
+// Such a raw route is never checked against its response schema, and Ajv knows no "binary" format
+function isBinaryResponse(route: RouteSchema): boolean {
+  return responseSchema(route).format === "binary";
+}
+
 function compileError(compile: () => unknown): string | undefined {
   try {
     compile();
@@ -171,13 +177,17 @@ function compileError(compile: () => unknown): string | undefined {
   }
 }
 
+function responseCompileError(route: RouteSchema): string | undefined {
+  if (isBinaryResponse(route)) {
+    return undefined;
+  }
+  return compileError(() => new Ajv().compile(responseSchema(route)));
+}
+
 // "<$id>: <error>" of every route the strict request validation or the response check cannot compile
 function uncompilableRoutes(routes: RouteSchema[]): string[] {
   return routes.flatMap((route) =>
-    [
-      compileError(() => validateSchema(route, {})),
-      compileError(() => new Ajv().compile(responseSchema(route))),
-    ]
+    [compileError(() => validateSchema(route, {})), responseCompileError(route)]
       .filter((error) => error !== undefined)
       .map((error) => `${route.$id}: ${error}`),
   );
