@@ -16,6 +16,7 @@ import type {
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
 import { MESH_STYLE_COMMANDS } from "@vease/utils/controller/handlers/style/mesh";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import { setDataVisibility } from "@vease/utils/data_actions";
 import type { useDataStore } from "@ogw_front/stores/data";
 
@@ -128,9 +129,13 @@ describe("the style/mesh controller commands", () => {
   });
 
   test("hides the whole mesh through the data tree", async () => {
-    await expect(
-      runCommand("style/mesh/visibility", { ids: [MESH.data_id], visibility: false }),
-    ).resolves.toStrictEqual({ ids: [MESH.data_id] });
+    const result = await runCommand("style/mesh/visibility", {
+      ids: [MESH.data_id],
+      visibility: false,
+    });
+
+    expect(result).toStrictEqual({ ids: [MESH.data_id] });
+    expectRouteResponse("style/mesh/visibility", result);
 
     expect(setDataVisibility).toHaveBeenCalledExactlyOnceWith(MESH.data_id, false, ["viewer_1"]);
     expect(styleSetter(stores, "setMeshRemoteVisibility")).not.toHaveBeenCalled();
@@ -140,9 +145,10 @@ describe("the style/mesh controller commands", () => {
   test.each(SETTER_CASES)(
     "$command calls its store setters",
     async ({ command, params, calls }) => {
-      await expect(runCommand(command, { ids: [MESH.data_id], ...params })).resolves.toStrictEqual({
-        ids: [MESH.data_id],
-      });
+      const result = await runCommand(command, { ids: [MESH.data_id], ...params });
+
+      expect(result).toStrictEqual({ ids: [MESH.data_id] });
+      expectRouteResponse(command, result);
 
       expect(calls.map(([setter]) => styleSetter(stores, setter).mock.calls)).toStrictEqual(
         calls.map(([, ...args]) => [args]),

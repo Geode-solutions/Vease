@@ -195,6 +195,8 @@ function uncompilableRoutes(routes: RouteSchema[]): string[] {
 
 export {
   collectRoutes,
+  isRoute,
+  responseSchema,
   schemaAt,
   uncompilableRoutes,
   undescribedProperties,

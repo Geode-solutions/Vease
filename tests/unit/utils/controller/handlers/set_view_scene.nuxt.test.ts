@@ -8,6 +8,7 @@ import {
   viewerStore,
 } from "@vease_tests/utils/view_fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import type { getHybridViewerStore } from "@vease/utils/external_stores";
 import { getTable } from "@ogw_internal/database/database.js";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
@@ -43,18 +44,17 @@ describe("the view controller handlers", () => {
     expect(result).toStrictEqual({
       positions: [{ id: saved?.id, name: "top" }],
     });
+    expectRouteResponse("view/save", result);
   });
 
   test("restore applies the saved camera", async () => {
     await useCameraManagerStore().saveCameraPosition("top", CAMERA_OPTIONS);
     const [saved] = await getTable<{ id: number }>("camera_positions").toArray();
 
-    await expect(
-      runControllerCommand("restore-view", { positionId: saved?.id }),
-    ).resolves.toStrictEqual({
-      positionId: saved?.id,
-      name: "top",
-    });
+    const result = await runControllerCommand("restore-view", { positionId: saved?.id });
+
+    expect(result).toStrictEqual({ positionId: saved?.id, name: "top" });
+    expectRouteResponse("view/restore", result);
     expect(hybridViewerStore.setCamera).toHaveBeenCalledWith(CAMERA_OPTIONS);
   });
 
@@ -84,11 +84,10 @@ describe("the view controller handlers", () => {
   });
 
   test("scene sets the z scaling and renders", async () => {
-    await expect(runControllerCommand("set-scene", { zScaling: Z_SCALING })).resolves.toStrictEqual(
-      {
-        zScaling: Z_SCALING,
-      },
-    );
+    const result = await runControllerCommand("set-scene", { zScaling: Z_SCALING });
+
+    expect(result).toStrictEqual({ zScaling: Z_SCALING });
+    expectRouteResponse("view/scene", result);
     expect(hybridViewerStore.setZScaling).toHaveBeenCalledWith(Z_SCALING);
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });

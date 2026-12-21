@@ -1,5 +1,6 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { describe, expect, test, vi } from "vitest";
+import { expectRouteResponse, fakeDataId } from "@vease_tests/utils/route_response";
 import { controllerHandlers } from "@vease/utils/controller/index";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -10,7 +11,7 @@ vi.mock(import("@ogw_front/stores/data"), () => ({
 
 const ITEMS: DataItem[] = [
   {
-    data_id: "mesh-1",
+    data_id: fakeDataId("mesh-1"),
     geode_id: "geode-1",
     name: "surface",
     viewer_object_type: "mesh",
@@ -19,7 +20,7 @@ const ITEMS: DataItem[] = [
     created_at: "2026-10-08",
   },
   {
-    data_id: "model-1",
+    data_id: fakeDataId("model-1"),
     geode_id: "geode-2",
     name: "brep",
     viewer_object_type: "model",
@@ -38,17 +39,19 @@ describe("the list-data controller handler", () => {
     } as unknown as ReturnType<typeof useDataStore>);
     /* oxlint-enable no-unsafe-type-assertion */
 
-    await expect(controllerHandlers["list-data"]?.({})).resolves.toStrictEqual({
+    const list = await controllerHandlers["list-data"]?.({});
+
+    expect(list).toStrictEqual({
       data: [
         {
-          id: "mesh-1",
+          id: fakeDataId("mesh-1"),
           name: "surface",
           geode_object_type: "PolygonalSurface3D",
           viewer_object_type: "mesh",
           visible: true,
         },
         {
-          id: "model-1",
+          id: fakeDataId("model-1"),
           name: "brep",
           geode_object_type: "BRep",
           viewer_object_type: "model",
@@ -56,5 +59,6 @@ describe("the list-data controller handler", () => {
         },
       ],
     });
+    expectRouteResponse("data/list", list);
   });
 });

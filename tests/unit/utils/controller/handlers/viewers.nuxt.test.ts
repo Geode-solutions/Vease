@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { controllerHandlers } from "@vease/utils/controller/index";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useViewersStore } from "@ogw_front/stores/viewers";
@@ -45,6 +46,7 @@ describe("the viewer management controller handlers", () => {
       links: [["viewer_1", "viewer_2"]],
       maxViewers: MAX_VIEWERS,
     });
+    expectRouteResponse("viewers/list", list);
   });
 
   test("create-viewer duplicates the first viewer, linked when synced", async () => {
@@ -55,6 +57,7 @@ describe("the viewer management controller handlers", () => {
 
     expect(createViewer).toHaveBeenCalledWith("duplicate_linked", "viewer_1");
     expect(result).toMatchObject({ id: "viewer_3" });
+    expectRouteResponse("viewers/create", result);
   });
 
   test("create-viewer answers once the new viewer shows", async () => {
@@ -101,6 +104,25 @@ describe("the viewer management controller handlers", () => {
     );
   });
 
+  test("close-viewer closes the viewer and lists the open ones", async () => {
+    const viewersStore = useViewersStore();
+    const closeViewer = vi.spyOn(viewersStore, "closeViewer").mockImplementation(async (id) => {
+      await Promise.resolve();
+      viewersStore.viewers = viewersStore.viewers.filter((viewer) => viewer.id !== id);
+      viewersStore.links = [];
+    });
+
+    const result = await controllerHandlers["close-viewer"]?.({ viewerId: "viewer_2" });
+
+    expect(closeViewer).toHaveBeenCalledExactlyOnceWith("viewer_2");
+    expect(result).toStrictEqual({
+      viewers: [{ id: "viewer_1", name: "Viewer 1" }],
+      links: [],
+      maxViewers: MAX_VIEWERS,
+    });
+    expectRouteResponse("viewers/close", result);
+  });
+
   test("close-viewer rejects an unknown viewer", async () => {
     const closeViewer = vi.spyOn(useViewersStore(), "closeViewer").mockResolvedValue();
 
@@ -114,9 +136,10 @@ describe("the viewer management controller handlers", () => {
     const toggleSync = vi.spyOn(useViewersStore(), "toggleSync").mockResolvedValue();
     const viewerIds = ["viewer_1", "viewer_2"];
 
-    await controllerHandlers["sync-viewers"]?.({ synced: true, viewerIds });
+    const result = await controllerHandlers["sync-viewers"]?.({ synced: true, viewerIds });
 
     expect(toggleSync).not.toHaveBeenCalled();
+    expectRouteResponse("viewers/sync", result);
 
     useViewersStore().links = [];
     await controllerHandlers["sync-viewers"]?.({ synced: true, viewerIds });
@@ -136,9 +159,10 @@ describe("the viewer management controller handlers", () => {
   test("set-viewer-count sets the layout count", async () => {
     const setViewerCount = vi.spyOn(useViewersStore(), "setViewerCount").mockResolvedValue();
 
-    await controllerHandlers["set-viewer-count"]?.({ count: 3 });
+    const result = await controllerHandlers["set-viewer-count"]?.({ count: 3 });
 
     expect(setViewerCount).toHaveBeenCalledWith(3);
+    expectRouteResponse("viewers/count", result);
   });
 
   test("set-viewer-count closes every new viewer that never shows", async () => {

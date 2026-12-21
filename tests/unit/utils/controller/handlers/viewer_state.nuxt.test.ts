@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import { controllerHandlers } from "@vease/utils/controller/index";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { getTable } from "@ogw_internal/database/database.js";
 import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
@@ -54,6 +55,7 @@ describe("the viewer-state controller handler", () => {
       ],
       orientations: ["xplus", "xminus", "yplus", "yminus", "zplus", "zminus"],
     });
+    expectRouteResponse("viewer/state", state);
   });
 
   test("reports the current camera once the viewer has one", async () => {
@@ -75,5 +77,6 @@ describe("the viewer-state controller handler", () => {
         distance: 1,
       },
     });
+    expectRouteResponse("viewer/state", state);
   });
 });
