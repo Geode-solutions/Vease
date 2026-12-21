@@ -8,6 +8,7 @@ import { consola } from "consola";
 import { fetchRaw } from "@ogw_shared/utils/fetch_raw";
 import { fetchSchema } from "@ogw_shared/utils/fetch_schema";
 import { getBackBaseUrl } from "@ogw_server/utils/server_config";
+import { microservicesAuthHeaders } from "@ogw_server/utils/microservices_token";
 
 // Local imports
 
@@ -47,7 +48,7 @@ async function getAllowedFileExtensions(): Promise<string[]> {
   const response = await fetchSchema({
     schema,
     baseURL: backBaseUrl,
-    headers: undefined,
+    headers: microservicesAuthHeaders(),
     timeout: undefined,
   });
   if (!isAllowedFilesResponse(response)) {
@@ -64,7 +65,7 @@ async function getAllowedGeodeObjectTypes(filename: Filename): Promise<GeodeObje
     schema,
     params,
     baseURL: backBaseUrl,
-    headers: undefined,
+    headers: microservicesAuthHeaders(),
     timeout: undefined,
   });
   if (!isAllowedObjectsResponse(response)) {
@@ -98,7 +99,7 @@ async function uploadFile(file: MultiPartData): Promise<unknown> {
       method,
       params,
       baseURL: backBaseUrl,
-      headers: undefined,
+      headers: microservicesAuthHeaders(),
       max_retry: undefined,
       timeout: undefined,
     });
@@ -119,7 +120,7 @@ async function saveViewableFile(
     params,
     baseURL: backBaseUrl,
     expectEvent: true,
-    headers: undefined,
+    headers: microservicesAuthHeaders(),
     timeout: undefined,
   });
   return response;
