@@ -8,6 +8,7 @@ import {
 } from "firebase/auth";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { mockUserRef, resetAuthMocks } from "@vease_tests/utils/auth_harness";
+import { UNVERIFIED_EMAIL_MESSAGE } from "@vease/utils/verified_login";
 import { appMode } from "@ogw_shared/app_mode";
 import { useAuth } from "@vease/composables/auth";
 import type { useFirebaseAuth } from "vuefire";
@@ -85,7 +86,7 @@ describe("the useAuth composable login and logout", () => {
       const auth = useAuth();
 
       await expect(auth.login("unverified@example.com", "password123")).rejects.toThrow(
-        "Please verify your email address before logging in. If you did not receive the email, check your spam or quarantine folder.",
+        UNVERIFIED_EMAIL_MESSAGE,
       );
       // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
       expect(signOut).toHaveBeenCalledOnce();

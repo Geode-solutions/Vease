@@ -1,7 +1,8 @@
 // Vease launches its microservices only for a signed in user with a verified email, in every mode: tests
 // Authenticate with a real account read from the environment (never written in the repository). Locally:
 // GEODE_USER_EMAIL=<email> GEODE_USER_PASSWORD=<password> npm run test:e2e:browser -w Vease/Vease
-// Only the untraced setup projects (sign_in_setup.ts) and desktop env launch read these credentials
+// Only untraced code reads these credentials, and any new reader must turn its trace off too:
+// The setup projects (sign_in_setup.ts), the desktop env launch and controller_auth.test.ts
 
 // Third party imports
 import type { Page } from "@playwright/test";
