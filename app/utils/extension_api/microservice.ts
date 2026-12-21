@@ -41,7 +41,9 @@ async function requestMicroservice<Response>(
   callbacks?: RequestCallbacks<Response>,
 ): Promise<Response> {
   const typedSchema: Answering<Response> = schema;
-  const transport = useHttpTransport(store.$id, () => store.base_url, store);
+  const transport = useHttpTransport(store.$id, () => store.base_url, store, {
+    instance_token: true,
+  });
   const response = await transport.request(
     { schema: typedSchema, params: { ...params } },
     callbacks,
@@ -87,9 +89,11 @@ function createMicroservice({ port, serverPort }: ExtensionContext): {
     return response;
   }
 
-  // The instance token, for the requests that do not go through `request`
+  // The instance token, for the requests that do not go through `request`. Like `request`, it needs
+  // A registered microservice
   function authHeaders(): Record<string, string> {
-    return withInstanceToken(registeredStore().$id);
+    registeredStore();
+    return withInstanceToken({ instance_token: true });
   }
 
   function dispose(): void {

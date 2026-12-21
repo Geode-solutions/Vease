@@ -1,6 +1,7 @@
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { Status } from "@ogw_front/utils/status";
+import { getRequestHeader } from "h3";
 import { registerEndpoint } from "@nuxt/test-utils/runtime";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useInfraStore } from "@ogw_front/stores/infra";
@@ -125,6 +126,23 @@ describe("extension api microservice", () => {
     expect(onResponse).toHaveBeenCalledExactlyOnceWith({ size: 4 });
     expect(store.start_request).toHaveBeenCalledExactlyOnceWith();
     expect(store.stop_request).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  test("request sends the instance token to the registered store", async () => {
+    useInfraStore().set_microservices_token("instance-token");
+    const authorizations: (string | undefined)[] = [];
+    registerEndpoint("/compute_service/compute", {
+      method: "POST",
+      handler: (event) => {
+        authorizations.push(getRequestHeader(event, "authorization"));
+        return { size: 4 };
+      },
+    });
+    const { microservice } = createMicroservice(MODELING);
+    await microservice.register(fakeMicroservice("compute_service"));
+    await microservice.request(SCHEMA, PARAMS);
+
+    expect(authorizations).toStrictEqual(["Bearer instance-token"]);
   });
 });
 

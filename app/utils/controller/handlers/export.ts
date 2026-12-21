@@ -74,7 +74,7 @@ async function projectBlob(): Promise<Blob> {
     params: { snapshot, filename: PROJECT_FILENAME },
     method: schema.methods[0],
     baseURL: backStore.base_url,
-    headers: withInstanceToken(backStore.$id),
+    headers: withInstanceToken({ instance_token: true }),
   });
   if (!isFileDownloadData(result)) {
     throw new ControllerError("Unexpected export_project response type");

@@ -97,7 +97,7 @@ function connectToEventSource(): void {
   void readEventStream({
     connection: () => ({
       url: `${backStore.base_url}/events`,
-      headers: withInstanceToken(backStore.$id, { Accept: "text/event-stream" }),
+      headers: withInstanceToken({ instance_token: true }, { Accept: "text/event-stream" }),
     }),
     onEvent: onBackEvent,
     retries: EVENT_STREAM_RETRIES,

@@ -44,7 +44,7 @@ function openEventStream(
   void readEventStream({
     connection: () => ({
       url: `${store.base_url}/events`,
-      headers: withInstanceToken(store.$id, { Accept: "text/event-stream" }),
+      headers: withInstanceToken({ instance_token: true }, { Accept: "text/event-stream" }),
     }),
     onEvent: deliver,
     retries: EVENT_STREAM_RETRIES,
