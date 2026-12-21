@@ -37,7 +37,9 @@ interface ExtensionTool {
   // "icon": iconSource is an icon of the app icon set (ph-...), "svg": the url of an svg image
   iconType?: string;
   iconSource?: IconName;
-  // The data types the tool opens from the object tree: the tool is shown with the data id as prop
+  // The data types the tool opens from the object tree: the tool is shown with the id of the
+  // Opened data as its dataId prop. Every tool component receives dataId, undefined unless the
+  // Tool was opened from the object tree, so only the tools that declare opens need to read it
   opens?: GeodeObjectType[];
 }
 
