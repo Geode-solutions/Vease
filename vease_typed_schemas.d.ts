@@ -49,6 +49,8 @@ export interface ControllerDataRenameParams {
  *
  * Id of the created horizon stack.
  *
+ * Id of a styled data.
+ *
  * Id of the data to frame, as GET /api/controller/data/list returns it: the camera distance
  * then fits the data, or its components.
  *
@@ -226,6 +228,8 @@ export interface ControllerDataAttribute {
  *
  * Element kind the attribute was found on, in the first data. Absent when the threshold was
  * removed.
+ *
+ * Element kind the attribute is stored on: the one of the route.
  */
 export type ControllerDataAttributeLocation = "vertex" | "edge" | "cell" | "polygon" | "polyhedron";
 
@@ -233,11 +237,15 @@ export type ControllerDataAttributeLocation = "vertex" | "edge" | "cell" | "poly
  * Largest value of the attribute (of its first component).
  *
  * Highest value kept. Absent when the threshold was removed.
+ *
+ * Value mapped to the end of the colormap.
  */
 /**
  * Smallest value of the attribute (of its first component).
  *
  * Lowest value kept. Absent when the threshold was removed.
+ *
+ * Value mapped to the start of the colormap.
  */
 /**
  * Name of the attribute.
@@ -248,6 +256,8 @@ export type ControllerDataAttributeLocation = "vertex" | "edge" | "cell" | "poly
  * Target the attribute is on (see targets).
  *
  * A target of the data.
+ *
+ * Element or component type colored: the one of the route.
  */
 export type ControllerDataTarget = "points" | "edges" | "cells" | "polygons" | "polyhedra" | "corners" | "lines" | "surfaces" | "blocks";
 
@@ -587,6 +597,8 @@ export interface ControllerFilterThresholdResponseResponse {
 
 /**
  * The thresholded component of the attribute. Absent when the threshold was removed.
+ *
+ * Component of the attribute shown: 0 for a scalar.
  */
 /**
  * Shows only some layers of regular grids in a viewer, one per slice, or removes the
@@ -947,673 +959,3048 @@ export interface ControllerColormapsResponseResponse {
     categories: { [key: string]: string[] };
 }
 
+/**
+ * Shows or hides the given images in a viewer, and in its data tree. Each data must be an
+ * image. A data that cannot be styled is reported in `failed` without stopping the others:
+ * the request fails only when none could be styled.
+ */
 export interface ControllerStyleImageVisibilityParams {
-    ids:        string[];
+    ids:        DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:  string;
-    visibility: boolean;
+    visibility: boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleImageVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleImageVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleImageVisibilityResponseResponse {
+    failed?: PurpleControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface PurpleControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the opacity of the given images in a viewer. Each data must be an image. A data that
+ * cannot be styled is reported in `failed` without stopping the others: the request fails
+ * only when none could be styled.
+ */
 export interface ControllerStyleImageOpacityParams {
-    ids:       string[];
-    opacity:   number;
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    opacity:   number; // Opacity of the images, from 0 (transparent) to 1 (opaque).
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerStyleImageOpacityResponse {
-    response:   any;
+    response:   ControllerStyleImageOpacityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleImageOpacityResponseResponse {
+    failed?: FluffyControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface FluffyControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the cells of the given meshes by a cell attribute (one value per cell) in a
+ * viewer, through a colormap over a value range, and makes it their active coloring. Each
+ * data must be a mesh with cells (see targets in GET /api/controller/data/details). The
+ * attribute must be a cell attribute of each data; item must be below its nb_items,
+ * timeStep one of its time values and colormap a known preset. A data that cannot be styled
+ * is reported in `failed` without stopping the others: the request fails only when none
+ * could be styled.
+ */
 export interface ControllerStyleMeshCellsCellAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:    string;
-    ids:          string[];
+    ids:          DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:        number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:     number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:     number;
-    name:         string;
+    name:         string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?: string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:    number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:    string;
 }
 
 export interface ControllerStyleMeshCellsCellAttributeResponse {
-    response:   any;
+    response:   ControllerStyleMeshCellsCellAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshCellsCellAttributeResponseResponse {
+    attributes: PurpleControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    TentacledControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface PurpleControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface TentacledControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the cells of the given meshes in a viewer. Each data must be a mesh with
+ * cells (see targets in GET /api/controller/data/details). A data that cannot be styled is
+ * reported in `failed` without stopping the others: the request fails only when none could
+ * be styled.
+ */
 export interface ControllerStyleMeshCellsVisibilityParams {
-    ids:        string[];
+    ids:        DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:  string;
-    visibility: boolean;
+    visibility: boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleMeshCellsVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleMeshCellsVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshCellsVisibilityResponseResponse {
+    failed?: StickyControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface StickyControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Switches the cells of the given meshes in a viewer between their constant color and their
+ * textures. Each data must be a mesh with cells (see targets in GET
+ * /api/controller/data/details). A data that cannot be styled is reported in `failed`
+ * without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleMeshCellsColoringParams {
+    /**
+     * Coloring to show: constant for the color set by the color route, textures for the
+     * textures applied to them.
+     */
     coloring:  ControllerStyleMeshCellsColoringParamsColoring;
-    ids:       string[];
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
+/**
+ * Coloring to show: constant for the color set by the color route, textures for the
+ * textures applied to them.
+ */
 export type ControllerStyleMeshCellsColoringParamsColoring = "constant" | "textures";
 
 export interface ControllerStyleMeshCellsColoringResponse {
-    response:   any;
+    response:   ControllerStyleMeshCellsColoringResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshCellsColoringResponseResponse {
+    failed?: IndigoControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface IndigoControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the color of the cells of the given meshes in a viewer, and switches them to this
+ * constant color. Each data must be a mesh with cells (see targets in GET
+ * /api/controller/data/details). A data that cannot be styled is reported in `failed`
+ * without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleMeshCellsColorParams {
+    /**
+     * The color, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is the opacity, from 00
+     * (transparent) to FF (opaque), and FF when left out.
+     */
     color:     string;
-    ids:       string[];
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerStyleMeshCellsColorResponse {
-    response:   any;
+    response:   ControllerStyleMeshCellsColorResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshCellsColorResponseResponse {
+    failed?: IndecentControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface IndecentControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the cells of the given meshes by a vertex attribute (one value per vertex) in a
+ * viewer, through a colormap over a value range, and makes it their active coloring. Each
+ * data must be a mesh with cells (see targets in GET /api/controller/data/details). The
+ * attribute must be a vertex attribute of each data; item must be below its nb_items,
+ * timeStep one of its time values and colormap a known preset. A data that cannot be styled
+ * is reported in `failed` without stopping the others: the request fails only when none
+ * could be styled.
+ */
 export interface ControllerStyleMeshCellsVertexAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:    string;
-    ids:          string[];
+    ids:          DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:        number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:     number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:     number;
-    name:         string;
+    name:         string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?: string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:    number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:    string;
 }
 
 export interface ControllerStyleMeshCellsVertexAttributeResponse {
-    response:   any;
+    response:   ControllerStyleMeshCellsVertexAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshCellsVertexAttributeResponseResponse {
+    attributes: FluffyControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    HilariousControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface FluffyControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface HilariousControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the edges of the given meshes by an edge attribute (one value per edge) in a
+ * viewer, through a colormap over a value range, and makes it their active coloring. Each
+ * data must be a mesh with edges (see targets in GET /api/controller/data/details). The
+ * attribute must be a edge attribute of each data; item must be below its nb_items,
+ * timeStep one of its time values and colormap a known preset. A data that cannot be styled
+ * is reported in `failed` without stopping the others: the request fails only when none
+ * could be styled.
+ */
 export interface ControllerStyleMeshEdgesEdgeAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:    string;
-    ids:          string[];
+    ids:          DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:        number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:     number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:     number;
-    name:         string;
+    name:         string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?: string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:    number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:    string;
 }
 
 export interface ControllerStyleMeshEdgesEdgeAttributeResponse {
-    response:   any;
+    response:   ControllerStyleMeshEdgesEdgeAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshEdgesEdgeAttributeResponseResponse {
+    attributes: TentacledControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    AmbitiousControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface TentacledControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface AmbitiousControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the width of the edges of the given meshes in a viewer. Each data must be a mesh
+ * with edges (see targets in GET /api/controller/data/details). A data that cannot be
+ * styled is reported in `failed` without stopping the others: the request fails only when
+ * none could be styled.
+ */
 export interface ControllerStyleMeshEdgesWidthParams {
-    ids:       string[];
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
-    width:     number;
+    width:     number; // Width of the edges, in pixels: above 0.
 }
 
 export interface ControllerStyleMeshEdgesWidthResponse {
-    response:   any;
+    response:   ControllerStyleMeshEdgesWidthResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshEdgesWidthResponseResponse {
+    failed?: CunningControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface CunningControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the edges of the given meshes in a viewer. Each data must be a mesh with
+ * edges (see targets in GET /api/controller/data/details). A data that cannot be styled is
+ * reported in `failed` without stopping the others: the request fails only when none could
+ * be styled.
+ */
 export interface ControllerStyleMeshEdgesVisibilityParams {
-    ids:        string[];
+    ids:        DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:  string;
-    visibility: boolean;
+    visibility: boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleMeshEdgesVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleMeshEdgesVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshEdgesVisibilityResponseResponse {
+    failed?: MagentaControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface MagentaControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the color of the edges of the given meshes in a viewer, and switches them to this
+ * constant color. Each data must be a mesh with edges (see targets in GET
+ * /api/controller/data/details). A data that cannot be styled is reported in `failed`
+ * without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleMeshEdgesColorParams {
+    /**
+     * The color, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is the opacity, from 00
+     * (transparent) to FF (opaque), and FF when left out.
+     */
     color:     string;
-    ids:       string[];
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerStyleMeshEdgesColorResponse {
-    response:   any;
+    response:   ControllerStyleMeshEdgesColorResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshEdgesColorResponseResponse {
+    failed?: FriskyControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface FriskyControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the edges of the given meshes by a vertex attribute (one value per vertex) in a
+ * viewer, through a colormap over a value range, and makes it their active coloring. Each
+ * data must be a mesh with edges (see targets in GET /api/controller/data/details). The
+ * attribute must be a vertex attribute of each data; item must be below its nb_items,
+ * timeStep one of its time values and colormap a known preset. A data that cannot be styled
+ * is reported in `failed` without stopping the others: the request fails only when none
+ * could be styled.
+ */
 export interface ControllerStyleMeshEdgesVertexAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:    string;
-    ids:          string[];
+    ids:          DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:        number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:     number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:     number;
-    name:         string;
+    name:         string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?: string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:    number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:    string;
 }
 
 export interface ControllerStyleMeshEdgesVertexAttributeResponse {
-    response:   any;
+    response:   ControllerStyleMeshEdgesVertexAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshEdgesVertexAttributeResponseResponse {
+    attributes: StickyControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    MischievousControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface StickyControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface MischievousControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the points of the given meshes in a viewer. Each data must be a mesh with
+ * points (see targets in GET /api/controller/data/details). A data that cannot be styled is
+ * reported in `failed` without stopping the others: the request fails only when none could
+ * be styled.
+ */
 export interface ControllerStyleMeshPointsVisibilityParams {
-    ids:        string[];
+    ids:        DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:  string;
-    visibility: boolean;
+    visibility: boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleMeshPointsVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleMeshPointsVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPointsVisibilityResponseResponse {
+    failed?: BraggadociousControllerStyleFailedItem[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface BraggadociousControllerStyleFailedItem {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the size of the points of the given meshes in a viewer. Each data must be a mesh
+ * with points (see targets in GET /api/controller/data/details). A data that cannot be
+ * styled is reported in `failed` without stopping the others: the request fails only when
+ * none could be styled.
+ */
 export interface ControllerStyleMeshPointsSizeParams {
-    ids:       string[];
-    size:      number;
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    size:      number; // Size of the points, in pixels: above 0.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerStyleMeshPointsSizeResponse {
-    response:   any;
+    response:   ControllerStyleMeshPointsSizeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPointsSizeResponseResponse {
+    failed?: ControllerStyleFailedItem1[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem1 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the color of the points of the given meshes in a viewer, and switches them to this
+ * constant color. Each data must be a mesh with points (see targets in GET
+ * /api/controller/data/details). A data that cannot be styled is reported in `failed`
+ * without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleMeshPointsColorParams {
+    /**
+     * The color, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is the opacity, from 00
+     * (transparent) to FF (opaque), and FF when left out.
+     */
     color:     string;
-    ids:       string[];
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerStyleMeshPointsColorResponse {
-    response:   any;
+    response:   ControllerStyleMeshPointsColorResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPointsColorResponseResponse {
+    failed?: ControllerStyleFailedItem2[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem2 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the points of the given meshes by a vertex attribute (one value per vertex) in a
+ * viewer, through a colormap over a value range, and makes it their active coloring. Each
+ * data must be a mesh with points (see targets in GET /api/controller/data/details). The
+ * attribute must be a vertex attribute of each data; item must be below its nb_items,
+ * timeStep one of its time values and colormap a known preset. A data that cannot be styled
+ * is reported in `failed` without stopping the others: the request fails only when none
+ * could be styled.
+ */
 export interface ControllerStyleMeshPointsVertexAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:    string;
-    ids:          string[];
+    ids:          DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:        number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:     number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:     number;
-    name:         string;
+    name:         string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?: string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:    number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:    string;
 }
 
 export interface ControllerStyleMeshPointsVertexAttributeResponse {
-    response:   any;
+    response:   ControllerStyleMeshPointsVertexAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPointsVertexAttributeResponseResponse {
+    attributes: IndigoControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    ControllerStyleFailedItem3[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface IndigoControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem3 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the polygons of the given meshes by a polygon attribute (one value per polygon) in
+ * a viewer, through a colormap over a value range, and makes it their active coloring. Each
+ * data must be a mesh with polygons (see targets in GET /api/controller/data/details). The
+ * attribute must be a polygon attribute of each data; item must be below its nb_items,
+ * timeStep one of its time values and colormap a known preset. A data that cannot be styled
+ * is reported in `failed` without stopping the others: the request fails only when none
+ * could be styled.
+ */
 export interface ControllerStyleMeshPolygonsPolygonAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:    string;
-    ids:          string[];
+    ids:          DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:        number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:     number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:     number;
-    name:         string;
+    name:         string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?: string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:    number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:    string;
 }
 
 export interface ControllerStyleMeshPolygonsPolygonAttributeResponse {
-    response:   any;
+    response:   ControllerStyleMeshPolygonsPolygonAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPolygonsPolygonAttributeResponseResponse {
+    attributes: IndecentControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    ControllerStyleFailedItem4[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface IndecentControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem4 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the polygons of the given meshes in a viewer. Each data must be a mesh
+ * with polygons (see targets in GET /api/controller/data/details). A data that cannot be
+ * styled is reported in `failed` without stopping the others: the request fails only when
+ * none could be styled.
+ */
 export interface ControllerStyleMeshPolygonsVisibilityParams {
-    ids:        string[];
+    ids:        DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:  string;
-    visibility: boolean;
+    visibility: boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleMeshPolygonsVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleMeshPolygonsVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPolygonsVisibilityResponseResponse {
+    failed?: ControllerStyleFailedItem5[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem5 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Switches the polygons of the given meshes in a viewer between their constant color and
+ * their textures. Each data must be a mesh with polygons (see targets in GET
+ * /api/controller/data/details). A data that cannot be styled is reported in `failed`
+ * without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleMeshPolygonsColoringParams {
+    /**
+     * Coloring to show: constant for the color set by the color route, textures for the
+     * textures applied to them.
+     */
     coloring:  ControllerStyleMeshCellsColoringParamsColoring;
-    ids:       string[];
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolygonsColoringResponse {
-    response:   any;
+    response:   ControllerStyleMeshPolygonsColoringResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPolygonsColoringResponseResponse {
+    failed?: ControllerStyleFailedItem6[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem6 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the color of the polygons of the given meshes in a viewer, and switches them to this
+ * constant color. Each data must be a mesh with polygons (see targets in GET
+ * /api/controller/data/details). A data that cannot be styled is reported in `failed`
+ * without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleMeshPolygonsColorParams {
+    /**
+     * The color, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is the opacity, from 00
+     * (transparent) to FF (opaque), and FF when left out.
+     */
     color:     string;
-    ids:       string[];
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolygonsColorResponse {
-    response:   any;
+    response:   ControllerStyleMeshPolygonsColorResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPolygonsColorResponseResponse {
+    failed?: ControllerStyleFailedItem7[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem7 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the polygons of the given meshes by a vertex attribute (one value per vertex) in a
+ * viewer, through a colormap over a value range, and makes it their active coloring. Each
+ * data must be a mesh with polygons (see targets in GET /api/controller/data/details). The
+ * attribute must be a vertex attribute of each data; item must be below its nb_items,
+ * timeStep one of its time values and colormap a known preset. A data that cannot be styled
+ * is reported in `failed` without stopping the others: the request fails only when none
+ * could be styled.
+ */
 export interface ControllerStyleMeshPolygonsVertexAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:    string;
-    ids:          string[];
+    ids:          DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:        number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:     number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:     number;
-    name:         string;
+    name:         string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?: string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:    number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:    string;
 }
 
 export interface ControllerStyleMeshPolygonsVertexAttributeResponse {
-    response:   any;
+    response:   ControllerStyleMeshPolygonsVertexAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPolygonsVertexAttributeResponseResponse {
+    attributes: HilariousControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    ControllerStyleFailedItem8[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface HilariousControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem8 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the polyhedra of the given meshes by a polyhedron attribute (one value per
+ * polyhedron) in a viewer, through a colormap over a value range, and makes it their active
+ * coloring. Each data must be a mesh with polyhedra (see targets in GET
+ * /api/controller/data/details). The attribute must be a polyhedron attribute of each data;
+ * item must be below its nb_items, timeStep one of its time values and colormap a known
+ * preset. A data that cannot be styled is reported in `failed` without stopping the others:
+ * the request fails only when none could be styled.
+ */
 export interface ControllerStyleMeshPolyhedraPolyhedronAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:    string;
-    ids:          string[];
+    ids:          DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:        number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:     number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:     number;
-    name:         string;
+    name:         string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?: string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:    number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:    string;
 }
 
 export interface ControllerStyleMeshPolyhedraPolyhedronAttributeResponse {
-    response:   any;
+    response:   ControllerStyleMeshPolyhedraPolyhedronAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPolyhedraPolyhedronAttributeResponseResponse {
+    attributes: AmbitiousControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    ControllerStyleFailedItem9[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface AmbitiousControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem9 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the polyhedra of the given meshes in a viewer. Each data must be a mesh
+ * with polyhedra (see targets in GET /api/controller/data/details). A data that cannot be
+ * styled is reported in `failed` without stopping the others: the request fails only when
+ * none could be styled.
+ */
 export interface ControllerStyleMeshPolyhedraVisibilityParams {
-    ids:        string[];
+    ids:        DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:  string;
-    visibility: boolean;
+    visibility: boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleMeshPolyhedraVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleMeshPolyhedraVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPolyhedraVisibilityResponseResponse {
+    failed?: ControllerStyleFailedItem10[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem10 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the color of the polyhedra of the given meshes in a viewer, and switches them to
+ * this constant color. Each data must be a mesh with polyhedra (see targets in GET
+ * /api/controller/data/details). A data that cannot be styled is reported in `failed`
+ * without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleMeshPolyhedraColorParams {
+    /**
+     * The color, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is the opacity, from 00
+     * (transparent) to FF (opaque), and FF when left out.
+     */
     color:     string;
-    ids:       string[];
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolyhedraColorResponse {
-    response:   any;
+    response:   ControllerStyleMeshPolyhedraColorResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPolyhedraColorResponseResponse {
+    failed?: ControllerStyleFailedItem11[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem11 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the polyhedra of the given meshes by a vertex attribute (one value per vertex) in
+ * a viewer, through a colormap over a value range, and makes it their active coloring. Each
+ * data must be a mesh with polyhedra (see targets in GET /api/controller/data/details). The
+ * attribute must be a vertex attribute of each data; item must be below its nb_items,
+ * timeStep one of its time values and colormap a known preset. A data that cannot be styled
+ * is reported in `failed` without stopping the others: the request fails only when none
+ * could be styled.
+ */
 export interface ControllerStyleMeshPolyhedraVertexAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:    string;
-    ids:          string[];
+    ids:          DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:        number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:     number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:     number;
-    name:         string;
+    name:         string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?: string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:    number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:    string;
 }
 
 export interface ControllerStyleMeshPolyhedraVertexAttributeResponse {
-    response:   any;
+    response:   ControllerStyleMeshPolyhedraVertexAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshPolyhedraVertexAttributeResponseResponse {
+    attributes: CunningControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    ControllerStyleFailedItem12[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface CunningControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem12 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the given meshes as a whole in a viewer, and in its data tree. Each data
+ * must be a mesh. A data that cannot be styled is reported in `failed` without stopping the
+ * others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleMeshVisibilityParams {
-    ids:        string[];
+    ids:        DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:  string;
-    visibility: boolean;
+    visibility: boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleMeshVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleMeshVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshVisibilityResponseResponse {
+    failed?: ControllerStyleFailedItem13[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem13 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets one color for the given meshes as a whole in a viewer; their points, edges, cells,
+ * polygons and polyhedra have their own color routes. Each data must be a mesh. A data that
+ * cannot be styled is reported in `failed` without stopping the others: the request fails
+ * only when none could be styled.
+ */
 export interface ControllerStyleMeshColorParams {
+    /**
+     * The color, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is the opacity, from 00
+     * (transparent) to FF (opaque), and FF when left out.
+     */
     color:     string;
-    ids:       string[];
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerStyleMeshColorResponse {
-    response:   any;
+    response:   ControllerStyleMeshColorResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleMeshColorResponseResponse {
+    failed?: ControllerStyleFailedItem14[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem14 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the blocks of the given models by a polyhedron attribute (one value per
+ * polyhedron) in a viewer, through a colormap over a value range, and makes it their active
+ * coloring: the blocks named in componentIds, else all of them. Each data must be a model
+ * with blocks; componentIds needs a single id in ids and blocks of that model. The
+ * attribute must be a polyhedron attribute of each data; item must be below its nb_items,
+ * timeStep one of its time values and colormap a known preset. A data that cannot be styled
+ * is reported in `failed` without stopping the others: the request fails only when none
+ * could be styled.
+ */
 export interface ControllerStyleModelBlocksPolyhedronAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:     string;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:         number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:      number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:      number;
-    name:          string;
+    name:          string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?:  string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:     number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelBlocksPolyhedronAttributeResponse {
-    response:   any;
+    response:   ControllerStyleModelBlocksPolyhedronAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelBlocksPolyhedronAttributeResponseResponse {
+    attributes: MagentaControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    ControllerStyleFailedItem15[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface MagentaControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem15 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the blocks of the given models in a viewer: the blocks named in
+ * componentIds, else all of them. Each data must be a model with blocks; componentIds needs
+ * a single id in ids and blocks of that model. A data that cannot be styled is reported in
+ * `failed` without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelBlocksVisibilityParams {
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
-    visibility:    boolean;
+    visibility:    boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleModelBlocksVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleModelBlocksVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelBlocksVisibilityResponseResponse {
+    failed?: ControllerStyleFailedItem16[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem16 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Switches the blocks of the given models in a viewer between their constant color and a
+ * random color for each: the blocks named in componentIds, else all of them. Each data must
+ * be a model with blocks; componentIds needs a single id in ids and blocks of that model. A
+ * data that cannot be styled is reported in `failed` without stopping the others: the
+ * request fails only when none could be styled.
+ */
 export interface ControllerStyleModelBlocksColoringParams {
+    /**
+     * Coloring to show: constant for the color set by the color route, random for a color of
+     * its own for each component, derived from its id.
+     */
     coloring:      ControllerStyleModelBlocksColoringParamsColoring;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
+/**
+ * Coloring to show: constant for the color set by the color route, random for a color of
+ * its own for each component, derived from its id.
+ */
 export type ControllerStyleModelBlocksColoringParamsColoring = "constant" | "random";
 
 export interface ControllerStyleModelBlocksColoringResponse {
-    response:   any;
+    response:   ControllerStyleModelBlocksColoringResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelBlocksColoringResponseResponse {
+    failed?: ControllerStyleFailedItem17[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem17 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the color of the blocks of the given models in a viewer, and switches them to this
+ * constant color: the blocks named in componentIds, else all of them. Each data must be a
+ * model with blocks; componentIds needs a single id in ids and blocks of that model. A data
+ * that cannot be styled is reported in `failed` without stopping the others: the request
+ * fails only when none could be styled.
+ */
 export interface ControllerStyleModelBlocksColorParams {
+    /**
+     * The color, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is the opacity, from 00
+     * (transparent) to FF (opaque), and FF when left out.
+     */
     color:         string;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelBlocksColorResponse {
-    response:   any;
+    response:   ControllerStyleModelBlocksColorResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelBlocksColorResponseResponse {
+    failed?: ControllerStyleFailedItem18[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem18 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the blocks of the given models by a vertex attribute (one value per vertex) in a
+ * viewer, through a colormap over a value range, and makes it their active coloring: the
+ * blocks named in componentIds, else all of them. Each data must be a model with blocks;
+ * componentIds needs a single id in ids and blocks of that model. The attribute must be a
+ * vertex attribute of each data; item must be below its nb_items, timeStep one of its time
+ * values and colormap a known preset. A data that cannot be styled is reported in `failed`
+ * without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelBlocksVertexAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:     string;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:         number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:      number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:      number;
-    name:          string;
+    name:          string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?:  string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:     number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelBlocksVertexAttributeResponse {
-    response:   any;
+    response:   ControllerStyleModelBlocksVertexAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelBlocksVertexAttributeResponseResponse {
+    attributes: FriskyControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    ControllerStyleFailedItem19[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface FriskyControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem19 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the corners of the given models in a viewer: the corners named in
+ * componentIds, else all of them. Each data must be a model with corners; componentIds
+ * needs a single id in ids and corners of that model. A data that cannot be styled is
+ * reported in `failed` without stopping the others: the request fails only when none could
+ * be styled.
+ */
 export interface ControllerStyleModelCornersVisibilityParams {
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
-    visibility:    boolean;
+    visibility:    boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleModelCornersVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleModelCornersVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelCornersVisibilityResponseResponse {
+    failed?: ControllerStyleFailedItem20[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem20 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Switches the corners of the given models in a viewer between their constant color and a
+ * random color for each: the corners named in componentIds, else all of them. Each data
+ * must be a model with corners; componentIds needs a single id in ids and corners of that
+ * model. A data that cannot be styled is reported in `failed` without stopping the others:
+ * the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelCornersColoringParams {
+    /**
+     * Coloring to show: constant for the color set by the color route, random for a color of
+     * its own for each component, derived from its id.
+     */
     coloring:      ControllerStyleModelBlocksColoringParamsColoring;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelCornersColoringResponse {
-    response:   any;
+    response:   ControllerStyleModelCornersColoringResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelCornersColoringResponseResponse {
+    failed?: ControllerStyleFailedItem21[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem21 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the color of the corners of the given models in a viewer, and switches them to this
+ * constant color: the corners named in componentIds, else all of them. Each data must be a
+ * model with corners; componentIds needs a single id in ids and corners of that model. A
+ * data that cannot be styled is reported in `failed` without stopping the others: the
+ * request fails only when none could be styled.
+ */
 export interface ControllerStyleModelCornersColorParams {
+    /**
+     * The color, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is the opacity, from 00
+     * (transparent) to FF (opaque), and FF when left out.
+     */
     color:         string;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelCornersColorResponse {
-    response:   any;
+    response:   ControllerStyleModelCornersColorResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelCornersColorResponseResponse {
+    failed?: ControllerStyleFailedItem22[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem22 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the corners of the given models by a vertex attribute (one value per vertex) in a
+ * viewer, through a colormap over a value range, and makes it their active coloring: the
+ * corners named in componentIds, else all of them. Each data must be a model with corners;
+ * componentIds needs a single id in ids and corners of that model. The attribute must be a
+ * vertex attribute of each data; item must be below its nb_items, timeStep one of its time
+ * values and colormap a known preset. A data that cannot be styled is reported in `failed`
+ * without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelCornersVertexAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:     string;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:         number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:      number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:      number;
-    name:          string;
+    name:          string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?:  string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:     number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelCornersVertexAttributeResponse {
-    response:   any;
+    response:   ControllerStyleModelCornersVertexAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelCornersVertexAttributeResponseResponse {
+    attributes: MischievousControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    ControllerStyleFailedItem23[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface MischievousControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem23 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the edges of the given models in a viewer, over all their components. Each
+ * data must be a model. A data that cannot be styled is reported in `failed` without
+ * stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelEdgesVisibilityParams {
-    ids:        string[];
+    ids:        DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:  string;
-    visibility: boolean;
+    visibility: boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleModelEdgesVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleModelEdgesVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelEdgesVisibilityResponseResponse {
+    failed?: ControllerStyleFailedItem24[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem24 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the lines of the given models by an edge attribute (one value per edge) in a
+ * viewer, through a colormap over a value range, and makes it their active coloring: the
+ * lines named in componentIds, else all of them. Each data must be a model with lines;
+ * componentIds needs a single id in ids and lines of that model. The attribute must be a
+ * edge attribute of each data; item must be below its nb_items, timeStep one of its time
+ * values and colormap a known preset. A data that cannot be styled is reported in `failed`
+ * without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelLinesEdgeAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:     string;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:         number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:      number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:      number;
-    name:          string;
+    name:          string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?:  string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:     number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelLinesEdgeAttributeResponse {
-    response:   any;
+    response:   ControllerStyleModelLinesEdgeAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelLinesEdgeAttributeResponseResponse {
+    attributes: BraggadociousControllerStyleAttributeColoring[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    ControllerStyleFailedItem25[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface BraggadociousControllerStyleAttributeColoring {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem25 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the lines of the given models in a viewer: the lines named in
+ * componentIds, else all of them. Each data must be a model with lines; componentIds needs
+ * a single id in ids and lines of that model. A data that cannot be styled is reported in
+ * `failed` without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelLinesVisibilityParams {
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
-    visibility:    boolean;
+    visibility:    boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleModelLinesVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleModelLinesVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelLinesVisibilityResponseResponse {
+    failed?: ControllerStyleFailedItem26[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem26 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Switches the lines of the given models in a viewer between their constant color and a
+ * random color for each: the lines named in componentIds, else all of them. Each data must
+ * be a model with lines; componentIds needs a single id in ids and lines of that model. A
+ * data that cannot be styled is reported in `failed` without stopping the others: the
+ * request fails only when none could be styled.
+ */
 export interface ControllerStyleModelLinesColoringParams {
+    /**
+     * Coloring to show: constant for the color set by the color route, random for a color of
+     * its own for each component, derived from its id.
+     */
     coloring:      ControllerStyleModelBlocksColoringParamsColoring;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelLinesColoringResponse {
-    response:   any;
+    response:   ControllerStyleModelLinesColoringResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelLinesColoringResponseResponse {
+    failed?: ControllerStyleFailedItem27[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem27 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the color of the lines of the given models in a viewer, and switches them to this
+ * constant color: the lines named in componentIds, else all of them. Each data must be a
+ * model with lines; componentIds needs a single id in ids and lines of that model. A data
+ * that cannot be styled is reported in `failed` without stopping the others: the request
+ * fails only when none could be styled.
+ */
 export interface ControllerStyleModelLinesColorParams {
+    /**
+     * The color, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is the opacity, from 00
+     * (transparent) to FF (opaque), and FF when left out.
+     */
     color:         string;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelLinesColorResponse {
-    response:   any;
+    response:   ControllerStyleModelLinesColorResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelLinesColorResponseResponse {
+    failed?: ControllerStyleFailedItem28[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem28 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the lines of the given models by a vertex attribute (one value per vertex) in a
+ * viewer, through a colormap over a value range, and makes it their active coloring: the
+ * lines named in componentIds, else all of them. Each data must be a model with lines;
+ * componentIds needs a single id in ids and lines of that model. The attribute must be a
+ * vertex attribute of each data; item must be below its nb_items, timeStep one of its time
+ * values and colormap a known preset. A data that cannot be styled is reported in `failed`
+ * without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelLinesVertexAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:     string;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:         number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:      number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:      number;
-    name:          string;
+    name:          string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?:  string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:     number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelLinesVertexAttributeResponse {
-    response:   any;
+    response:   ControllerStyleModelLinesVertexAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelLinesVertexAttributeResponseResponse {
+    attributes: ControllerStyleAttributeColoring1[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    ControllerStyleFailedItem29[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface ControllerStyleAttributeColoring1 {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem29 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the points of the given models in a viewer, over all their components.
+ * Each data must be a model. A data that cannot be styled is reported in `failed` without
+ * stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelPointsVisibilityParams {
-    ids:        string[];
+    ids:        DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:  string;
-    visibility: boolean;
+    visibility: boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleModelPointsVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleModelPointsVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelPointsVisibilityResponseResponse {
+    failed?: ControllerStyleFailedItem30[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem30 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the size of the points of the given models in a viewer, over all their components.
+ * Each data must be a model. A data that cannot be styled is reported in `failed` without
+ * stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelPointsSizeParams {
-    ids:       string[];
-    size:      number;
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    size:      number; // Size of the points, in pixels: above 0.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerStyleModelPointsSizeResponse {
-    response:   any;
+    response:   ControllerStyleModelPointsSizeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelPointsSizeResponseResponse {
+    failed?: ControllerStyleFailedItem31[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem31 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the given models as a whole in a viewer, and in its data tree. Each data
+ * must be a model. A data that cannot be styled is reported in `failed` without stopping
+ * the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelVisibilityParams {
-    ids:        string[];
+    ids:        DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:  string;
-    visibility: boolean;
+    visibility: boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleModelVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleModelVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelVisibilityResponseResponse {
+    failed?: ControllerStyleFailedItem32[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem32 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the surfaces of the given models by a polygon attribute (one value per polygon) in
+ * a viewer, through a colormap over a value range, and makes it their active coloring: the
+ * surfaces named in componentIds, else all of them. Each data must be a model with
+ * surfaces; componentIds needs a single id in ids and surfaces of that model. The attribute
+ * must be a polygon attribute of each data; item must be below its nb_items, timeStep one
+ * of its time values and colormap a known preset. A data that cannot be styled is reported
+ * in `failed` without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelSurfacesPolygonAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:     string;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:         number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:      number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:      number;
-    name:          string;
+    name:          string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?:  string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:     number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelSurfacesPolygonAttributeResponse {
-    response:   any;
+    response:   ControllerStyleModelSurfacesPolygonAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelSurfacesPolygonAttributeResponseResponse {
+    attributes: ControllerStyleAttributeColoring2[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    ControllerStyleFailedItem33[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface ControllerStyleAttributeColoring2 {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem33 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Shows or hides the surfaces of the given models in a viewer: the surfaces named in
+ * componentIds, else all of them. Each data must be a model with surfaces; componentIds
+ * needs a single id in ids and surfaces of that model. A data that cannot be styled is
+ * reported in `failed` without stopping the others: the request fails only when none could
+ * be styled.
+ */
 export interface ControllerStyleModelSurfacesVisibilityParams {
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
-    visibility:    boolean;
+    visibility:    boolean; // true shows them, false hides them.
 }
 
 export interface ControllerStyleModelSurfacesVisibilityResponse {
-    response:   any;
+    response:   ControllerStyleModelSurfacesVisibilityResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelSurfacesVisibilityResponseResponse {
+    failed?: ControllerStyleFailedItem34[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem34 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Switches the surfaces of the given models in a viewer between their constant color and a
+ * random color for each: the surfaces named in componentIds, else all of them. Each data
+ * must be a model with surfaces; componentIds needs a single id in ids and surfaces of that
+ * model. A data that cannot be styled is reported in `failed` without stopping the others:
+ * the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelSurfacesColoringParams {
+    /**
+     * Coloring to show: constant for the color set by the color route, random for a color of
+     * its own for each component, derived from its id.
+     */
     coloring:      ControllerStyleModelBlocksColoringParamsColoring;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelSurfacesColoringResponse {
-    response:   any;
+    response:   ControllerStyleModelSurfacesColoringResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelSurfacesColoringResponseResponse {
+    failed?: ControllerStyleFailedItem35[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem35 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Sets the color of the surfaces of the given models in a viewer, and switches them to this
+ * constant color: the surfaces named in componentIds, else all of them. Each data must be a
+ * model with surfaces; componentIds needs a single id in ids and surfaces of that model. A
+ * data that cannot be styled is reported in `failed` without stopping the others: the
+ * request fails only when none could be styled.
+ */
 export interface ControllerStyleModelSurfacesColorParams {
+    /**
+     * The color, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is the opacity, from 00
+     * (transparent) to FF (opaque), and FF when left out.
+     */
     color:         string;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelSurfacesColorResponse {
-    response:   any;
+    response:   ControllerStyleModelSurfacesColorResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelSurfacesColorResponseResponse {
+    failed?: ControllerStyleFailedItem36[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:     DataId[]; // Ids of the styled data.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem36 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
+}
+
+/**
+ * Colors the surfaces of the given models by a vertex attribute (one value per vertex) in a
+ * viewer, through a colormap over a value range, and makes it their active coloring: the
+ * surfaces named in componentIds, else all of them. Each data must be a model with
+ * surfaces; componentIds needs a single id in ids and surfaces of that model. The attribute
+ * must be a vertex attribute of each data; item must be below its nb_items, timeStep one of
+ * its time values and colormap a known preset. A data that cannot be styled is reported in
+ * `failed` without stopping the others: the request fails only when none could be styled.
+ */
 export interface ControllerStyleModelSurfacesVertexAttributeParams {
+    /**
+     * Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the
+     * colormap this coloring already uses, else the default one.
+     */
     colormap?:     string;
+    /**
+     * Geode ids of the components to style, as GET /api/controller/data/details lists them in
+     * components (geode_id): at least one, of the type of the route, and only with a single id
+     * in ids. Defaults to every component of that type.
+     */
     componentIds?: string[];
-    ids:           string[];
+    ids:           DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * Component of the attribute to color by, for a vector attribute, from 0 and below its
+     * nb_items. Defaults to 0.
+     */
     item?:         number;
+    /**
+     * Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     maximum?:      number;
+    /**
+     * Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the
+     * range then spans the values of the attribute (of the given item) on each data.
+     */
     minimum?:      number;
-    name:          string;
+    name:          string; // Name of the attribute, as GET /api/controller/data/details lists it in attributes.
+    /**
+     * Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is
+     * the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey
+     * (#808080).
+     */
     noDataColor?:  string;
+    /**
+     * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+     * /api/controller/data/details. Defaults to the time step already shown, else the first one.
+     */
     timeStep?:     number;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerStyleModelSurfacesVertexAttributeResponse {
-    response:   any;
+    response:   ControllerStyleModelSurfacesVertexAttributeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
+}
+
+/**
+ * The result of the request.
+ */
+export interface ControllerStyleModelSurfacesVertexAttributeResponseResponse {
+    attributes: ControllerStyleAttributeColoring3[]; // The attribute coloring applied to each styled data, in the order of ids.
+    failed?:    ControllerStyleFailedItem37[]; // The data that could not be styled, with the reason. Absent when every data was styled.
+    ids:        DataId[]; // Ids of the styled data.
+}
+
+/**
+ * The attribute coloring applied to a data.
+ */
+export interface ControllerStyleAttributeColoring3 {
+    attribute: AttributeName; // Name of the attribute.
+    colormap:  string; // Name of the colormap preset applied (see GET /api/controller/colormaps).
+    id:        DataId; // Id of the data.
+    item:      AttributeItem; // Component of the attribute shown: 0 for a scalar.
+    location:  ControllerDataAttributeLocation; // Element kind the attribute is stored on: the one of the route.
+    maximum:   AttributeRangeMaximum; // Value mapped to the end of the colormap.
+    minimum:   AttributeRangeMinimum; // Value mapped to the start of the colormap.
+    target:    ControllerDataTarget; // Element or component type colored: the one of the route.
+    timeStep?: number; // Time value shown, for an attribute that varies in time. Absent otherwise.
+}
+
+/**
+ * A data that could not be styled.
+ */
+export interface ControllerStyleFailedItem37 {
+    error: string; // Why the data could not be styled.
+    id:    DataId; // Id of the data.
 }
 
 /**

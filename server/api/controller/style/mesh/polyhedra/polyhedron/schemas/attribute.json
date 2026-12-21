@@ -1,44 +1,53 @@
 {
   "route": "/attribute",
   "methods": ["POST"],
+  "description": "Colors the polyhedra of the given meshes by a polyhedron attribute (one value per polyhedron) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polyhedra (see targets in GET /api/controller/data/details). The attribute must be a polyhedron attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
   "type": "object",
   "properties": {
     "ids": {
       "type": "array",
+      "description": "Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.",
       "items": {
-        "type": "string",
-        "minLength": 32,
-        "maxLength": 32
+        "title": "DataId",
+        "description": "Id of a loaded data."
       },
       "minItems": 1
     },
     "name": {
       "type": "string",
+      "description": "Name of the attribute, as GET /api/controller/data/details lists it in attributes.",
       "minLength": 1
     },
     "item": {
       "type": "integer",
+      "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
       "minimum": 0
     },
     "colormap": {
       "type": "string",
+      "description": "Name of the colormap preset, as GET /api/controller/colormaps lists them. Defaults to the colormap this coloring already uses, else the default one.",
       "minLength": 1
     },
     "minimum": {
-      "type": "number"
+      "type": "number",
+      "description": "Value mapped to the start of the colormap. Give both minimum and maximum, or neither: the range then spans the values of the attribute (of the given item) on each data."
     },
     "maximum": {
-      "type": "number"
+      "type": "number",
+      "description": "Value mapped to the end of the colormap. Give both minimum and maximum, or neither: the range then spans the values of the attribute (of the given item) on each data."
     },
     "timeStep": {
-      "type": "number"
+      "type": "number",
+      "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
     },
     "noDataColor": {
       "type": "string",
+      "description": "Color of the elements that have no value, as #RRGGBB or #RRGGBBAA in hexadecimal: AA is the opacity, from 00 (transparent) to FF (opaque), and FF when left out. Defaults to grey (#808080).",
       "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -48,9 +57,118 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "description": "Ids of the styled data.",
+            "items": {
+              "title": "DataId",
+              "description": "Id of a styled data."
+            }
+          },
+          "attributes": {
+            "type": "array",
+            "description": "The attribute coloring applied to each styled data, in the order of ids.",
+            "items": {
+              "title": "ControllerStyleAttributeColoring",
+              "type": "object",
+              "description": "The attribute coloring applied to a data.",
+              "properties": {
+                "id": {
+                  "title": "DataId",
+                  "description": "Id of the data."
+                },
+                "target": {
+                  "title": "ControllerDataTarget",
+                  "type": "string",
+                  "description": "Element or component type colored: the one of the route.",
+                  "enum": [
+                    "points",
+                    "edges",
+                    "cells",
+                    "polygons",
+                    "polyhedra",
+                    "corners",
+                    "lines",
+                    "surfaces",
+                    "blocks"
+                  ]
+                },
+                "location": {
+                  "title": "ControllerDataAttributeLocation",
+                  "type": "string",
+                  "description": "Element kind the attribute is stored on: the one of the route.",
+                  "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
+                },
+                "attribute": {
+                  "title": "AttributeName",
+                  "description": "Name of the attribute."
+                },
+                "item": {
+                  "title": "AttributeItem",
+                  "description": "Component of the attribute shown: 0 for a scalar."
+                },
+                "colormap": {
+                  "type": "string",
+                  "description": "Name of the colormap preset applied (see GET /api/controller/colormaps)."
+                },
+                "minimum": {
+                  "title": "AttributeRangeMinimum",
+                  "description": "Value mapped to the start of the colormap."
+                },
+                "maximum": {
+                  "title": "AttributeRangeMaximum",
+                  "description": "Value mapped to the end of the colormap."
+                },
+                "timeStep": {
+                  "type": "number",
+                  "description": "Time value shown, for an attribute that varies in time. Absent otherwise."
+                }
+              },
+              "required": [
+                "id",
+                "target",
+                "location",
+                "attribute",
+                "item",
+                "colormap",
+                "minimum",
+                "maximum"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "failed": {
+            "type": "array",
+            "description": "The data that could not be styled, with the reason. Absent when every data was styled.",
+            "items": {
+              "title": "ControllerStyleFailedItem",
+              "type": "object",
+              "description": "A data that could not be styled.",
+              "properties": {
+                "id": {
+                  "title": "DataId",
+                  "description": "Id of the data."
+                },
+                "error": {
+                  "type": "string",
+                  "description": "Why the data could not be styled."
+                }
+              },
+              "required": ["id", "error"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["ids", "attributes"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false
