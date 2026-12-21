@@ -5,9 +5,7 @@
         "login": {
           "$id": "api/controller/auth/login",
           "route": "/login",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Signs the open Vease tab in as the user of a Firebase custom token, so a server driving Vease can log its tab in without sending a password to the browser. Get the token from the Cloud-API route cloud_api/auth/custom_token. The sign-in lasts until the tab closes. When a verified user is already signed in, the same user is left signed in and another user is refused (log out first). Fails on a malformed token and on a user whose email is not verified.",
           "type": "object",
           "properties": {
@@ -17,9 +15,7 @@
               "description": "Firebase custom token of the user to sign in, as the Cloud-API route cloud_api/auth/custom_token returns it."
             }
           },
-          "required": [
-            "custom_token"
-          ],
+          "required": ["custom_token"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -36,17 +32,12 @@
                     "description": "Email address of the user signed in to the tab."
                   }
                 },
-                "required": [
-                  "email"
-                ],
+                "required": ["email"],
                 "additionalProperties": false,
                 "description": "The result of the request."
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         }
@@ -55,9 +46,7 @@
         "rename": {
           "$id": "api/controller/data/rename",
           "route": "/rename",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Renames a loaded data.",
           "type": "object",
           "properties": {
@@ -74,10 +63,7 @@
               "minLength": 1
             }
           },
-          "required": [
-            "id",
-            "name"
-          ],
+          "required": ["id", "name"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -102,26 +88,18 @@
                     "description": "Name of the renamed data, as Vease shows it."
                   }
                 },
-                "required": [
-                  "id",
-                  "name"
-                ],
+                "required": ["id", "name"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "load": {
           "$id": "api/controller/data/load",
           "route": "/load",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Loads a file into Vease, sent as a multipart/form-data body. A file in any format Vease opens is loaded as one or more data per kind of object the file holds, and the request answers once they are ready to style. A .vease project replaces everything loaded in Vease. A load waits for a project import still running: it answers 409 (Conflict) when that import is still running after 2 minutes, retry it later.",
           "type": "object",
           "properties": {
@@ -131,9 +109,7 @@
               "description": "The file to load, as the `file` field of the multipart/form-data body, with its file name: a file in any format Vease opens, or a .vease project (see POST /api/controller/export/project)."
             }
           },
-          "required": [
-            "file"
-          ],
+          "required": ["file"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -208,27 +184,16 @@
                               "title": "ViewerObjectType",
                               "description": "How Vease displays the data: image, mesh or model.",
                               "type": "string",
-                              "enum": [
-                                "image",
-                                "mesh",
-                                "model"
-                              ]
+                              "enum": ["image", "mesh", "model"]
                             }
                           },
-                          "required": [
-                            "id",
-                            "name",
-                            "geode_object_type",
-                            "viewer_object_type"
-                          ],
+                          "required": ["id", "name", "geode_object_type", "viewer_object_type"],
                           "additionalProperties": false
                         },
                         "minItems": 1
                       }
                     },
-                    "required": [
-                      "data"
-                    ],
+                    "required": ["data"],
                     "additionalProperties": false
                   },
                   {
@@ -241,27 +206,20 @@
                         "description": "File name of the imported .vease project."
                       }
                     },
-                    "required": [
-                      "project"
-                    ],
+                    "required": ["project"],
                     "additionalProperties": false
                   }
                 ]
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "list": {
           "$id": "api/controller/data/list",
           "route": "/list",
-          "methods": [
-            "GET"
-          ],
+          "methods": ["GET"],
           "description": "Lists every data loaded in Vease, with the id the other routes take.",
           "type": "object",
           "properties": {},
@@ -336,11 +294,7 @@
                           "title": "ViewerObjectType",
                           "description": "How Vease displays the data: image, mesh or model.",
                           "type": "string",
-                          "enum": [
-                            "image",
-                            "mesh",
-                            "model"
-                          ]
+                          "enum": ["image", "mesh", "model"]
                         },
                         "visible": {
                           "type": "boolean",
@@ -358,25 +312,18 @@
                     }
                   }
                 },
-                "required": [
-                  "data"
-                ],
+                "required": ["data"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "details": {
           "$id": "api/controller/data/details",
           "route": "/details",
-          "methods": [
-            "GET"
-          ],
+          "methods": ["GET"],
           "description": "Describes a loaded data: its type, what the style routes can target on it, its model components, its attributes with their value range and its current style, in one viewer.",
           "type": "object",
           "properties": {
@@ -393,9 +340,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "id"
-          ],
+          "required": ["id"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -458,19 +403,12 @@
                     "title": "ViewerObjectType",
                     "description": "How Vease displays the data: image, mesh or model.",
                     "type": "string",
-                    "enum": [
-                      "image",
-                      "mesh",
-                      "model"
-                    ]
+                    "enum": ["image", "mesh", "model"]
                   },
                   "dimension": {
                     "type": "integer",
                     "description": "Dimension of an image: 2 or 3. Only for an image.",
-                    "enum": [
-                      2,
-                      3
-                    ]
+                    "enum": [2, 3]
                   },
                   "targets": {
                     "type": "array",
@@ -548,11 +486,7 @@
                           }
                         }
                       },
-                      "required": [
-                        "geode_id",
-                        "name",
-                        "type"
-                      ],
+                      "required": ["geode_id", "name", "type"],
                       "additionalProperties": false
                     }
                   },
@@ -584,13 +518,7 @@
                           "title": "ControllerDataAttributeLocation",
                           "type": "string",
                           "description": "Element kind the attribute is stored on.",
-                          "enum": [
-                            "vertex",
-                            "edge",
-                            "cell",
-                            "polygon",
-                            "polyhedron"
-                          ]
+                          "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                         },
                         "name": {
                           "title": "AttributeName",
@@ -621,14 +549,7 @@
                           }
                         }
                       },
-                      "required": [
-                        "target",
-                        "location",
-                        "name",
-                        "nb_items",
-                        "min",
-                        "max"
-                      ],
+                      "required": ["target", "location", "name", "nb_items", "min", "max"],
                       "additionalProperties": false
                     }
                   },
@@ -693,12 +614,7 @@
                                 "maximum": 1
                               }
                             },
-                            "required": [
-                              "red",
-                              "green",
-                              "blue",
-                              "alpha"
-                            ]
+                            "required": ["red", "green", "blue", "alpha"]
                           },
                           "textures": {
                             "type": "array",
@@ -720,10 +636,7 @@
                                   "maxLength": 32
                                 }
                               },
-                              "required": [
-                                "texture_name",
-                                "id"
-                              ]
+                              "required": ["texture_name", "id"]
                             }
                           }
                         },
@@ -807,12 +720,7 @@
                                               "maximum": 1
                                             }
                                           },
-                                          "required": [
-                                            "red",
-                                            "green",
-                                            "blue",
-                                            "alpha"
-                                          ]
+                                          "required": ["red", "green", "blue", "alpha"]
                                         }
                                       },
                                       "required": []
@@ -839,9 +747,7 @@
                         }
                       }
                     },
-                    "required": [
-                      "data_id"
-                    ],
+                    "required": ["data_id"],
                     "patternProperties": {
                       "^(points|edges|cells|polygons|polyhedra|corners|lines|surfaces|blocks)$": {
                         "title": "ControllerDataStyleGroup",
@@ -891,12 +797,7 @@
                                     "maximum": 1
                                   }
                                 },
-                                "required": [
-                                  "red",
-                                  "green",
-                                  "blue",
-                                  "alpha"
-                                ]
+                                "required": ["red", "green", "blue", "alpha"]
                               },
                               "textures": {
                                 "type": "array",
@@ -918,10 +819,7 @@
                                       "maxLength": 32
                                     }
                                   },
-                                  "required": [
-                                    "texture_name",
-                                    "id"
-                                  ]
+                                  "required": ["texture_name", "id"]
                                 }
                               }
                             },
@@ -1005,12 +903,7 @@
                                                   "maximum": 1
                                                 }
                                               },
-                                              "required": [
-                                                "red",
-                                                "green",
-                                                "blue",
-                                                "alpha"
-                                              ]
+                                              "required": ["red", "green", "blue", "alpha"]
                                             }
                                           },
                                           "required": []
@@ -1048,19 +941,14 @@
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "delete": {
           "$id": "api/controller/data/delete",
           "route": "/delete",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Deletes loaded data from Vease and from every viewer. A data that cannot be deleted is reported in `failed` without stopping the others: the request fails only when none could be deleted.",
           "type": "object",
           "properties": {
@@ -1077,9 +965,7 @@
               "minItems": 1
             }
           },
-          "required": [
-            "ids"
-          ],
+          "required": ["ids"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -1123,44 +1009,30 @@
                           "description": "Why the data could not be deleted."
                         }
                       },
-                      "required": [
-                        "id",
-                        "error"
-                      ],
+                      "required": ["id", "error"],
                       "additionalProperties": false
                     }
                   }
                 },
-                "required": [
-                  "ids"
-                ],
+                "required": ["ids"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "create": {
           "$id": "api/controller/data/create",
           "route": "/create",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Creates a point set, a curve or a surface from a list of points and loads it into Vease. The points are in the coordinate reference system of the project.",
           "type": "object",
           "properties": {
             "kind": {
               "type": "string",
               "description": "What to create: \"point\" for a point set (one vertex per point), \"curve\" for an edged curve joining the points in order, \"surface\" for a surface made of a single polygon through the points.",
-              "enum": [
-                "point",
-                "curve",
-                "surface"
-              ]
+              "enum": ["point", "curve", "surface"]
             },
             "name": {
               "type": "string",
@@ -1187,11 +1059,7 @@
               "description": "For a curve, whether an edge also joins the last point to the first one. Defaults to false; ignored for a point set or a surface."
             }
           },
-          "required": [
-            "kind",
-            "name",
-            "points"
-          ],
+          "required": ["kind", "name", "points"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -1216,17 +1084,11 @@
                     "description": "Name of the created data, as Vease shows it."
                   }
                 },
-                "required": [
-                  "id",
-                  "name"
-                ],
+                "required": ["id", "name"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         }
@@ -1235,9 +1097,7 @@
         "screenshot": {
           "$id": "api/controller/export/screenshot",
           "route": "/screenshot",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Saves a screenshot of a viewer as a PNG or JPEG image file on the machine running Vease.",
           "type": "object",
           "properties": {
@@ -1260,9 +1120,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "filePath"
-          ],
+          "required": ["filePath"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -1280,25 +1138,18 @@
                     "description": "Path of the written file."
                   }
                 },
-                "required": [
-                  "filePath"
-                ],
+                "required": ["filePath"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "project": {
           "$id": "api/controller/export/project",
           "route": "/project",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Saves the current Vease session as a .vease project file on the machine running Vease. Load it back with POST /api/controller/data/load.",
           "type": "object",
           "properties": {
@@ -1312,9 +1163,7 @@
               "description": "Whether to replace an existing file at filePath. Defaults to false: the request fails when the file exists."
             }
           },
-          "required": [
-            "filePath"
-          ],
+          "required": ["filePath"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -1332,16 +1181,11 @@
                     "description": "Path of the written file."
                   }
                 },
-                "required": [
-                  "filePath"
-                ],
+                "required": ["filePath"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         }
@@ -1350,9 +1194,7 @@
         "threshold": {
           "$id": "api/controller/filter/threshold",
           "route": "/threshold",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Shows only the elements of the data whose attribute value lies in a range, in a viewer, or removes the threshold. Every data must hold the attribute on the same kind of element, as a time series for all of them or for none; a time series is thresholded on its first time step.",
           "type": "object",
           "properties": {
@@ -1380,14 +1222,7 @@
             "location": {
               "type": "string",
               "description": "Element kind the attribute is stored on: vertex (or point, the same), edge, cell, polygon or polyhedron. cell also matches edge, polygon and polyhedron attributes. Defaults to the first kind holding the attribute.",
-              "enum": [
-                "vertex",
-                "edge",
-                "cell",
-                "polygon",
-                "polyhedron",
-                "point"
-              ]
+              "enum": ["vertex", "edge", "cell", "polygon", "polyhedron", "point"]
             },
             "item": {
               "type": "integer",
@@ -1408,9 +1243,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "ids"
-          ],
+          "required": ["ids"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -1444,13 +1277,7 @@
                     "title": "ControllerDataAttributeLocation",
                     "type": "string",
                     "description": "Element kind the attribute was found on, in the first data. Absent when the threshold was removed.",
-                    "enum": [
-                      "vertex",
-                      "edge",
-                      "cell",
-                      "polygon",
-                      "polyhedron"
-                    ]
+                    "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                   },
                   "item": {
                     "title": "AttributeItem",
@@ -1469,25 +1296,18 @@
                     "type": "number"
                   }
                 },
-                "required": [
-                  "ids"
-                ],
+                "required": ["ids"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "slice": {
           "$id": "api/controller/filter/slice",
           "route": "/slice",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Shows only some layers of regular grids in a viewer, one per slice, or removes the slices. Data that are not regular grids are left as they are.",
           "type": "object",
           "properties": {
@@ -1517,11 +1337,7 @@
                   "axis": {
                     "type": "integer",
                     "description": "Grid axis the layer is across: 0 for i, 1 for j, 2 for k.",
-                    "enum": [
-                      0,
-                      1,
-                      2
-                    ]
+                    "enum": [0, 1, 2]
                   },
                   "index": {
                     "type": "integer",
@@ -1529,10 +1345,7 @@
                     "minimum": 0
                   }
                 },
-                "required": [
-                  "axis",
-                  "index"
-                ],
+                "required": ["axis", "index"],
                 "additionalProperties": false
               }
             },
@@ -1542,9 +1355,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "ids"
-          ],
+          "required": ["ids"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -1579,26 +1390,18 @@
                     "maxItems": 3
                   }
                 },
-                "required": [
-                  "ids",
-                  "maxIndices"
-                ],
+                "required": ["ids", "maxIndices"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "shrink": {
           "$id": "api/controller/filter/shrink",
           "route": "/shrink",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Shrinks every element of the data toward its center in a viewer, to see inside meshes, or removes the shrink.",
           "type": "object",
           "properties": {
@@ -1629,9 +1432,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "ids"
-          ],
+          "required": ["ids"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -1660,26 +1461,18 @@
                     "description": "The applied factor: 1 when the shrink was removed."
                   }
                 },
-                "required": [
-                  "ids",
-                  "factor"
-                ],
+                "required": ["ids", "factor"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "explode": {
           "$id": "api/controller/filter/explode",
           "route": "/explode",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Moves the components of models apart in a viewer (an exploded view), or brings them back. Data that are not models are left as they are.",
           "type": "object",
           "properties": {
@@ -1710,9 +1503,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "ids"
-          ],
+          "required": ["ids"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -1741,26 +1532,18 @@
                     "description": "The applied factor: 0 when the explosion was removed."
                   }
                 },
-                "required": [
-                  "ids",
-                  "factor"
-                ],
+                "required": ["ids", "factor"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "clip": {
           "$id": "api/controller/filter/clip",
           "route": "/clip",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Cuts away the elements of the data that lie in front of any of the given planes in a viewer, or removes the cut: an element is kept when it lies behind every plane, on the side opposite to its normal.",
           "type": "object",
           "properties": {
@@ -1808,10 +1591,7 @@
                     "maxItems": 3
                   }
                 },
-                "required": [
-                  "origin",
-                  "normal"
-                ],
+                "required": ["origin", "normal"],
                 "additionalProperties": false
               }
             },
@@ -1821,9 +1601,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "ids"
-          ],
+          "required": ["ids"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -1848,16 +1626,11 @@
                     }
                   }
                 },
-                "required": [
-                  "ids"
-                ],
+                "required": ["ids"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         }
@@ -1866,9 +1639,7 @@
         "info": {
           "$id": "api/controller/horizon_stack/info",
           "route": "/info",
-          "methods": [
-            "GET"
-          ],
+          "methods": ["GET"],
           "description": "Describes a loaded horizon stack: its horizons and its units, from top to bottom.",
           "type": "object",
           "properties": {
@@ -1880,9 +1651,7 @@
               "maxLength": 32
             }
           },
-          "required": [
-            "id"
-          ],
+          "required": ["id"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -1915,10 +1684,7 @@
                           "description": "Name of the horizon; empty when it has none."
                         }
                       },
-                      "required": [
-                        "id",
-                        "name"
-                      ],
+                      "required": ["id", "name"],
                       "additionalProperties": false
                     }
                   },
@@ -1942,34 +1708,23 @@
                           "description": "Name of the unit; empty when it has none."
                         }
                       },
-                      "required": [
-                        "id",
-                        "name"
-                      ],
+                      "required": ["id", "name"],
                       "additionalProperties": false
                     }
                   }
                 },
-                "required": [
-                  "horizons",
-                  "units"
-                ],
+                "required": ["horizons", "units"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "create": {
           "$id": "api/controller/horizon_stack/create",
           "route": "/create",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Creates a horizon stack, the stratigraphic column of horizons and of the units between them, from their names, and loads it into Vease.",
           "type": "object",
           "properties": {
@@ -1998,10 +1753,7 @@
               }
             }
           },
-          "required": [
-            "name",
-            "horizons"
-          ],
+          "required": ["name", "horizons"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -2026,17 +1778,11 @@
                     "description": "Name of the created horizon stack, as Vease shows it."
                   }
                 },
-                "required": [
-                  "id",
-                  "name"
-                ],
+                "required": ["id", "name"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         }
@@ -2046,9 +1792,7 @@
           "stream": {
             "$id": "api/controller/internal/commands/stream",
             "route": "/stream",
-            "methods": [
-              "GET"
-            ],
+            "methods": ["GET"],
             "description": "Internal: used by the Vease browser, not meant for scripts. Server-sent events stream of the commands the controller routes send to the browser, which answers each one with POST /api/controller/internal/commands/reply.",
             "type": "object",
             "properties": {},
@@ -2062,9 +1806,7 @@
           "reply": {
             "$id": "api/controller/internal/commands/reply",
             "route": "/reply",
-            "methods": [
-              "POST"
-            ],
+            "methods": ["POST"],
             "description": "Internal: used by the Vease browser, not meant for scripts. The browser answers a command received from GET /api/controller/internal/commands/stream with its result or its error.",
             "type": "object",
             "properties": {
@@ -2084,10 +1826,7 @@
                 "description": "Why the command failed, when it failed."
               }
             },
-            "required": [
-              "requestId",
-              "ok"
-            ],
+            "required": ["requestId", "ok"],
             "additionalProperties": false,
             "response": {
               "type": "object",
@@ -2104,10 +1843,7 @@
                   "additionalProperties": false
                 }
               },
-              "required": [
-                "statusCode",
-                "response"
-              ],
+              "required": ["statusCode", "response"],
               "additionalProperties": false
             }
           }
@@ -2116,9 +1852,7 @@
           "upload": {
             "$id": "api/controller/internal/files/upload",
             "route": "/upload",
-            "methods": [
-              "POST"
-            ],
+            "methods": ["POST"],
             "description": "Internal: used by the Vease browser, not meant for scripts. The browser uploads the file an export route asked it to build, as the raw request body; the server writes it where the export route was told to.",
             "type": "object",
             "properties": {
@@ -2128,9 +1862,7 @@
                 "minLength": 1
               }
             },
-            "required": [
-              "token"
-            ],
+            "required": ["token"],
             "additionalProperties": false,
             "response": {
               "type": "object",
@@ -2147,19 +1879,14 @@
                   "additionalProperties": false
                 }
               },
-              "required": [
-                "statusCode",
-                "response"
-              ],
+              "required": ["statusCode", "response"],
               "additionalProperties": false
             }
           },
           "download": {
             "$id": "api/controller/internal/files/download",
             "route": "/download",
-            "methods": [
-              "GET"
-            ],
+            "methods": ["GET"],
             "description": "Internal: used by the Vease browser, not meant for scripts. The browser downloads the file a controller route staged for it, such as a project to import.",
             "type": "object",
             "properties": {
@@ -2169,9 +1896,7 @@
                 "minLength": 1
               }
             },
-            "required": [
-              "token"
-            ],
+            "required": ["token"],
             "additionalProperties": false,
             "response": {
               "format": "binary",
@@ -2183,9 +1908,7 @@
       "version": {
         "$id": "api/controller/version",
         "route": "/version",
-        "methods": [
-          "GET"
-        ],
+        "methods": ["GET"],
         "description": "Returns the version of the running Vease application, for a script to check it matches the version it was written for.",
         "type": "object",
         "properties": {},
@@ -2207,25 +1930,18 @@
                   "description": "Version of Vease, e.g. 1.2.3."
                 }
               },
-              "required": [
-                "version"
-              ],
+              "required": ["version"],
               "additionalProperties": false
             }
           },
-          "required": [
-            "statusCode",
-            "response"
-          ],
+          "required": ["statusCode", "response"],
           "additionalProperties": false
         }
       },
       "colormaps": {
         "$id": "api/controller/colormaps",
         "route": "/colormaps",
-        "methods": [
-          "GET"
-        ],
+        "methods": ["GET"],
         "description": "Lists the names of the colormap presets Vease can color an attribute with, grouped by category.",
         "type": "object",
         "properties": {},
@@ -2255,16 +1971,11 @@
                   }
                 }
               },
-              "required": [
-                "categories"
-              ],
+              "required": ["categories"],
               "additionalProperties": false
             }
           },
-          "required": [
-            "statusCode",
-            "response"
-          ],
+          "required": ["statusCode", "response"],
           "additionalProperties": false
         }
       },
@@ -2273,9 +1984,7 @@
           "visibility": {
             "$id": "api/controller/style/image/visibility",
             "route": "/visibility",
-            "methods": [
-              "POST"
-            ],
+            "methods": ["POST"],
             "description": "Shows or hides the given images in a viewer, and in its data tree. Each data must be an image. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
             "type": "object",
             "properties": {
@@ -2301,10 +2010,7 @@
                 "pattern": "^viewer_[0-9]+$"
               }
             },
-            "required": [
-              "ids",
-              "visibility"
-            ],
+            "required": ["ids", "visibility"],
             "additionalProperties": false,
             "response": {
               "type": "object",
@@ -2348,33 +2054,23 @@
                             "description": "Why the data could not be styled."
                           }
                         },
-                        "required": [
-                          "id",
-                          "error"
-                        ],
+                        "required": ["id", "error"],
                         "additionalProperties": false
                       }
                     }
                   },
-                  "required": [
-                    "ids"
-                  ],
+                  "required": ["ids"],
                   "additionalProperties": false
                 }
               },
-              "required": [
-                "statusCode",
-                "response"
-              ],
+              "required": ["statusCode", "response"],
               "additionalProperties": false
             }
           },
           "opacity": {
             "$id": "api/controller/style/image/opacity",
             "route": "/opacity",
-            "methods": [
-              "POST"
-            ],
+            "methods": ["POST"],
             "description": "Sets the opacity of the given images in a viewer. Each data must be an image. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
             "type": "object",
             "properties": {
@@ -2402,10 +2098,7 @@
                 "pattern": "^viewer_[0-9]+$"
               }
             },
-            "required": [
-              "ids",
-              "opacity"
-            ],
+            "required": ["ids", "opacity"],
             "additionalProperties": false,
             "response": {
               "type": "object",
@@ -2449,24 +2142,16 @@
                             "description": "Why the data could not be styled."
                           }
                         },
-                        "required": [
-                          "id",
-                          "error"
-                        ],
+                        "required": ["id", "error"],
                         "additionalProperties": false
                       }
                     }
                   },
-                  "required": [
-                    "ids"
-                  ],
+                  "required": ["ids"],
                   "additionalProperties": false
                 }
               },
-              "required": [
-                "statusCode",
-                "response"
-              ],
+              "required": ["statusCode", "response"],
               "additionalProperties": false
             }
           }
@@ -2477,9 +2162,7 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/cells/cell/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the cells of the given meshes by a cell attribute (one value per cell) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with cells (see targets in GET /api/controller/data/details). The attribute must be a cell attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -2533,10 +2216,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -2595,13 +2275,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -2667,25 +2341,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -2693,9 +2358,7 @@
             "visibility": {
               "$id": "api/controller/style/mesh/cells/visibility",
               "route": "/visibility",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Shows or hides the cells of the given meshes in a viewer. Each data must be a mesh with cells (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -2721,10 +2384,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "visibility"
-              ],
+              "required": ["ids", "visibility"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2768,33 +2428,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "coloring": {
               "$id": "api/controller/style/mesh/cells/coloring",
               "route": "/coloring",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Switches the cells of the given meshes in a viewer between their constant color and their textures. Each data must be a mesh with cells (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -2813,10 +2463,7 @@
                 "coloring": {
                   "type": "string",
                   "description": "Coloring to show: constant for the color set by the color route, textures for the textures applied to them.",
-                  "enum": [
-                    "constant",
-                    "textures"
-                  ]
+                  "enum": ["constant", "textures"]
                 },
                 "viewerId": {
                   "type": "string",
@@ -2824,10 +2471,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "coloring"
-              ],
+              "required": ["ids", "coloring"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2871,33 +2515,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/mesh/cells/color",
               "route": "/color",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Sets the color of the cells of the given meshes in a viewer, and switches them to this constant color. Each data must be a mesh with cells (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -2924,10 +2558,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "color"
-              ],
+              "required": ["ids", "color"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2971,24 +2602,16 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
@@ -2996,9 +2619,7 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/cells/vertex/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the cells of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with cells (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -3052,10 +2673,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -3114,13 +2732,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -3186,25 +2798,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -3215,9 +2818,7 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/edges/edge/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the edges of the given meshes by an edge attribute (one value per edge) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with edges (see targets in GET /api/controller/data/details). The attribute must be an edge attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -3271,10 +2872,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -3333,13 +2931,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -3405,25 +2997,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -3431,9 +3014,7 @@
             "width": {
               "$id": "api/controller/style/mesh/edges/width",
               "route": "/width",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Sets the width of the edges of the given meshes in a viewer. Each data must be a mesh with edges (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -3460,10 +3041,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "width"
-              ],
+              "required": ["ids", "width"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -3507,33 +3085,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "visibility": {
               "$id": "api/controller/style/mesh/edges/visibility",
               "route": "/visibility",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Shows or hides the edges of the given meshes in a viewer. Each data must be a mesh with edges (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -3559,10 +3127,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "visibility"
-              ],
+              "required": ["ids", "visibility"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -3606,33 +3171,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/mesh/edges/color",
               "route": "/color",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Sets the color of the edges of the given meshes in a viewer, and switches them to this constant color. Each data must be a mesh with edges (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -3659,10 +3214,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "color"
-              ],
+              "required": ["ids", "color"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -3706,24 +3258,16 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
@@ -3731,9 +3275,7 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/edges/vertex/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the edges of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with edges (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -3787,10 +3329,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -3849,13 +3388,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -3921,25 +3454,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -3949,9 +3473,7 @@
             "visibility": {
               "$id": "api/controller/style/mesh/points/visibility",
               "route": "/visibility",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Shows or hides the points of the given meshes in a viewer. Each data must be a mesh with points (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -3977,10 +3499,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "visibility"
-              ],
+              "required": ["ids", "visibility"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -4024,33 +3543,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "size": {
               "$id": "api/controller/style/mesh/points/size",
               "route": "/size",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Sets the size of the points of the given meshes in a viewer. Each data must be a mesh with points (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -4077,10 +3586,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "size"
-              ],
+              "required": ["ids", "size"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -4124,33 +3630,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/mesh/points/color",
               "route": "/color",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Sets the color of the points of the given meshes in a viewer, and switches them to this constant color. Each data must be a mesh with points (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -4177,10 +3673,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "color"
-              ],
+              "required": ["ids", "color"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -4224,24 +3717,16 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
@@ -4249,9 +3734,7 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/points/vertex/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the points of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with points (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -4305,10 +3788,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -4367,13 +3847,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -4439,25 +3913,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -4468,9 +3933,7 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/polygons/polygon/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the polygons of the given meshes by a polygon attribute (one value per polygon) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polygons (see targets in GET /api/controller/data/details). The attribute must be a polygon attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -4524,10 +3987,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -4586,13 +4046,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -4658,25 +4112,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -4684,9 +4129,7 @@
             "visibility": {
               "$id": "api/controller/style/mesh/polygons/visibility",
               "route": "/visibility",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Shows or hides the polygons of the given meshes in a viewer. Each data must be a mesh with polygons (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -4712,10 +4155,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "visibility"
-              ],
+              "required": ["ids", "visibility"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -4759,33 +4199,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "coloring": {
               "$id": "api/controller/style/mesh/polygons/coloring",
               "route": "/coloring",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Switches the polygons of the given meshes in a viewer between their constant color and their textures. Each data must be a mesh with polygons (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -4804,10 +4234,7 @@
                 "coloring": {
                   "type": "string",
                   "description": "Coloring to show: constant for the color set by the color route, textures for the textures applied to them.",
-                  "enum": [
-                    "constant",
-                    "textures"
-                  ]
+                  "enum": ["constant", "textures"]
                 },
                 "viewerId": {
                   "type": "string",
@@ -4815,10 +4242,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "coloring"
-              ],
+              "required": ["ids", "coloring"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -4862,33 +4286,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/mesh/polygons/color",
               "route": "/color",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Sets the color of the polygons of the given meshes in a viewer, and switches them to this constant color. Each data must be a mesh with polygons (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -4915,10 +4329,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "color"
-              ],
+              "required": ["ids", "color"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -4962,24 +4373,16 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
@@ -4987,9 +4390,7 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/polygons/vertex/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the polygons of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polygons (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -5043,10 +4444,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -5105,13 +4503,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -5177,25 +4569,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -5206,9 +4589,7 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/polyhedra/polyhedron/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the polyhedra of the given meshes by a polyhedron attribute (one value per polyhedron) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polyhedra (see targets in GET /api/controller/data/details). The attribute must be a polyhedron attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -5262,10 +4643,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -5324,13 +4702,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -5396,25 +4768,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -5422,9 +4785,7 @@
             "visibility": {
               "$id": "api/controller/style/mesh/polyhedra/visibility",
               "route": "/visibility",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Shows or hides the polyhedra of the given meshes in a viewer. Each data must be a mesh with polyhedra (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -5450,10 +4811,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "visibility"
-              ],
+              "required": ["ids", "visibility"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -5497,33 +4855,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/mesh/polyhedra/color",
               "route": "/color",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Sets the color of the polyhedra of the given meshes in a viewer, and switches them to this constant color. Each data must be a mesh with polyhedra (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -5550,10 +4898,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "color"
-              ],
+              "required": ["ids", "color"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -5597,24 +4942,16 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
@@ -5622,9 +4959,7 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/polyhedra/vertex/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the polyhedra of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polyhedra (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -5678,10 +5013,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -5740,13 +5072,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -5812,25 +5138,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -5839,9 +5156,7 @@
           "visibility": {
             "$id": "api/controller/style/mesh/visibility",
             "route": "/visibility",
-            "methods": [
-              "POST"
-            ],
+            "methods": ["POST"],
             "description": "Shows or hides the given meshes as a whole in a viewer, and in its data tree. Each data must be a mesh. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
             "type": "object",
             "properties": {
@@ -5867,10 +5182,7 @@
                 "pattern": "^viewer_[0-9]+$"
               }
             },
-            "required": [
-              "ids",
-              "visibility"
-            ],
+            "required": ["ids", "visibility"],
             "additionalProperties": false,
             "response": {
               "type": "object",
@@ -5914,33 +5226,23 @@
                             "description": "Why the data could not be styled."
                           }
                         },
-                        "required": [
-                          "id",
-                          "error"
-                        ],
+                        "required": ["id", "error"],
                         "additionalProperties": false
                       }
                     }
                   },
-                  "required": [
-                    "ids"
-                  ],
+                  "required": ["ids"],
                   "additionalProperties": false
                 }
               },
-              "required": [
-                "statusCode",
-                "response"
-              ],
+              "required": ["statusCode", "response"],
               "additionalProperties": false
             }
           },
           "color": {
             "$id": "api/controller/style/mesh/color",
             "route": "/color",
-            "methods": [
-              "POST"
-            ],
+            "methods": ["POST"],
             "description": "Sets one color for the given meshes as a whole in a viewer; their points, edges, cells, polygons and polyhedra have their own color routes. Each data must be a mesh. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
             "type": "object",
             "properties": {
@@ -5967,10 +5269,7 @@
                 "pattern": "^viewer_[0-9]+$"
               }
             },
-            "required": [
-              "ids",
-              "color"
-            ],
+            "required": ["ids", "color"],
             "additionalProperties": false,
             "response": {
               "type": "object",
@@ -6014,24 +5313,16 @@
                             "description": "Why the data could not be styled."
                           }
                         },
-                        "required": [
-                          "id",
-                          "error"
-                        ],
+                        "required": ["id", "error"],
                         "additionalProperties": false
                       }
                     }
                   },
-                  "required": [
-                    "ids"
-                  ],
+                  "required": ["ids"],
                   "additionalProperties": false
                 }
               },
-              "required": [
-                "statusCode",
-                "response"
-              ],
+              "required": ["statusCode", "response"],
               "additionalProperties": false
             }
           }
@@ -6042,9 +5333,7 @@
               "attribute": {
                 "$id": "api/controller/style/model/blocks/polyhedron/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the blocks of the given models by a polyhedron attribute (one value per polyhedron) in a viewer, through a colormap over a value range, and makes it their active coloring: the blocks named in componentIds, else all of them. Each data must be a model with blocks; componentIds needs a single id in ids and blocks of that model. The attribute must be a polyhedron attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -6107,10 +5396,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -6169,13 +5455,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -6241,25 +5521,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -6267,9 +5538,7 @@
             "visibility": {
               "$id": "api/controller/style/model/blocks/visibility",
               "route": "/visibility",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Shows or hides the blocks of the given models in a viewer: the blocks named in componentIds, else all of them. Each data must be a model with blocks; componentIds needs a single id in ids and blocks of that model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -6304,10 +5573,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "visibility"
-              ],
+              "required": ["ids", "visibility"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -6351,33 +5617,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "coloring": {
               "$id": "api/controller/style/model/blocks/coloring",
               "route": "/coloring",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Switches the blocks of the given models in a viewer between their constant color and a random color for each: the blocks named in componentIds, else all of them. Each data must be a model with blocks; componentIds needs a single id in ids and blocks of that model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -6405,10 +5661,7 @@
                 "coloring": {
                   "type": "string",
                   "description": "Coloring to show: constant for the color set by the color route, random for a color of its own for each component, derived from its id.",
-                  "enum": [
-                    "constant",
-                    "random"
-                  ]
+                  "enum": ["constant", "random"]
                 },
                 "viewerId": {
                   "type": "string",
@@ -6416,10 +5669,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "coloring"
-              ],
+              "required": ["ids", "coloring"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -6463,33 +5713,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/model/blocks/color",
               "route": "/color",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Sets the color of the blocks of the given models in a viewer, and switches them to this constant color: the blocks named in componentIds, else all of them. Each data must be a model with blocks; componentIds needs a single id in ids and blocks of that model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -6525,10 +5765,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "color"
-              ],
+              "required": ["ids", "color"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -6572,24 +5809,16 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
@@ -6597,9 +5826,7 @@
               "attribute": {
                 "$id": "api/controller/style/model/blocks/vertex/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the blocks of the given models by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring: the blocks named in componentIds, else all of them. Each data must be a model with blocks; componentIds needs a single id in ids and blocks of that model. The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -6662,10 +5889,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -6724,13 +5948,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -6796,25 +6014,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -6824,9 +6033,7 @@
             "visibility": {
               "$id": "api/controller/style/model/corners/visibility",
               "route": "/visibility",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Shows or hides the corners of the given models in a viewer: the corners named in componentIds, else all of them. Each data must be a model with corners; componentIds needs a single id in ids and corners of that model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -6861,10 +6068,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "visibility"
-              ],
+              "required": ["ids", "visibility"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -6908,33 +6112,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "coloring": {
               "$id": "api/controller/style/model/corners/coloring",
               "route": "/coloring",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Switches the corners of the given models in a viewer between their constant color and a random color for each: the corners named in componentIds, else all of them. Each data must be a model with corners; componentIds needs a single id in ids and corners of that model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -6962,10 +6156,7 @@
                 "coloring": {
                   "type": "string",
                   "description": "Coloring to show: constant for the color set by the color route, random for a color of its own for each component, derived from its id.",
-                  "enum": [
-                    "constant",
-                    "random"
-                  ]
+                  "enum": ["constant", "random"]
                 },
                 "viewerId": {
                   "type": "string",
@@ -6973,10 +6164,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "coloring"
-              ],
+              "required": ["ids", "coloring"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -7020,33 +6208,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/model/corners/color",
               "route": "/color",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Sets the color of the corners of the given models in a viewer, and switches them to this constant color: the corners named in componentIds, else all of them. Each data must be a model with corners; componentIds needs a single id in ids and corners of that model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -7082,10 +6260,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "color"
-              ],
+              "required": ["ids", "color"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -7129,24 +6304,16 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
@@ -7154,9 +6321,7 @@
               "attribute": {
                 "$id": "api/controller/style/model/corners/vertex/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the corners of the given models by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring: the corners named in componentIds, else all of them. Each data must be a model with corners; componentIds needs a single id in ids and corners of that model. The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -7219,10 +6384,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -7281,13 +6443,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -7353,25 +6509,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -7381,9 +6528,7 @@
             "visibility": {
               "$id": "api/controller/style/model/edges/visibility",
               "route": "/visibility",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Shows or hides the edges of the given models in a viewer, over all their components. Each data must be a model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -7409,10 +6554,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "visibility"
-              ],
+              "required": ["ids", "visibility"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -7456,24 +6598,16 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             }
@@ -7483,9 +6617,7 @@
               "attribute": {
                 "$id": "api/controller/style/model/lines/edge/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the lines of the given models by an edge attribute (one value per edge) in a viewer, through a colormap over a value range, and makes it their active coloring: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. The attribute must be an edge attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -7548,10 +6680,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -7610,13 +6739,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -7682,25 +6805,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -7708,9 +6822,7 @@
             "visibility": {
               "$id": "api/controller/style/model/lines/visibility",
               "route": "/visibility",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Shows or hides the lines of the given models in a viewer: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -7745,10 +6857,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "visibility"
-              ],
+              "required": ["ids", "visibility"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -7792,33 +6901,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "coloring": {
               "$id": "api/controller/style/model/lines/coloring",
               "route": "/coloring",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Switches the lines of the given models in a viewer between their constant color and a random color for each: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -7846,10 +6945,7 @@
                 "coloring": {
                   "type": "string",
                   "description": "Coloring to show: constant for the color set by the color route, random for a color of its own for each component, derived from its id.",
-                  "enum": [
-                    "constant",
-                    "random"
-                  ]
+                  "enum": ["constant", "random"]
                 },
                 "viewerId": {
                   "type": "string",
@@ -7857,10 +6953,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "coloring"
-              ],
+              "required": ["ids", "coloring"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -7904,33 +6997,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/model/lines/color",
               "route": "/color",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Sets the color of the lines of the given models in a viewer, and switches them to this constant color: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -7966,10 +7049,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "color"
-              ],
+              "required": ["ids", "color"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -8013,24 +7093,16 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
@@ -8038,9 +7110,7 @@
               "attribute": {
                 "$id": "api/controller/style/model/lines/vertex/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the lines of the given models by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -8103,10 +7173,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -8165,13 +7232,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -8237,25 +7298,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -8265,9 +7317,7 @@
             "visibility": {
               "$id": "api/controller/style/model/points/visibility",
               "route": "/visibility",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Shows or hides the points of the given models in a viewer, over all their components. Each data must be a model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -8293,10 +7343,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "visibility"
-              ],
+              "required": ["ids", "visibility"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -8340,33 +7387,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "size": {
               "$id": "api/controller/style/model/points/size",
               "route": "/size",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Sets the size of the points of the given models in a viewer, over all their components. Each data must be a model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -8393,10 +7430,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "size"
-              ],
+              "required": ["ids", "size"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -8440,24 +7474,16 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             }
@@ -8465,9 +7491,7 @@
           "visibility": {
             "$id": "api/controller/style/model/visibility",
             "route": "/visibility",
-            "methods": [
-              "POST"
-            ],
+            "methods": ["POST"],
             "description": "Shows or hides the given models as a whole in a viewer, and in its data tree. Each data must be a model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
             "type": "object",
             "properties": {
@@ -8493,10 +7517,7 @@
                 "pattern": "^viewer_[0-9]+$"
               }
             },
-            "required": [
-              "ids",
-              "visibility"
-            ],
+            "required": ["ids", "visibility"],
             "additionalProperties": false,
             "response": {
               "type": "object",
@@ -8540,24 +7561,16 @@
                             "description": "Why the data could not be styled."
                           }
                         },
-                        "required": [
-                          "id",
-                          "error"
-                        ],
+                        "required": ["id", "error"],
                         "additionalProperties": false
                       }
                     }
                   },
-                  "required": [
-                    "ids"
-                  ],
+                  "required": ["ids"],
                   "additionalProperties": false
                 }
               },
-              "required": [
-                "statusCode",
-                "response"
-              ],
+              "required": ["statusCode", "response"],
               "additionalProperties": false
             }
           },
@@ -8566,9 +7579,7 @@
               "attribute": {
                 "$id": "api/controller/style/model/surfaces/polygon/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the surfaces of the given models by a polygon attribute (one value per polygon) in a viewer, through a colormap over a value range, and makes it their active coloring: the surfaces named in componentIds, else all of them. Each data must be a model with surfaces; componentIds needs a single id in ids and surfaces of that model. The attribute must be a polygon attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -8631,10 +7642,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -8693,13 +7701,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -8765,25 +7767,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -8791,9 +7784,7 @@
             "visibility": {
               "$id": "api/controller/style/model/surfaces/visibility",
               "route": "/visibility",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Shows or hides the surfaces of the given models in a viewer: the surfaces named in componentIds, else all of them. Each data must be a model with surfaces; componentIds needs a single id in ids and surfaces of that model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -8828,10 +7819,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "visibility"
-              ],
+              "required": ["ids", "visibility"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -8875,33 +7863,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "coloring": {
               "$id": "api/controller/style/model/surfaces/coloring",
               "route": "/coloring",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Switches the surfaces of the given models in a viewer between their constant color and a random color for each: the surfaces named in componentIds, else all of them. Each data must be a model with surfaces; componentIds needs a single id in ids and surfaces of that model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -8929,10 +7907,7 @@
                 "coloring": {
                   "type": "string",
                   "description": "Coloring to show: constant for the color set by the color route, random for a color of its own for each component, derived from its id.",
-                  "enum": [
-                    "constant",
-                    "random"
-                  ]
+                  "enum": ["constant", "random"]
                 },
                 "viewerId": {
                   "type": "string",
@@ -8940,10 +7915,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "coloring"
-              ],
+              "required": ["ids", "coloring"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -8987,33 +7959,23 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/model/surfaces/color",
               "route": "/color",
-              "methods": [
-                "POST"
-              ],
+              "methods": ["POST"],
               "description": "Sets the color of the surfaces of the given models in a viewer, and switches them to this constant color: the surfaces named in componentIds, else all of them. Each data must be a model with surfaces; componentIds needs a single id in ids and surfaces of that model. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
               "type": "object",
               "properties": {
@@ -9049,10 +8011,7 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": [
-                "ids",
-                "color"
-              ],
+              "required": ["ids", "color"],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -9096,24 +8055,16 @@
                               "description": "Why the data could not be styled."
                             }
                           },
-                          "required": [
-                            "id",
-                            "error"
-                          ],
+                          "required": ["id", "error"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "ids"
-                    ],
+                    "required": ["ids"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "statusCode",
-                  "response"
-                ],
+                "required": ["statusCode", "response"],
                 "additionalProperties": false
               }
             },
@@ -9121,9 +8072,7 @@
               "attribute": {
                 "$id": "api/controller/style/model/surfaces/vertex/attribute",
                 "route": "/attribute",
-                "methods": [
-                  "POST"
-                ],
+                "methods": ["POST"],
                 "description": "Colors the surfaces of the given models by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring: the surfaces named in componentIds, else all of them. Each data must be a model with surfaces; componentIds needs a single id in ids and surfaces of that model. The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
@@ -9186,10 +8135,7 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": [
-                  "ids",
-                  "name"
-                ],
+                "required": ["ids", "name"],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -9248,13 +8194,7 @@
                                 "title": "ControllerDataAttributeLocation",
                                 "type": "string",
                                 "description": "Element kind the attribute is stored on: the one of the route.",
-                                "enum": [
-                                  "vertex",
-                                  "edge",
-                                  "cell",
-                                  "polygon",
-                                  "polyhedron"
-                                ]
+                                "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
                               },
                               "attribute": {
                                 "title": "AttributeName",
@@ -9320,25 +8260,16 @@
                                 "description": "Why the data could not be styled."
                               }
                             },
-                            "required": [
-                              "id",
-                              "error"
-                            ],
+                            "required": ["id", "error"],
                             "additionalProperties": false
                           }
                         }
                       },
-                      "required": [
-                        "ids",
-                        "attributes"
-                      ],
+                      "required": ["ids", "attributes"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "statusCode",
-                    "response"
-                  ],
+                  "required": ["statusCode", "response"],
                   "additionalProperties": false
                 }
               }
@@ -9350,9 +8281,7 @@
         "scene": {
           "$id": "api/controller/view/scene",
           "route": "/scene",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Changes the scene settings of a viewer: z scaling, background color, orientation axes and grid. Needs at least one of them; returns the settings it applied.",
           "type": "object",
           "properties": {
@@ -9414,19 +8343,14 @@
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "save": {
           "$id": "api/controller/view/save",
           "route": "/save",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Saves the current camera of a viewer under a name, then lists every saved camera position. Saved positions belong to the project: POST /api/controller/view/restore applies one to any viewer. Fails when the viewer has not shown anything yet.",
           "type": "object",
           "properties": {
@@ -9441,9 +8365,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "name"
-          ],
+          "required": ["name"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -9473,33 +8395,23 @@
                           "description": "Name the position was saved under."
                         }
                       },
-                      "required": [
-                        "id",
-                        "name"
-                      ],
+                      "required": ["id", "name"],
                       "additionalProperties": false
                     }
                   }
                 },
-                "required": [
-                  "positions"
-                ],
+                "required": ["positions"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "restore": {
           "$id": "api/controller/view/restore",
           "route": "/restore",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Moves the camera of a viewer to a saved camera position.",
           "type": "object",
           "properties": {
@@ -9513,9 +8425,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "positionId"
-          ],
+          "required": ["positionId"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -9537,26 +8447,18 @@
                     "description": "Name of the restored position."
                   }
                 },
-                "required": [
-                  "positionId",
-                  "name"
-                ],
+                "required": ["positionId", "name"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "reset": {
           "$id": "api/controller/view/reset",
           "route": "/reset",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Resets the camera of a viewer so that every shown data fits in the view.",
           "type": "object",
           "properties": {
@@ -9583,33 +8485,21 @@
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "orient": {
           "$id": "api/controller/view/orient",
           "route": "/orient",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Turns the camera of a viewer to look at the shown data along an axis.",
           "type": "object",
           "properties": {
             "orientation": {
               "type": "string",
               "description": "Side the camera looks from: xplus places the camera on the +x side, looking toward -x; xminus on the -x side; and likewise for y and z. z points up when looking from an x or y side, y when looking from a z side.",
-              "enum": [
-                "xplus",
-                "xminus",
-                "yplus",
-                "yminus",
-                "zplus",
-                "zminus"
-              ]
+              "enum": ["xplus", "xminus", "yplus", "yminus", "zplus", "zminus"]
             },
             "viewerId": {
               "type": "string",
@@ -9617,9 +8507,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "orientation"
-          ],
+          "required": ["orientation"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -9635,35 +8523,21 @@
                   "orientation": {
                     "type": "string",
                     "description": "The applied orientation.",
-                    "enum": [
-                      "xplus",
-                      "xminus",
-                      "yplus",
-                      "yminus",
-                      "zplus",
-                      "zminus"
-                    ]
+                    "enum": ["xplus", "xminus", "yplus", "yminus", "zplus", "zminus"]
                   }
                 },
-                "required": [
-                  "orientation"
-                ],
+                "required": ["orientation"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "look_at": {
           "$id": "api/controller/view/look_at",
           "route": "/look_at",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Points the camera of a viewer at a point, or at a data or some of its components, from a direction, and returns the final camera. Coordinates are data coordinates: the z scaling of the viewer is applied for you. With an id, the camera distance fits the data; otherwise the current distance is kept.",
           "type": "object",
           "properties": {
@@ -9725,9 +8599,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "direction"
-          ],
+          "required": ["direction"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -9784,12 +8656,7 @@
                         "description": "Distance from the camera position to the focal point, in scene units. Absent when the camera of the viewer was last set from a saved state that does not hold it."
                       }
                     },
-                    "required": [
-                      "position",
-                      "focalPoint",
-                      "viewUp",
-                      "viewAngle"
-                    ],
+                    "required": ["position", "focalPoint", "viewUp", "viewAngle"],
                     "additionalProperties": false
                   }
                 },
@@ -9797,19 +8664,14 @@
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "focus": {
           "$id": "api/controller/view/focus",
           "route": "/focus",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Moves the camera of a viewer so that a data, or some components of a model, fill the view.",
           "type": "object",
           "properties": {
@@ -9835,9 +8697,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "id"
-          ],
+          "required": ["id"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -9858,25 +8718,18 @@
                     "maxLength": 32
                   }
                 },
-                "required": [
-                  "id"
-                ],
+                "required": ["id"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "camera": {
           "$id": "api/controller/view/camera",
           "route": "/camera",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Sets the camera of a viewer and returns the final camera: first the absolute settings (position, focalPoint, viewUp, viewAngle), then the relative moves around the focal point (azimuth, elevation, roll, zoom). Needs at least one of them. Points and directions are in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer); POST /api/controller/view/look_at takes data coordinates instead. Linked viewers follow the camera. Fails before the viewer has shown anything: the 3D view must be open.",
           "type": "object",
           "properties": {
@@ -9996,25 +8849,15 @@
                         "description": "Distance from the camera position to the focal point, in scene units. Absent when the camera of the viewer was last set from a saved state that does not hold it."
                       }
                     },
-                    "required": [
-                      "position",
-                      "focalPoint",
-                      "viewUp",
-                      "viewAngle"
-                    ],
+                    "required": ["position", "focalPoint", "viewUp", "viewAngle"],
                     "additionalProperties": false
                   }
                 },
-                "required": [
-                  "camera"
-                ],
+                "required": ["camera"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         }
@@ -10023,9 +8866,7 @@
         "state": {
           "$id": "api/controller/viewer/state",
           "route": "/state",
-          "methods": [
-            "GET"
-          ],
+          "methods": ["GET"],
           "description": "Describes a viewer: its z scaling, its camera, the saved camera positions and the orientations POST /api/controller/view/orient takes.",
           "type": "object",
           "properties": {
@@ -10096,12 +8937,7 @@
                         "description": "Distance from the camera position to the focal point, in scene units. Absent when the camera of the viewer was last set from a saved state that does not hold it."
                       }
                     },
-                    "required": [
-                      "position",
-                      "focalPoint",
-                      "viewUp",
-                      "viewAngle"
-                    ],
+                    "required": ["position", "focalPoint", "viewUp", "viewAngle"],
                     "additionalProperties": false
                   },
                   "cameraPositions": {
@@ -10121,10 +8957,7 @@
                           "description": "Name the position was saved under."
                         }
                       },
-                      "required": [
-                        "id",
-                        "name"
-                      ],
+                      "required": ["id", "name"],
                       "additionalProperties": false
                     }
                   },
@@ -10134,29 +8967,15 @@
                     "items": {
                       "type": "string",
                       "description": "An orientation.",
-                      "enum": [
-                        "xplus",
-                        "xminus",
-                        "yplus",
-                        "yminus",
-                        "zplus",
-                        "zminus"
-                      ]
+                      "enum": ["xplus", "xminus", "yplus", "yminus", "zplus", "zminus"]
                     }
                   }
                 },
-                "required": [
-                  "zScaling",
-                  "cameraPositions",
-                  "orientations"
-                ],
+                "required": ["zScaling", "cameraPositions", "orientations"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         }
@@ -10165,9 +8984,7 @@
         "sync": {
           "$id": "api/controller/viewers/sync",
           "route": "/sync",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Links or unlinks the cameras of two viewers, or of every open viewer, and returns the open viewers. Linked viewers share one camera.",
           "type": "object",
           "properties": {
@@ -10188,9 +9005,7 @@
               "uniqueItems": true
             }
           },
-          "required": [
-            "synced"
-          ],
+          "required": ["synced"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -10220,10 +9035,7 @@
                           "description": "Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...)."
                         }
                       },
-                      "required": [
-                        "id",
-                        "name"
-                      ],
+                      "required": ["id", "name"],
                       "additionalProperties": false
                     }
                   },
@@ -10244,27 +9056,18 @@
                     "description": "The most viewers Vease shows at once (4)."
                   }
                 },
-                "required": [
-                  "viewers",
-                  "links",
-                  "maxViewers"
-                ],
+                "required": ["viewers", "links", "maxViewers"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "list": {
           "$id": "api/controller/viewers/list",
           "route": "/list",
-          "methods": [
-            "GET"
-          ],
+          "methods": ["GET"],
           "description": "Lists the open viewers, the links between their cameras, and the most viewers Vease shows at once.",
           "type": "object",
           "properties": {},
@@ -10298,10 +9101,7 @@
                           "description": "Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...)."
                         }
                       },
-                      "required": [
-                        "id",
-                        "name"
-                      ],
+                      "required": ["id", "name"],
                       "additionalProperties": false
                     }
                   },
@@ -10322,27 +9122,18 @@
                     "description": "The most viewers Vease shows at once (4)."
                   }
                 },
-                "required": [
-                  "viewers",
-                  "links",
-                  "maxViewers"
-                ],
+                "required": ["viewers", "links", "maxViewers"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "create": {
           "$id": "api/controller/viewers/create",
           "route": "/create",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Opens a new viewer that duplicates an open one: same data, same view. Fails when the most viewers are open already, or when the new viewer does not show within 10 s (the 3D view must be open): it is closed again. Returns the id of the new viewer and the open viewers.",
           "type": "object",
           "properties": {
@@ -10390,10 +9181,7 @@
                           "description": "Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...)."
                         }
                       },
-                      "required": [
-                        "id",
-                        "name"
-                      ],
+                      "required": ["id", "name"],
                       "additionalProperties": false
                     }
                   },
@@ -10414,28 +9202,18 @@
                     "description": "The most viewers Vease shows at once (4)."
                   }
                 },
-                "required": [
-                  "id",
-                  "viewers",
-                  "links",
-                  "maxViewers"
-                ],
+                "required": ["id", "viewers", "links", "maxViewers"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "count": {
           "$id": "api/controller/viewers/count",
           "route": "/count",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Opens or closes viewers until the given number is open, and returns the open viewers. New viewers duplicate the first one, and are linked to their neighbours when every camera is linked; the last viewers close first. Fails when a new viewer does not show within 10 s (the 3D view must be open): the new viewers that did not show are closed again.",
           "type": "object",
           "properties": {
@@ -10446,9 +9224,7 @@
               "maximum": 4
             }
           },
-          "required": [
-            "count"
-          ],
+          "required": ["count"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -10478,10 +9254,7 @@
                           "description": "Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...)."
                         }
                       },
-                      "required": [
-                        "id",
-                        "name"
-                      ],
+                      "required": ["id", "name"],
                       "additionalProperties": false
                     }
                   },
@@ -10502,27 +9275,18 @@
                     "description": "The most viewers Vease shows at once (4)."
                   }
                 },
-                "required": [
-                  "viewers",
-                  "links",
-                  "maxViewers"
-                ],
+                "required": ["viewers", "links", "maxViewers"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         },
         "close": {
           "$id": "api/controller/viewers/close",
           "route": "/close",
-          "methods": [
-            "POST"
-          ],
+          "methods": ["POST"],
           "description": "Closes a viewer and returns the viewers left open. The last open viewer cannot be closed.",
           "type": "object",
           "properties": {
@@ -10532,9 +9296,7 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": [
-            "viewerId"
-          ],
+          "required": ["viewerId"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -10564,10 +9326,7 @@
                           "description": "Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...)."
                         }
                       },
-                      "required": [
-                        "id",
-                        "name"
-                      ],
+                      "required": ["id", "name"],
                       "additionalProperties": false
                     }
                   },
@@ -10588,18 +9347,11 @@
                     "description": "The most viewers Vease shows at once (4)."
                   }
                 },
-                "required": [
-                  "viewers",
-                  "links",
-                  "maxViewers"
-                ],
+                "required": ["viewers", "links", "maxViewers"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "statusCode",
-              "response"
-            ],
+            "required": ["statusCode", "response"],
             "additionalProperties": false
           }
         }
@@ -10609,9 +9361,7 @@
       "chat": {
         "$id": "api/llm/chat",
         "route": "/chat",
-        "methods": [
-          "POST"
-        ],
+        "methods": ["POST"],
         "type": "object",
         "properties": {
           "messages": {
@@ -10630,10 +9380,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "messages",
-          "gatewayApiKey"
-        ],
+        "required": ["messages", "gatewayApiKey"],
         "additionalProperties": true,
         "response": {
           "format": "binary"
