@@ -32,6 +32,7 @@ describe("extension api microservice and the instance token", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -44,10 +45,13 @@ describe("extension api microservice and the instance token", () => {
   });
 
   test("events reads the events of the registered microservice with the instance token", async () => {
+    const debug = vi.spyOn(consola, "debug").mockReturnValue(undefined);
     const { microservice } = createMicroservice(MODELING);
     await microservice.register(fakeMicroservice("compute"));
 
     microservice.events(["done"], vi.fn<() => void>());
+
+    expect(debug).not.toHaveBeenCalled();
 
     await vi.waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
@@ -146,11 +150,15 @@ describe("extension api microservice events before the instance token", () => {
 
   test("events waits for the instance token, without using up its attempts", async () => {
     const error = vi.spyOn(consola, "error").mockReturnValue(undefined);
+    const debug = vi.spyOn(consola, "debug").mockReturnValue(undefined);
     const { microservice } = createMicroservice(MODELING);
     await microservice.register(fakeMicroservice("compute"));
 
     microservice.events(["done"], vi.fn<() => void>());
     await vi.advanceTimersByTimeAsync(TOKEN_DELAY_MS);
+
+    expect(debug).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('"compute"'));
+
     useInfraStore().set_microservices_token(TOKEN);
     await vi.advanceTimersByTimeAsync(0);
 

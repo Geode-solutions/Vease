@@ -61,12 +61,17 @@ function openEventStream(
 // Starts once the instance token is known, never if the signal aborts first. In local and desktop
 // Modes, an extension may ask for its stream before the launch of the back gives the token: the
 // Attempts made without it would be refused, and use up the retries of the stream
-function onceInstanceToken(signal: AbortSignal, start: () => void): void {
+function onceInstanceToken(
+  store: ExtensionMicroservice,
+  signal: AbortSignal,
+  start: () => void,
+): void {
   const infraStore = useInfraStore();
   if (infraStore.microservices_token !== undefined) {
     start();
     return;
   }
+  consola.debug(`[ExtensionAPI] The event stream of "${store.$id}" waits for the instance token.`);
   const stop = watch(
     () => infraStore.microservices_token,
     (token) => {
@@ -95,7 +100,7 @@ function createMicroserviceEvents(registeredStore: () => ExtensionMicroservice):
     const store = registeredStore();
     const controller = new AbortController();
     streams.add(controller);
-    onceInstanceToken(controller.signal, () => {
+    onceInstanceToken(store, controller.signal, () => {
       openEventStream(store, eventNames, onEvent, controller.signal);
     });
     return (): void => {
