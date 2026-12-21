@@ -56,4 +56,13 @@ async function appStoreBaseUrl(window: Page): Promise<string> {
   return found.text;
 }
 
-export { appStoreBaseUrl, hostStoreIds };
+// The url of the Cloud-API the app calls, as the api store holds it
+async function apiStoreBaseUrl(window: Page): Promise<string> {
+  const found = await findInPage(window, [...PINIA_PATH, "_s", "api", "base_url"]);
+  if (found?.text === undefined) {
+    throw new Error("The base_url of the api store is not found in the Pinia of the app");
+  }
+  return found.text;
+}
+
+export { apiStoreBaseUrl, appStoreBaseUrl, hostStoreIds };

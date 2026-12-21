@@ -42,7 +42,7 @@ onMounted(() => {
       <p class="mb-2">Downloading Vease v{{ updaterStore.status.version }}… {{ percent }}%</p>
       <v-progress-linear
         :model-value="percent"
-        color="primary"
+        color="surface"
         height="6"
         rounded
         data-testid="updateProgress"
@@ -66,7 +66,7 @@ onMounted(() => {
           Later
         </v-btn>
         <v-btn
-          color="primary"
+          color="surface"
           variant="flat"
           data-testid="updateRestartButton"
           @click="updaterStore.restart()"
