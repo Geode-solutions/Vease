@@ -1,5 +1,5 @@
 import { type Mock, afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { setTimeout as sleep } from "node:timers/promises";
+import { setImmediate as flushPromises } from "node:timers/promises";
 import { stopServer } from "~~/utils/desktop_server_stop";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -7,7 +7,6 @@ vi.setConfig({ testTimeout: 10_000 });
 const PORT = 4000;
 const FAKE_PID = 1234;
 const SHORT_TIMEOUT_MS = 50;
-const KILL_ANSWER_DELAY_MS = 20;
 
 interface FakeServer {
   pid: number | undefined;
@@ -61,8 +60,8 @@ describe("stopServer()", () => {
         expect.objectContaining({ method: "POST" }),
       );
     });
-    // Lets the kill request answer
-    await sleep(KILL_ANSWER_DELAY_MS);
+    // Runs every pending promise callback: the kill request has answered
+    await flushPromises();
 
     expect(stopped).toBe(false);
 
