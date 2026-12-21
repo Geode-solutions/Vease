@@ -12,9 +12,12 @@ import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { spawn } from "node:child_process";
 
+import { cloudLoadUrl } from "./cloud_link.js";
+
 /**
  * @typedef {{ filePath: string, email: string, password: string }} CliOptions
  * @typedef {{ id: string, name: string, geodeObjectType: string }} LoadedData
+ * @typedef {{ host: string, token: string }} RunningInstance
  */
 
 const CLOUD_API_URL = "https://europe-west9-project-98b129be-91e9-491b-8ce.cloudfunctions.net/api";
@@ -167,7 +170,7 @@ async function login(email, password) {
 /**
  * Blocks until Cloud Run reports the instance ready.
  * @param {string} idToken
- * @returns {Promise<string>} The instance's bare host.
+ * @returns {Promise<RunningInstance>} The instance's bare host and microservices token.
  */
 async function runInstance(idToken) {
   const step = "Run";
@@ -177,7 +180,7 @@ async function runInstance(idToken) {
     body: JSON.stringify({ project: PROJECT, branch: BRANCH }),
     signal: AbortSignal.timeout(RUN_TIMEOUT_MINUTES * MILLISECONDS_IN_MINUTE),
   });
-  return readString(step, json, "url");
+  return { host: readString(step, json, "url"), token: readString(step, json, "token") };
 }
 
 /**
@@ -256,12 +259,12 @@ async function main() {
   const idToken = await login(email, password);
 
   consola.start("Starting a cloud instance (this can take a few minutes)");
-  const host = await runInstance(idToken);
+  const { host, token } = await runInstance(idToken);
   consola.success(`Instance ready: ${host}`);
 
-  const frontUrl = `${FRONT_URL}/?cloud_url=${host}`;
-  consola.info(`Opening ${frontUrl}`);
-  openBrowser(frontUrl);
+  // The token stays out of the logs
+  consola.info(`Opening ${FRONT_URL}/?cloud_url=${host}`);
+  openBrowser(cloudLoadUrl(FRONT_URL, host, token));
 
   consola.start("Waiting for the browser to connect");
   const appUrl = `https://${host}/server`;
