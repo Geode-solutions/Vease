@@ -1,4 +1,5 @@
-import { type Mock, afterEach, describe, expect, test, vi } from "vitest";
+import { type Mock, afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { consola } from "consola";
 import { readEventStream } from "@vease/utils/events/sse_reader";
 import { sseStream } from "@vease_tests/utils/sse_stream";
 
@@ -29,6 +30,13 @@ function streamOptions(onEvent: (event: string, data: string) => void): {
 }
 
 describe("readEventStream()", () => {
+  // The failures are logged: kept out of the test output, and counted
+  let warn = vi.spyOn(consola, "warn");
+
+  beforeEach(() => {
+    warn = vi.spyOn(consola, "warn").mockReturnValue(undefined);
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -51,6 +59,7 @@ describe("readEventStream()", () => {
     await vi.waitFor(() => {
       expect(onEvent).toHaveBeenCalledWith("save_viewable_file", '{"name": "é"}');
     });
+    expect(warn).not.toHaveBeenCalled();
   });
 
   test("ignores the keep-alive comments of the back", async () => {
@@ -88,6 +97,7 @@ describe("readEventStream()", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(RETRIES);
     expect(options.onFailed).toHaveBeenCalledExactlyOnceWith();
+    expect(warn).toHaveBeenCalledTimes(RETRIES);
   });
 
   test("a refused connection counts as a failure", async () => {
@@ -101,6 +111,7 @@ describe("readEventStream()", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(RETRIES);
     expect(options.onFailed).toHaveBeenCalledExactlyOnceWith();
+    expect(warn).toHaveBeenCalledTimes(RETRIES);
   });
 
   test("reconnects when the back ends the stream", async () => {
@@ -121,5 +132,7 @@ describe("readEventStream()", () => {
     await vi.waitFor(() => {
       expect(onEvent).toHaveBeenCalledWith("done", "2");
     });
+    // The end of a stream is no failure
+    expect(warn).not.toHaveBeenCalled();
   });
 });

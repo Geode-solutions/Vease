@@ -27,6 +27,27 @@ function forkedEnv(
   return { ...env };
 }
 
+// A window the token record can follow, and what closes it
+function fakeTokenWindow(id: number): {
+  window: { webContents: { id: number }; once: (event: "closed", listener: () => void) => void };
+  close: () => void;
+} {
+  const closedListeners: (() => void)[] = [];
+  return {
+    window: {
+      webContents: { id },
+      once: (_event, listener): void => {
+        closedListeners.push(listener);
+      },
+    },
+    close: (): void => {
+      for (const listener of closedListeners) {
+        listener();
+      }
+    },
+  };
+}
+
 function setProcessValue(key: "execPath" | "platform" | "resourcesPath", value: string): void {
   Object.defineProperty(process, key, { value, configurable: true });
 }
@@ -65,6 +86,7 @@ function projectResponse(filename = "scene.vease"): Response {
 
 export {
   desktopFile,
+  fakeTokenWindow,
   forkedEnv,
   iconFile,
   loadResponse,

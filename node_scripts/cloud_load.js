@@ -12,7 +12,7 @@ import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { spawn } from "node:child_process";
 
-import { cloudLoadUrl } from "./cloud_link.js";
+import { cloudLoadUrl, describeResponse } from "./cloud_link.js";
 
 /**
  * @typedef {{ filePath: string, email: string, password: string }} CliOptions
@@ -133,7 +133,7 @@ function readField(step, json, key) {
   const fields = new Map(entries);
   const value = fields.get(key);
   if (value === undefined) {
-    throw new Error(`${step}: no "${key}" in response ${JSON.stringify(json)}`);
+    throw new Error(`${step}: no "${key}" in response ${describeResponse(json)}`);
   }
   return value;
 }
@@ -147,7 +147,7 @@ function readField(step, json, key) {
 function readString(step, json, key) {
   const value = readField(step, json, key);
   if (typeof value !== "string") {
-    throw new TypeError(`${step}: "${key}" is not a string in response ${JSON.stringify(json)}`);
+    throw new TypeError(`${step}: "${key}" is not a string in response ${describeResponse(json)}`);
   }
   return value;
 }
@@ -180,7 +180,8 @@ async function runInstance(idToken) {
     body: JSON.stringify({ project: PROJECT, branch: BRANCH }),
     signal: AbortSignal.timeout(RUN_TIMEOUT_MINUTES * MILLISECONDS_IN_MINUTE),
   });
-  return { host: readString(step, json, "url"), token: readString(step, json, "token") };
+  const token = readString(step, json, "token");
+  return { host: readString(step, json, "url"), token };
 }
 
 /**
@@ -242,7 +243,7 @@ async function loadData(appUrl, filePath) {
   });
   const loaded = readField(step, readField(step, json, "response"), "data");
   if (!Array.isArray(loaded)) {
-    throw new TypeError(`${step}: "data" is not a list in response ${JSON.stringify(json)}`);
+    throw new TypeError(`${step}: "data" is not a list in response ${describeResponse(json)}`);
   }
   // One file may hold several objects: one entry per loaded data
   return loaded.map((data) => ({

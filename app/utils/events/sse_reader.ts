@@ -24,6 +24,9 @@ interface SseStreamOptions {
   signal: AbortSignal;
 }
 
+// The reconnection of EventSource as the app used it: 3 attempts in a row, 1 s apart
+const EVENT_STREAM_RETRIES = 3;
+const EVENT_STREAM_RETRY_DELAY_MS = 1000;
 const DEFAULT_EVENT_NAME = "message";
 const FIELD_SEPARATOR = ":";
 // Line ends are \n, \r\n or \r. A \r ending the buffer waits for the next chunk, which may start with \n
@@ -80,24 +83,48 @@ function createEventParser(
   };
 }
 
-// Resolves when the back ends the stream; rejects when the connection fails or is refused
-async function readStream(options: SseStreamOptions, onOpen: () => void): Promise<void> {
-  const { url, headers } = options.connection();
-  const response = await fetch(url, { headers, signal: options.signal });
-  if (!response.ok || response.body === null) {
-    await response.body?.cancel();
-    throw new Error(`HTTP ${response.status} ${response.statusText}`);
+// Whether the connection opened, before the back ended it or it broke. A failure is logged, unless aborted
+async function readStream(options: SseStreamOptions): Promise<boolean> {
+  let opened = false;
+  try {
+    const { url, headers } = options.connection();
+    const response = await fetch(url, { headers, signal: options.signal });
+    if (!response.ok || response.body === null) {
+      await response.body?.cancel();
+      throw new Error(`HTTP ${response.status} ${response.statusText}`);
+    }
+    opened = true;
+    const parse = createEventParser(options.onEvent);
+    // The decoder keeps a character whose bytes the network split until its last byte arrives
+    await response.body.pipeThrough(new TextDecoderStream()).pipeTo(
+      new WritableStream({
+        write(chunk: string): void {
+          parse(chunk);
+        },
+      }),
+    );
+  } catch (error) {
+    if (!options.signal.aborted) {
+      consola.warn("[SSE] Event stream connection failed:", error);
+    }
   }
-  onOpen();
-  const parse = createEventParser(options.onEvent);
-  // The decoder keeps a character whose bytes the network split until its last byte arrives
-  await response.body.pipeThrough(new TextDecoderStream()).pipeTo(
-    new WritableStream({
-      write(chunk: string): void {
-        parse(chunk);
+  return opened;
+}
+
+// One step per connection attempt: every step but the first waits `delayMs`
+function connectionAttempts(delayMs: number): AsyncIterable<number> {
+  let attempt = 0;
+  return {
+    [Symbol.asyncIterator]: (): AsyncIterator<number> => ({
+      async next(): Promise<IteratorResult<number>> {
+        if (attempt > 0) {
+          await promiseTimeout(delayMs);
+        }
+        attempt += 1;
+        return { done: false, value: attempt };
       },
     }),
-  );
+  };
 }
 
 // Unlike EventSource, fetch sends the headers the microservices require. Reconnects after a failure
@@ -105,28 +132,22 @@ async function readStream(options: SseStreamOptions, onOpen: () => void): Promis
 async function readEventStream(options: SseStreamOptions): Promise<void> {
   const { signal, retries, delayMs, onFailed } = options;
   let failures = 0;
-  async function attempt(): Promise<void> {
-    try {
-      await readStream(options, () => {
-        failures = 0;
-      });
-    } catch (error) {
-      if (!signal.aborted) {
-        consola.warn("[SSE] Event stream connection failed:", error);
-      }
-    }
+  for await (const _ of connectionAttempts(delayMs)) {
+    const opened = await readStream(options);
     if (signal.aborted) {
       return;
     }
-    failures += 1;
+    // A connection that opened restarts the count
+    if (opened) {
+      failures = 1;
+    } else {
+      failures += 1;
+    }
     if (failures >= retries) {
       onFailed();
       return;
     }
-    await promiseTimeout(delayMs);
-    await attempt();
   }
-  await attempt();
 }
 
-export { readEventStream };
+export { EVENT_STREAM_RETRIES, EVENT_STREAM_RETRY_DELAY_MS, readEventStream };

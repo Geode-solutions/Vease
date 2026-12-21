@@ -1,5 +1,8 @@
 const CLOUD_URL_PARAM = "cloud_url";
 const CLOUD_TOKEN_PARAM = "cloud_token";
+// The secrets of the cloud API responses: the instance token and the user's ID token
+const SECRET_FIELDS = new Set(["token", "idToken"]);
+const REDACTED = "[redacted]";
 
 /**
  * The front page link that reconnects to a running cloud instance. Its microservices token goes in
@@ -16,4 +19,25 @@ function cloudLoadUrl(frontUrl, host, token) {
   return url.href;
 }
 
-export { cloudLoadUrl };
+/**
+ * @param {string} key
+ * @param {unknown} value
+ * @returns {unknown}
+ */
+function redactSecret(key, value) {
+  if (SECRET_FIELDS.has(key)) {
+    return REDACTED;
+  }
+  return value;
+}
+
+/**
+ * A cloud API response for an error message, its secrets left out.
+ * @param {unknown} json
+ * @returns {string}
+ */
+function describeResponse(json) {
+  return JSON.stringify(json, redactSecret);
+}
+
+export { cloudLoadUrl, describeResponse };

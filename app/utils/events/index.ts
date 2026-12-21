@@ -7,17 +7,14 @@ import { getBackStore } from "@vease/utils/external_stores";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import { withInstanceToken } from "@ogw_internal/utils/instance_token";
 
+import { EVENT_STREAM_RETRIES, EVENT_STREAM_RETRY_DELAY_MS, readEventStream } from "./sse_reader";
 import type { MicroserviceId } from "@ogw_front/types/identifiers";
 import { backEventHandlers } from "./back";
-import { readEventStream } from "./sse_reader";
 
 // The name of an event the back sends, such as "save_viewable_file"
 type EventName = string;
 
 type EventHandlerMap = Record<EventName, (payload: unknown) => unknown>;
-
-const RECONNECT_RETRIES = 3;
-const RECONNECT_DELAY_MS = 1000;
 
 // The stream of the last connected back: a new connection replaces it
 let eventStream: AbortController | undefined = undefined;
@@ -103,10 +100,12 @@ function connectToEventSource(): void {
       headers: withInstanceToken(backStore.$id, { Accept: "text/event-stream" }),
     }),
     onEvent: onBackEvent,
-    retries: RECONNECT_RETRIES,
-    delayMs: RECONNECT_DELAY_MS,
+    retries: EVENT_STREAM_RETRIES,
+    delayMs: EVENT_STREAM_RETRY_DELAY_MS,
     onFailed() {
-      consola.error(`[PLUGIN] EventSource connection failed after ${RECONNECT_RETRIES} retries.`);
+      consola.error(
+        `[PLUGIN] EventSource connection failed after ${EVENT_STREAM_RETRIES} retries.`,
+      );
     },
     signal: controller.signal,
   });
