@@ -20,6 +20,7 @@ import { getMicroservicesToken } from "@geode/opengeodeweb-front/server/utils/mi
 // Local imports
 import { logBrowserConsole } from "./browser_console";
 import { stopServer } from "./desktop_server_stop";
+import { warnUnsharedDevToken } from "./desktop_dev_token";
 import { windowIconPath } from "./desktop_icon";
 import { withWildcardCors } from "./desktop_cors";
 
@@ -189,6 +190,7 @@ async function createNewWindow(): Promise<NewWindow> {
   }
 
   // Every window shares the dev server, whose token is the one of the environment when it is set
+  warnUnsharedDevToken();
   const token = getMicroservicesToken();
   recordWindowToken(window, token);
   const baseUrl = await loadDevServer(window);
