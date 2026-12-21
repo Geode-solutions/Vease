@@ -55,6 +55,7 @@ describe("the function name of a branch", () => {
 describe("the probe of a Cloud-API function", () => {
   test("a function that answers the preflight is up", async () => {
     const fetchFn = statusFetch(NO_CONTENT);
+
     await expect(probeCloudApi(PROBED_URL, fetchFn)).resolves.toBe(true);
     expect(fetchFn).toHaveBeenCalledWith(
       `${PROBED_URL}/cloud_api/auth/login`,
@@ -75,6 +76,7 @@ describe("the probe of a Cloud-API function", () => {
 
   test("a network error fails the probe", async () => {
     const fetchFn = vi.fn<typeof fetch>().mockRejectedValue(new TypeError("fetch failed"));
+
     await expect(probeCloudApi(PROBED_URL, fetchFn)).rejects.toThrow(PROBED_URL);
   });
 
@@ -88,6 +90,7 @@ describe("the probe of a Cloud-API function", () => {
 describe("the Cloud-API url of the e2e tests", () => {
   test("the function of the branch is used when it answers", async () => {
     const probe = probeAnswering(true);
+
     await expect(
       resolveBranchCloudApiUrl(
         { ...ON_CI, GITHUB_HEAD_REF: "feat/User_Settings" },
@@ -110,6 +113,7 @@ describe("the Cloud-API url of the e2e tests", () => {
 
   test("a probe that fails fails the resolution", async () => {
     const probe = vi.fn<(url: string) => Promise<boolean>>().mockRejectedValue(new Error("403"));
+
     await expect(
       resolveBranchCloudApiUrl(
         { ...ON_CI, GITHUB_HEAD_REF: "feat/User_Settings" },
@@ -121,6 +125,7 @@ describe("the Cloud-API url of the e2e tests", () => {
 
   test("nothing is probed outside CI", async () => {
     const probe = probeAnswering(true);
+
     await expect(
       resolveBranchCloudApiUrl({ GITHUB_HEAD_REF: "feat/User_Settings" }, probe, onGitBranch()),
     ).resolves.toStrictEqual({});
@@ -129,6 +134,7 @@ describe("the Cloud-API url of the e2e tests", () => {
 
   test("a Cloud-API url already set is left alone", async () => {
     const probe = probeAnswering(true);
+
     await expect(
       resolveBranchCloudApiUrl(
         {
@@ -145,6 +151,7 @@ describe("the Cloud-API url of the e2e tests", () => {
 
   test("an empty Cloud-API url counts as unset", async () => {
     const probe = probeAnswering(true);
+
     await expect(
       resolveBranchCloudApiUrl(
         { ...ON_CI, GITHUB_HEAD_REF: "feat/User_Settings", NUXT_PUBLIC_CLOUD_API_URL: "" },
@@ -157,6 +164,7 @@ describe("the Cloud-API url of the e2e tests", () => {
 
   test("the next branch keeps the default", async () => {
     const probe = probeAnswering(true);
+
     await expect(
       resolveBranchCloudApiUrl({ ...ON_CI, GITHUB_HEAD_REF: "next" }, probe, onGitBranch()),
     ).resolves.toStrictEqual({});
