@@ -41,7 +41,7 @@ const INVALID_TOKEN_ERROR = "Invalid custom token";
 
 // Firebase custom tokens are JWTs: the handler only reads the uid claim of their payload
 function base64url(text: string): string {
-  return btoa(text).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/u, "");
+  return btoa(text).replaceAll("+", "-").replaceAll("/", "_").replace(/[=]+$/u, "");
 }
 function customToken(claims: unknown): string {
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
@@ -104,9 +104,11 @@ describe("the auth-login controller handler", () => {
     expect(getAuth).toHaveBeenCalledWith(FIREBASE_APP);
     expect(setPersistence).toHaveBeenCalledWith(AUTH, browserSessionPersistence);
     expect(signInWithCustomToken).toHaveBeenCalledWith(AUTH, CUSTOM_TOKEN);
+
     // The session persistence must be set before the sign-in, which it applies to
     const [persistenceOrder = Infinity] = vi.mocked(setPersistence).mock.invocationCallOrder;
     const [signInOrder = 0] = vi.mocked(signInWithCustomToken).mock.invocationCallOrder;
+
     expect(persistenceOrder).toBeLessThan(signInOrder);
   });
 

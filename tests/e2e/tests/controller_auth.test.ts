@@ -31,6 +31,7 @@ interface CloudApiRequest {
 }
 
 test.use({ suiteId: import.meta.url });
+
 // The requests of this test carry the password and the tokens: a trace would keep them in its network log,
 // And CI uploads the traces with the Playwright report of this public repo
 test.use({ trace: "off" });

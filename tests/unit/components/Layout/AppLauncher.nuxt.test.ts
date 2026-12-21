@@ -111,6 +111,7 @@ describe("app launcher", () => {
     });
     const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
     await flushPromises();
+
     expect(wrapper.find("[data-testid='pageStub']").exists()).toBe(false);
 
     user.value = {
@@ -118,10 +119,12 @@ describe("app launcher", () => {
       getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue("id-token"),
     };
     await flushPromises();
+
     expect(wrapper.find("[data-testid='pageStub']").exists()).toBe(true);
 
     user.value = parseNull();
     await flushPromises();
+
     expect(wrapper.find("[data-testid='pageStub']").exists()).toBe(false);
     expect(wrapper.find("[data-testid='launcherStub']").exists()).toBe(true);
   });
