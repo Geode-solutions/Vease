@@ -4,21 +4,36 @@
 ; $INSTDIR. electron-builder's own check runs PowerShell without a timeout, and PowerShell sometimes
 ; never exits: a stuck or interrupted update then leaves Vease half removed, without icudtl.dat
 ; ("Invalid file descriptor to ICU data"), see electron-userland/electron-builder#10359.
-; This replacement gives every PowerShell call a timeout, and falls back to checking the Vease
-; executables by name when PowerShell fails or times out.
+; This replacement gives every PowerShell call a timeout. When PowerShell fails or times out, it
+; stops using it and checks the Vease executables by name instead. That fallback is broader: it
+; also matches Vease processes of the same user running from another folder (another install, a
+; development build), which is acceptable as a last resort.
 !define VEASE_POWERSHELL_TIMEOUT_MS 20000
-!define VEASE_INSTDIR_PROCESSES "Get-CimInstance -ClassName Win32_Process | ? {$$_.Path -and $$_.Path.StartsWith('$INSTDIR\', 'OrdinalIgnoreCase')}"
+; $INSTDIR goes through an environment variable: pasted in the command, a quote in the path (a user
+; name like O'Brien) would break it
+!define VEASE_INSTDIR_PROCESSES "Get-CimInstance -ClassName Win32_Process -ErrorAction Stop | ? {$$_.Path -and $$_.Path.StartsWith($$env:VEASE_INSTDIR, 'OrdinalIgnoreCase')}"
 !define VEASE_POWERSHELL `"$PowerShellPath" -NoProfile -NonInteractive -C`
+; Exit codes of the PowerShell check: anything else (an error, "timeout") means it failed
+!define VEASE_RUNNING_EXIT_CODE 10
+!define VEASE_NOT_RUNNING_EXIT_CODE 11
 
 ; Sets _RESULT to 0 when a Vease process is running, to 1 otherwise
 !macro veaseFindProcess _RESULT
-  nsExec::Exec /TIMEOUT=${VEASE_POWERSHELL_TIMEOUT_MS} `${VEASE_POWERSHELL} "if (@(${VEASE_INSTDIR_PROCESSES}).Count -gt 0) { exit 0 } else { exit 1 }"`
-  Pop ${_RESULT}
-  ${if} ${_RESULT} != 0
-  ${andIf} ${_RESULT} != 1
-    ; PowerShell is missing, blocked or timed out ("timeout" result)
+  ${if} $veasePowerShellFailed != 1
+    nsExec::Exec /TIMEOUT=${VEASE_POWERSHELL_TIMEOUT_MS} `${VEASE_POWERSHELL} "if (@(${VEASE_INSTDIR_PROCESSES}).Count -gt 0) { exit ${VEASE_RUNNING_EXIT_CODE} } else { exit ${VEASE_NOT_RUNNING_EXIT_CODE} }"`
+    Pop ${_RESULT}
+    ${if} ${_RESULT} == ${VEASE_RUNNING_EXIT_CODE}
+      StrCpy ${_RESULT} 0
+    ${elseIf} ${_RESULT} == ${VEASE_NOT_RUNNING_EXIT_CODE}
+      StrCpy ${_RESULT} 1
+    ${else}
+      StrCpy $veasePowerShellFailed 1
+    ${endIf}
+  ${endIf}
+  ${if} $veasePowerShellFailed == 1
     nsExec::Exec `"$CmdPath" /C tasklist /FI "USERNAME eq %USERNAME%" /FO CSV /NH | "$SYSDIR\findstr.exe" /B /I /C:"\"${APP_EXECUTABLE_FILENAME}\"" /C:"\"vease-back.exe\"" /C:"\"vease-viewer.exe\""`
     Pop ${_RESULT}
+    ; findstr exits with 0 when a line matches
     ${if} ${_RESULT} != 0
       StrCpy ${_RESULT} 1
     ${endIf}
@@ -27,9 +42,14 @@
 
 !macro veaseKillProcesses
   Push $0
-  nsExec::Exec /TIMEOUT=${VEASE_POWERSHELL_TIMEOUT_MS} `${VEASE_POWERSHELL} "${VEASE_INSTDIR_PROCESSES} | % { Stop-Process -Id $$_.ProcessId -Force }"`
-  Pop $0
-  ${if} $0 != 0
+  ${if} $veasePowerShellFailed != 1
+    nsExec::Exec /TIMEOUT=${VEASE_POWERSHELL_TIMEOUT_MS} `${VEASE_POWERSHELL} "${VEASE_INSTDIR_PROCESSES} | % { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }; exit 0"`
+    Pop $0
+    ${if} $0 != 0
+      StrCpy $veasePowerShellFailed 1
+    ${endIf}
+  ${endIf}
+  ${if} $veasePowerShellFailed == 1
     nsExec::Exec `"$CmdPath" /C taskkill /F /T /FI "USERNAME eq %USERNAME%" /IM "${APP_EXECUTABLE_FILENAME}" /IM "vease-back.exe" /IM "vease-viewer.exe"`
     Pop $0
   ${endIf}
@@ -37,6 +57,10 @@
 !macroend
 
 !macro customCheckAppRunning
+  ; Set after the first PowerShell failure, so that a hung PowerShell costs one timeout, not one per call
+  Var /GLOBAL veasePowerShellFailed
+  StrCpy $veasePowerShellFailed 0
+  System::Call 'Kernel32::SetEnvironmentVariable(t "VEASE_INSTDIR", t "$INSTDIR\")'
   !insertmacro veaseFindProcess $R0
   ${if} $R0 == 0
   ${andIf} ${isUpdated}
