@@ -184,7 +184,7 @@
           "style": {
             "title": "ControllerDataStyle",
             "type": "object",
-            "description": "Current style of the data in the viewer, as Vease stores it. Only the keys below are described; the style may hold others.",
+            "description": "Current style of the data in the viewer, as Vease stores it: its visibility, its opacity (image), its coloring (model), the style of each element kind or component type (points, edges, cells, polygons, polyhedra, corners, lines, surfaces, blocks) and the time steps shown. Only these keys are described; the style may hold others.",
             "properties": {
               "data_id": {
                 "title": "DataId",
@@ -201,51 +201,351 @@
                 "maximum": 1
               },
               "coloring": {
+                "title": "ControllerDataColoring",
                 "type": "object",
-                "description": "Coloring of a model as a whole: its active coloring and constant color."
-              },
-              "points": {
-                "type": "object",
-                "description": "Style of the points (vertices): their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
-              },
-              "edges": {
-                "type": "object",
-                "description": "Style of the edges: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
-              },
-              "cells": {
-                "type": "object",
-                "description": "Style of the cells of a grid: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
-              },
-              "polygons": {
-                "type": "object",
-                "description": "Style of the polygons of a surface or a solid: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
-              },
-              "polyhedra": {
-                "type": "object",
-                "description": "Style of the polyhedra of a solid or a 3D grid: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
-              },
-              "corners": {
-                "type": "object",
-                "description": "Style of the corners of a model, defaults of every corner: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
-              },
-              "lines": {
-                "type": "object",
-                "description": "Style of the lines of a model, defaults of every line: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
-              },
-              "surfaces": {
-                "type": "object",
-                "description": "Style of the surfaces of a model, defaults of every surface: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
-              },
-              "blocks": {
-                "type": "object",
-                "description": "Style of the blocks of a model, defaults of every block: their visibility, their coloring (active coloring, constant color, attribute settings) and their size or width when they have one."
+                "description": "How the data or its elements are colored: the active coloring, the constant color, the textures, and the attribute coloring of each element kind (vertex, edge, cell, polygon, polyhedron).",
+                "properties": {
+                  "active": {
+                    "type": "string",
+                    "description": "Active coloring, e.g. \"constant\" for the constant color, \"textures\", or the element kind of the attribute it colors by (\"vertex\", \"edge\", \"cell\", \"polygon\", \"polyhedron\")."
+                  },
+                  "constant": {
+                    "title": "ControllerDataColor",
+                    "type": "object",
+                    "description": "Constant color.",
+                    "properties": {
+                      "red": {
+                        "type": "integer",
+                        "description": "Red channel, from 0 to 255.",
+                        "minimum": 0,
+                        "maximum": 255
+                      },
+                      "green": {
+                        "type": "integer",
+                        "description": "Green channel, from 0 to 255.",
+                        "minimum": 0,
+                        "maximum": 255
+                      },
+                      "blue": {
+                        "type": "integer",
+                        "description": "Blue channel, from 0 to 255.",
+                        "minimum": 0,
+                        "maximum": 255
+                      },
+                      "alpha": {
+                        "type": "number",
+                        "description": "Opacity, from 0 (transparent) to 1 (opaque).",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": ["red", "green", "blue", "alpha"],
+                    "additionalProperties": false
+                  },
+                  "textures": {
+                    "type": "array",
+                    "description": "Textures applied to the cells or polygons.",
+                    "items": {
+                      "title": "ControllerDataTexture",
+                      "type": "object",
+                      "description": "A texture applied to the elements.",
+                      "properties": {
+                        "texture_name": {
+                          "type": "string",
+                          "description": "Name of the texture."
+                        },
+                        "id": {
+                          "title": "DataId",
+                          "description": "Id of the loaded data holding the texture image."
+                        }
+                      },
+                      "required": ["texture_name", "id"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "patternProperties": {
+                  "^(vertex|edge|cell|polygon|polyhedron)$": {
+                    "title": "ControllerDataAttributeColoring",
+                    "type": "object",
+                    "description": "Coloring by an attribute stored on the element kind its key names: the attribute and item shown, and the settings kept for each attribute.",
+                    "properties": {
+                      "name": {
+                        "title": "AttributeName",
+                        "description": "Name of the attribute shown, absent until one is picked."
+                      },
+                      "item": {
+                        "title": "AttributeItem",
+                        "description": "Index of the component of the attribute shown: 0 for a scalar."
+                      },
+                      "storedConfigs": {
+                        "type": "object",
+                        "description": "Coloring settings kept for each attribute already shown, keyed by attribute name.",
+                        "additionalProperties": {
+                          "type": "object",
+                          "description": "Settings of an attribute: the last item shown, then the settings of each item, keyed by item index.",
+                          "properties": {
+                            "lastItem": {
+                              "title": "AttributeItem",
+                              "description": "Index of the last component of the attribute shown."
+                            }
+                          },
+                          "patternProperties": {
+                            "^[0-9]+$": {
+                              "title": "ControllerDataAttributeStoredConfig",
+                              "type": "object",
+                              "description": "Coloring settings of one item of the attribute, kept when another attribute is picked.",
+                              "properties": {
+                                "minimum": {
+                                  "type": "number",
+                                  "description": "Value mapped to the start of the colormap."
+                                },
+                                "maximum": {
+                                  "type": "number",
+                                  "description": "Value mapped to the end of the colormap."
+                                },
+                                "colorMap": {
+                                  "type": "string",
+                                  "description": "Name of the colormap preset (see GET /api/controller/colormaps)."
+                                },
+                                "no_data_color": {
+                                  "title": "ControllerDataColor",
+                                  "type": "object",
+                                  "description": "Color of the elements without a value.",
+                                  "properties": {
+                                    "red": {
+                                      "type": "integer",
+                                      "description": "Red channel, from 0 to 255.",
+                                      "minimum": 0,
+                                      "maximum": 255
+                                    },
+                                    "green": {
+                                      "type": "integer",
+                                      "description": "Green channel, from 0 to 255.",
+                                      "minimum": 0,
+                                      "maximum": 255
+                                    },
+                                    "blue": {
+                                      "type": "integer",
+                                      "description": "Blue channel, from 0 to 255.",
+                                      "minimum": 0,
+                                      "maximum": 255
+                                    },
+                                    "alpha": {
+                                      "type": "number",
+                                      "description": "Opacity, from 0 (transparent) to 1 (opaque).",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    }
+                                  },
+                                  "required": ["red", "green", "blue", "alpha"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [],
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                }
               },
               "timeSteps": {
                 "type": "object",
-                "description": "Time step chosen for each time dependent attribute shown."
+                "description": "Time step shown for each time dependent attribute, keyed by attribute series then by attribute name.",
+                "additionalProperties": {
+                  "type": "object",
+                  "description": "Time step shown for each attribute of a series, keyed by attribute name.",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "description": "Index of the time step shown in the time values of the attribute.",
+                    "minimum": 0
+                  }
+                }
               }
             },
-            "required": ["data_id"]
+            "required": ["data_id"],
+            "patternProperties": {
+              "^(points|edges|cells|polygons|polyhedra|corners|lines|surfaces|blocks)$": {
+                "title": "ControllerDataStyleGroup",
+                "type": "object",
+                "description": "Style of the elements its key names (points, edges, cells, polygons, polyhedra), or for a model the style of its components of that type (corners, lines, surfaces, blocks).",
+                "properties": {
+                  "visibility": {
+                    "type": "boolean",
+                    "description": "Whether they are shown."
+                  },
+                  "coloring": {
+                    "title": "ControllerDataColoring",
+                    "type": "object",
+                    "description": "How the data or its elements are colored: the active coloring, the constant color, the textures, and the attribute coloring of each element kind (vertex, edge, cell, polygon, polyhedron).",
+                    "properties": {
+                      "active": {
+                        "type": "string",
+                        "description": "Active coloring, e.g. \"constant\" for the constant color, \"textures\", or the element kind of the attribute it colors by (\"vertex\", \"edge\", \"cell\", \"polygon\", \"polyhedron\")."
+                      },
+                      "constant": {
+                        "title": "ControllerDataColor",
+                        "type": "object",
+                        "description": "Constant color.",
+                        "properties": {
+                          "red": {
+                            "type": "integer",
+                            "description": "Red channel, from 0 to 255.",
+                            "minimum": 0,
+                            "maximum": 255
+                          },
+                          "green": {
+                            "type": "integer",
+                            "description": "Green channel, from 0 to 255.",
+                            "minimum": 0,
+                            "maximum": 255
+                          },
+                          "blue": {
+                            "type": "integer",
+                            "description": "Blue channel, from 0 to 255.",
+                            "minimum": 0,
+                            "maximum": 255
+                          },
+                          "alpha": {
+                            "type": "number",
+                            "description": "Opacity, from 0 (transparent) to 1 (opaque).",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": ["red", "green", "blue", "alpha"],
+                        "additionalProperties": false
+                      },
+                      "textures": {
+                        "type": "array",
+                        "description": "Textures applied to the cells or polygons.",
+                        "items": {
+                          "title": "ControllerDataTexture",
+                          "type": "object",
+                          "description": "A texture applied to the elements.",
+                          "properties": {
+                            "texture_name": {
+                              "type": "string",
+                              "description": "Name of the texture."
+                            },
+                            "id": {
+                              "title": "DataId",
+                              "description": "Id of the loaded data holding the texture image."
+                            }
+                          },
+                          "required": ["texture_name", "id"],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "patternProperties": {
+                      "^(vertex|edge|cell|polygon|polyhedron)$": {
+                        "title": "ControllerDataAttributeColoring",
+                        "type": "object",
+                        "description": "Coloring by an attribute stored on the element kind its key names: the attribute and item shown, and the settings kept for each attribute.",
+                        "properties": {
+                          "name": {
+                            "title": "AttributeName",
+                            "description": "Name of the attribute shown, absent until one is picked."
+                          },
+                          "item": {
+                            "title": "AttributeItem",
+                            "description": "Index of the component of the attribute shown: 0 for a scalar."
+                          },
+                          "storedConfigs": {
+                            "type": "object",
+                            "description": "Coloring settings kept for each attribute already shown, keyed by attribute name.",
+                            "additionalProperties": {
+                              "type": "object",
+                              "description": "Settings of an attribute: the last item shown, then the settings of each item, keyed by item index.",
+                              "properties": {
+                                "lastItem": {
+                                  "title": "AttributeItem",
+                                  "description": "Index of the last component of the attribute shown."
+                                }
+                              },
+                              "patternProperties": {
+                                "^[0-9]+$": {
+                                  "title": "ControllerDataAttributeStoredConfig",
+                                  "type": "object",
+                                  "description": "Coloring settings of one item of the attribute, kept when another attribute is picked.",
+                                  "properties": {
+                                    "minimum": {
+                                      "type": "number",
+                                      "description": "Value mapped to the start of the colormap."
+                                    },
+                                    "maximum": {
+                                      "type": "number",
+                                      "description": "Value mapped to the end of the colormap."
+                                    },
+                                    "colorMap": {
+                                      "type": "string",
+                                      "description": "Name of the colormap preset (see GET /api/controller/colormaps)."
+                                    },
+                                    "no_data_color": {
+                                      "title": "ControllerDataColor",
+                                      "type": "object",
+                                      "description": "Color of the elements without a value.",
+                                      "properties": {
+                                        "red": {
+                                          "type": "integer",
+                                          "description": "Red channel, from 0 to 255.",
+                                          "minimum": 0,
+                                          "maximum": 255
+                                        },
+                                        "green": {
+                                          "type": "integer",
+                                          "description": "Green channel, from 0 to 255.",
+                                          "minimum": 0,
+                                          "maximum": 255
+                                        },
+                                        "blue": {
+                                          "type": "integer",
+                                          "description": "Blue channel, from 0 to 255.",
+                                          "minimum": 0,
+                                          "maximum": 255
+                                        },
+                                        "alpha": {
+                                          "type": "number",
+                                          "description": "Opacity, from 0 (transparent) to 1 (opaque).",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        }
+                                      },
+                                      "required": ["red", "green", "blue", "alpha"],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": [],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "size": {
+                    "type": "number",
+                    "description": "Size of the points, in pixels. Only for points."
+                  },
+                  "width": {
+                    "type": "number",
+                    "description": "Width of the edges, in pixels. Only for edges."
+                  }
+                }
+              }
+            }
           }
         },
         "required": [

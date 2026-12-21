@@ -35,6 +35,8 @@ export interface ControllerDataRenameParams {
  *
  * Id of the data.
  *
+ * Id of the loaded data holding the texture image.
+ *
  * Id of a loaded data.
  *
  * Id of a deleted data.
@@ -184,8 +186,10 @@ export interface ControllerDataDetailsResponseResponse {
     id:                 DataId; // Id of the data.
     name:               string; // Name of the data, as Vease shows it.
     /**
-     * Current style of the data in the viewer, as Vease stores it. Only the keys below are
-     * described; the style may hold others.
+     * Current style of the data in the viewer, as Vease stores it: its visibility, its opacity
+     * (image), its coloring (model), the style of each element kind or component type (points,
+     * edges, cells, polygons, polyhedra, corners, lines, surfaces, blocks) and the time steps
+     * shown. Only these keys are described; the style may hold others.
      */
     style:              ControllerDataStyle;
     /**
@@ -278,80 +282,64 @@ export interface ControllerDataComponentStyle {
 }
 
 /**
- * Current style of the data in the viewer, as Vease stores it. Only the keys below are
- * described; the style may hold others.
+ * Current style of the data in the viewer, as Vease stores it: its visibility, its opacity
+ * (image), its coloring (model), the style of each element kind or component type (points,
+ * edges, cells, polygons, polyhedra, corners, lines, surfaces, blocks) and the time steps
+ * shown. Only these keys are described; the style may hold others.
  */
 export interface ControllerDataStyle {
     /**
-     * Style of the blocks of a model, defaults of every block: their visibility, their coloring
-     * (active coloring, constant color, attribute settings) and their size or width when they
-     * have one.
+     * How the data or its elements are colored: the active coloring, the constant color, the
+     * textures, and the attribute coloring of each element kind (vertex, edge, cell, polygon,
+     * polyhedron).
      */
-    blocks?: { [key: string]: any };
+    coloring?:  ControllerDataColoring;
+    data_id:    DataId; // Id of the data.
+    opacity?:   number; // Opacity of an image, from 0 (transparent) to 1 (opaque).
     /**
-     * Style of the cells of a grid: their visibility, their coloring (active coloring, constant
-     * color, attribute settings) and their size or width when they have one.
+     * Time step shown for each time dependent attribute, keyed by attribute series then by
+     * attribute name.
      */
-    cells?: { [key: string]: any };
-    /**
-     * Coloring of a model as a whole: its active coloring and constant color.
-     */
-    coloring?: { [key: string]: any };
-    /**
-     * Style of the corners of a model, defaults of every corner: their visibility, their
-     * coloring (active coloring, constant color, attribute settings) and their size or width
-     * when they have one.
-     */
-    corners?: { [key: string]: any };
-    /**
-     * Id of the data.
-     */
-    data_id: DataId;
-    /**
-     * Style of the edges: their visibility, their coloring (active coloring, constant color,
-     * attribute settings) and their size or width when they have one.
-     */
-    edges?: { [key: string]: any };
-    /**
-     * Style of the lines of a model, defaults of every line: their visibility, their coloring
-     * (active coloring, constant color, attribute settings) and their size or width when they
-     * have one.
-     */
-    lines?: { [key: string]: any };
-    /**
-     * Opacity of an image, from 0 (transparent) to 1 (opaque).
-     */
-    opacity?: number;
-    /**
-     * Style of the points (vertices): their visibility, their coloring (active coloring,
-     * constant color, attribute settings) and their size or width when they have one.
-     */
-    points?: { [key: string]: any };
-    /**
-     * Style of the polygons of a surface or a solid: their visibility, their coloring (active
-     * coloring, constant color, attribute settings) and their size or width when they have one.
-     */
-    polygons?: { [key: string]: any };
-    /**
-     * Style of the polyhedra of a solid or a 3D grid: their visibility, their coloring (active
-     * coloring, constant color, attribute settings) and their size or width when they have one.
-     */
-    polyhedra?: { [key: string]: any };
-    /**
-     * Style of the surfaces of a model, defaults of every surface: their visibility, their
-     * coloring (active coloring, constant color, attribute settings) and their size or width
-     * when they have one.
-     */
-    surfaces?: { [key: string]: any };
-    /**
-     * Time step chosen for each time dependent attribute shown.
-     */
-    timeSteps?: { [key: string]: any };
+    timeSteps?: { [key: string]: { [key: string]: number } };
     /**
      * Whether the data is shown.
      */
     visibility?: boolean;
     [property: string]: any;
+}
+
+/**
+ * How the data or its elements are colored: the active coloring, the constant color, the
+ * textures, and the attribute coloring of each element kind (vertex, edge, cell, polygon,
+ * polyhedron).
+ */
+export interface ControllerDataColoring {
+    /**
+     * Active coloring, e.g. "constant" for the constant color, "textures", or the element kind
+     * of the attribute it colors by ("vertex", "edge", "cell", "polygon", "polyhedron").
+     */
+    active?:   string;
+    constant?: ControllerDataColor; // Constant color.
+    textures?: ControllerDataTexture[]; // Textures applied to the cells or polygons.
+    [property: string]: any;
+}
+
+/**
+ * Constant color.
+ */
+export interface ControllerDataColor {
+    alpha: number; // Opacity, from 0 (transparent) to 1 (opaque).
+    blue:  number; // Blue channel, from 0 to 255.
+    green: number; // Green channel, from 0 to 255.
+    red:   number; // Red channel, from 0 to 255.
+}
+
+/**
+ * A texture applied to the elements.
+ */
+export interface ControllerDataTexture {
+    id:           DataId; // Id of the loaded data holding the texture image.
+    texture_name: string; // Name of the texture.
 }
 
 /**
