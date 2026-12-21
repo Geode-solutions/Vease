@@ -1359,11 +1359,15 @@
           "methods": [
             "POST"
           ],
+          "description": "Shows only the elements of the data whose attribute value lies in a range, in a viewer, or removes the threshold. Every data must hold the attribute on the same kind of element, as a time series for all of them or for none; a time series is thresholded on its first time step.",
           "type": "object",
           "properties": {
             "ids": {
               "type": "array",
+              "description": "Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.",
               "items": {
+                "title": "DataId",
+                "description": "Id of a loaded data.",
                 "type": "string",
                 "minLength": 32,
                 "maxLength": 32
@@ -1371,14 +1375,17 @@
               "minItems": 1
             },
             "remove": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "true removes the threshold from the data, and the other settings are ignored. Defaults to false."
             },
             "attribute": {
               "type": "string",
+              "description": "Name of the attribute, as GET /api/controller/data/details lists it in attributes; needed unless remove is true.",
               "minLength": 1
             },
             "location": {
               "type": "string",
+              "description": "Element kind the attribute is stored on: vertex (or point, the same), edge, cell, polygon or polyhedron. cell also matches edge, polygon and polyhedron attributes. Defaults to the first kind holding the attribute.",
               "enum": [
                 "vertex",
                 "edge",
@@ -1390,16 +1397,20 @@
             },
             "item": {
               "type": "integer",
+              "description": "Component of the attribute to threshold on, for a vector attribute, from 0. Defaults to 0.",
               "minimum": 0
             },
             "minimum": {
-              "type": "number"
+              "type": "number",
+              "description": "Lowest value kept. Give both minimum and maximum, or neither: the range then spans the values of the attribute over every data."
             },
             "maximum": {
-              "type": "number"
+              "type": "number",
+              "description": "Highest value kept. Give both minimum and maximum, or neither: the range then spans the values of the attribute over every data."
             },
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -1411,9 +1422,64 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "description": "Ids of the data the filter was applied to.",
+                    "items": {
+                      "title": "DataId",
+                      "description": "Id of a filtered data.",
+                      "type": "string",
+                      "minLength": 32,
+                      "maxLength": 32
+                    }
+                  },
+                  "attribute": {
+                    "title": "AttributeName",
+                    "description": "Name of the thresholded attribute. Absent when the threshold was removed.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "location": {
+                    "title": "ControllerDataAttributeLocation",
+                    "type": "string",
+                    "description": "Element kind the attribute was found on, in the first data. Absent when the threshold was removed.",
+                    "enum": [
+                      "vertex",
+                      "edge",
+                      "cell",
+                      "polygon",
+                      "polyhedron"
+                    ]
+                  },
+                  "item": {
+                    "title": "AttributeItem",
+                    "description": "The thresholded component of the attribute. Absent when the threshold was removed.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minimum": {
+                    "title": "AttributeRangeMinimum",
+                    "description": "Lowest value kept. Absent when the threshold was removed.",
+                    "type": "number"
+                  },
+                  "maximum": {
+                    "title": "AttributeRangeMaximum",
+                    "description": "Highest value kept. Absent when the threshold was removed.",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -1428,11 +1494,15 @@
           "methods": [
             "POST"
           ],
+          "description": "Shows only some layers of regular grids in a viewer, one per slice, or removes the slices. Data that are not regular grids are left as they are.",
           "type": "object",
           "properties": {
             "ids": {
               "type": "array",
+              "description": "Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.",
               "items": {
+                "title": "DataId",
+                "description": "Id of a loaded data.",
                 "type": "string",
                 "minLength": 32,
                 "maxLength": 32
@@ -1440,15 +1510,19 @@
               "minItems": 1
             },
             "remove": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "true removes the slices from the data, and the other settings are ignored. Defaults to false."
             },
             "slices": {
               "type": "array",
+              "description": "The layers to show; needed unless remove is true.",
               "items": {
                 "type": "object",
+                "description": "A layer of the grid.",
                 "properties": {
                   "axis": {
                     "type": "integer",
+                    "description": "Grid axis the layer is across: 0 for i, 1 for j, 2 for k.",
                     "enum": [
                       0,
                       1,
@@ -1457,6 +1531,7 @@
                   },
                   "index": {
                     "type": "integer",
+                    "description": "Index of the layer along the axis, from 0. An index past the last layer shows the last one.",
                     "minimum": 0
                   }
                 },
@@ -1469,6 +1544,7 @@
             },
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -1480,9 +1556,41 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "description": "Ids of the data the filter was applied to.",
+                    "items": {
+                      "title": "DataId",
+                      "description": "Id of a filtered data.",
+                      "type": "string",
+                      "minLength": 32,
+                      "maxLength": 32
+                    }
+                  },
+                  "maxIndices": {
+                    "type": "array",
+                    "description": "Index of the last layer along each axis (i, j, k), the largest over the given grids: 0 when none of the data is a regular grid.",
+                    "items": {
+                      "type": "integer",
+                      "description": "Index of the last layer along an axis."
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "ids",
+                  "maxIndices"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -1497,11 +1605,15 @@
           "methods": [
             "POST"
           ],
+          "description": "Shrinks every element of the data toward its center in a viewer, to see inside meshes, or removes the shrink.",
           "type": "object",
           "properties": {
             "ids": {
               "type": "array",
+              "description": "Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.",
               "items": {
+                "title": "DataId",
+                "description": "Id of a loaded data.",
                 "type": "string",
                 "minLength": 32,
                 "maxLength": 32
@@ -1509,14 +1621,17 @@
               "minItems": 1
             },
             "remove": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "true removes the shrink from the data, and the other settings are ignored. Defaults to false."
             },
             "factor": {
               "type": "number",
+              "description": "Size of each element relative to its own size, from 0 to 1: 1 shows the elements unshrunk. Defaults to 0.8.",
               "minimum": 0
             },
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -1528,9 +1643,35 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "description": "Ids of the data the filter was applied to.",
+                    "items": {
+                      "title": "DataId",
+                      "description": "Id of a filtered data.",
+                      "type": "string",
+                      "minLength": 32,
+                      "maxLength": 32
+                    }
+                  },
+                  "factor": {
+                    "type": "number",
+                    "description": "The applied factor: 1 when the shrink was removed."
+                  }
+                },
+                "required": [
+                  "ids",
+                  "factor"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -1545,11 +1686,15 @@
           "methods": [
             "POST"
           ],
+          "description": "Moves the components of models apart in a viewer (an exploded view), or brings them back. Data that are not models are left as they are.",
           "type": "object",
           "properties": {
             "ids": {
               "type": "array",
+              "description": "Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.",
               "items": {
+                "title": "DataId",
+                "description": "Id of a loaded data.",
                 "type": "string",
                 "minLength": 32,
                 "maxLength": 32
@@ -1557,14 +1702,17 @@
               "minItems": 1
             },
             "remove": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "true removes the explosion from the data, and the other settings are ignored. Defaults to false."
             },
             "factor": {
               "type": "number",
+              "description": "How far the components move apart, from 0 to 1: 0 leaves them in place. Defaults to 0.2.",
               "minimum": 0
             },
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -1576,9 +1724,35 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "description": "Ids of the data the filter was applied to.",
+                    "items": {
+                      "title": "DataId",
+                      "description": "Id of a filtered data.",
+                      "type": "string",
+                      "minLength": 32,
+                      "maxLength": 32
+                    }
+                  },
+                  "factor": {
+                    "type": "number",
+                    "description": "The applied factor: 0 when the explosion was removed."
+                  }
+                },
+                "required": [
+                  "ids",
+                  "factor"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -1593,11 +1767,15 @@
           "methods": [
             "POST"
           ],
+          "description": "Cuts away the elements of the data that lie in front of any of the given planes in a viewer, or removes the cut: an element is kept when it lies behind every plane, on the side opposite to its normal.",
           "type": "object",
           "properties": {
             "ids": {
               "type": "array",
+              "description": "Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.",
               "items": {
+                "title": "DataId",
+                "description": "Id of a loaded data.",
                 "type": "string",
                 "minLength": 32,
                 "maxLength": 32
@@ -1605,25 +1783,32 @@
               "minItems": 1
             },
             "remove": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "true removes the cut from the data, and the other settings are ignored. Defaults to false."
             },
             "planes": {
               "type": "array",
+              "description": "The cutting planes; needed unless remove is true. An empty list removes the cut.",
               "items": {
                 "type": "object",
+                "description": "A cutting plane.",
                 "properties": {
                   "origin": {
                     "type": "array",
+                    "description": "A point of the plane, in data coordinates.",
                     "items": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "A coordinate."
                     },
                     "minItems": 3,
                     "maxItems": 3
                   },
                   "normal": {
                     "type": "array",
+                    "description": "Normal of the plane, in data coordinates: the elements on the side it points to are cut away.",
                     "items": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "A component of the vector."
                     },
                     "minItems": 3,
                     "maxItems": 3
@@ -1638,6 +1823,7 @@
             },
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -1649,9 +1835,30 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "description": "Ids of the data the filter was applied to.",
+                    "items": {
+                      "title": "DataId",
+                      "description": "Id of a filtered data.",
+                      "type": "string",
+                      "minLength": 32,
+                      "maxLength": 32
+                    }
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -4910,24 +5117,30 @@
           "methods": [
             "POST"
           ],
+          "description": "Changes the scene settings of a viewer: z scaling, background color, orientation axes and grid. Needs at least one of them; returns the settings it applied.",
           "type": "object",
           "properties": {
             "zScaling": {
               "type": "number",
+              "description": "Factor the z coordinates are multiplied by in the view, above 0: 1 shows the data unstretched.",
               "exclusiveMinimum": 0
             },
             "backgroundColor": {
               "type": "string",
+              "description": "Background color, as #rrggbb. An alpha suffix (#rrggbbaa) is accepted and ignored.",
               "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
             },
             "axes": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Whether the orientation axes marker shows."
             },
             "grid": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Whether the grid scale, the graduated axes around the shown data, shows."
             },
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -4937,9 +5150,33 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "zScaling": {
+                    "type": "number",
+                    "description": "The applied z scaling. Absent when not given."
+                  },
+                  "backgroundColor": {
+                    "type": "string",
+                    "description": "The applied background color, as given. Absent when not given."
+                  },
+                  "axes": {
+                    "type": "boolean",
+                    "description": "Whether the orientation axes marker now shows. Absent when not given."
+                  },
+                  "grid": {
+                    "type": "boolean",
+                    "description": "Whether the grid scale now shows. Absent when not given."
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -4954,14 +5191,17 @@
           "methods": [
             "POST"
           ],
+          "description": "Saves the current camera of a viewer under a name, then lists every saved camera position. Saved positions belong to the project: POST /api/controller/view/restore applies one to any viewer. Fails when the viewer has not shown anything yet.",
           "type": "object",
           "properties": {
             "name": {
               "type": "string",
+              "description": "Name to save the position under; it need not be unique.",
               "minLength": 1
             },
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -4973,9 +5213,43 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "positions": {
+                    "type": "array",
+                    "description": "Every saved camera position, the new one included.",
+                    "items": {
+                      "title": "ControllerCameraPosition",
+                      "type": "object",
+                      "description": "A saved camera position.",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "Id of the saved position: the positionId POST /api/controller/view/restore takes."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Name the position was saved under."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "positions"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -4990,13 +5264,16 @@
           "methods": [
             "POST"
           ],
+          "description": "Moves the camera of a viewer to a saved camera position.",
           "type": "object",
           "properties": {
             "positionId": {
-              "type": "integer"
+              "type": "integer",
+              "description": "Id of the saved position, as GET /api/controller/viewer/state lists it in cameraPositions."
             },
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -5008,9 +5285,28 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "positionId": {
+                    "type": "integer",
+                    "description": "Id of the restored position."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Name of the restored position."
+                  }
+                },
+                "required": [
+                  "positionId",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -5025,10 +5321,12 @@
           "methods": [
             "POST"
           ],
+          "description": "Resets the camera of a viewer so that every shown data fits in the view.",
           "type": "object",
           "properties": {
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -5038,9 +5336,16 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request: always empty.",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -5055,10 +5360,12 @@
           "methods": [
             "POST"
           ],
+          "description": "Turns the camera of a viewer to look at the shown data along an axis.",
           "type": "object",
           "properties": {
             "orientation": {
               "type": "string",
+              "description": "Side the camera looks from: xplus places the camera on the +x side, looking toward -x; xminus on the -x side; and likewise for y and z. z points up when looking from an x or y side, y when looking from a z side.",
               "enum": [
                 "xplus",
                 "xminus",
@@ -5070,6 +5377,7 @@
             },
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -5081,9 +5389,31 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "orientation": {
+                    "type": "string",
+                    "description": "The applied orientation.",
+                    "enum": [
+                      "xplus",
+                      "xminus",
+                      "yplus",
+                      "yminus",
+                      "zplus",
+                      "zminus"
+                    ]
+                  }
+                },
+                "required": [
+                  "orientation"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -5098,51 +5428,64 @@
           "methods": [
             "POST"
           ],
+          "description": "Points the camera of a viewer at a point, or at a data or some of its components, from a direction, and returns the final camera. Coordinates are data coordinates: the z scaling of the viewer is applied for you. With an id, the camera distance fits the data; otherwise the current distance is kept.",
           "type": "object",
           "properties": {
             "direction": {
               "type": "array",
+              "description": "Direction from the looked-at point toward the camera, in data coordinates: any length but zero.",
               "items": {
-                "type": "number"
+                "type": "number",
+                "description": "A component of the vector."
               },
               "minItems": 3,
               "maxItems": 3
             },
             "center": {
               "type": "array",
+              "description": "Point to look at, in data coordinates. Defaults to the center of the data given by id: give center, id or both.",
               "items": {
-                "type": "number"
+                "type": "number",
+                "description": "A coordinate."
               },
               "minItems": 3,
               "maxItems": 3
             },
             "viewUp": {
               "type": "array",
+              "description": "Upward direction of the view, in data coordinates; must not be parallel to direction. Defaults to +z, or to +y when direction is close to the z axis.",
               "items": {
-                "type": "number"
+                "type": "number",
+                "description": "A component of the vector."
               },
               "minItems": 3,
               "maxItems": 3
             },
             "id": {
+              "title": "DataId",
+              "description": "Id of the data to frame, as GET /api/controller/data/list returns it: the camera distance then fits the data, or its components.",
               "type": "string",
               "minLength": 32,
               "maxLength": 32
             },
             "componentIds": {
               "type": "array",
+              "description": "Geode ids of the components to frame, as GET /api/controller/data/details lists them in components: at least one. Only for a model, and needs its id; defaults to the whole data.",
               "items": {
-                "type": "string"
+                "type": "string",
+                "description": "Geode id of a component of the model."
               },
               "minItems": 1
             },
             "viewAngle": {
               "type": "number",
+              "description": "Vertical view angle, in degrees, above 0 and below 180. Defaults to the current one.",
               "exclusiveMinimum": 0,
               "exclusiveMaximum": 180
             },
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -5154,9 +5497,69 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "camera": {
+                    "title": "ControllerCamera",
+                    "type": "object",
+                    "description": "The camera once the move ended. Absent when the viewer has not shown anything yet.",
+                    "properties": {
+                      "position": {
+                        "type": "array",
+                        "description": "Position of the camera, in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer).",
+                        "items": {
+                          "type": "number",
+                          "description": "A coordinate."
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "focalPoint": {
+                        "type": "array",
+                        "description": "Point the camera looks at, in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer).",
+                        "items": {
+                          "type": "number",
+                          "description": "A coordinate."
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "viewUp": {
+                        "type": "array",
+                        "description": "Upward direction of the view, in scene coordinates.",
+                        "items": {
+                          "type": "number",
+                          "description": "A component of the vector."
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "viewAngle": {
+                        "type": "number",
+                        "description": "Vertical view angle, in degrees."
+                      },
+                      "distance": {
+                        "type": "number",
+                        "description": "Distance from the camera position to the focal point, in scene units. Absent when the camera of the viewer was last set from a saved state that does not hold it."
+                      }
+                    },
+                    "required": [
+                      "position",
+                      "focalPoint",
+                      "viewUp",
+                      "viewAngle"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -5171,22 +5574,28 @@
           "methods": [
             "POST"
           ],
+          "description": "Moves the camera of a viewer so that a data, or some components of a model, fill the view.",
           "type": "object",
           "properties": {
             "id": {
+              "title": "DataId",
+              "description": "Id of the data, as GET /api/controller/data/list returns it.",
               "type": "string",
               "minLength": 32,
               "maxLength": 32
             },
             "componentIds": {
               "type": "array",
+              "description": "Geode ids of the components to frame, as GET /api/controller/data/details lists them in components: at least one. Only for a model; defaults to the whole data.",
               "items": {
-                "type": "string"
+                "type": "string",
+                "description": "Geode id of a component of the model."
               },
               "minItems": 1
             },
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -5198,9 +5607,26 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "id": {
+                    "title": "DataId",
+                    "description": "Id of the framed data.",
+                    "type": "string",
+                    "minLength": 32,
+                    "maxLength": 32
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -5215,52 +5641,65 @@
           "methods": [
             "POST"
           ],
+          "description": "Sets the camera of a viewer and returns the final camera: first the absolute settings (position, focalPoint, viewUp, viewAngle), then the relative moves around the focal point (azimuth, elevation, roll, zoom). Needs at least one of them. Points and directions are in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer); POST /api/controller/view/look_at takes data coordinates instead. Linked viewers follow the camera.",
           "type": "object",
           "properties": {
             "position": {
               "type": "array",
+              "description": "New position of the camera, in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer).",
               "items": {
-                "type": "number"
+                "type": "number",
+                "description": "A coordinate."
               },
               "minItems": 3,
               "maxItems": 3
             },
             "focalPoint": {
               "type": "array",
+              "description": "New point the camera looks at, in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer).",
               "items": {
-                "type": "number"
+                "type": "number",
+                "description": "A coordinate."
               },
               "minItems": 3,
               "maxItems": 3
             },
             "viewUp": {
               "type": "array",
+              "description": "New upward direction of the view, in scene coordinates.",
               "items": {
-                "type": "number"
+                "type": "number",
+                "description": "A component of the vector."
               },
               "minItems": 3,
               "maxItems": 3
             },
             "viewAngle": {
               "type": "number",
+              "description": "New vertical view angle, in degrees, above 0 and below 180.",
               "exclusiveMinimum": 0,
               "exclusiveMaximum": 180
             },
             "azimuth": {
-              "type": "number"
+              "type": "number",
+              "description": "Rotation of the camera about the view up direction, centered on the focal point, in degrees."
             },
             "elevation": {
-              "type": "number"
+              "type": "number",
+              "description": "Rotation of the camera about the horizontal axis of the view, centered on the focal point, in degrees: positive moves the camera up."
             },
             "roll": {
-              "type": "number"
+              "type": "number",
+              "description": "Rotation of the view up direction about the line of sight, in degrees."
             },
             "zoom": {
               "type": "number",
+              "description": "Zoom factor, above 0: above 1 zooms in, below 1 zooms out.",
               "exclusiveMinimum": 0
             },
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -5270,9 +5709,71 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "camera": {
+                    "title": "ControllerCamera",
+                    "type": "object",
+                    "description": "The camera once moved.",
+                    "properties": {
+                      "position": {
+                        "type": "array",
+                        "description": "Position of the camera, in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer).",
+                        "items": {
+                          "type": "number",
+                          "description": "A coordinate."
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "focalPoint": {
+                        "type": "array",
+                        "description": "Point the camera looks at, in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer).",
+                        "items": {
+                          "type": "number",
+                          "description": "A coordinate."
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "viewUp": {
+                        "type": "array",
+                        "description": "Upward direction of the view, in scene coordinates.",
+                        "items": {
+                          "type": "number",
+                          "description": "A component of the vector."
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "viewAngle": {
+                        "type": "number",
+                        "description": "Vertical view angle, in degrees."
+                      },
+                      "distance": {
+                        "type": "number",
+                        "description": "Distance from the camera position to the focal point, in scene units. Absent when the camera of the viewer was last set from a saved state that does not hold it."
+                      }
+                    },
+                    "required": [
+                      "position",
+                      "focalPoint",
+                      "viewUp",
+                      "viewAngle"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "camera"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -5289,10 +5790,12 @@
           "methods": [
             "GET"
           ],
+          "description": "Describes a viewer: its z scaling, its camera, the saved camera positions and the orientations POST /api/controller/view/orient takes.",
           "type": "object",
           "properties": {
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -5302,9 +5805,117 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "zScaling": {
+                    "type": "number",
+                    "description": "Factor the z coordinates are multiplied by in the view: 1 shows the data unstretched."
+                  },
+                  "camera": {
+                    "title": "ControllerCamera",
+                    "type": "object",
+                    "description": "Current camera of the viewer. Absent when the viewer has not shown anything yet.",
+                    "properties": {
+                      "position": {
+                        "type": "array",
+                        "description": "Position of the camera, in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer).",
+                        "items": {
+                          "type": "number",
+                          "description": "A coordinate."
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "focalPoint": {
+                        "type": "array",
+                        "description": "Point the camera looks at, in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer).",
+                        "items": {
+                          "type": "number",
+                          "description": "A coordinate."
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "viewUp": {
+                        "type": "array",
+                        "description": "Upward direction of the view, in scene coordinates.",
+                        "items": {
+                          "type": "number",
+                          "description": "A component of the vector."
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "viewAngle": {
+                        "type": "number",
+                        "description": "Vertical view angle, in degrees."
+                      },
+                      "distance": {
+                        "type": "number",
+                        "description": "Distance from the camera position to the focal point, in scene units. Absent when the camera of the viewer was last set from a saved state that does not hold it."
+                      }
+                    },
+                    "required": [
+                      "position",
+                      "focalPoint",
+                      "viewUp",
+                      "viewAngle"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "cameraPositions": {
+                    "type": "array",
+                    "description": "The saved camera positions of the project, which POST /api/controller/view/restore applies.",
+                    "items": {
+                      "title": "ControllerCameraPosition",
+                      "type": "object",
+                      "description": "A saved camera position.",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "Id of the saved position: the positionId POST /api/controller/view/restore takes."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Name the position was saved under."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "orientations": {
+                    "type": "array",
+                    "description": "The orientations POST /api/controller/view/orient takes.",
+                    "items": {
+                      "type": "string",
+                      "description": "An orientation.",
+                      "enum": [
+                        "xplus",
+                        "xminus",
+                        "yplus",
+                        "yminus",
+                        "zplus",
+                        "zminus"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "zScaling",
+                  "cameraPositions",
+                  "orientations"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -5321,15 +5932,19 @@
           "methods": [
             "POST"
           ],
+          "description": "Links or unlinks the cameras of two viewers, or of every open viewer, and returns the open viewers. Linked viewers share one camera.",
           "type": "object",
           "properties": {
             "synced": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "true links the cameras, false unlinks them. Without viewerIds, true gives every viewer the camera of the first one, false removes every link."
             },
             "viewerIds": {
               "type": "array",
+              "description": "The two viewers to link or unlink, as GET /api/controller/viewers/list returns them. Defaults to every open viewer.",
               "items": {
                 "type": "string",
+                "description": "Id of a viewer.",
                 "pattern": "^viewer_[0-9]+$"
               },
               "minItems": 2,
@@ -5345,9 +5960,61 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "viewers": {
+                    "type": "array",
+                    "description": "The open viewers, in the order Vease shows them.",
+                    "items": {
+                      "title": "ControllerViewer",
+                      "type": "object",
+                      "description": "An open viewer.",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Id of the viewer (viewer_1, viewer_2, ...): the viewerId the other routes take."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...)."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "links": {
+                    "type": "array",
+                    "description": "The camera links. Viewers linked directly, or through other viewers, share one camera. Empty when no camera is linked.",
+                    "items": {
+                      "type": "array",
+                      "description": "A link: the ids of the viewers it joins directly.",
+                      "items": {
+                        "type": "string",
+                        "description": "Id of a linked viewer."
+                      }
+                    }
+                  },
+                  "maxViewers": {
+                    "type": "integer",
+                    "description": "The most viewers Vease shows at once (4)."
+                  }
+                },
+                "required": [
+                  "viewers",
+                  "links",
+                  "maxViewers"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -5362,6 +6029,7 @@
           "methods": [
             "GET"
           ],
+          "description": "Lists the open viewers, the links between their cameras, and the most viewers Vease shows at once.",
           "type": "object",
           "properties": {},
           "required": [],
@@ -5370,9 +6038,61 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "viewers": {
+                    "type": "array",
+                    "description": "The open viewers, in the order Vease shows them.",
+                    "items": {
+                      "title": "ControllerViewer",
+                      "type": "object",
+                      "description": "An open viewer.",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Id of the viewer (viewer_1, viewer_2, ...): the viewerId the other routes take."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...)."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "links": {
+                    "type": "array",
+                    "description": "The camera links. Viewers linked directly, or through other viewers, share one camera. Empty when no camera is linked.",
+                    "items": {
+                      "type": "array",
+                      "description": "A link: the ids of the viewers it joins directly.",
+                      "items": {
+                        "type": "string",
+                        "description": "Id of a linked viewer."
+                      }
+                    }
+                  },
+                  "maxViewers": {
+                    "type": "integer",
+                    "description": "The most viewers Vease shows at once (4)."
+                  }
+                },
+                "required": [
+                  "viewers",
+                  "links",
+                  "maxViewers"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -5387,14 +6107,17 @@
           "methods": [
             "POST"
           ],
+          "description": "Opens a new viewer that duplicates an open one: same data, same view. Fails when the most viewers are open already. Returns the id of the new viewer and the open viewers.",
           "type": "object",
           "properties": {
             "sourceId": {
               "type": "string",
+              "description": "Id of the viewer to duplicate, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
               "pattern": "^viewer_[0-9]+$"
             },
             "synced": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Whether the camera of the new viewer is linked to the one of its source. Defaults to false."
             }
           },
           "required": [],
@@ -5403,9 +6126,66 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Id of the new viewer (viewer_1, viewer_2, ...)."
+                  },
+                  "viewers": {
+                    "type": "array",
+                    "description": "The open viewers, in the order Vease shows them.",
+                    "items": {
+                      "title": "ControllerViewer",
+                      "type": "object",
+                      "description": "An open viewer.",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Id of the viewer (viewer_1, viewer_2, ...): the viewerId the other routes take."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...)."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "links": {
+                    "type": "array",
+                    "description": "The camera links. Viewers linked directly, or through other viewers, share one camera. Empty when no camera is linked.",
+                    "items": {
+                      "type": "array",
+                      "description": "A link: the ids of the viewers it joins directly.",
+                      "items": {
+                        "type": "string",
+                        "description": "Id of a linked viewer."
+                      }
+                    }
+                  },
+                  "maxViewers": {
+                    "type": "integer",
+                    "description": "The most viewers Vease shows at once (4)."
+                  }
+                },
+                "required": [
+                  "id",
+                  "viewers",
+                  "links",
+                  "maxViewers"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -5420,10 +6200,12 @@
           "methods": [
             "POST"
           ],
+          "description": "Opens or closes viewers until the given number is open, and returns the open viewers. New viewers duplicate the first one, and are linked to their neighbours when every camera is linked; the last viewers close first.",
           "type": "object",
           "properties": {
             "count": {
               "type": "integer",
+              "description": "Number of viewers to show, from 1 to 4.",
               "minimum": 1,
               "maximum": 4
             }
@@ -5436,9 +6218,61 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "viewers": {
+                    "type": "array",
+                    "description": "The open viewers, in the order Vease shows them.",
+                    "items": {
+                      "title": "ControllerViewer",
+                      "type": "object",
+                      "description": "An open viewer.",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Id of the viewer (viewer_1, viewer_2, ...): the viewerId the other routes take."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...)."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "links": {
+                    "type": "array",
+                    "description": "The camera links. Viewers linked directly, or through other viewers, share one camera. Empty when no camera is linked.",
+                    "items": {
+                      "type": "array",
+                      "description": "A link: the ids of the viewers it joins directly.",
+                      "items": {
+                        "type": "string",
+                        "description": "Id of a linked viewer."
+                      }
+                    }
+                  },
+                  "maxViewers": {
+                    "type": "integer",
+                    "description": "The most viewers Vease shows at once (4)."
+                  }
+                },
+                "required": [
+                  "viewers",
+                  "links",
+                  "maxViewers"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",
@@ -5453,10 +6287,12 @@
           "methods": [
             "POST"
           ],
+          "description": "Closes a viewer and returns the viewers left open. The last open viewer cannot be closed.",
           "type": "object",
           "properties": {
             "viewerId": {
               "type": "string",
+              "description": "Id of the viewer to close, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...).",
               "pattern": "^viewer_[0-9]+$"
             }
           },
@@ -5468,9 +6304,61 @@
             "type": "object",
             "properties": {
               "statusCode": {
-                "type": "integer"
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
               },
-              "response": {}
+              "response": {
+                "type": "object",
+                "description": "The result of the request.",
+                "properties": {
+                  "viewers": {
+                    "type": "array",
+                    "description": "The open viewers, in the order Vease shows them.",
+                    "items": {
+                      "title": "ControllerViewer",
+                      "type": "object",
+                      "description": "An open viewer.",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Id of the viewer (viewer_1, viewer_2, ...): the viewerId the other routes take."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...)."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "links": {
+                    "type": "array",
+                    "description": "The camera links. Viewers linked directly, or through other viewers, share one camera. Empty when no camera is linked.",
+                    "items": {
+                      "type": "array",
+                      "description": "A link: the ids of the viewers it joins directly.",
+                      "items": {
+                        "type": "string",
+                        "description": "Id of a linked viewer."
+                      }
+                    }
+                  },
+                  "maxViewers": {
+                    "type": "integer",
+                    "description": "The most viewers Vease shows at once (4)."
+                  }
+                },
+                "required": [
+                  "viewers",
+                  "links",
+                  "maxViewers"
+                ],
+                "additionalProperties": false
+              }
             },
             "required": [
               "statusCode",

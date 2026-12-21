@@ -1,14 +1,17 @@
 {
   "route": "/orient",
   "methods": ["POST"],
+  "description": "Turns the camera of a viewer to look at the shown data along an axis.",
   "type": "object",
   "properties": {
     "orientation": {
       "type": "string",
+      "description": "Side the camera looks from: xplus places the camera on the +x side, looking toward -x; xminus on the -x side; and likewise for y and z. z points up when looking from an x or y side, y when looking from a z side.",
       "enum": ["xplus", "xminus", "yplus", "yminus", "zplus", "zminus"]
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -18,9 +21,22 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "orientation": {
+            "type": "string",
+            "description": "The applied orientation.",
+            "enum": ["xplus", "xminus", "yplus", "yminus", "zplus", "zminus"]
+          }
+        },
+        "required": ["orientation"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

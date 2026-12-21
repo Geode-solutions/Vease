@@ -2,7 +2,7 @@
 import type json from "./vease_schemas.json";
 
 import type { DataId, GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { AttributeName, AttributeRangeMaximum, AttributeRangeMinimum } from "@geode/opengeodeweb-viewer/schema_types";
+import type { AttributeItem, AttributeName, AttributeRangeMaximum, AttributeRangeMinimum } from "@geode/opengeodeweb-viewer/schema_types";
 import type { GeodeObjectType, ViewerObjectType } from "@geode/opengeodeweb-microservice/data_types";
 
 export interface ControllerAuthLoginParams {
@@ -43,9 +43,16 @@ export interface ControllerDataRenameParams {
  *
  * Id of the created data.
  *
+ * Id of a filtered data.
+ *
  * Id of the horizon stack, as GET /api/controller/data/list returns it.
  *
  * Id of the created horizon stack.
+ *
+ * Id of the data to frame, as GET /api/controller/data/list returns it: the camera distance
+ * then fits the data, or its components.
+ *
+ * Id of the framed data.
  */
 export interface ControllerDataRenameResponse {
     response:   ControllerDataRenameResponseResponse; // The result of the request.
@@ -216,17 +223,26 @@ export interface ControllerDataAttribute {
 
 /**
  * Element kind the attribute is stored on.
+ *
+ * Element kind the attribute was found on, in the first data. Absent when the threshold was
+ * removed.
  */
 export type ControllerDataAttributeLocation = "vertex" | "edge" | "cell" | "polygon" | "polyhedron";
 
 /**
  * Largest value of the attribute (of its first component).
+ *
+ * Highest value kept. Absent when the threshold was removed.
  */
 /**
  * Smallest value of the attribute (of its first component).
+ *
+ * Lowest value kept. Absent when the threshold was removed.
  */
 /**
  * Name of the attribute.
+ *
+ * Name of the thresholded attribute. Absent when the threshold was removed.
  */
 /**
  * Target the attribute is on (see targets).
@@ -495,80 +511,253 @@ export interface ControllerExportProjectResponseResponse {
     filePath: string; // Path of the written file.
 }
 
+/**
+ * Shows only the elements of the data whose attribute value lies in a range, in a viewer,
+ * or removes the threshold. Every data must hold the attribute on the same kind of element,
+ * as a time series for all of them or for none; a time series is thresholded on its first
+ * time step.
+ */
 export interface ControllerFilterThresholdParams {
+    /**
+     * Name of the attribute, as GET /api/controller/data/details lists it in attributes; needed
+     * unless remove is true.
+     */
     attribute?: string;
-    ids:        string[];
-    item?:      number;
+    ids:        DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    item?:      number; // Component of the attribute to threshold on, for a vector attribute, from 0. Defaults to 0.
+    /**
+     * Element kind the attribute is stored on: vertex (or point, the same), edge, cell, polygon
+     * or polyhedron. cell also matches edge, polygon and polyhedron attributes. Defaults to the
+     * first kind holding the attribute.
+     */
     location?:  Location;
+    /**
+     * Highest value kept. Give both minimum and maximum, or neither: the range then spans the
+     * values of the attribute over every data.
+     */
     maximum?:   number;
+    /**
+     * Lowest value kept. Give both minimum and maximum, or neither: the range then spans the
+     * values of the attribute over every data.
+     */
     minimum?:   number;
+    /**
+     * true removes the threshold from the data, and the other settings are ignored. Defaults to
+     * false.
+     */
     remove?:    boolean;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:  string;
 }
 
+/**
+ * Element kind the attribute is stored on: vertex (or point, the same), edge, cell, polygon
+ * or polyhedron. cell also matches edge, polygon and polyhedron attributes. Defaults to the
+ * first kind holding the attribute.
+ */
 export type Location = "vertex" | "edge" | "cell" | "polygon" | "polyhedron" | "point";
 
 export interface ControllerFilterThresholdResponse {
-    response:   any;
+    response:   ControllerFilterThresholdResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerFilterThresholdResponseResponse {
+    attribute?: AttributeName; // Name of the thresholded attribute. Absent when the threshold was removed.
+    ids:        DataId[]; // Ids of the data the filter was applied to.
+    item?:      AttributeItem; // The thresholded component of the attribute. Absent when the threshold was removed.
+    /**
+     * Element kind the attribute was found on, in the first data. Absent when the threshold was
+     * removed.
+     */
+    location?:  ControllerDataAttributeLocation;
+    maximum?:   AttributeRangeMaximum; // Highest value kept. Absent when the threshold was removed.
+    minimum?:   AttributeRangeMinimum; // Lowest value kept. Absent when the threshold was removed.
+}
+
+/**
+ * The thresholded component of the attribute. Absent when the threshold was removed.
+ */
+/**
+ * Shows only some layers of regular grids in a viewer, one per slice, or removes the
+ * slices. Data that are not regular grids are left as they are.
+ */
 export interface ControllerFilterSliceParams {
-    ids:       string[];
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * true removes the slices from the data, and the other settings are ignored. Defaults to
+     * false.
+     */
     remove?:   boolean;
-    slices?:   Slice[];
+    slices?:   Slice[]; // The layers to show; needed unless remove is true.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
+/**
+ * A layer of the grid.
+ */
 export interface Slice {
-    axis:  number;
+    axis:  number; // Grid axis the layer is across: 0 for i, 1 for j, 2 for k.
+    /**
+     * Index of the layer along the axis, from 0. An index past the last layer shows the last
+     * one.
+     */
     index: number;
 }
 
 export interface ControllerFilterSliceResponse {
-    response:   any;
+    response:   ControllerFilterSliceResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerFilterSliceResponseResponse {
+    ids:        DataId[]; // Ids of the data the filter was applied to.
+    /**
+     * Index of the last layer along each axis (i, j, k), the largest over the given grids: 0
+     * when none of the data is a regular grid.
+     */
+    maxIndices: number[];
+}
+
+/**
+ * Shrinks every element of the data toward its center in a viewer, to see inside meshes, or
+ * removes the shrink.
+ */
 export interface ControllerFilterShrinkParams {
+    /**
+     * Size of each element relative to its own size, from 0 to 1: 1 shows the elements
+     * unshrunk. Defaults to 0.8.
+     */
     factor?:   number;
-    ids:       string[];
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * true removes the shrink from the data, and the other settings are ignored. Defaults to
+     * false.
+     */
     remove?:   boolean;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerFilterShrinkResponse {
-    response:   any;
+    response:   ControllerFilterShrinkResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerFilterShrinkResponseResponse {
+    factor: number; // The applied factor: 1 when the shrink was removed.
+    ids:    DataId[]; // Ids of the data the filter was applied to.
+}
+
+/**
+ * Moves the components of models apart in a viewer (an exploded view), or brings them back.
+ * Data that are not models are left as they are.
+ */
 export interface ControllerFilterExplodeParams {
-    factor?:   number;
-    ids:       string[];
+    factor?:   number; // How far the components move apart, from 0 to 1: 0 leaves them in place. Defaults to 0.2.
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    /**
+     * true removes the explosion from the data, and the other settings are ignored. Defaults to
+     * false.
+     */
     remove?:   boolean;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerFilterExplodeResponse {
-    response:   any;
+    response:   ControllerFilterExplodeResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerFilterExplodeResponseResponse {
+    factor: number; // The applied factor: 0 when the explosion was removed.
+    ids:    DataId[]; // Ids of the data the filter was applied to.
+}
+
+/**
+ * Cuts away the elements of the data that lie in front of any of the given planes in a
+ * viewer, or removes the cut: an element is kept when it lies behind every plane, on the
+ * side opposite to its normal.
+ */
 export interface ControllerFilterClipParams {
-    ids:       string[];
-    planes?:   Plane[];
-    remove?:   boolean;
+    ids:       DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
+    planes?:   Plane[]; // The cutting planes; needed unless remove is true. An empty list removes the cut.
+    remove?:   boolean; // true removes the cut from the data, and the other settings are ignored. Defaults to false.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
+/**
+ * A cutting plane.
+ */
 export interface Plane {
+    /**
+     * Normal of the plane, in data coordinates: the elements on the side it points to are cut
+     * away.
+     */
     normal: number[];
-    origin: number[];
+    origin: number[]; // A point of the plane, in data coordinates.
 }
 
 export interface ControllerFilterClipResponse {
-    response:   any;
+    response:   ControllerFilterClipResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
+}
+
+/**
+ * The result of the request.
+ */
+export interface ControllerFilterClipResponseResponse {
+    ids: DataId[]; // Ids of the data the filter was applied to.
 }
 
 /**
@@ -1427,156 +1616,649 @@ export interface ControllerStyleModelSurfacesVertexAttributeResponse {
     statusCode: number;
 }
 
+/**
+ * Changes the scene settings of a viewer: z scaling, background color, orientation axes and
+ * grid. Needs at least one of them; returns the settings it applied.
+ */
 export interface ControllerViewSceneParams {
-    axes?:            boolean;
-    backgroundColor?: string;
-    grid?:            boolean;
+    axes?:            boolean; // Whether the orientation axes marker shows.
+    backgroundColor?: string; // Background color, as #rrggbb. An alpha suffix (#rrggbbaa) is accepted and ignored.
+    grid?:            boolean; // Whether the grid scale, the graduated axes around the shown data, shows.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:        string;
+    /**
+     * Factor the z coordinates are multiplied by in the view, above 0: 1 shows the data
+     * unstretched.
+     */
     zScaling?:        number;
 }
 
 export interface ControllerViewSceneResponse {
-    response:   any;
+    response:   ControllerViewSceneResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerViewSceneResponseResponse {
+    axes?:            boolean; // Whether the orientation axes marker now shows. Absent when not given.
+    backgroundColor?: string; // The applied background color, as given. Absent when not given.
+    grid?:            boolean; // Whether the grid scale now shows. Absent when not given.
+    zScaling?:        number; // The applied z scaling. Absent when not given.
+}
+
+/**
+ * Saves the current camera of a viewer under a name, then lists every saved camera
+ * position. Saved positions belong to the project: POST /api/controller/view/restore
+ * applies one to any viewer. Fails when the viewer has not shown anything yet.
+ */
 export interface ControllerViewSaveParams {
-    name:      string;
+    name:      string; // Name to save the position under; it need not be unique.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerViewSaveResponse {
-    response:   any;
+    response:   ControllerViewSaveResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerViewSaveResponseResponse {
+    positions: PositionElement[]; // Every saved camera position, the new one included.
+}
+
+/**
+ * A saved camera position.
+ */
+export interface PositionElement {
+    id:   number; // Id of the saved position: the positionId POST /api/controller/view/restore takes.
+    name: string; // Name the position was saved under.
+}
+
+/**
+ * Moves the camera of a viewer to a saved camera position.
+ */
 export interface ControllerViewRestoreParams {
-    positionId: number;
+    positionId: number; // Id of the saved position, as GET /api/controller/viewer/state lists it in cameraPositions.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:  string;
 }
 
 export interface ControllerViewRestoreResponse {
-    response:   any;
+    response:   ControllerViewRestoreResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerViewRestoreResponseResponse {
+    name:       string; // Name of the restored position.
+    positionId: number; // Id of the restored position.
+}
+
+/**
+ * Resets the camera of a viewer so that every shown data fits in the view.
+ */
 export interface ControllerViewResetParams {
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerViewResetResponse {
-    response:   any;
+    response:   ControllerViewResetResponseResponse; // The result of the request: always empty.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
-export interface ControllerViewOrientParams {
-    orientation: Orientation;
-    viewerId?:   string;
+/**
+ * The result of the request: always empty.
+ */
+export interface ControllerViewResetResponseResponse {
 }
 
+/**
+ * Turns the camera of a viewer to look at the shown data along an axis.
+ */
+export interface ControllerViewOrientParams {
+    /**
+     * Side the camera looks from: xplus places the camera on the +x side, looking toward -x;
+     * xminus on the -x side; and likewise for y and z. z points up when looking from an x or y
+     * side, y when looking from a z side.
+     */
+    orientation: Orientation;
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
+    viewerId?: string;
+}
+
+/**
+ * Side the camera looks from: xplus places the camera on the +x side, looking toward -x;
+ * xminus on the -x side; and likewise for y and z. z points up when looking from an x or y
+ * side, y when looking from a z side.
+ *
+ * The applied orientation.
+ *
+ * An orientation.
+ */
 export type Orientation = "xplus" | "xminus" | "yplus" | "yminus" | "zplus" | "zminus";
 
 export interface ControllerViewOrientResponse {
-    response:   any;
+    response:   ControllerViewOrientResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerViewOrientResponseResponse {
+    orientation: Orientation; // The applied orientation.
+}
+
+/**
+ * Points the camera of a viewer at a point, or at a data or some of its components, from a
+ * direction, and returns the final camera. Coordinates are data coordinates: the z scaling
+ * of the viewer is applied for you. With an id, the camera distance fits the data;
+ * otherwise the current distance is kept.
+ */
 export interface ControllerViewLookAtParams {
+    /**
+     * Point to look at, in data coordinates. Defaults to the center of the data given by id:
+     * give center, id or both.
+     */
     center?:       number[];
+    /**
+     * Geode ids of the components to frame, as GET /api/controller/data/details lists them in
+     * components: at least one. Only for a model, and needs its id; defaults to the whole data.
+     */
     componentIds?: string[];
+    /**
+     * Direction from the looked-at point toward the camera, in data coordinates: any length but
+     * zero.
+     */
     direction:     number[];
-    id?:           string;
-    viewAngle?:    number;
+    /**
+     * Id of the data to frame, as GET /api/controller/data/list returns it: the camera distance
+     * then fits the data, or its components.
+     */
+    id?:           DataId;
+    viewAngle?:    number; // Vertical view angle, in degrees, above 0 and below 180. Defaults to the current one.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
+    /**
+     * Upward direction of the view, in data coordinates; must not be parallel to direction.
+     * Defaults to +z, or to +y when direction is close to the z axis.
+     */
     viewUp?:       number[];
 }
 
 export interface ControllerViewLookAtResponse {
-    response:   any;
+    response:   ControllerViewLookAtResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerViewLookAtResponseResponse {
+    camera?: PurpleControllerCamera; // The camera once the move ended. Absent when the viewer has not shown anything yet.
+}
+
+/**
+ * The camera once the move ended. Absent when the viewer has not shown anything yet.
+ */
+export interface PurpleControllerCamera {
+    /**
+     * Distance from the camera position to the focal point, in scene units. Absent when the
+     * camera of the viewer was last set from a saved state that does not hold it.
+     */
+    distance?:  number;
+    /**
+     * Point the camera looks at, in scene coordinates (the data coordinates with z multiplied
+     * by the z scaling of the viewer).
+     */
+    focalPoint: number[];
+    /**
+     * Position of the camera, in scene coordinates (the data coordinates with z multiplied by
+     * the z scaling of the viewer).
+     */
+    position:   number[];
+    viewAngle:  number; // Vertical view angle, in degrees.
+    viewUp:     number[]; // Upward direction of the view, in scene coordinates.
+}
+
+/**
+ * Moves the camera of a viewer so that a data, or some components of a model, fill the view.
+ */
 export interface ControllerViewFocusParams {
+    /**
+     * Geode ids of the components to frame, as GET /api/controller/data/details lists them in
+     * components: at least one. Only for a model; defaults to the whole data.
+     */
     componentIds?: string[];
-    id:            string;
+    id:            DataId; // Id of the data, as GET /api/controller/data/list returns it.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:     string;
 }
 
 export interface ControllerViewFocusResponse {
-    response:   any;
+    response:   ControllerViewFocusResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerViewFocusResponseResponse {
+    id: DataId; // Id of the framed data.
+}
+
+/**
+ * Sets the camera of a viewer and returns the final camera: first the absolute settings
+ * (position, focalPoint, viewUp, viewAngle), then the relative moves around the focal point
+ * (azimuth, elevation, roll, zoom). Needs at least one of them. Points and directions are
+ * in scene coordinates (the data coordinates with z multiplied by the z scaling of the
+ * viewer); POST /api/controller/view/look_at takes data coordinates instead. Linked viewers
+ * follow the camera.
+ */
 export interface ControllerViewCameraParams {
+    /**
+     * Rotation of the camera about the view up direction, centered on the focal point, in
+     * degrees.
+     */
     azimuth?:    number;
+    /**
+     * Rotation of the camera about the horizontal axis of the view, centered on the focal
+     * point, in degrees: positive moves the camera up.
+     */
     elevation?:  number;
+    /**
+     * New point the camera looks at, in scene coordinates (the data coordinates with z
+     * multiplied by the z scaling of the viewer).
+     */
     focalPoint?: number[];
+    /**
+     * New position of the camera, in scene coordinates (the data coordinates with z multiplied
+     * by the z scaling of the viewer).
+     */
     position?:   number[];
-    roll?:       number;
-    viewAngle?:  number;
+    roll?:       number; // Rotation of the view up direction about the line of sight, in degrees.
+    viewAngle?:  number; // New vertical view angle, in degrees, above 0 and below 180.
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?:   string;
-    viewUp?:     number[];
-    zoom?:       number;
+    viewUp?:     number[]; // New upward direction of the view, in scene coordinates.
+    zoom?:       number; // Zoom factor, above 0: above 1 zooms in, below 1 zooms out.
 }
 
 export interface ControllerViewCameraResponse {
-    response:   any;
+    response:   ControllerViewCameraResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerViewCameraResponseResponse {
+    camera: FluffyControllerCamera; // The camera once moved.
+}
+
+/**
+ * The camera once moved.
+ */
+export interface FluffyControllerCamera {
+    /**
+     * Distance from the camera position to the focal point, in scene units. Absent when the
+     * camera of the viewer was last set from a saved state that does not hold it.
+     */
+    distance?:  number;
+    /**
+     * Point the camera looks at, in scene coordinates (the data coordinates with z multiplied
+     * by the z scaling of the viewer).
+     */
+    focalPoint: number[];
+    /**
+     * Position of the camera, in scene coordinates (the data coordinates with z multiplied by
+     * the z scaling of the viewer).
+     */
+    position:   number[];
+    viewAngle:  number; // Vertical view angle, in degrees.
+    viewUp:     number[]; // Upward direction of the view, in scene coordinates.
+}
+
+/**
+ * Describes a viewer: its z scaling, its camera, the saved camera positions and the
+ * orientations POST /api/controller/view/orient takes.
+ */
 export interface ControllerViewerStateParams {
+    /**
+     * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     viewerId?: string;
 }
 
 export interface ControllerViewerStateResponse {
-    response:   any;
+    response:   ControllerViewerStateResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerViewerStateResponseResponse {
+    camera?:         TentacledControllerCamera; // Current camera of the viewer. Absent when the viewer has not shown anything yet.
+    /**
+     * The saved camera positions of the project, which POST /api/controller/view/restore
+     * applies.
+     */
+    cameraPositions: CameraPositionElement[];
+    orientations:    Orientation[]; // The orientations POST /api/controller/view/orient takes.
+    zScaling:        number; // Factor the z coordinates are multiplied by in the view: 1 shows the data unstretched.
+}
+
+/**
+ * Current camera of the viewer. Absent when the viewer has not shown anything yet.
+ */
+export interface TentacledControllerCamera {
+    /**
+     * Distance from the camera position to the focal point, in scene units. Absent when the
+     * camera of the viewer was last set from a saved state that does not hold it.
+     */
+    distance?:  number;
+    /**
+     * Point the camera looks at, in scene coordinates (the data coordinates with z multiplied
+     * by the z scaling of the viewer).
+     */
+    focalPoint: number[];
+    /**
+     * Position of the camera, in scene coordinates (the data coordinates with z multiplied by
+     * the z scaling of the viewer).
+     */
+    position:   number[];
+    viewAngle:  number; // Vertical view angle, in degrees.
+    viewUp:     number[]; // Upward direction of the view, in scene coordinates.
+}
+
+/**
+ * A saved camera position.
+ */
+export interface CameraPositionElement {
+    id:   number; // Id of the saved position: the positionId POST /api/controller/view/restore takes.
+    name: string; // Name the position was saved under.
+}
+
+/**
+ * Links or unlinks the cameras of two viewers, or of every open viewer, and returns the
+ * open viewers. Linked viewers share one camera.
+ */
 export interface ControllerViewersSyncParams {
-    synced:     boolean;
+    /**
+     * true links the cameras, false unlinks them. Without viewerIds, true gives every viewer
+     * the camera of the first one, false removes every link.
+     */
+    synced: boolean;
+    /**
+     * The two viewers to link or unlink, as GET /api/controller/viewers/list returns them.
+     * Defaults to every open viewer.
+     */
     viewerIds?: string[];
 }
 
 export interface ControllerViewersSyncResponse {
-    response:   any;
+    response:   ControllerViewersSyncResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerViewersSyncResponseResponse {
+    /**
+     * The camera links. Viewers linked directly, or through other viewers, share one camera.
+     * Empty when no camera is linked.
+     */
+    links:      Array<string[]>;
+    maxViewers: number; // The most viewers Vease shows at once (4).
+    viewers:    PurpleControllerViewer[]; // The open viewers, in the order Vease shows them.
+}
+
+/**
+ * An open viewer.
+ */
+export interface PurpleControllerViewer {
+    id:   string; // Id of the viewer (viewer_1, viewer_2, ...): the viewerId the other routes take.
+    name: string; // Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...).
+}
+
+/**
+ * Lists the open viewers, the links between their cameras, and the most viewers Vease shows
+ * at once.
+ */
 export interface ControllerViewersListParams {
 }
 
 export interface ControllerViewersListResponse {
-    response:   any;
+    response:   ControllerViewersListResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerViewersListResponseResponse {
+    /**
+     * The camera links. Viewers linked directly, or through other viewers, share one camera.
+     * Empty when no camera is linked.
+     */
+    links:      Array<string[]>;
+    maxViewers: number; // The most viewers Vease shows at once (4).
+    viewers:    FluffyControllerViewer[]; // The open viewers, in the order Vease shows them.
+}
+
+/**
+ * An open viewer.
+ */
+export interface FluffyControllerViewer {
+    id:   string; // Id of the viewer (viewer_1, viewer_2, ...): the viewerId the other routes take.
+    name: string; // Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...).
+}
+
+/**
+ * Opens a new viewer that duplicates an open one: same data, same view. Fails when the most
+ * viewers are open already. Returns the id of the new viewer and the open viewers.
+ */
 export interface ControllerViewersCreateParams {
+    /**
+     * Id of the viewer to duplicate, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...). Defaults to the first open viewer.
+     */
     sourceId?: string;
-    synced?:   boolean;
+    /**
+     * Whether the camera of the new viewer is linked to the one of its source. Defaults to
+     * false.
+     */
+    synced?: boolean;
 }
 
 export interface ControllerViewersCreateResponse {
-    response:   any;
+    response:   ControllerViewersCreateResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerViewersCreateResponseResponse {
+    id:         string; // Id of the new viewer (viewer_1, viewer_2, ...).
+    /**
+     * The camera links. Viewers linked directly, or through other viewers, share one camera.
+     * Empty when no camera is linked.
+     */
+    links:      Array<string[]>;
+    maxViewers: number; // The most viewers Vease shows at once (4).
+    viewers:    TentacledControllerViewer[]; // The open viewers, in the order Vease shows them.
+}
+
+/**
+ * An open viewer.
+ */
+export interface TentacledControllerViewer {
+    id:   string; // Id of the viewer (viewer_1, viewer_2, ...): the viewerId the other routes take.
+    name: string; // Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...).
+}
+
+/**
+ * Opens or closes viewers until the given number is open, and returns the open viewers. New
+ * viewers duplicate the first one, and are linked to their neighbours when every camera is
+ * linked; the last viewers close first.
+ */
 export interface ControllerViewersCountParams {
-    count: number;
+    count: number; // Number of viewers to show, from 1 to 4.
 }
 
 export interface ControllerViewersCountResponse {
-    response:   any;
+    response:   ControllerViewersCountResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
+export interface ControllerViewersCountResponseResponse {
+    /**
+     * The camera links. Viewers linked directly, or through other viewers, share one camera.
+     * Empty when no camera is linked.
+     */
+    links:      Array<string[]>;
+    maxViewers: number; // The most viewers Vease shows at once (4).
+    viewers:    StickyControllerViewer[]; // The open viewers, in the order Vease shows them.
+}
+
+/**
+ * An open viewer.
+ */
+export interface StickyControllerViewer {
+    id:   string; // Id of the viewer (viewer_1, viewer_2, ...): the viewerId the other routes take.
+    name: string; // Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...).
+}
+
+/**
+ * Closes a viewer and returns the viewers left open. The last open viewer cannot be closed.
+ */
 export interface ControllerViewersCloseParams {
+    /**
+     * Id of the viewer to close, as GET /api/controller/viewers/list returns it (viewer_1,
+     * viewer_2, ...).
+     */
     viewerId: string;
 }
 
 export interface ControllerViewersCloseResponse {
-    response:   any;
+    response:   ControllerViewersCloseResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
+}
+
+/**
+ * The result of the request.
+ */
+export interface ControllerViewersCloseResponseResponse {
+    /**
+     * The camera links. Viewers linked directly, or through other viewers, share one camera.
+     * Empty when no camera is linked.
+     */
+    links:      Array<string[]>;
+    maxViewers: number; // The most viewers Vease shows at once (4).
+    viewers:    IndigoControllerViewer[]; // The open viewers, in the order Vease shows them.
+}
+
+/**
+ * An open viewer.
+ */
+export interface IndigoControllerViewer {
+    id:   string; // Id of the viewer (viewer_1, viewer_2, ...): the viewerId the other routes take.
+    name: string; // Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...).
 }
 
 export interface LlmChatParams {

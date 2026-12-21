@@ -1,52 +1,65 @@
 {
   "route": "/camera",
   "methods": ["POST"],
+  "description": "Sets the camera of a viewer and returns the final camera: first the absolute settings (position, focalPoint, viewUp, viewAngle), then the relative moves around the focal point (azimuth, elevation, roll, zoom). Needs at least one of them. Points and directions are in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer); POST /api/controller/view/look_at takes data coordinates instead. Linked viewers follow the camera.",
   "type": "object",
   "properties": {
     "position": {
       "type": "array",
+      "description": "New position of the camera, in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer).",
       "items": {
-        "type": "number"
+        "type": "number",
+        "description": "A coordinate."
       },
       "minItems": 3,
       "maxItems": 3
     },
     "focalPoint": {
       "type": "array",
+      "description": "New point the camera looks at, in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer).",
       "items": {
-        "type": "number"
+        "type": "number",
+        "description": "A coordinate."
       },
       "minItems": 3,
       "maxItems": 3
     },
     "viewUp": {
       "type": "array",
+      "description": "New upward direction of the view, in scene coordinates.",
       "items": {
-        "type": "number"
+        "type": "number",
+        "description": "A component of the vector."
       },
       "minItems": 3,
       "maxItems": 3
     },
     "viewAngle": {
       "type": "number",
+      "description": "New vertical view angle, in degrees, above 0 and below 180.",
       "exclusiveMinimum": 0,
       "exclusiveMaximum": 180
     },
     "azimuth": {
-      "type": "number"
+      "type": "number",
+      "description": "Rotation of the camera about the view up direction, centered on the focal point, in degrees."
     },
     "elevation": {
-      "type": "number"
+      "type": "number",
+      "description": "Rotation of the camera about the horizontal axis of the view, centered on the focal point, in degrees: positive moves the camera up."
     },
     "roll": {
-      "type": "number"
+      "type": "number",
+      "description": "Rotation of the view up direction about the line of sight, in degrees."
     },
     "zoom": {
       "type": "number",
+      "description": "Zoom factor, above 0: above 1 zooms in, below 1 zooms out.",
       "exclusiveMinimum": 0
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -56,9 +69,64 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "camera": {
+            "title": "ControllerCamera",
+            "type": "object",
+            "description": "The camera once moved.",
+            "properties": {
+              "position": {
+                "type": "array",
+                "description": "Position of the camera, in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer).",
+                "items": {
+                  "type": "number",
+                  "description": "A coordinate."
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "focalPoint": {
+                "type": "array",
+                "description": "Point the camera looks at, in scene coordinates (the data coordinates with z multiplied by the z scaling of the viewer).",
+                "items": {
+                  "type": "number",
+                  "description": "A coordinate."
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "viewUp": {
+                "type": "array",
+                "description": "Upward direction of the view, in scene coordinates.",
+                "items": {
+                  "type": "number",
+                  "description": "A component of the vector."
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "viewAngle": {
+                "type": "number",
+                "description": "Vertical view angle, in degrees."
+              },
+              "distance": {
+                "type": "number",
+                "description": "Distance from the camera position to the focal point, in scene units. Absent when the camera of the viewer was last set from a saved state that does not hold it."
+              }
+            },
+            "required": ["position", "focalPoint", "viewUp", "viewAngle"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["camera"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

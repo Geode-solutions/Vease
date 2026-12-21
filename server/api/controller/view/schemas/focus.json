@@ -1,22 +1,25 @@
 {
   "route": "/focus",
   "methods": ["POST"],
+  "description": "Moves the camera of a viewer so that a data, or some components of a model, fill the view.",
   "type": "object",
   "properties": {
     "id": {
-      "type": "string",
-      "minLength": 32,
-      "maxLength": 32
+      "title": "DataId",
+      "description": "Id of the data, as GET /api/controller/data/list returns it."
     },
     "componentIds": {
       "type": "array",
+      "description": "Geode ids of the components to frame, as GET /api/controller/data/details lists them in components: at least one. Only for a model; defaults to the whole data.",
       "items": {
-        "type": "string"
+        "type": "string",
+        "description": "Geode id of a component of the model."
       },
       "minItems": 1
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -26,9 +29,21 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "id": {
+            "title": "DataId",
+            "description": "Id of the framed data."
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

@@ -1,31 +1,37 @@
 {
   "route": "/slice",
   "methods": ["POST"],
+  "description": "Shows only some layers of regular grids in a viewer, one per slice, or removes the slices. Data that are not regular grids are left as they are.",
   "type": "object",
   "properties": {
     "ids": {
       "type": "array",
+      "description": "Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.",
       "items": {
-        "type": "string",
-        "minLength": 32,
-        "maxLength": 32
+        "title": "DataId",
+        "description": "Id of a loaded data."
       },
       "minItems": 1
     },
     "remove": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "true removes the slices from the data, and the other settings are ignored. Defaults to false."
     },
     "slices": {
       "type": "array",
+      "description": "The layers to show; needed unless remove is true.",
       "items": {
         "type": "object",
+        "description": "A layer of the grid.",
         "properties": {
           "axis": {
             "type": "integer",
+            "description": "Grid axis the layer is across: 0 for i, 1 for j, 2 for k.",
             "enum": [0, 1, 2]
           },
           "index": {
             "type": "integer",
+            "description": "Index of the layer along the axis, from 0. An index past the last layer shows the last one.",
             "minimum": 0
           }
         },
@@ -35,6 +41,7 @@
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -44,9 +51,35 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "description": "Ids of the data the filter was applied to.",
+            "items": {
+              "title": "DataId",
+              "description": "Id of a filtered data."
+            }
+          },
+          "maxIndices": {
+            "type": "array",
+            "description": "Index of the last layer along each axis (i, j, k), the largest over the given grids: 0 when none of the data is a regular grid.",
+            "items": {
+              "type": "integer",
+              "description": "Index of the last layer along an axis."
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": ["ids", "maxIndices"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false
