@@ -5,17 +5,36 @@ import type { DataId, GeodeId } from "@geode/opengeodeweb-microservice/schema_ty
 import type { AttributeItem, AttributeName, AttributeRangeMaximum, AttributeRangeMinimum } from "@geode/opengeodeweb-viewer/schema_types";
 import type { GeodeObjectType, ViewerObjectType } from "@geode/opengeodeweb-microservice/data_types";
 
+/**
+ * Signs the open Vease tab in as the user of a Firebase custom token, so a server driving
+ * Vease can log its tab in without sending a password to the browser. Get the token from
+ * the Cloud-API route cloud_api/auth/custom_token. The sign-in lasts until the tab closes.
+ * When a verified user is already signed in, the same user is left signed in and another
+ * user is refused (log out first). Fails on a malformed token and on a user whose email is
+ * not verified.
+ */
 export interface ControllerAuthLoginParams {
+    /**
+     * Firebase custom token of the user to sign in, as the Cloud-API route
+     * cloud_api/auth/custom_token returns it.
+     */
     custom_token: string;
 }
 
 export interface ControllerAuthLoginResponse {
-    response:   ControllerAuthLoginResponseResponse;
+    response:   ControllerAuthLoginResponseResponse; // The result of the request.
+    /**
+     * HTTP status of the success response: always 200. A failed request gets an error status
+     * instead, with an error body (code, name, description).
+     */
     statusCode: number;
 }
 
+/**
+ * The result of the request.
+ */
 export interface ControllerAuthLoginResponseResponse {
-    email: string;
+    email: string; // Email address of the user signed in to the tab.
 }
 
 /**

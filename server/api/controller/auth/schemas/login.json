@@ -1,11 +1,13 @@
 {
   "route": "/login",
   "methods": ["POST"],
+  "description": "Signs the open Vease tab in as the user of a Firebase custom token, so a server driving Vease can log its tab in without sending a password to the browser. Get the token from the Cloud-API route cloud_api/auth/custom_token. The sign-in lasts until the tab closes. When a verified user is already signed in, the same user is left signed in and another user is refused (log out first). Fails on a malformed token and on a user whose email is not verified.",
   "type": "object",
   "properties": {
     "custom_token": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "Firebase custom token of the user to sign in, as the Cloud-API route cloud_api/auth/custom_token returns it."
     }
   },
   "required": ["custom_token"],
@@ -14,17 +16,20 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
       "response": {
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "description": "Email address of the user signed in to the tab."
           }
         },
         "required": ["email"],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "The result of the request."
       }
     },
     "required": ["statusCode", "response"],
