@@ -21,7 +21,7 @@ describe("controller client", () => {
   let failNextReply = false;
   const replyMock = vi.fn<(body: unknown) => void>();
 
-  registerEndpoint("/api/controller/commands/reply", {
+  registerEndpoint("/api/controller/internal/commands/reply", {
     method: "POST",
     handler: async (event) => {
       if (failNextReply) {
@@ -95,7 +95,7 @@ describe("controller client", () => {
       await vi.advanceTimersByTimeAsync(FIRST_RETRY_MS);
 
       expect(FakeEventSource.instances).toHaveLength(4);
-      expect(latest().url).toBe(`${APP_BASE_URL}/api/controller/commands/stream`);
+      expect(latest().url).toBe(`${APP_BASE_URL}/api/controller/internal/commands/stream`);
     });
   });
 });

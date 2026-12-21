@@ -5,7 +5,9 @@
         "login": {
           "$id": "api/controller/auth/login",
           "route": "/login",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "custom_token": {
@@ -13,7 +15,9 @@
               "minLength": 1
             }
           },
-          "required": ["custom_token"],
+          "required": [
+            "custom_token"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -28,68 +32,16 @@
                     "type": "string"
                   }
                 },
-                "required": ["email"],
+                "required": [
+                  "email"
+                ],
                 "additionalProperties": false
               }
             },
-            "required": ["statusCode", "response"],
-            "additionalProperties": false
-          }
-        }
-      },
-      "commands": {
-        "stream": {
-          "$id": "api/controller/commands/stream",
-          "route": "/stream",
-          "methods": ["GET"],
-          "type": "object",
-          "properties": {},
-          "required": [],
-          "additionalProperties": false,
-          "response": {
-            "type": "object",
-            "properties": {
-              "statusCode": {
-                "type": "integer"
-              },
-              "response": {}
-            },
-            "required": ["statusCode", "response"],
-            "additionalProperties": false
-          }
-        },
-        "reply": {
-          "$id": "api/controller/commands/reply",
-          "route": "/reply",
-          "methods": ["POST"],
-          "type": "object",
-          "properties": {
-            "requestId": {
-              "type": "string"
-            },
-            "ok": {
-              "type": "boolean"
-            },
-            "result": {},
-            "error": {
-              "type": "string"
-            }
-          },
-          "required": ["requestId", "ok"],
-          "additionalProperties": false,
-          "response": {
-            "type": "object",
-            "properties": {
-              "statusCode": {
-                "type": "integer"
-              },
-              "response": {
-                "type": "object",
-                "properties": {},
-                "additionalProperties": false
-              }
-            },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         }
@@ -98,7 +50,9 @@
         "rename": {
           "$id": "api/controller/data/rename",
           "route": "/rename",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "id": {
@@ -111,7 +65,10 @@
               "minLength": 1
             }
           },
-          "required": ["id", "name"],
+          "required": [
+            "id",
+            "name"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -121,14 +78,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "load": {
           "$id": "api/controller/data/load",
           "route": "/load",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {},
           "required": [],
@@ -189,22 +151,35 @@
                                 "CrossSection",
                                 "ImplicitStructuralModel",
                                 "ImplicitCrossSection",
-                                "HorizonStack3D"
+                                "HorizonStack3D",
+                                "Wire",
+                                "Well"
                               ]
                             },
                             "viewer_object_type": {
                               "title": "ViewerObjectType",
                               "type": "string",
-                              "enum": ["image", "mesh", "model"]
+                              "enum": [
+                                "image",
+                                "mesh",
+                                "model"
+                              ]
                             }
                           },
-                          "required": ["id", "name", "geode_object_type", "viewer_object_type"],
+                          "required": [
+                            "id",
+                            "name",
+                            "geode_object_type",
+                            "viewer_object_type"
+                          ],
                           "additionalProperties": false
                         },
                         "minItems": 1
                       }
                     },
-                    "required": ["data"],
+                    "required": [
+                      "data"
+                    ],
                     "additionalProperties": false
                   },
                   {
@@ -215,20 +190,27 @@
                         "type": "string"
                       }
                     },
-                    "required": ["project"],
+                    "required": [
+                      "project"
+                    ],
                     "additionalProperties": false
                   }
                 ]
               }
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "list": {
           "$id": "api/controller/data/list",
           "route": "/list",
-          "methods": ["GET"],
+          "methods": [
+            "GET"
+          ],
           "type": "object",
           "properties": {},
           "required": [],
@@ -241,14 +223,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "details": {
           "$id": "api/controller/data/details",
           "route": "/details",
-          "methods": ["GET"],
+          "methods": [
+            "GET"
+          ],
           "type": "object",
           "properties": {
             "id": {
@@ -261,7 +248,9 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["id"],
+          "required": [
+            "id"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -271,14 +260,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "delete": {
           "$id": "api/controller/data/delete",
           "route": "/delete",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "ids": {
@@ -291,7 +285,9 @@
               "minItems": 1
             }
           },
-          "required": ["ids"],
+          "required": [
+            "ids"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -301,19 +297,28 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "create": {
           "$id": "api/controller/data/create",
           "route": "/create",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "kind": {
               "type": "string",
-              "enum": ["point", "curve", "surface"]
+              "enum": [
+                "point",
+                "curve",
+                "surface"
+              ]
             },
             "name": {
               "type": "string",
@@ -335,7 +340,11 @@
               "type": "boolean"
             }
           },
-          "required": ["kind", "name", "points"],
+          "required": [
+            "kind",
+            "name",
+            "points"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -345,7 +354,10 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         }
@@ -354,7 +366,9 @@
         "screenshot": {
           "$id": "api/controller/export/screenshot",
           "route": "/screenshot",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "filePath": {
@@ -372,7 +386,9 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["filePath"],
+          "required": [
+            "filePath"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -387,18 +403,25 @@
                     "type": "string"
                   }
                 },
-                "required": ["filePath"],
+                "required": [
+                  "filePath"
+                ],
                 "additionalProperties": false
               }
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "project": {
           "$id": "api/controller/export/project",
           "route": "/project",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "filePath": {
@@ -409,7 +432,9 @@
               "type": "boolean"
             }
           },
-          "required": ["filePath"],
+          "required": [
+            "filePath"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -424,67 +449,16 @@
                     "type": "string"
                   }
                 },
-                "required": ["filePath"],
+                "required": [
+                  "filePath"
+                ],
                 "additionalProperties": false
               }
             },
-            "required": ["statusCode", "response"],
-            "additionalProperties": false
-          }
-        }
-      },
-      "files": {
-        "upload": {
-          "$id": "api/controller/files/upload",
-          "route": "/upload",
-          "methods": ["POST"],
-          "type": "object",
-          "properties": {
-            "token": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": ["token"],
-          "additionalProperties": false,
-          "response": {
-            "type": "object",
-            "properties": {
-              "statusCode": {
-                "type": "integer"
-              },
-              "response": {
-                "type": "object",
-                "properties": {},
-                "additionalProperties": false
-              }
-            },
-            "required": ["statusCode", "response"],
-            "additionalProperties": false
-          }
-        },
-        "download": {
-          "$id": "api/controller/files/download",
-          "route": "/download",
-          "methods": ["GET"],
-          "type": "object",
-          "properties": {
-            "token": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": ["token"],
-          "additionalProperties": false,
-          "response": {
-            "type": "object",
-            "properties": {
-              "statusCode": {
-                "type": "integer"
-              },
-              "response": {}
-            },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         }
@@ -493,7 +467,9 @@
         "threshold": {
           "$id": "api/controller/filter/threshold",
           "route": "/threshold",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "ids": {
@@ -514,7 +490,14 @@
             },
             "location": {
               "type": "string",
-              "enum": ["vertex", "edge", "cell", "polygon", "polyhedron", "point"]
+              "enum": [
+                "vertex",
+                "edge",
+                "cell",
+                "polygon",
+                "polyhedron",
+                "point"
+              ]
             },
             "item": {
               "type": "integer",
@@ -531,7 +514,9 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["ids"],
+          "required": [
+            "ids"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -541,14 +526,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "slice": {
           "$id": "api/controller/filter/slice",
           "route": "/slice",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "ids": {
@@ -570,14 +560,21 @@
                 "properties": {
                   "axis": {
                     "type": "integer",
-                    "enum": [0, 1, 2]
+                    "enum": [
+                      0,
+                      1,
+                      2
+                    ]
                   },
                   "index": {
                     "type": "integer",
                     "minimum": 0
                   }
                 },
-                "required": ["axis", "index"],
+                "required": [
+                  "axis",
+                  "index"
+                ],
                 "additionalProperties": false
               }
             },
@@ -586,7 +583,9 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["ids"],
+          "required": [
+            "ids"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -596,14 +595,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "shrink": {
           "$id": "api/controller/filter/shrink",
           "route": "/shrink",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "ids": {
@@ -627,7 +631,9 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["ids"],
+          "required": [
+            "ids"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -637,14 +643,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "explode": {
           "$id": "api/controller/filter/explode",
           "route": "/explode",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "ids": {
@@ -668,7 +679,9 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["ids"],
+          "required": [
+            "ids"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -678,14 +691,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "clip": {
           "$id": "api/controller/filter/clip",
           "route": "/clip",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "ids": {
@@ -722,7 +740,10 @@
                     "maxItems": 3
                   }
                 },
-                "required": ["origin", "normal"],
+                "required": [
+                  "origin",
+                  "normal"
+                ],
                 "additionalProperties": false
               }
             },
@@ -731,7 +752,9 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["ids"],
+          "required": [
+            "ids"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -741,7 +764,10 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         }
@@ -750,7 +776,9 @@
         "info": {
           "$id": "api/controller/horizon_stack/info",
           "route": "/info",
-          "methods": ["GET"],
+          "methods": [
+            "GET"
+          ],
           "type": "object",
           "properties": {
             "id": {
@@ -759,7 +787,9 @@
               "maxLength": 32
             }
           },
-          "required": ["id"],
+          "required": [
+            "id"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -769,14 +799,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "create": {
           "$id": "api/controller/horizon_stack/create",
           "route": "/create",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "name": {
@@ -799,7 +834,10 @@
               }
             }
           },
-          "required": ["name", "horizons"],
+          "required": [
+            "name",
+            "horizons"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -809,15 +847,162 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
+          }
+        }
+      },
+      "internal": {
+        "commands": {
+          "stream": {
+            "$id": "api/controller/internal/commands/stream",
+            "route": "/stream",
+            "methods": [
+              "GET"
+            ],
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false,
+            "response": {
+              "type": "object",
+              "properties": {
+                "statusCode": {
+                  "type": "integer"
+                },
+                "response": {}
+              },
+              "required": [
+                "statusCode",
+                "response"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reply": {
+            "$id": "api/controller/internal/commands/reply",
+            "route": "/reply",
+            "methods": [
+              "POST"
+            ],
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "result": {},
+              "error": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "requestId",
+              "ok"
+            ],
+            "additionalProperties": false,
+            "response": {
+              "type": "object",
+              "properties": {
+                "statusCode": {
+                  "type": "integer"
+                },
+                "response": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "statusCode",
+                "response"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "files": {
+          "upload": {
+            "$id": "api/controller/internal/files/upload",
+            "route": "/upload",
+            "methods": [
+              "POST"
+            ],
+            "type": "object",
+            "properties": {
+              "token": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "token"
+            ],
+            "additionalProperties": false,
+            "response": {
+              "type": "object",
+              "properties": {
+                "statusCode": {
+                  "type": "integer"
+                },
+                "response": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "statusCode",
+                "response"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "download": {
+            "$id": "api/controller/internal/files/download",
+            "route": "/download",
+            "methods": [
+              "GET"
+            ],
+            "type": "object",
+            "properties": {
+              "token": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "token"
+            ],
+            "additionalProperties": false,
+            "response": {
+              "type": "object",
+              "properties": {
+                "statusCode": {
+                  "type": "integer"
+                },
+                "response": {}
+              },
+              "required": [
+                "statusCode",
+                "response"
+              ],
+              "additionalProperties": false
+            }
           }
         }
       },
       "version": {
         "$id": "api/controller/version",
         "route": "/version",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "type": "object",
         "properties": {},
         "required": [],
@@ -835,18 +1020,25 @@
                   "type": "string"
                 }
               },
-              "required": ["version"],
+              "required": [
+                "version"
+              ],
               "additionalProperties": false
             }
           },
-          "required": ["statusCode", "response"],
+          "required": [
+            "statusCode",
+            "response"
+          ],
           "additionalProperties": false
         }
       },
       "colormaps": {
         "$id": "api/controller/colormaps",
         "route": "/colormaps",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "type": "object",
         "properties": {},
         "required": [],
@@ -870,11 +1062,16 @@
                   }
                 }
               },
-              "required": ["categories"],
+              "required": [
+                "categories"
+              ],
               "additionalProperties": false
             }
           },
-          "required": ["statusCode", "response"],
+          "required": [
+            "statusCode",
+            "response"
+          ],
           "additionalProperties": false
         }
       },
@@ -883,7 +1080,9 @@
           "visibility": {
             "$id": "api/controller/style/image/visibility",
             "route": "/visibility",
-            "methods": ["POST"],
+            "methods": [
+              "POST"
+            ],
             "type": "object",
             "properties": {
               "ids": {
@@ -903,7 +1102,10 @@
                 "pattern": "^viewer_[0-9]+$"
               }
             },
-            "required": ["ids", "visibility"],
+            "required": [
+              "ids",
+              "visibility"
+            ],
             "additionalProperties": false,
             "response": {
               "type": "object",
@@ -913,14 +1115,19 @@
                 },
                 "response": {}
               },
-              "required": ["statusCode", "response"],
+              "required": [
+                "statusCode",
+                "response"
+              ],
               "additionalProperties": false
             }
           },
           "opacity": {
             "$id": "api/controller/style/image/opacity",
             "route": "/opacity",
-            "methods": ["POST"],
+            "methods": [
+              "POST"
+            ],
             "type": "object",
             "properties": {
               "ids": {
@@ -942,7 +1149,10 @@
                 "pattern": "^viewer_[0-9]+$"
               }
             },
-            "required": ["ids", "opacity"],
+            "required": [
+              "ids",
+              "opacity"
+            ],
             "additionalProperties": false,
             "response": {
               "type": "object",
@@ -952,7 +1162,10 @@
                 },
                 "response": {}
               },
-              "required": ["statusCode", "response"],
+              "required": [
+                "statusCode",
+                "response"
+              ],
               "additionalProperties": false
             }
           }
@@ -963,7 +1176,9 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/cells/cell/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -1005,7 +1220,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -1015,7 +1233,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -1023,7 +1244,9 @@
             "visibility": {
               "$id": "api/controller/style/mesh/cells/visibility",
               "route": "/visibility",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1043,7 +1266,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "visibility"],
+              "required": [
+                "ids",
+                "visibility"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1053,14 +1279,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "coloring": {
               "$id": "api/controller/style/mesh/cells/coloring",
               "route": "/coloring",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1074,14 +1305,20 @@
                 },
                 "coloring": {
                   "type": "string",
-                  "enum": ["constant", "textures"]
+                  "enum": [
+                    "constant",
+                    "textures"
+                  ]
                 },
                 "viewerId": {
                   "type": "string",
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "coloring"],
+              "required": [
+                "ids",
+                "coloring"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1091,14 +1328,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/mesh/cells/color",
               "route": "/color",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1119,7 +1361,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "color"],
+              "required": [
+                "ids",
+                "color"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1129,7 +1374,10 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
@@ -1137,7 +1385,9 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/cells/vertex/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -1179,7 +1429,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -1189,7 +1442,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -1200,7 +1456,9 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/edges/edge/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -1242,7 +1500,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -1252,7 +1513,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -1260,7 +1524,9 @@
             "width": {
               "$id": "api/controller/style/mesh/edges/width",
               "route": "/width",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1281,7 +1547,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "width"],
+              "required": [
+                "ids",
+                "width"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1291,14 +1560,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "visibility": {
               "$id": "api/controller/style/mesh/edges/visibility",
               "route": "/visibility",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1318,7 +1592,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "visibility"],
+              "required": [
+                "ids",
+                "visibility"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1328,14 +1605,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/mesh/edges/color",
               "route": "/color",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1356,7 +1638,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "color"],
+              "required": [
+                "ids",
+                "color"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1366,7 +1651,10 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
@@ -1374,7 +1662,9 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/edges/vertex/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -1416,7 +1706,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -1426,7 +1719,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -1436,7 +1732,9 @@
             "visibility": {
               "$id": "api/controller/style/mesh/points/visibility",
               "route": "/visibility",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1456,7 +1754,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "visibility"],
+              "required": [
+                "ids",
+                "visibility"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1466,14 +1767,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "size": {
               "$id": "api/controller/style/mesh/points/size",
               "route": "/size",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1494,7 +1800,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "size"],
+              "required": [
+                "ids",
+                "size"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1504,14 +1813,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/mesh/points/color",
               "route": "/color",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1532,7 +1846,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "color"],
+              "required": [
+                "ids",
+                "color"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1542,7 +1859,10 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
@@ -1550,7 +1870,9 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/points/vertex/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -1592,7 +1914,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -1602,7 +1927,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -1613,7 +1941,9 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/polygons/polygon/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -1655,7 +1985,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -1665,7 +1998,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -1673,7 +2009,9 @@
             "visibility": {
               "$id": "api/controller/style/mesh/polygons/visibility",
               "route": "/visibility",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1693,7 +2031,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "visibility"],
+              "required": [
+                "ids",
+                "visibility"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1703,14 +2044,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "coloring": {
               "$id": "api/controller/style/mesh/polygons/coloring",
               "route": "/coloring",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1724,14 +2070,20 @@
                 },
                 "coloring": {
                   "type": "string",
-                  "enum": ["constant", "textures"]
+                  "enum": [
+                    "constant",
+                    "textures"
+                  ]
                 },
                 "viewerId": {
                   "type": "string",
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "coloring"],
+              "required": [
+                "ids",
+                "coloring"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1741,14 +2093,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/mesh/polygons/color",
               "route": "/color",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1769,7 +2126,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "color"],
+              "required": [
+                "ids",
+                "color"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1779,7 +2139,10 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
@@ -1787,7 +2150,9 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/polygons/vertex/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -1829,7 +2194,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -1839,7 +2207,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -1850,7 +2221,9 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/polyhedra/polyhedron/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -1892,7 +2265,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -1902,7 +2278,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -1910,7 +2289,9 @@
             "visibility": {
               "$id": "api/controller/style/mesh/polyhedra/visibility",
               "route": "/visibility",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1930,7 +2311,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "visibility"],
+              "required": [
+                "ids",
+                "visibility"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1940,14 +2324,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/mesh/polyhedra/color",
               "route": "/color",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -1968,7 +2357,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "color"],
+              "required": [
+                "ids",
+                "color"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -1978,7 +2370,10 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
@@ -1986,7 +2381,9 @@
               "attribute": {
                 "$id": "api/controller/style/mesh/polyhedra/vertex/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -2028,7 +2425,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -2038,7 +2438,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -2047,7 +2450,9 @@
           "visibility": {
             "$id": "api/controller/style/mesh/visibility",
             "route": "/visibility",
-            "methods": ["POST"],
+            "methods": [
+              "POST"
+            ],
             "type": "object",
             "properties": {
               "ids": {
@@ -2067,7 +2472,10 @@
                 "pattern": "^viewer_[0-9]+$"
               }
             },
-            "required": ["ids", "visibility"],
+            "required": [
+              "ids",
+              "visibility"
+            ],
             "additionalProperties": false,
             "response": {
               "type": "object",
@@ -2077,14 +2485,19 @@
                 },
                 "response": {}
               },
-              "required": ["statusCode", "response"],
+              "required": [
+                "statusCode",
+                "response"
+              ],
               "additionalProperties": false
             }
           },
           "color": {
             "$id": "api/controller/style/mesh/color",
             "route": "/color",
-            "methods": ["POST"],
+            "methods": [
+              "POST"
+            ],
             "type": "object",
             "properties": {
               "ids": {
@@ -2105,7 +2518,10 @@
                 "pattern": "^viewer_[0-9]+$"
               }
             },
-            "required": ["ids", "color"],
+            "required": [
+              "ids",
+              "color"
+            ],
             "additionalProperties": false,
             "response": {
               "type": "object",
@@ -2115,7 +2531,10 @@
                 },
                 "response": {}
               },
-              "required": ["statusCode", "response"],
+              "required": [
+                "statusCode",
+                "response"
+              ],
               "additionalProperties": false
             }
           }
@@ -2126,7 +2545,9 @@
               "attribute": {
                 "$id": "api/controller/style/model/blocks/polyhedron/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -2175,7 +2596,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -2185,7 +2609,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -2193,7 +2620,9 @@
             "visibility": {
               "$id": "api/controller/style/model/blocks/visibility",
               "route": "/visibility",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -2220,7 +2649,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "visibility"],
+              "required": [
+                "ids",
+                "visibility"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2230,14 +2662,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "coloring": {
               "$id": "api/controller/style/model/blocks/coloring",
               "route": "/coloring",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -2258,14 +2695,20 @@
                 },
                 "coloring": {
                   "type": "string",
-                  "enum": ["constant", "random"]
+                  "enum": [
+                    "constant",
+                    "random"
+                  ]
                 },
                 "viewerId": {
                   "type": "string",
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "coloring"],
+              "required": [
+                "ids",
+                "coloring"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2275,14 +2718,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/model/blocks/color",
               "route": "/color",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -2310,7 +2758,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "color"],
+              "required": [
+                "ids",
+                "color"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2320,7 +2771,10 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
@@ -2328,7 +2782,9 @@
               "attribute": {
                 "$id": "api/controller/style/model/blocks/vertex/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -2377,7 +2833,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -2387,7 +2846,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -2397,7 +2859,9 @@
             "visibility": {
               "$id": "api/controller/style/model/corners/visibility",
               "route": "/visibility",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -2424,7 +2888,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "visibility"],
+              "required": [
+                "ids",
+                "visibility"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2434,14 +2901,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "coloring": {
               "$id": "api/controller/style/model/corners/coloring",
               "route": "/coloring",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -2462,14 +2934,20 @@
                 },
                 "coloring": {
                   "type": "string",
-                  "enum": ["constant", "random"]
+                  "enum": [
+                    "constant",
+                    "random"
+                  ]
                 },
                 "viewerId": {
                   "type": "string",
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "coloring"],
+              "required": [
+                "ids",
+                "coloring"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2479,14 +2957,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/model/corners/color",
               "route": "/color",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -2514,7 +2997,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "color"],
+              "required": [
+                "ids",
+                "color"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2524,7 +3010,10 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
@@ -2532,7 +3021,9 @@
               "attribute": {
                 "$id": "api/controller/style/model/corners/vertex/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -2581,7 +3072,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -2591,7 +3085,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -2601,7 +3098,9 @@
             "visibility": {
               "$id": "api/controller/style/model/edges/visibility",
               "route": "/visibility",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -2621,7 +3120,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "visibility"],
+              "required": [
+                "ids",
+                "visibility"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2631,7 +3133,10 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             }
@@ -2641,7 +3146,9 @@
               "attribute": {
                 "$id": "api/controller/style/model/lines/edge/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -2690,7 +3197,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -2700,7 +3210,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -2708,7 +3221,9 @@
             "visibility": {
               "$id": "api/controller/style/model/lines/visibility",
               "route": "/visibility",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -2735,7 +3250,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "visibility"],
+              "required": [
+                "ids",
+                "visibility"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2745,14 +3263,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "coloring": {
               "$id": "api/controller/style/model/lines/coloring",
               "route": "/coloring",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -2773,14 +3296,20 @@
                 },
                 "coloring": {
                   "type": "string",
-                  "enum": ["constant", "random"]
+                  "enum": [
+                    "constant",
+                    "random"
+                  ]
                 },
                 "viewerId": {
                   "type": "string",
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "coloring"],
+              "required": [
+                "ids",
+                "coloring"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2790,14 +3319,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/model/lines/color",
               "route": "/color",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -2825,7 +3359,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "color"],
+              "required": [
+                "ids",
+                "color"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2835,7 +3372,10 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
@@ -2843,7 +3383,9 @@
               "attribute": {
                 "$id": "api/controller/style/model/lines/vertex/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -2892,7 +3434,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -2902,7 +3447,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -2912,7 +3460,9 @@
             "visibility": {
               "$id": "api/controller/style/model/points/visibility",
               "route": "/visibility",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -2932,7 +3482,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "visibility"],
+              "required": [
+                "ids",
+                "visibility"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2942,14 +3495,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "size": {
               "$id": "api/controller/style/model/points/size",
               "route": "/size",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -2970,7 +3528,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "size"],
+              "required": [
+                "ids",
+                "size"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -2980,7 +3541,10 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             }
@@ -2988,7 +3552,9 @@
           "visibility": {
             "$id": "api/controller/style/model/visibility",
             "route": "/visibility",
-            "methods": ["POST"],
+            "methods": [
+              "POST"
+            ],
             "type": "object",
             "properties": {
               "ids": {
@@ -3008,7 +3574,10 @@
                 "pattern": "^viewer_[0-9]+$"
               }
             },
-            "required": ["ids", "visibility"],
+            "required": [
+              "ids",
+              "visibility"
+            ],
             "additionalProperties": false,
             "response": {
               "type": "object",
@@ -3018,7 +3587,10 @@
                 },
                 "response": {}
               },
-              "required": ["statusCode", "response"],
+              "required": [
+                "statusCode",
+                "response"
+              ],
               "additionalProperties": false
             }
           },
@@ -3027,7 +3599,9 @@
               "attribute": {
                 "$id": "api/controller/style/model/surfaces/polygon/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -3076,7 +3650,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -3086,7 +3663,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -3094,7 +3674,9 @@
             "visibility": {
               "$id": "api/controller/style/model/surfaces/visibility",
               "route": "/visibility",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -3121,7 +3703,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "visibility"],
+              "required": [
+                "ids",
+                "visibility"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -3131,14 +3716,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "coloring": {
               "$id": "api/controller/style/model/surfaces/coloring",
               "route": "/coloring",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -3159,14 +3749,20 @@
                 },
                 "coloring": {
                   "type": "string",
-                  "enum": ["constant", "random"]
+                  "enum": [
+                    "constant",
+                    "random"
+                  ]
                 },
                 "viewerId": {
                   "type": "string",
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "coloring"],
+              "required": [
+                "ids",
+                "coloring"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -3176,14 +3772,19 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
             "color": {
               "$id": "api/controller/style/model/surfaces/color",
               "route": "/color",
-              "methods": ["POST"],
+              "methods": [
+                "POST"
+              ],
               "type": "object",
               "properties": {
                 "ids": {
@@ -3211,7 +3812,10 @@
                   "pattern": "^viewer_[0-9]+$"
                 }
               },
-              "required": ["ids", "color"],
+              "required": [
+                "ids",
+                "color"
+              ],
               "additionalProperties": false,
               "response": {
                 "type": "object",
@@ -3221,7 +3825,10 @@
                   },
                   "response": {}
                 },
-                "required": ["statusCode", "response"],
+                "required": [
+                  "statusCode",
+                  "response"
+                ],
                 "additionalProperties": false
               }
             },
@@ -3229,7 +3836,9 @@
               "attribute": {
                 "$id": "api/controller/style/model/surfaces/vertex/attribute",
                 "route": "/attribute",
-                "methods": ["POST"],
+                "methods": [
+                  "POST"
+                ],
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -3278,7 +3887,10 @@
                     "pattern": "^viewer_[0-9]+$"
                   }
                 },
-                "required": ["ids", "name"],
+                "required": [
+                  "ids",
+                  "name"
+                ],
                 "additionalProperties": false,
                 "response": {
                   "type": "object",
@@ -3288,7 +3900,10 @@
                     },
                     "response": {}
                   },
-                  "required": ["statusCode", "response"],
+                  "required": [
+                    "statusCode",
+                    "response"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -3300,7 +3915,9 @@
         "scene": {
           "$id": "api/controller/view/scene",
           "route": "/scene",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "zScaling": {
@@ -3332,14 +3949,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "save": {
           "$id": "api/controller/view/save",
           "route": "/save",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "name": {
@@ -3351,7 +3973,9 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["name"],
+          "required": [
+            "name"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -3361,14 +3985,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "restore": {
           "$id": "api/controller/view/restore",
           "route": "/restore",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "positionId": {
@@ -3379,7 +4008,9 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["positionId"],
+          "required": [
+            "positionId"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -3389,14 +4020,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "reset": {
           "$id": "api/controller/view/reset",
           "route": "/reset",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "viewerId": {
@@ -3414,26 +4050,40 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "orient": {
           "$id": "api/controller/view/orient",
           "route": "/orient",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "orientation": {
               "type": "string",
-              "enum": ["xplus", "xminus", "yplus", "yminus", "zplus", "zminus"]
+              "enum": [
+                "xplus",
+                "xminus",
+                "yplus",
+                "yminus",
+                "zplus",
+                "zminus"
+              ]
             },
             "viewerId": {
               "type": "string",
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["orientation"],
+          "required": [
+            "orientation"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -3443,14 +4093,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "look_at": {
           "$id": "api/controller/view/look_at",
           "route": "/look_at",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "direction": {
@@ -3499,7 +4154,9 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["direction"],
+          "required": [
+            "direction"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -3509,14 +4166,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "focus": {
           "$id": "api/controller/view/focus",
           "route": "/focus",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "id": {
@@ -3536,7 +4198,9 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["id"],
+          "required": [
+            "id"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -3546,14 +4210,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "camera": {
           "$id": "api/controller/view/camera",
           "route": "/camera",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "position": {
@@ -3613,7 +4282,10 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         }
@@ -3622,7 +4294,9 @@
         "state": {
           "$id": "api/controller/viewer/state",
           "route": "/state",
-          "methods": ["GET"],
+          "methods": [
+            "GET"
+          ],
           "type": "object",
           "properties": {
             "viewerId": {
@@ -3640,7 +4314,10 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         }
@@ -3649,7 +4326,9 @@
         "sync": {
           "$id": "api/controller/viewers/sync",
           "route": "/sync",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "synced": {
@@ -3666,7 +4345,9 @@
               "uniqueItems": true
             }
           },
-          "required": ["synced"],
+          "required": [
+            "synced"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -3676,14 +4357,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "list": {
           "$id": "api/controller/viewers/list",
           "route": "/list",
-          "methods": ["GET"],
+          "methods": [
+            "GET"
+          ],
           "type": "object",
           "properties": {},
           "required": [],
@@ -3696,14 +4382,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "create": {
           "$id": "api/controller/viewers/create",
           "route": "/create",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "sourceId": {
@@ -3724,14 +4415,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "count": {
           "$id": "api/controller/viewers/count",
           "route": "/count",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "count": {
@@ -3740,7 +4436,9 @@
               "maximum": 4
             }
           },
-          "required": ["count"],
+          "required": [
+            "count"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -3750,14 +4448,19 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         },
         "close": {
           "$id": "api/controller/viewers/close",
           "route": "/close",
-          "methods": ["POST"],
+          "methods": [
+            "POST"
+          ],
           "type": "object",
           "properties": {
             "viewerId": {
@@ -3765,7 +4468,9 @@
               "pattern": "^viewer_[0-9]+$"
             }
           },
-          "required": ["viewerId"],
+          "required": [
+            "viewerId"
+          ],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -3775,7 +4480,10 @@
               },
               "response": {}
             },
-            "required": ["statusCode", "response"],
+            "required": [
+              "statusCode",
+              "response"
+            ],
             "additionalProperties": false
           }
         }
@@ -3785,7 +4493,9 @@
       "chat": {
         "$id": "api/llm/chat",
         "route": "/chat",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "type": "object",
         "properties": {
           "messages": {
@@ -3804,7 +4514,10 @@
             "minLength": 1
           }
         },
-        "required": ["messages", "gatewayApiKey"],
+        "required": [
+          "messages",
+          "gatewayApiKey"
+        ],
         "additionalProperties": true,
         "response": {
           "format": "binary"

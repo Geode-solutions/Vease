@@ -2,1113 +2,1118 @@
 import type json from "./vease_schemas.json";
 
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type {
-  GeodeObjectType,
-  ViewerObjectType,
-} from "@geode/opengeodeweb-microservice/data_types";
+import type { GeodeObjectType, ViewerObjectType } from "@geode/opengeodeweb-microservice/data_types";
 
 export interface ControllerAuthLoginParams {
-  custom_token: string;
+    custom_token: string;
 }
 
 export interface ControllerAuthLoginResponse {
-  response: ControllerAuthLoginResponseResponse;
-  statusCode: number;
+    response:   ControllerAuthLoginResponseResponse;
+    statusCode: number;
 }
 
 export interface ControllerAuthLoginResponseResponse {
-  email: string;
+    email: string;
 }
-
-export interface ControllerCommandsStreamParams {}
-
-export interface ControllerCommandsStreamResponse {
-  response: any;
-  statusCode: number;
-}
-
-export interface ControllerCommandsReplyParams {
-  error?: string;
-  ok: boolean;
-  requestId: string;
-  result?: any;
-}
-
-export interface ControllerCommandsReplyResponse {
-  response: ControllerCommandsReplyResponseResponse;
-  statusCode: number;
-}
-
-export interface ControllerCommandsReplyResponseResponse {}
 
 export interface ControllerDataRenameParams {
-  id: string;
-  name: string;
+    id:   string;
+    name: string;
 }
 
 export interface ControllerDataRenameResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
-export interface ControllerDataLoadParams {}
+export interface ControllerDataLoadParams {
+}
 
 export interface ControllerDataLoadResponse {
-  response: ControllerDataLoaded;
-  statusCode: number;
+    response:   ControllerDataLoaded;
+    statusCode: number;
 }
 
 export interface ControllerDataLoaded {
-  data?: ControllerDataLoadedItem[];
-  project?: string;
+    data?:    ControllerDataLoadedItem[];
+    project?: string;
 }
 
 export interface ControllerDataLoadedItem {
-  geode_object_type: GeodeObjectType;
-  id: DataId;
-  name: string;
-  viewer_object_type: ViewerObjectType;
+    geode_object_type:  GeodeObjectType;
+    id:                 DataId;
+    name:               string;
+    viewer_object_type: ViewerObjectType;
 }
 
-export interface ControllerDataListParams {}
+export interface ControllerDataListParams {
+}
 
 export interface ControllerDataListResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerDataDetailsParams {
-  id: string;
-  viewerId?: string;
+    id:        string;
+    viewerId?: string;
 }
 
 export interface ControllerDataDetailsResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerDataDeleteParams {
-  ids: string[];
+    ids: string[];
 }
 
 export interface ControllerDataDeleteResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerDataCreateParams {
-  closed?: boolean;
-  kind: Kind;
-  name: string;
-  points: Array<number[]>;
+    closed?: boolean;
+    kind:    Kind;
+    name:    string;
+    points:  Array<number[]>;
 }
 
 export type Kind = "point" | "curve" | "surface";
 
 export interface ControllerDataCreateResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerExportScreenshotParams {
-  filePath: string;
-  includeBackground?: boolean;
-  overwrite?: boolean;
-  viewerId?: string;
+    filePath:           string;
+    includeBackground?: boolean;
+    overwrite?:         boolean;
+    viewerId?:          string;
 }
 
 export interface ControllerExportScreenshotResponse {
-  response: ControllerExportScreenshotResponseResponse;
-  statusCode: number;
+    response:   ControllerExportScreenshotResponseResponse;
+    statusCode: number;
 }
 
 export interface ControllerExportScreenshotResponseResponse {
-  filePath: string;
+    filePath: string;
 }
 
 export interface ControllerExportProjectParams {
-  filePath: string;
-  overwrite?: boolean;
+    filePath:   string;
+    overwrite?: boolean;
 }
 
 export interface ControllerExportProjectResponse {
-  response: ControllerExportProjectResponseResponse;
-  statusCode: number;
+    response:   ControllerExportProjectResponseResponse;
+    statusCode: number;
 }
 
 export interface ControllerExportProjectResponseResponse {
-  filePath: string;
-}
-
-export interface ControllerFilesUploadParams {
-  token: string;
-}
-
-export interface ControllerFilesUploadResponse {
-  response: ControllerFilesUploadResponseResponse;
-  statusCode: number;
-}
-
-export interface ControllerFilesUploadResponseResponse {}
-
-export interface ControllerFilesDownloadParams {
-  token: string;
-}
-
-export interface ControllerFilesDownloadResponse {
-  response: any;
-  statusCode: number;
+    filePath: string;
 }
 
 export interface ControllerFilterThresholdParams {
-  attribute?: string;
-  ids: string[];
-  item?: number;
-  location?: Location;
-  maximum?: number;
-  minimum?: number;
-  remove?: boolean;
-  viewerId?: string;
+    attribute?: string;
+    ids:        string[];
+    item?:      number;
+    location?:  Location;
+    maximum?:   number;
+    minimum?:   number;
+    remove?:    boolean;
+    viewerId?:  string;
 }
 
 export type Location = "vertex" | "edge" | "cell" | "polygon" | "polyhedron" | "point";
 
 export interface ControllerFilterThresholdResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerFilterSliceParams {
-  ids: string[];
-  remove?: boolean;
-  slices?: Slice[];
-  viewerId?: string;
+    ids:       string[];
+    remove?:   boolean;
+    slices?:   Slice[];
+    viewerId?: string;
 }
 
 export interface Slice {
-  axis: number;
-  index: number;
+    axis:  number;
+    index: number;
 }
 
 export interface ControllerFilterSliceResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerFilterShrinkParams {
-  factor?: number;
-  ids: string[];
-  remove?: boolean;
-  viewerId?: string;
+    factor?:   number;
+    ids:       string[];
+    remove?:   boolean;
+    viewerId?: string;
 }
 
 export interface ControllerFilterShrinkResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerFilterExplodeParams {
-  factor?: number;
-  ids: string[];
-  remove?: boolean;
-  viewerId?: string;
+    factor?:   number;
+    ids:       string[];
+    remove?:   boolean;
+    viewerId?: string;
 }
 
 export interface ControllerFilterExplodeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerFilterClipParams {
-  ids: string[];
-  planes?: Plane[];
-  remove?: boolean;
-  viewerId?: string;
+    ids:       string[];
+    planes?:   Plane[];
+    remove?:   boolean;
+    viewerId?: string;
 }
 
 export interface Plane {
-  normal: number[];
-  origin: number[];
+    normal: number[];
+    origin: number[];
 }
 
 export interface ControllerFilterClipResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerHorizonStackInfoParams {
-  id: string;
+    id: string;
 }
 
 export interface ControllerHorizonStackInfoResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerHorizonStackCreateParams {
-  horizons: string[];
-  name: string;
-  unit_names?: string[];
+    horizons:    string[];
+    name:        string;
+    unit_names?: string[];
 }
 
 export interface ControllerHorizonStackCreateResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
-export interface ControllerVersionParams {}
+export interface ControllerInternalCommandsStreamParams {
+}
+
+export interface ControllerInternalCommandsStreamResponse {
+    response:   any;
+    statusCode: number;
+}
+
+export interface ControllerInternalCommandsReplyParams {
+    error?:    string;
+    ok:        boolean;
+    requestId: string;
+    result?:   any;
+}
+
+export interface ControllerInternalCommandsReplyResponse {
+    response:   ControllerInternalCommandsReplyResponseResponse;
+    statusCode: number;
+}
+
+export interface ControllerInternalCommandsReplyResponseResponse {
+}
+
+export interface ControllerInternalFilesUploadParams {
+    token: string;
+}
+
+export interface ControllerInternalFilesUploadResponse {
+    response:   ControllerInternalFilesUploadResponseResponse;
+    statusCode: number;
+}
+
+export interface ControllerInternalFilesUploadResponseResponse {
+}
+
+export interface ControllerInternalFilesDownloadParams {
+    token: string;
+}
+
+export interface ControllerInternalFilesDownloadResponse {
+    response:   any;
+    statusCode: number;
+}
+
+export interface ControllerVersionParams {
+}
 
 export interface ControllerVersionResponse {
-  response: ControllerVersionResponseResponse;
-  statusCode: number;
+    response:   ControllerVersionResponseResponse;
+    statusCode: number;
 }
 
 export interface ControllerVersionResponseResponse {
-  version: string;
+    version: string;
 }
 
-export interface ControllerColormapsParams {}
+export interface ControllerColormapsParams {
+}
 
 export interface ControllerColormapsResponse {
-  response: ControllerColormapsResponseResponse;
-  statusCode: number;
+    response:   ControllerColormapsResponseResponse;
+    statusCode: number;
 }
 
 export interface ControllerColormapsResponseResponse {
-  categories: { [key: string]: string[] };
+    categories: { [key: string]: string[] };
 }
 
 export interface ControllerStyleImageVisibilityParams {
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    ids:        string[];
+    viewerId?:  string;
+    visibility: boolean;
 }
 
 export interface ControllerStyleImageVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleImageOpacityParams {
-  ids: string[];
-  opacity: number;
-  viewerId?: string;
+    ids:       string[];
+    opacity:   number;
+    viewerId?: string;
 }
 
 export interface ControllerStyleImageOpacityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshCellsCellAttributeParams {
-  colormap?: string;
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:    string;
+    ids:          string[];
+    item?:        number;
+    maximum?:     number;
+    minimum?:     number;
+    name:         string;
+    noDataColor?: string;
+    timeStep?:    number;
+    viewerId?:    string;
 }
 
 export interface ControllerStyleMeshCellsCellAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshCellsVisibilityParams {
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    ids:        string[];
+    viewerId?:  string;
+    visibility: boolean;
 }
 
 export interface ControllerStyleMeshCellsVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshCellsColoringParams {
-  coloring: ControllerStyleMeshCellsColoringParamsColoring;
-  ids: string[];
-  viewerId?: string;
+    coloring:  ControllerStyleMeshCellsColoringParamsColoring;
+    ids:       string[];
+    viewerId?: string;
 }
 
 export type ControllerStyleMeshCellsColoringParamsColoring = "constant" | "textures";
 
 export interface ControllerStyleMeshCellsColoringResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshCellsColorParams {
-  color: string;
-  ids: string[];
-  viewerId?: string;
+    color:     string;
+    ids:       string[];
+    viewerId?: string;
 }
 
 export interface ControllerStyleMeshCellsColorResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshCellsVertexAttributeParams {
-  colormap?: string;
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:    string;
+    ids:          string[];
+    item?:        number;
+    maximum?:     number;
+    minimum?:     number;
+    name:         string;
+    noDataColor?: string;
+    timeStep?:    number;
+    viewerId?:    string;
 }
 
 export interface ControllerStyleMeshCellsVertexAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshEdgesEdgeAttributeParams {
-  colormap?: string;
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:    string;
+    ids:          string[];
+    item?:        number;
+    maximum?:     number;
+    minimum?:     number;
+    name:         string;
+    noDataColor?: string;
+    timeStep?:    number;
+    viewerId?:    string;
 }
 
 export interface ControllerStyleMeshEdgesEdgeAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshEdgesWidthParams {
-  ids: string[];
-  viewerId?: string;
-  width: number;
+    ids:       string[];
+    viewerId?: string;
+    width:     number;
 }
 
 export interface ControllerStyleMeshEdgesWidthResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshEdgesVisibilityParams {
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    ids:        string[];
+    viewerId?:  string;
+    visibility: boolean;
 }
 
 export interface ControllerStyleMeshEdgesVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshEdgesColorParams {
-  color: string;
-  ids: string[];
-  viewerId?: string;
+    color:     string;
+    ids:       string[];
+    viewerId?: string;
 }
 
 export interface ControllerStyleMeshEdgesColorResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshEdgesVertexAttributeParams {
-  colormap?: string;
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:    string;
+    ids:          string[];
+    item?:        number;
+    maximum?:     number;
+    minimum?:     number;
+    name:         string;
+    noDataColor?: string;
+    timeStep?:    number;
+    viewerId?:    string;
 }
 
 export interface ControllerStyleMeshEdgesVertexAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPointsVisibilityParams {
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    ids:        string[];
+    viewerId?:  string;
+    visibility: boolean;
 }
 
 export interface ControllerStyleMeshPointsVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPointsSizeParams {
-  ids: string[];
-  size: number;
-  viewerId?: string;
+    ids:       string[];
+    size:      number;
+    viewerId?: string;
 }
 
 export interface ControllerStyleMeshPointsSizeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPointsColorParams {
-  color: string;
-  ids: string[];
-  viewerId?: string;
+    color:     string;
+    ids:       string[];
+    viewerId?: string;
 }
 
 export interface ControllerStyleMeshPointsColorResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPointsVertexAttributeParams {
-  colormap?: string;
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:    string;
+    ids:          string[];
+    item?:        number;
+    maximum?:     number;
+    minimum?:     number;
+    name:         string;
+    noDataColor?: string;
+    timeStep?:    number;
+    viewerId?:    string;
 }
 
 export interface ControllerStyleMeshPointsVertexAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPolygonsPolygonAttributeParams {
-  colormap?: string;
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:    string;
+    ids:          string[];
+    item?:        number;
+    maximum?:     number;
+    minimum?:     number;
+    name:         string;
+    noDataColor?: string;
+    timeStep?:    number;
+    viewerId?:    string;
 }
 
 export interface ControllerStyleMeshPolygonsPolygonAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPolygonsVisibilityParams {
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    ids:        string[];
+    viewerId?:  string;
+    visibility: boolean;
 }
 
 export interface ControllerStyleMeshPolygonsVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPolygonsColoringParams {
-  coloring: ControllerStyleMeshCellsColoringParamsColoring;
-  ids: string[];
-  viewerId?: string;
+    coloring:  ControllerStyleMeshCellsColoringParamsColoring;
+    ids:       string[];
+    viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolygonsColoringResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPolygonsColorParams {
-  color: string;
-  ids: string[];
-  viewerId?: string;
+    color:     string;
+    ids:       string[];
+    viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolygonsColorResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPolygonsVertexAttributeParams {
-  colormap?: string;
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:    string;
+    ids:          string[];
+    item?:        number;
+    maximum?:     number;
+    minimum?:     number;
+    name:         string;
+    noDataColor?: string;
+    timeStep?:    number;
+    viewerId?:    string;
 }
 
 export interface ControllerStyleMeshPolygonsVertexAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPolyhedraPolyhedronAttributeParams {
-  colormap?: string;
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:    string;
+    ids:          string[];
+    item?:        number;
+    maximum?:     number;
+    minimum?:     number;
+    name:         string;
+    noDataColor?: string;
+    timeStep?:    number;
+    viewerId?:    string;
 }
 
 export interface ControllerStyleMeshPolyhedraPolyhedronAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPolyhedraVisibilityParams {
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    ids:        string[];
+    viewerId?:  string;
+    visibility: boolean;
 }
 
 export interface ControllerStyleMeshPolyhedraVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPolyhedraColorParams {
-  color: string;
-  ids: string[];
-  viewerId?: string;
+    color:     string;
+    ids:       string[];
+    viewerId?: string;
 }
 
 export interface ControllerStyleMeshPolyhedraColorResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshPolyhedraVertexAttributeParams {
-  colormap?: string;
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:    string;
+    ids:          string[];
+    item?:        number;
+    maximum?:     number;
+    minimum?:     number;
+    name:         string;
+    noDataColor?: string;
+    timeStep?:    number;
+    viewerId?:    string;
 }
 
 export interface ControllerStyleMeshPolyhedraVertexAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshVisibilityParams {
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    ids:        string[];
+    viewerId?:  string;
+    visibility: boolean;
 }
 
 export interface ControllerStyleMeshVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleMeshColorParams {
-  color: string;
-  ids: string[];
-  viewerId?: string;
+    color:     string;
+    ids:       string[];
+    viewerId?: string;
 }
 
 export interface ControllerStyleMeshColorResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelBlocksPolyhedronAttributeParams {
-  colormap?: string;
-  componentIds?: string[];
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:     string;
+    componentIds?: string[];
+    ids:           string[];
+    item?:         number;
+    maximum?:      number;
+    minimum?:      number;
+    name:          string;
+    noDataColor?:  string;
+    timeStep?:     number;
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelBlocksPolyhedronAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelBlocksVisibilityParams {
-  componentIds?: string[];
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    componentIds?: string[];
+    ids:           string[];
+    viewerId?:     string;
+    visibility:    boolean;
 }
 
 export interface ControllerStyleModelBlocksVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelBlocksColoringParams {
-  coloring: ControllerStyleModelBlocksColoringParamsColoring;
-  componentIds?: string[];
-  ids: string[];
-  viewerId?: string;
+    coloring:      ControllerStyleModelBlocksColoringParamsColoring;
+    componentIds?: string[];
+    ids:           string[];
+    viewerId?:     string;
 }
 
 export type ControllerStyleModelBlocksColoringParamsColoring = "constant" | "random";
 
 export interface ControllerStyleModelBlocksColoringResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelBlocksColorParams {
-  color: string;
-  componentIds?: string[];
-  ids: string[];
-  viewerId?: string;
+    color:         string;
+    componentIds?: string[];
+    ids:           string[];
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelBlocksColorResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelBlocksVertexAttributeParams {
-  colormap?: string;
-  componentIds?: string[];
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:     string;
+    componentIds?: string[];
+    ids:           string[];
+    item?:         number;
+    maximum?:      number;
+    minimum?:      number;
+    name:          string;
+    noDataColor?:  string;
+    timeStep?:     number;
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelBlocksVertexAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelCornersVisibilityParams {
-  componentIds?: string[];
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    componentIds?: string[];
+    ids:           string[];
+    viewerId?:     string;
+    visibility:    boolean;
 }
 
 export interface ControllerStyleModelCornersVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelCornersColoringParams {
-  coloring: ControllerStyleModelBlocksColoringParamsColoring;
-  componentIds?: string[];
-  ids: string[];
-  viewerId?: string;
+    coloring:      ControllerStyleModelBlocksColoringParamsColoring;
+    componentIds?: string[];
+    ids:           string[];
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelCornersColoringResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelCornersColorParams {
-  color: string;
-  componentIds?: string[];
-  ids: string[];
-  viewerId?: string;
+    color:         string;
+    componentIds?: string[];
+    ids:           string[];
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelCornersColorResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelCornersVertexAttributeParams {
-  colormap?: string;
-  componentIds?: string[];
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:     string;
+    componentIds?: string[];
+    ids:           string[];
+    item?:         number;
+    maximum?:      number;
+    minimum?:      number;
+    name:          string;
+    noDataColor?:  string;
+    timeStep?:     number;
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelCornersVertexAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelEdgesVisibilityParams {
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    ids:        string[];
+    viewerId?:  string;
+    visibility: boolean;
 }
 
 export interface ControllerStyleModelEdgesVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelLinesEdgeAttributeParams {
-  colormap?: string;
-  componentIds?: string[];
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:     string;
+    componentIds?: string[];
+    ids:           string[];
+    item?:         number;
+    maximum?:      number;
+    minimum?:      number;
+    name:          string;
+    noDataColor?:  string;
+    timeStep?:     number;
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelLinesEdgeAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelLinesVisibilityParams {
-  componentIds?: string[];
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    componentIds?: string[];
+    ids:           string[];
+    viewerId?:     string;
+    visibility:    boolean;
 }
 
 export interface ControllerStyleModelLinesVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelLinesColoringParams {
-  coloring: ControllerStyleModelBlocksColoringParamsColoring;
-  componentIds?: string[];
-  ids: string[];
-  viewerId?: string;
+    coloring:      ControllerStyleModelBlocksColoringParamsColoring;
+    componentIds?: string[];
+    ids:           string[];
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelLinesColoringResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelLinesColorParams {
-  color: string;
-  componentIds?: string[];
-  ids: string[];
-  viewerId?: string;
+    color:         string;
+    componentIds?: string[];
+    ids:           string[];
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelLinesColorResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelLinesVertexAttributeParams {
-  colormap?: string;
-  componentIds?: string[];
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:     string;
+    componentIds?: string[];
+    ids:           string[];
+    item?:         number;
+    maximum?:      number;
+    minimum?:      number;
+    name:          string;
+    noDataColor?:  string;
+    timeStep?:     number;
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelLinesVertexAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelPointsVisibilityParams {
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    ids:        string[];
+    viewerId?:  string;
+    visibility: boolean;
 }
 
 export interface ControllerStyleModelPointsVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelPointsSizeParams {
-  ids: string[];
-  size: number;
-  viewerId?: string;
+    ids:       string[];
+    size:      number;
+    viewerId?: string;
 }
 
 export interface ControllerStyleModelPointsSizeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelVisibilityParams {
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    ids:        string[];
+    viewerId?:  string;
+    visibility: boolean;
 }
 
 export interface ControllerStyleModelVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelSurfacesPolygonAttributeParams {
-  colormap?: string;
-  componentIds?: string[];
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:     string;
+    componentIds?: string[];
+    ids:           string[];
+    item?:         number;
+    maximum?:      number;
+    minimum?:      number;
+    name:          string;
+    noDataColor?:  string;
+    timeStep?:     number;
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelSurfacesPolygonAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelSurfacesVisibilityParams {
-  componentIds?: string[];
-  ids: string[];
-  viewerId?: string;
-  visibility: boolean;
+    componentIds?: string[];
+    ids:           string[];
+    viewerId?:     string;
+    visibility:    boolean;
 }
 
 export interface ControllerStyleModelSurfacesVisibilityResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelSurfacesColoringParams {
-  coloring: ControllerStyleModelBlocksColoringParamsColoring;
-  componentIds?: string[];
-  ids: string[];
-  viewerId?: string;
+    coloring:      ControllerStyleModelBlocksColoringParamsColoring;
+    componentIds?: string[];
+    ids:           string[];
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelSurfacesColoringResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelSurfacesColorParams {
-  color: string;
-  componentIds?: string[];
-  ids: string[];
-  viewerId?: string;
+    color:         string;
+    componentIds?: string[];
+    ids:           string[];
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelSurfacesColorResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerStyleModelSurfacesVertexAttributeParams {
-  colormap?: string;
-  componentIds?: string[];
-  ids: string[];
-  item?: number;
-  maximum?: number;
-  minimum?: number;
-  name: string;
-  noDataColor?: string;
-  timeStep?: number;
-  viewerId?: string;
+    colormap?:     string;
+    componentIds?: string[];
+    ids:           string[];
+    item?:         number;
+    maximum?:      number;
+    minimum?:      number;
+    name:          string;
+    noDataColor?:  string;
+    timeStep?:     number;
+    viewerId?:     string;
 }
 
 export interface ControllerStyleModelSurfacesVertexAttributeResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewSceneParams {
-  axes?: boolean;
-  backgroundColor?: string;
-  grid?: boolean;
-  viewerId?: string;
-  zScaling?: number;
+    axes?:            boolean;
+    backgroundColor?: string;
+    grid?:            boolean;
+    viewerId?:        string;
+    zScaling?:        number;
 }
 
 export interface ControllerViewSceneResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewSaveParams {
-  name: string;
-  viewerId?: string;
+    name:      string;
+    viewerId?: string;
 }
 
 export interface ControllerViewSaveResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewRestoreParams {
-  positionId: number;
-  viewerId?: string;
+    positionId: number;
+    viewerId?:  string;
 }
 
 export interface ControllerViewRestoreResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewResetParams {
-  viewerId?: string;
+    viewerId?: string;
 }
 
 export interface ControllerViewResetResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewOrientParams {
-  orientation: Orientation;
-  viewerId?: string;
+    orientation: Orientation;
+    viewerId?:   string;
 }
 
 export type Orientation = "xplus" | "xminus" | "yplus" | "yminus" | "zplus" | "zminus";
 
 export interface ControllerViewOrientResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewLookAtParams {
-  center?: number[];
-  componentIds?: string[];
-  direction: number[];
-  id?: string;
-  viewAngle?: number;
-  viewerId?: string;
-  viewUp?: number[];
+    center?:       number[];
+    componentIds?: string[];
+    direction:     number[];
+    id?:           string;
+    viewAngle?:    number;
+    viewerId?:     string;
+    viewUp?:       number[];
 }
 
 export interface ControllerViewLookAtResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewFocusParams {
-  componentIds?: string[];
-  id: string;
-  viewerId?: string;
+    componentIds?: string[];
+    id:            string;
+    viewerId?:     string;
 }
 
 export interface ControllerViewFocusResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewCameraParams {
-  azimuth?: number;
-  elevation?: number;
-  focalPoint?: number[];
-  position?: number[];
-  roll?: number;
-  viewAngle?: number;
-  viewerId?: string;
-  viewUp?: number[];
-  zoom?: number;
+    azimuth?:    number;
+    elevation?:  number;
+    focalPoint?: number[];
+    position?:   number[];
+    roll?:       number;
+    viewAngle?:  number;
+    viewerId?:   string;
+    viewUp?:     number[];
+    zoom?:       number;
 }
 
 export interface ControllerViewCameraResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewerStateParams {
-  viewerId?: string;
+    viewerId?: string;
 }
 
 export interface ControllerViewerStateResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewersSyncParams {
-  synced: boolean;
-  viewerIds?: string[];
+    synced:     boolean;
+    viewerIds?: string[];
 }
 
 export interface ControllerViewersSyncResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
-export interface ControllerViewersListParams {}
+export interface ControllerViewersListParams {
+}
 
 export interface ControllerViewersListResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewersCreateParams {
-  sourceId?: string;
-  synced?: boolean;
+    sourceId?: string;
+    synced?:   boolean;
 }
 
 export interface ControllerViewersCreateResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewersCountParams {
-  count: number;
+    count: number;
 }
 
 export interface ControllerViewersCountResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface ControllerViewersCloseParams {
-  viewerId: string;
+    viewerId: string;
 }
 
 export interface ControllerViewersCloseResponse {
-  response: any;
-  statusCode: number;
+    response:   any;
+    statusCode: number;
 }
 
 export interface LlmChatParams {
-  gatewayApiKey: string;
-  messages: { [key: string]: any }[];
-  model?: string;
-  [property: string]: any;
+    gatewayApiKey: string;
+    messages:      { [key: string]: any }[];
+    model?:        string;
+    [property: string]: any;
 }
 
 export interface ErrorResponse {
-  code: number;
-  description: string;
-  name: string;
+    code:        number;
+    description: string;
+    name:        string;
 }
 
 // `__params` and `__response` only exist at type level, to infer request/response types from a schema.
@@ -1122,399 +1127,174 @@ export interface Schemas {
   readonly api: {
     readonly controller: {
       readonly auth: {
-        readonly login: (typeof json)["api"]["controller"]["auth"]["login"] &
-          TypedSchema<ControllerAuthLoginParams, ControllerAuthLoginResponse>;
-      };
-      readonly commands: {
-        readonly stream: (typeof json)["api"]["controller"]["commands"]["stream"] &
-          TypedSchema<ControllerCommandsStreamParams, ControllerCommandsStreamResponse>;
-        readonly reply: (typeof json)["api"]["controller"]["commands"]["reply"] &
-          TypedSchema<ControllerCommandsReplyParams, ControllerCommandsReplyResponse>;
+        readonly login: (typeof json)["api"]["controller"]["auth"]["login"] & TypedSchema<ControllerAuthLoginParams, ControllerAuthLoginResponse>;
       };
       readonly data: {
-        readonly rename: (typeof json)["api"]["controller"]["data"]["rename"] &
-          TypedSchema<ControllerDataRenameParams, ControllerDataRenameResponse>;
-        readonly load: (typeof json)["api"]["controller"]["data"]["load"] &
-          TypedSchema<ControllerDataLoadParams, ControllerDataLoadResponse>;
-        readonly list: (typeof json)["api"]["controller"]["data"]["list"] &
-          TypedSchema<ControllerDataListParams, ControllerDataListResponse>;
-        readonly details: (typeof json)["api"]["controller"]["data"]["details"] &
-          TypedSchema<ControllerDataDetailsParams, ControllerDataDetailsResponse>;
-        readonly delete: (typeof json)["api"]["controller"]["data"]["delete"] &
-          TypedSchema<ControllerDataDeleteParams, ControllerDataDeleteResponse>;
-        readonly create: (typeof json)["api"]["controller"]["data"]["create"] &
-          TypedSchema<ControllerDataCreateParams, ControllerDataCreateResponse>;
+        readonly rename: (typeof json)["api"]["controller"]["data"]["rename"] & TypedSchema<ControllerDataRenameParams, ControllerDataRenameResponse>;
+        readonly load: (typeof json)["api"]["controller"]["data"]["load"] & TypedSchema<ControllerDataLoadParams, ControllerDataLoadResponse>;
+        readonly list: (typeof json)["api"]["controller"]["data"]["list"] & TypedSchema<ControllerDataListParams, ControllerDataListResponse>;
+        readonly details: (typeof json)["api"]["controller"]["data"]["details"] & TypedSchema<ControllerDataDetailsParams, ControllerDataDetailsResponse>;
+        readonly delete: (typeof json)["api"]["controller"]["data"]["delete"] & TypedSchema<ControllerDataDeleteParams, ControllerDataDeleteResponse>;
+        readonly create: (typeof json)["api"]["controller"]["data"]["create"] & TypedSchema<ControllerDataCreateParams, ControllerDataCreateResponse>;
       };
       readonly export: {
-        readonly screenshot: (typeof json)["api"]["controller"]["export"]["screenshot"] &
-          TypedSchema<ControllerExportScreenshotParams, ControllerExportScreenshotResponse>;
-        readonly project: (typeof json)["api"]["controller"]["export"]["project"] &
-          TypedSchema<ControllerExportProjectParams, ControllerExportProjectResponse>;
-      };
-      readonly files: {
-        readonly upload: (typeof json)["api"]["controller"]["files"]["upload"] &
-          TypedSchema<ControllerFilesUploadParams, ControllerFilesUploadResponse>;
-        readonly download: (typeof json)["api"]["controller"]["files"]["download"] &
-          TypedSchema<ControllerFilesDownloadParams, ControllerFilesDownloadResponse>;
+        readonly screenshot: (typeof json)["api"]["controller"]["export"]["screenshot"] & TypedSchema<ControllerExportScreenshotParams, ControllerExportScreenshotResponse>;
+        readonly project: (typeof json)["api"]["controller"]["export"]["project"] & TypedSchema<ControllerExportProjectParams, ControllerExportProjectResponse>;
       };
       readonly filter: {
-        readonly threshold: (typeof json)["api"]["controller"]["filter"]["threshold"] &
-          TypedSchema<ControllerFilterThresholdParams, ControllerFilterThresholdResponse>;
-        readonly slice: (typeof json)["api"]["controller"]["filter"]["slice"] &
-          TypedSchema<ControllerFilterSliceParams, ControllerFilterSliceResponse>;
-        readonly shrink: (typeof json)["api"]["controller"]["filter"]["shrink"] &
-          TypedSchema<ControllerFilterShrinkParams, ControllerFilterShrinkResponse>;
-        readonly explode: (typeof json)["api"]["controller"]["filter"]["explode"] &
-          TypedSchema<ControllerFilterExplodeParams, ControllerFilterExplodeResponse>;
-        readonly clip: (typeof json)["api"]["controller"]["filter"]["clip"] &
-          TypedSchema<ControllerFilterClipParams, ControllerFilterClipResponse>;
+        readonly threshold: (typeof json)["api"]["controller"]["filter"]["threshold"] & TypedSchema<ControllerFilterThresholdParams, ControllerFilterThresholdResponse>;
+        readonly slice: (typeof json)["api"]["controller"]["filter"]["slice"] & TypedSchema<ControllerFilterSliceParams, ControllerFilterSliceResponse>;
+        readonly shrink: (typeof json)["api"]["controller"]["filter"]["shrink"] & TypedSchema<ControllerFilterShrinkParams, ControllerFilterShrinkResponse>;
+        readonly explode: (typeof json)["api"]["controller"]["filter"]["explode"] & TypedSchema<ControllerFilterExplodeParams, ControllerFilterExplodeResponse>;
+        readonly clip: (typeof json)["api"]["controller"]["filter"]["clip"] & TypedSchema<ControllerFilterClipParams, ControllerFilterClipResponse>;
       };
       readonly horizon_stack: {
-        readonly info: (typeof json)["api"]["controller"]["horizon_stack"]["info"] &
-          TypedSchema<ControllerHorizonStackInfoParams, ControllerHorizonStackInfoResponse>;
-        readonly create: (typeof json)["api"]["controller"]["horizon_stack"]["create"] &
-          TypedSchema<ControllerHorizonStackCreateParams, ControllerHorizonStackCreateResponse>;
+        readonly info: (typeof json)["api"]["controller"]["horizon_stack"]["info"] & TypedSchema<ControllerHorizonStackInfoParams, ControllerHorizonStackInfoResponse>;
+        readonly create: (typeof json)["api"]["controller"]["horizon_stack"]["create"] & TypedSchema<ControllerHorizonStackCreateParams, ControllerHorizonStackCreateResponse>;
       };
-      readonly version: (typeof json)["api"]["controller"]["version"] &
-        TypedSchema<ControllerVersionParams, ControllerVersionResponse>;
-      readonly colormaps: (typeof json)["api"]["controller"]["colormaps"] &
-        TypedSchema<ControllerColormapsParams, ControllerColormapsResponse>;
+      readonly internal: {
+        readonly commands: {
+          readonly stream: (typeof json)["api"]["controller"]["internal"]["commands"]["stream"] & TypedSchema<ControllerInternalCommandsStreamParams, ControllerInternalCommandsStreamResponse>;
+          readonly reply: (typeof json)["api"]["controller"]["internal"]["commands"]["reply"] & TypedSchema<ControllerInternalCommandsReplyParams, ControllerInternalCommandsReplyResponse>;
+        };
+        readonly files: {
+          readonly upload: (typeof json)["api"]["controller"]["internal"]["files"]["upload"] & TypedSchema<ControllerInternalFilesUploadParams, ControllerInternalFilesUploadResponse>;
+          readonly download: (typeof json)["api"]["controller"]["internal"]["files"]["download"] & TypedSchema<ControllerInternalFilesDownloadParams, ControllerInternalFilesDownloadResponse>;
+        };
+      };
+      readonly version: (typeof json)["api"]["controller"]["version"] & TypedSchema<ControllerVersionParams, ControllerVersionResponse>;
+      readonly colormaps: (typeof json)["api"]["controller"]["colormaps"] & TypedSchema<ControllerColormapsParams, ControllerColormapsResponse>;
       readonly style: {
         readonly image: {
-          readonly visibility: (typeof json)["api"]["controller"]["style"]["image"]["visibility"] &
-            TypedSchema<
-              ControllerStyleImageVisibilityParams,
-              ControllerStyleImageVisibilityResponse
-            >;
-          readonly opacity: (typeof json)["api"]["controller"]["style"]["image"]["opacity"] &
-            TypedSchema<ControllerStyleImageOpacityParams, ControllerStyleImageOpacityResponse>;
+          readonly visibility: (typeof json)["api"]["controller"]["style"]["image"]["visibility"] & TypedSchema<ControllerStyleImageVisibilityParams, ControllerStyleImageVisibilityResponse>;
+          readonly opacity: (typeof json)["api"]["controller"]["style"]["image"]["opacity"] & TypedSchema<ControllerStyleImageOpacityParams, ControllerStyleImageOpacityResponse>;
         };
         readonly mesh: {
           readonly cells: {
             readonly cell: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["cells"]["cell"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleMeshCellsCellAttributeParams,
-                  ControllerStyleMeshCellsCellAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["cells"]["cell"]["attribute"] & TypedSchema<ControllerStyleMeshCellsCellAttributeParams, ControllerStyleMeshCellsCellAttributeResponse>;
             };
-            readonly visibility: (typeof json)["api"]["controller"]["style"]["mesh"]["cells"]["visibility"] &
-              TypedSchema<
-                ControllerStyleMeshCellsVisibilityParams,
-                ControllerStyleMeshCellsVisibilityResponse
-              >;
-            readonly coloring: (typeof json)["api"]["controller"]["style"]["mesh"]["cells"]["coloring"] &
-              TypedSchema<
-                ControllerStyleMeshCellsColoringParams,
-                ControllerStyleMeshCellsColoringResponse
-              >;
-            readonly color: (typeof json)["api"]["controller"]["style"]["mesh"]["cells"]["color"] &
-              TypedSchema<
-                ControllerStyleMeshCellsColorParams,
-                ControllerStyleMeshCellsColorResponse
-              >;
+            readonly visibility: (typeof json)["api"]["controller"]["style"]["mesh"]["cells"]["visibility"] & TypedSchema<ControllerStyleMeshCellsVisibilityParams, ControllerStyleMeshCellsVisibilityResponse>;
+            readonly coloring: (typeof json)["api"]["controller"]["style"]["mesh"]["cells"]["coloring"] & TypedSchema<ControllerStyleMeshCellsColoringParams, ControllerStyleMeshCellsColoringResponse>;
+            readonly color: (typeof json)["api"]["controller"]["style"]["mesh"]["cells"]["color"] & TypedSchema<ControllerStyleMeshCellsColorParams, ControllerStyleMeshCellsColorResponse>;
             readonly vertex: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["cells"]["vertex"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleMeshCellsVertexAttributeParams,
-                  ControllerStyleMeshCellsVertexAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["cells"]["vertex"]["attribute"] & TypedSchema<ControllerStyleMeshCellsVertexAttributeParams, ControllerStyleMeshCellsVertexAttributeResponse>;
             };
           };
           readonly edges: {
             readonly edge: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["edges"]["edge"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleMeshEdgesEdgeAttributeParams,
-                  ControllerStyleMeshEdgesEdgeAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["edges"]["edge"]["attribute"] & TypedSchema<ControllerStyleMeshEdgesEdgeAttributeParams, ControllerStyleMeshEdgesEdgeAttributeResponse>;
             };
-            readonly width: (typeof json)["api"]["controller"]["style"]["mesh"]["edges"]["width"] &
-              TypedSchema<
-                ControllerStyleMeshEdgesWidthParams,
-                ControllerStyleMeshEdgesWidthResponse
-              >;
-            readonly visibility: (typeof json)["api"]["controller"]["style"]["mesh"]["edges"]["visibility"] &
-              TypedSchema<
-                ControllerStyleMeshEdgesVisibilityParams,
-                ControllerStyleMeshEdgesVisibilityResponse
-              >;
-            readonly color: (typeof json)["api"]["controller"]["style"]["mesh"]["edges"]["color"] &
-              TypedSchema<
-                ControllerStyleMeshEdgesColorParams,
-                ControllerStyleMeshEdgesColorResponse
-              >;
+            readonly width: (typeof json)["api"]["controller"]["style"]["mesh"]["edges"]["width"] & TypedSchema<ControllerStyleMeshEdgesWidthParams, ControllerStyleMeshEdgesWidthResponse>;
+            readonly visibility: (typeof json)["api"]["controller"]["style"]["mesh"]["edges"]["visibility"] & TypedSchema<ControllerStyleMeshEdgesVisibilityParams, ControllerStyleMeshEdgesVisibilityResponse>;
+            readonly color: (typeof json)["api"]["controller"]["style"]["mesh"]["edges"]["color"] & TypedSchema<ControllerStyleMeshEdgesColorParams, ControllerStyleMeshEdgesColorResponse>;
             readonly vertex: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["edges"]["vertex"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleMeshEdgesVertexAttributeParams,
-                  ControllerStyleMeshEdgesVertexAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["edges"]["vertex"]["attribute"] & TypedSchema<ControllerStyleMeshEdgesVertexAttributeParams, ControllerStyleMeshEdgesVertexAttributeResponse>;
             };
           };
           readonly points: {
-            readonly visibility: (typeof json)["api"]["controller"]["style"]["mesh"]["points"]["visibility"] &
-              TypedSchema<
-                ControllerStyleMeshPointsVisibilityParams,
-                ControllerStyleMeshPointsVisibilityResponse
-              >;
-            readonly size: (typeof json)["api"]["controller"]["style"]["mesh"]["points"]["size"] &
-              TypedSchema<
-                ControllerStyleMeshPointsSizeParams,
-                ControllerStyleMeshPointsSizeResponse
-              >;
-            readonly color: (typeof json)["api"]["controller"]["style"]["mesh"]["points"]["color"] &
-              TypedSchema<
-                ControllerStyleMeshPointsColorParams,
-                ControllerStyleMeshPointsColorResponse
-              >;
+            readonly visibility: (typeof json)["api"]["controller"]["style"]["mesh"]["points"]["visibility"] & TypedSchema<ControllerStyleMeshPointsVisibilityParams, ControllerStyleMeshPointsVisibilityResponse>;
+            readonly size: (typeof json)["api"]["controller"]["style"]["mesh"]["points"]["size"] & TypedSchema<ControllerStyleMeshPointsSizeParams, ControllerStyleMeshPointsSizeResponse>;
+            readonly color: (typeof json)["api"]["controller"]["style"]["mesh"]["points"]["color"] & TypedSchema<ControllerStyleMeshPointsColorParams, ControllerStyleMeshPointsColorResponse>;
             readonly vertex: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["points"]["vertex"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleMeshPointsVertexAttributeParams,
-                  ControllerStyleMeshPointsVertexAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["points"]["vertex"]["attribute"] & TypedSchema<ControllerStyleMeshPointsVertexAttributeParams, ControllerStyleMeshPointsVertexAttributeResponse>;
             };
           };
           readonly polygons: {
             readonly polygon: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["polygons"]["polygon"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleMeshPolygonsPolygonAttributeParams,
-                  ControllerStyleMeshPolygonsPolygonAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["polygons"]["polygon"]["attribute"] & TypedSchema<ControllerStyleMeshPolygonsPolygonAttributeParams, ControllerStyleMeshPolygonsPolygonAttributeResponse>;
             };
-            readonly visibility: (typeof json)["api"]["controller"]["style"]["mesh"]["polygons"]["visibility"] &
-              TypedSchema<
-                ControllerStyleMeshPolygonsVisibilityParams,
-                ControllerStyleMeshPolygonsVisibilityResponse
-              >;
-            readonly coloring: (typeof json)["api"]["controller"]["style"]["mesh"]["polygons"]["coloring"] &
-              TypedSchema<
-                ControllerStyleMeshPolygonsColoringParams,
-                ControllerStyleMeshPolygonsColoringResponse
-              >;
-            readonly color: (typeof json)["api"]["controller"]["style"]["mesh"]["polygons"]["color"] &
-              TypedSchema<
-                ControllerStyleMeshPolygonsColorParams,
-                ControllerStyleMeshPolygonsColorResponse
-              >;
+            readonly visibility: (typeof json)["api"]["controller"]["style"]["mesh"]["polygons"]["visibility"] & TypedSchema<ControllerStyleMeshPolygonsVisibilityParams, ControllerStyleMeshPolygonsVisibilityResponse>;
+            readonly coloring: (typeof json)["api"]["controller"]["style"]["mesh"]["polygons"]["coloring"] & TypedSchema<ControllerStyleMeshPolygonsColoringParams, ControllerStyleMeshPolygonsColoringResponse>;
+            readonly color: (typeof json)["api"]["controller"]["style"]["mesh"]["polygons"]["color"] & TypedSchema<ControllerStyleMeshPolygonsColorParams, ControllerStyleMeshPolygonsColorResponse>;
             readonly vertex: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["polygons"]["vertex"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleMeshPolygonsVertexAttributeParams,
-                  ControllerStyleMeshPolygonsVertexAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["polygons"]["vertex"]["attribute"] & TypedSchema<ControllerStyleMeshPolygonsVertexAttributeParams, ControllerStyleMeshPolygonsVertexAttributeResponse>;
             };
           };
           readonly polyhedra: {
             readonly polyhedron: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["polyhedra"]["polyhedron"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleMeshPolyhedraPolyhedronAttributeParams,
-                  ControllerStyleMeshPolyhedraPolyhedronAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["polyhedra"]["polyhedron"]["attribute"] & TypedSchema<ControllerStyleMeshPolyhedraPolyhedronAttributeParams, ControllerStyleMeshPolyhedraPolyhedronAttributeResponse>;
             };
-            readonly visibility: (typeof json)["api"]["controller"]["style"]["mesh"]["polyhedra"]["visibility"] &
-              TypedSchema<
-                ControllerStyleMeshPolyhedraVisibilityParams,
-                ControllerStyleMeshPolyhedraVisibilityResponse
-              >;
-            readonly color: (typeof json)["api"]["controller"]["style"]["mesh"]["polyhedra"]["color"] &
-              TypedSchema<
-                ControllerStyleMeshPolyhedraColorParams,
-                ControllerStyleMeshPolyhedraColorResponse
-              >;
+            readonly visibility: (typeof json)["api"]["controller"]["style"]["mesh"]["polyhedra"]["visibility"] & TypedSchema<ControllerStyleMeshPolyhedraVisibilityParams, ControllerStyleMeshPolyhedraVisibilityResponse>;
+            readonly color: (typeof json)["api"]["controller"]["style"]["mesh"]["polyhedra"]["color"] & TypedSchema<ControllerStyleMeshPolyhedraColorParams, ControllerStyleMeshPolyhedraColorResponse>;
             readonly vertex: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["polyhedra"]["vertex"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleMeshPolyhedraVertexAttributeParams,
-                  ControllerStyleMeshPolyhedraVertexAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["mesh"]["polyhedra"]["vertex"]["attribute"] & TypedSchema<ControllerStyleMeshPolyhedraVertexAttributeParams, ControllerStyleMeshPolyhedraVertexAttributeResponse>;
             };
           };
-          readonly visibility: (typeof json)["api"]["controller"]["style"]["mesh"]["visibility"] &
-            TypedSchema<ControllerStyleMeshVisibilityParams, ControllerStyleMeshVisibilityResponse>;
-          readonly color: (typeof json)["api"]["controller"]["style"]["mesh"]["color"] &
-            TypedSchema<ControllerStyleMeshColorParams, ControllerStyleMeshColorResponse>;
+          readonly visibility: (typeof json)["api"]["controller"]["style"]["mesh"]["visibility"] & TypedSchema<ControllerStyleMeshVisibilityParams, ControllerStyleMeshVisibilityResponse>;
+          readonly color: (typeof json)["api"]["controller"]["style"]["mesh"]["color"] & TypedSchema<ControllerStyleMeshColorParams, ControllerStyleMeshColorResponse>;
         };
         readonly model: {
           readonly blocks: {
             readonly polyhedron: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["blocks"]["polyhedron"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleModelBlocksPolyhedronAttributeParams,
-                  ControllerStyleModelBlocksPolyhedronAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["blocks"]["polyhedron"]["attribute"] & TypedSchema<ControllerStyleModelBlocksPolyhedronAttributeParams, ControllerStyleModelBlocksPolyhedronAttributeResponse>;
             };
-            readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["blocks"]["visibility"] &
-              TypedSchema<
-                ControllerStyleModelBlocksVisibilityParams,
-                ControllerStyleModelBlocksVisibilityResponse
-              >;
-            readonly coloring: (typeof json)["api"]["controller"]["style"]["model"]["blocks"]["coloring"] &
-              TypedSchema<
-                ControllerStyleModelBlocksColoringParams,
-                ControllerStyleModelBlocksColoringResponse
-              >;
-            readonly color: (typeof json)["api"]["controller"]["style"]["model"]["blocks"]["color"] &
-              TypedSchema<
-                ControllerStyleModelBlocksColorParams,
-                ControllerStyleModelBlocksColorResponse
-              >;
+            readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["blocks"]["visibility"] & TypedSchema<ControllerStyleModelBlocksVisibilityParams, ControllerStyleModelBlocksVisibilityResponse>;
+            readonly coloring: (typeof json)["api"]["controller"]["style"]["model"]["blocks"]["coloring"] & TypedSchema<ControllerStyleModelBlocksColoringParams, ControllerStyleModelBlocksColoringResponse>;
+            readonly color: (typeof json)["api"]["controller"]["style"]["model"]["blocks"]["color"] & TypedSchema<ControllerStyleModelBlocksColorParams, ControllerStyleModelBlocksColorResponse>;
             readonly vertex: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["blocks"]["vertex"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleModelBlocksVertexAttributeParams,
-                  ControllerStyleModelBlocksVertexAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["blocks"]["vertex"]["attribute"] & TypedSchema<ControllerStyleModelBlocksVertexAttributeParams, ControllerStyleModelBlocksVertexAttributeResponse>;
             };
           };
           readonly corners: {
-            readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["corners"]["visibility"] &
-              TypedSchema<
-                ControllerStyleModelCornersVisibilityParams,
-                ControllerStyleModelCornersVisibilityResponse
-              >;
-            readonly coloring: (typeof json)["api"]["controller"]["style"]["model"]["corners"]["coloring"] &
-              TypedSchema<
-                ControllerStyleModelCornersColoringParams,
-                ControllerStyleModelCornersColoringResponse
-              >;
-            readonly color: (typeof json)["api"]["controller"]["style"]["model"]["corners"]["color"] &
-              TypedSchema<
-                ControllerStyleModelCornersColorParams,
-                ControllerStyleModelCornersColorResponse
-              >;
+            readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["corners"]["visibility"] & TypedSchema<ControllerStyleModelCornersVisibilityParams, ControllerStyleModelCornersVisibilityResponse>;
+            readonly coloring: (typeof json)["api"]["controller"]["style"]["model"]["corners"]["coloring"] & TypedSchema<ControllerStyleModelCornersColoringParams, ControllerStyleModelCornersColoringResponse>;
+            readonly color: (typeof json)["api"]["controller"]["style"]["model"]["corners"]["color"] & TypedSchema<ControllerStyleModelCornersColorParams, ControllerStyleModelCornersColorResponse>;
             readonly vertex: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["corners"]["vertex"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleModelCornersVertexAttributeParams,
-                  ControllerStyleModelCornersVertexAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["corners"]["vertex"]["attribute"] & TypedSchema<ControllerStyleModelCornersVertexAttributeParams, ControllerStyleModelCornersVertexAttributeResponse>;
             };
           };
           readonly edges: {
-            readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["edges"]["visibility"] &
-              TypedSchema<
-                ControllerStyleModelEdgesVisibilityParams,
-                ControllerStyleModelEdgesVisibilityResponse
-              >;
+            readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["edges"]["visibility"] & TypedSchema<ControllerStyleModelEdgesVisibilityParams, ControllerStyleModelEdgesVisibilityResponse>;
           };
           readonly lines: {
             readonly edge: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["lines"]["edge"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleModelLinesEdgeAttributeParams,
-                  ControllerStyleModelLinesEdgeAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["lines"]["edge"]["attribute"] & TypedSchema<ControllerStyleModelLinesEdgeAttributeParams, ControllerStyleModelLinesEdgeAttributeResponse>;
             };
-            readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["lines"]["visibility"] &
-              TypedSchema<
-                ControllerStyleModelLinesVisibilityParams,
-                ControllerStyleModelLinesVisibilityResponse
-              >;
-            readonly coloring: (typeof json)["api"]["controller"]["style"]["model"]["lines"]["coloring"] &
-              TypedSchema<
-                ControllerStyleModelLinesColoringParams,
-                ControllerStyleModelLinesColoringResponse
-              >;
-            readonly color: (typeof json)["api"]["controller"]["style"]["model"]["lines"]["color"] &
-              TypedSchema<
-                ControllerStyleModelLinesColorParams,
-                ControllerStyleModelLinesColorResponse
-              >;
+            readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["lines"]["visibility"] & TypedSchema<ControllerStyleModelLinesVisibilityParams, ControllerStyleModelLinesVisibilityResponse>;
+            readonly coloring: (typeof json)["api"]["controller"]["style"]["model"]["lines"]["coloring"] & TypedSchema<ControllerStyleModelLinesColoringParams, ControllerStyleModelLinesColoringResponse>;
+            readonly color: (typeof json)["api"]["controller"]["style"]["model"]["lines"]["color"] & TypedSchema<ControllerStyleModelLinesColorParams, ControllerStyleModelLinesColorResponse>;
             readonly vertex: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["lines"]["vertex"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleModelLinesVertexAttributeParams,
-                  ControllerStyleModelLinesVertexAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["lines"]["vertex"]["attribute"] & TypedSchema<ControllerStyleModelLinesVertexAttributeParams, ControllerStyleModelLinesVertexAttributeResponse>;
             };
           };
           readonly points: {
-            readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["points"]["visibility"] &
-              TypedSchema<
-                ControllerStyleModelPointsVisibilityParams,
-                ControllerStyleModelPointsVisibilityResponse
-              >;
-            readonly size: (typeof json)["api"]["controller"]["style"]["model"]["points"]["size"] &
-              TypedSchema<
-                ControllerStyleModelPointsSizeParams,
-                ControllerStyleModelPointsSizeResponse
-              >;
+            readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["points"]["visibility"] & TypedSchema<ControllerStyleModelPointsVisibilityParams, ControllerStyleModelPointsVisibilityResponse>;
+            readonly size: (typeof json)["api"]["controller"]["style"]["model"]["points"]["size"] & TypedSchema<ControllerStyleModelPointsSizeParams, ControllerStyleModelPointsSizeResponse>;
           };
-          readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["visibility"] &
-            TypedSchema<
-              ControllerStyleModelVisibilityParams,
-              ControllerStyleModelVisibilityResponse
-            >;
+          readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["visibility"] & TypedSchema<ControllerStyleModelVisibilityParams, ControllerStyleModelVisibilityResponse>;
           readonly surfaces: {
             readonly polygon: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["surfaces"]["polygon"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleModelSurfacesPolygonAttributeParams,
-                  ControllerStyleModelSurfacesPolygonAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["surfaces"]["polygon"]["attribute"] & TypedSchema<ControllerStyleModelSurfacesPolygonAttributeParams, ControllerStyleModelSurfacesPolygonAttributeResponse>;
             };
-            readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["surfaces"]["visibility"] &
-              TypedSchema<
-                ControllerStyleModelSurfacesVisibilityParams,
-                ControllerStyleModelSurfacesVisibilityResponse
-              >;
-            readonly coloring: (typeof json)["api"]["controller"]["style"]["model"]["surfaces"]["coloring"] &
-              TypedSchema<
-                ControllerStyleModelSurfacesColoringParams,
-                ControllerStyleModelSurfacesColoringResponse
-              >;
-            readonly color: (typeof json)["api"]["controller"]["style"]["model"]["surfaces"]["color"] &
-              TypedSchema<
-                ControllerStyleModelSurfacesColorParams,
-                ControllerStyleModelSurfacesColorResponse
-              >;
+            readonly visibility: (typeof json)["api"]["controller"]["style"]["model"]["surfaces"]["visibility"] & TypedSchema<ControllerStyleModelSurfacesVisibilityParams, ControllerStyleModelSurfacesVisibilityResponse>;
+            readonly coloring: (typeof json)["api"]["controller"]["style"]["model"]["surfaces"]["coloring"] & TypedSchema<ControllerStyleModelSurfacesColoringParams, ControllerStyleModelSurfacesColoringResponse>;
+            readonly color: (typeof json)["api"]["controller"]["style"]["model"]["surfaces"]["color"] & TypedSchema<ControllerStyleModelSurfacesColorParams, ControllerStyleModelSurfacesColorResponse>;
             readonly vertex: {
-              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["surfaces"]["vertex"]["attribute"] &
-                TypedSchema<
-                  ControllerStyleModelSurfacesVertexAttributeParams,
-                  ControllerStyleModelSurfacesVertexAttributeResponse
-                >;
+              readonly attribute: (typeof json)["api"]["controller"]["style"]["model"]["surfaces"]["vertex"]["attribute"] & TypedSchema<ControllerStyleModelSurfacesVertexAttributeParams, ControllerStyleModelSurfacesVertexAttributeResponse>;
             };
           };
         };
       };
       readonly view: {
-        readonly scene: (typeof json)["api"]["controller"]["view"]["scene"] &
-          TypedSchema<ControllerViewSceneParams, ControllerViewSceneResponse>;
-        readonly save: (typeof json)["api"]["controller"]["view"]["save"] &
-          TypedSchema<ControllerViewSaveParams, ControllerViewSaveResponse>;
-        readonly restore: (typeof json)["api"]["controller"]["view"]["restore"] &
-          TypedSchema<ControllerViewRestoreParams, ControllerViewRestoreResponse>;
-        readonly reset: (typeof json)["api"]["controller"]["view"]["reset"] &
-          TypedSchema<ControllerViewResetParams, ControllerViewResetResponse>;
-        readonly orient: (typeof json)["api"]["controller"]["view"]["orient"] &
-          TypedSchema<ControllerViewOrientParams, ControllerViewOrientResponse>;
-        readonly look_at: (typeof json)["api"]["controller"]["view"]["look_at"] &
-          TypedSchema<ControllerViewLookAtParams, ControllerViewLookAtResponse>;
-        readonly focus: (typeof json)["api"]["controller"]["view"]["focus"] &
-          TypedSchema<ControllerViewFocusParams, ControllerViewFocusResponse>;
-        readonly camera: (typeof json)["api"]["controller"]["view"]["camera"] &
-          TypedSchema<ControllerViewCameraParams, ControllerViewCameraResponse>;
+        readonly scene: (typeof json)["api"]["controller"]["view"]["scene"] & TypedSchema<ControllerViewSceneParams, ControllerViewSceneResponse>;
+        readonly save: (typeof json)["api"]["controller"]["view"]["save"] & TypedSchema<ControllerViewSaveParams, ControllerViewSaveResponse>;
+        readonly restore: (typeof json)["api"]["controller"]["view"]["restore"] & TypedSchema<ControllerViewRestoreParams, ControllerViewRestoreResponse>;
+        readonly reset: (typeof json)["api"]["controller"]["view"]["reset"] & TypedSchema<ControllerViewResetParams, ControllerViewResetResponse>;
+        readonly orient: (typeof json)["api"]["controller"]["view"]["orient"] & TypedSchema<ControllerViewOrientParams, ControllerViewOrientResponse>;
+        readonly look_at: (typeof json)["api"]["controller"]["view"]["look_at"] & TypedSchema<ControllerViewLookAtParams, ControllerViewLookAtResponse>;
+        readonly focus: (typeof json)["api"]["controller"]["view"]["focus"] & TypedSchema<ControllerViewFocusParams, ControllerViewFocusResponse>;
+        readonly camera: (typeof json)["api"]["controller"]["view"]["camera"] & TypedSchema<ControllerViewCameraParams, ControllerViewCameraResponse>;
       };
       readonly viewer: {
-        readonly state: (typeof json)["api"]["controller"]["viewer"]["state"] &
-          TypedSchema<ControllerViewerStateParams, ControllerViewerStateResponse>;
+        readonly state: (typeof json)["api"]["controller"]["viewer"]["state"] & TypedSchema<ControllerViewerStateParams, ControllerViewerStateResponse>;
       };
       readonly viewers: {
-        readonly sync: (typeof json)["api"]["controller"]["viewers"]["sync"] &
-          TypedSchema<ControllerViewersSyncParams, ControllerViewersSyncResponse>;
-        readonly list: (typeof json)["api"]["controller"]["viewers"]["list"] &
-          TypedSchema<ControllerViewersListParams, ControllerViewersListResponse>;
-        readonly create: (typeof json)["api"]["controller"]["viewers"]["create"] &
-          TypedSchema<ControllerViewersCreateParams, ControllerViewersCreateResponse>;
-        readonly count: (typeof json)["api"]["controller"]["viewers"]["count"] &
-          TypedSchema<ControllerViewersCountParams, ControllerViewersCountResponse>;
-        readonly close: (typeof json)["api"]["controller"]["viewers"]["close"] &
-          TypedSchema<ControllerViewersCloseParams, ControllerViewersCloseResponse>;
+        readonly sync: (typeof json)["api"]["controller"]["viewers"]["sync"] & TypedSchema<ControllerViewersSyncParams, ControllerViewersSyncResponse>;
+        readonly list: (typeof json)["api"]["controller"]["viewers"]["list"] & TypedSchema<ControllerViewersListParams, ControllerViewersListResponse>;
+        readonly create: (typeof json)["api"]["controller"]["viewers"]["create"] & TypedSchema<ControllerViewersCreateParams, ControllerViewersCreateResponse>;
+        readonly count: (typeof json)["api"]["controller"]["viewers"]["count"] & TypedSchema<ControllerViewersCountParams, ControllerViewersCountResponse>;
+        readonly close: (typeof json)["api"]["controller"]["viewers"]["close"] & TypedSchema<ControllerViewersCloseParams, ControllerViewersCloseResponse>;
       };
     };
     readonly llm: {

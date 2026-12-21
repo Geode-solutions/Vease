@@ -22,7 +22,7 @@ import schemas, {
 } from "vease/vease_typed_schemas.js";
 import { defineRawEventHandler } from "@ogw_server/utils/typed_handler";
 
-const DOWNLOAD_URL = "/api/controller/files/download";
+const DOWNLOAD_URL = "/api/controller/internal/files/download";
 const CONFLICT = 409;
 const BAD_GATEWAY = 502;
 

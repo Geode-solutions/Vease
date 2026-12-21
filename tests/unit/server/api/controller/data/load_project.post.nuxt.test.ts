@@ -101,7 +101,7 @@ describe("the POST /api/controller/data/load endpoint with a .vease project", ()
     expect(pushedCommand(push)).toMatchObject({
       command: "import-project",
       params: {
-        downloadUrl: "/api/controller/files/download?token=import-token",
+        downloadUrl: "/api/controller/internal/files/download?token=import-token",
         filename: "scene.vease",
       },
       timeout: LONG_COMMAND_TIMEOUT_MS,
