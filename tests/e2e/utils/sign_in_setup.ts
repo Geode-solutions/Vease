@@ -14,6 +14,7 @@ import { runBrowser } from "@geode/opengeodeweb-front/server/utils/scripts.js";
 import { assertUserCredentials, fillAndSubmitSignIn } from "./navigate_sign_in";
 import { cloudAppUrl, navigateToCloudApp } from "./navigate_cloud";
 import { WAIT_TIMES } from "./navigate_config";
+import { apiStoreBaseUrl } from "./pinia";
 import { newBrowserPage } from "./navigate_page";
 import { runDesktopBuild } from "./navigate_desktop";
 import { saveDesktopSession } from "./navigate_desktop_session";
@@ -36,6 +37,16 @@ async function signInToBrowserApp(page: Page): Promise<void> {
   ).toBeHidden({ timeout: WAIT_TIMES.browser });
 }
 
+// The global setup chose this Cloud-API (global_setup.ts): an app that calls another one would run the
+// Tests against the wrong api
+async function expectChosenCloudApi(window: Page): Promise<void> {
+  const url = process.env.NUXT_PUBLIC_CLOUD_API_URL;
+  if (url === undefined || url === "") {
+    return;
+  }
+  expect(await apiStoreBaseUrl(window), "The app does not use the branch Cloud-API").toBe(url);
+}
+
 async function signInAndSaveSession(browser: Browser): Promise<void> {
   assertUserCredentials();
   const page = await newBrowserPage(browser);
@@ -56,6 +67,7 @@ async function signInBrowserAndSaveSession(browser: Browser): Promise<void> {
   try {
     await page.goto(appUrl);
     await signInToBrowserApp(page);
+    await expectChosenCloudApi(page);
     await saveSession(page, "browser");
   } finally {
     await page.context().close();
@@ -71,6 +83,7 @@ async function signInDesktopAndSaveSession(): Promise<void> {
   try {
     const { electronApp, firstWindow } = await runDesktopBuild({ useSavedSession: false });
     try {
+      await expectChosenCloudApi(firstWindow);
       await saveDesktopSession(firstWindow);
     } finally {
       await electronApp.close();
