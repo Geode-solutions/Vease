@@ -12,7 +12,10 @@ function getToolComponent(toolId): unknown {
 // The data the selected tool was opened with, from the object tree
 const openedDataId = computed(() => {
   const { openedObject } = userInterfaceStore;
-  return openedObject?.toolId === selectedTool.value ? openedObject?.dataId : undefined;
+  if (openedObject === undefined || openedObject.toolId !== selectedTool.value) {
+    return undefined;
+  }
+  return openedObject.dataId;
 });
 
 function handleSelectTool(toolId): void {
