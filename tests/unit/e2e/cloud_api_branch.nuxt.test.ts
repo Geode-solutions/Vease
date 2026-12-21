@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 
 import {
+  CLOUD_API_BASE_URL,
   branchApiName,
   cloudApiLogLine,
   probeCloudApi,
@@ -10,9 +11,8 @@ import { hangingFetch, statusFetch } from "@vease_tests/utils/fake_fetch";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-const BASE_URL = "https://europe-west9-project-98b129be-91e9-491b-8ce.cloudfunctions.net";
-const BRANCH_API_URL = `${BASE_URL}/api-feat-user-settings`;
-const PROBED_URL = `${BASE_URL}/api-x`;
+const BRANCH_API_URL = `${CLOUD_API_BASE_URL}/api-feat-user-settings`;
+const PROBED_URL = `${CLOUD_API_BASE_URL}/api-x`;
 const LONG_BRANCH_LENGTH = 70;
 const LONG_NAME_LENGTH = 54;
 const CUT_BRANCH_LENGTH = 53;
@@ -97,7 +97,7 @@ describe("the Cloud-API url of the e2e tests", () => {
         probe,
         onGitBranch(),
       ),
-    ).resolves.toStrictEqual({ url: BRANCH_API_URL, probed: BRANCH_API_URL });
+    ).resolves.toStrictEqual({ kind: "branch", url: BRANCH_API_URL });
     expect(probe).toHaveBeenCalledWith(BRANCH_API_URL);
   });
 
@@ -108,7 +108,7 @@ describe("the Cloud-API url of the e2e tests", () => {
         probeAnswering(false),
         onGitBranch(),
       ),
-    ).resolves.toStrictEqual({ probed: BRANCH_API_URL });
+    ).resolves.toStrictEqual({ kind: "not-deployed", url: BRANCH_API_URL });
   });
 
   test("a probe that fails fails the resolution", async () => {
@@ -128,7 +128,7 @@ describe("the Cloud-API url of the e2e tests", () => {
 
     await expect(
       resolveBranchCloudApiUrl({ GITHUB_HEAD_REF: "feat/User_Settings" }, probe, onGitBranch()),
-    ).resolves.toStrictEqual({});
+    ).resolves.toStrictEqual({ kind: "default" });
     expect(probe).not.toHaveBeenCalled();
   });
 
@@ -145,7 +145,7 @@ describe("the Cloud-API url of the e2e tests", () => {
         probe,
         onGitBranch(),
       ),
-    ).resolves.toStrictEqual({});
+    ).resolves.toStrictEqual({ kind: "preset", url: "http://localhost:5000" });
     expect(probe).not.toHaveBeenCalled();
   });
 
@@ -158,7 +158,7 @@ describe("the Cloud-API url of the e2e tests", () => {
         probe,
         onGitBranch(),
       ),
-    ).resolves.toStrictEqual({ url: BRANCH_API_URL, probed: BRANCH_API_URL });
+    ).resolves.toStrictEqual({ kind: "branch", url: BRANCH_API_URL });
     expect(probe).toHaveBeenCalledWith(BRANCH_API_URL);
   });
 
@@ -167,7 +167,7 @@ describe("the Cloud-API url of the e2e tests", () => {
 
     await expect(
       resolveBranchCloudApiUrl({ ...ON_CI, GITHUB_HEAD_REF: "next" }, probe, onGitBranch()),
-    ).resolves.toStrictEqual({});
+    ).resolves.toStrictEqual({ kind: "default" });
     expect(probe).not.toHaveBeenCalled();
   });
 
@@ -178,7 +178,7 @@ describe("the Cloud-API url of the e2e tests", () => {
         probeAnswering(true),
         onGitBranch("feat/other"),
       ),
-    ).resolves.toStrictEqual({ url: `${BASE_URL}/api-feat-pr`, probed: `${BASE_URL}/api-feat-pr` });
+    ).resolves.toStrictEqual({ kind: "branch", url: `${CLOUD_API_BASE_URL}/api-feat-pr` });
   });
 
   test("a run dispatched from another repo names the branch with the git branch", async () => {
@@ -188,7 +188,7 @@ describe("the Cloud-API url of the e2e tests", () => {
         probeAnswering(true),
         onGitBranch("feat/x"),
       ),
-    ).resolves.toStrictEqual({ url: `${BASE_URL}/api-feat-x`, probed: `${BASE_URL}/api-feat-x` });
+    ).resolves.toStrictEqual({ kind: "branch", url: `${CLOUD_API_BASE_URL}/api-feat-x` });
   });
 
   test("a push run on a detached HEAD names the branch with GITHUB_REF_NAME", async () => {
@@ -198,32 +198,30 @@ describe("the Cloud-API url of the e2e tests", () => {
         probeAnswering(true),
         onGitBranch(),
       ),
-    ).resolves.toStrictEqual({ url: `${BASE_URL}/api-feat-a`, probed: `${BASE_URL}/api-feat-a` });
+    ).resolves.toStrictEqual({ kind: "branch", url: `${CLOUD_API_BASE_URL}/api-feat-a` });
   });
 });
 
 describe("the Cloud-API log line of the e2e tests", () => {
-  test("a Cloud-API url in use is logged", () => {
-    expect(cloudApiLogLine({ url: BRANCH_API_URL, probed: BRANCH_API_URL }, BRANCH_API_URL)).toBe(
+  test("the function of the branch is logged", () => {
+    expect(cloudApiLogLine({ kind: "branch", url: BRANCH_API_URL })).toBe(
       `Cloud-API: ${BRANCH_API_URL}`,
     );
   });
 
   test("a Cloud-API url set before the tests is logged", () => {
-    expect(cloudApiLogLine({}, "http://localhost:5000")).toBe("Cloud-API: http://localhost:5000");
+    expect(cloudApiLogLine({ kind: "preset", url: "http://localhost:5000" })).toBe(
+      "Cloud-API: http://localhost:5000",
+    );
   });
 
   test("a function of the branch that is not deployed is logged", () => {
-    expect(cloudApiLogLine({ probed: BRANCH_API_URL }, undefined)).toBe(
+    expect(cloudApiLogLine({ kind: "not-deployed", url: BRANCH_API_URL })).toBe(
       `Cloud-API: ${BRANCH_API_URL} not deployed (404), default for the app version kept`,
     );
   });
 
   test("the default is logged when nothing was probed", () => {
-    expect(cloudApiLogLine({}, undefined)).toBe("Cloud-API: default for the app version");
-  });
-
-  test("an empty Cloud-API url reads as unset", () => {
-    expect(cloudApiLogLine({}, "")).toBe("Cloud-API: default for the app version");
+    expect(cloudApiLogLine({ kind: "default" })).toBe("Cloud-API: default for the app version");
   });
 });

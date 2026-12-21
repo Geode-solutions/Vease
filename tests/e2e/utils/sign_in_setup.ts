@@ -15,6 +15,7 @@ import { assertUserCredentials, fillAndSubmitSignIn } from "./navigate_sign_in";
 import { cloudAppUrl, navigateToCloudApp } from "./navigate_cloud";
 import { WAIT_TIMES } from "./navigate_config";
 import { apiStoreBaseUrl } from "./pinia";
+import { isSet } from "./cloud_api_branch";
 import { newBrowserPage } from "./navigate_page";
 import { runDesktopBuild } from "./navigate_desktop";
 import { saveDesktopSession } from "./navigate_desktop_session";
@@ -37,11 +38,11 @@ async function signInToBrowserApp(page: Page): Promise<void> {
   ).toBeHidden({ timeout: WAIT_TIMES.browser });
 }
 
-// The global setup chose this Cloud-API (global_setup.ts): an app that calls another one would run the
-// Tests against the wrong api
+// The global setup chose this Cloud-API (global_setup.ts).
+// An app that calls another one would run the tests against the wrong api.
 async function expectChosenCloudApi(window: Page): Promise<void> {
   const url = process.env.NUXT_PUBLIC_CLOUD_API_URL;
-  if (url === undefined || url === "") {
+  if (!isSet(url)) {
     return;
   }
   expect(await apiStoreBaseUrl(window), "The app does not use the branch Cloud-API").toBe(url);

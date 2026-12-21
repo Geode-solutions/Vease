@@ -1,11 +1,12 @@
 // Node imports
 import { execFileSync } from "node:child_process";
 
-// The Test PR of Cloud-API deploys each branch as its own function: the e2e tests of the same branch
-// Sign in through it. The name follows the script of Cloud-API, the tests of both share their vectors.
+// The Test PR of Cloud-API deploys each branch as its own function, named as its script names it.
+// The e2e tests of the same branch sign in through that function, and both repos test the same names.
+// Nothing waits for that deploy: rerun the e2e tests once the Test PR of the Cloud-API branch is green.
 
 // Mirrors CLOUD_API_BASE_URL in the nuxt.config.ts of OpenGeodeWeb-Front
-const BASE_URL = "https://europe-west9-project-98b129be-91e9-491b-8ce.cloudfunctions.net";
+const CLOUD_API_BASE_URL = "https://europe-west9-project-98b129be-91e9-491b-8ce.cloudfunctions.net";
 // The longest name of a Cloud Function
 const MAX_NAME_LENGTH = 63;
 const PROBE_TIMEOUT_MS = 30_000;
@@ -13,11 +14,12 @@ const NOT_FOUND = 404;
 // Deployed as the api and api-next functions, never as a function of their own
 const SHARED_BRANCHES = new Set(["", "next", "master"]);
 
-// The Cloud-API the e2e tests use: url when the function of the branch answers, probed when one was asked
-interface BranchCloudApi {
-  url?: string;
-  probed?: string;
-}
+// The Cloud-API the e2e tests use, and why
+type ChosenCloudApi =
+  | { kind: "default" }
+  | { kind: "preset"; url: string }
+  | { kind: "not-deployed"; url: string }
+  | { kind: "branch"; url: string };
 
 function isSet(value: string | undefined): value is string {
   return value !== undefined && value !== "";
@@ -38,8 +40,8 @@ function currentGitBranch(): string | undefined {
 
 // The function deployed for the branch, undefined when the branch has none
 function branchApiName(branch: string): string | undefined {
-  // Replaced before lowercasing, like the byte-wise script: toLowerCase folds some non-ASCII
-  // Characters into ASCII letters
+  // Replaced before lowercasing, like the byte-wise script.
+  // Otherwise toLowerCase would fold some non-ASCII characters into ASCII letters.
   const slug = branch
     .replaceAll(/[^A-Za-z0-9]+/gu, "-")
     .toLowerCase()
@@ -50,9 +52,9 @@ function branchApiName(branch: string): string | undefined {
   return `api-${slug}`.slice(0, MAX_NAME_LENGTH).replace(/-$/u, "");
 }
 
-// Whether the function at this url is deployed, asked by the CORS preflight of the sign-in, as the app
-// Sends it: true on a 2xx, false on a 404. Any other answer, a network error or no answer in time
-// Throws, so the tests never run against the wrong Cloud-API.
+// Whether the function at this url is deployed, asked with the CORS preflight the sign-in sends.
+// True on a 2xx, false on a 404.
+// Any other answer, a network error or no answer in time throws: the tests never use the wrong api.
 async function probeCloudApi(
   url: string,
   fetchFn: typeof fetch = fetch,
@@ -77,8 +79,9 @@ async function probeCloudApi(
   throw new Error(`The probe of the Cloud-API ${url} answered ${response.status}`);
 }
 
-// A pull request run names its branch in GITHUB_HEAD_REF. A run dispatched from another repo, like the
-// Merge request, checks the branch out but names its own in GITHUB_REF_NAME: the git branch comes first.
+// A pull request run names its branch in GITHUB_HEAD_REF.
+// A run dispatched from another repo, like the Merge request, checks the branch out.
+// That run names its own branch in GITHUB_REF_NAME, so the git branch comes first.
 function runBranch(env: NodeJS.ProcessEnv, gitBranch: () => string | undefined): string {
   if (isSet(env.GITHUB_HEAD_REF)) {
     return env.GITHUB_HEAD_REF;
@@ -90,35 +93,47 @@ function runBranch(env: NodeJS.ProcessEnv, gitBranch: () => string | undefined):
   return env.GITHUB_REF_NAME ?? "";
 }
 
-// The Cloud-API of the branch on CI. No url keeps the default of the app, a probe failure throws.
+// The Cloud-API of the e2e tests: the function of the branch on CI when it is deployed.
+// A probe failure throws.
 async function resolveBranchCloudApiUrl(
   env: NodeJS.ProcessEnv,
   probe: (url: string) => Promise<boolean> = probeCloudApi,
   gitBranch: () => string | undefined = currentGitBranch,
-): Promise<BranchCloudApi> {
-  if (!isSet(env.CI) || isSet(env.NUXT_PUBLIC_CLOUD_API_URL)) {
-    return {};
+): Promise<ChosenCloudApi> {
+  if (isSet(env.NUXT_PUBLIC_CLOUD_API_URL)) {
+    return { kind: "preset", url: env.NUXT_PUBLIC_CLOUD_API_URL };
+  }
+  if (!isSet(env.CI)) {
+    return { kind: "default" };
   }
   const name = branchApiName(runBranch(env, gitBranch));
   if (name === undefined) {
-    return {};
+    return { kind: "default" };
   }
-  const url = `${BASE_URL}/${name}`;
+  const url = `${CLOUD_API_BASE_URL}/${name}`;
   if (!(await probe(url))) {
-    return { probed: url };
+    return { kind: "not-deployed", url };
   }
-  return { url, probed: url };
+  return { kind: "branch", url };
 }
 
-// The log line of the Cloud-API in use, given NUXT_PUBLIC_CLOUD_API_URL after the resolution
-function cloudApiLogLine(resolved: BranchCloudApi, cloudApiUrl: string | undefined): string {
-  if (isSet(cloudApiUrl)) {
-    return `Cloud-API: ${cloudApiUrl}`;
+// The log line of the Cloud-API the e2e tests use
+function cloudApiLogLine(chosen: ChosenCloudApi): string {
+  if (chosen.kind === "default") {
+    return "Cloud-API: default for the app version";
   }
-  if (resolved.probed !== undefined) {
-    return `Cloud-API: ${resolved.probed} not deployed (404), default for the app version kept`;
+  if (chosen.kind === "not-deployed") {
+    return `Cloud-API: ${chosen.url} not deployed (404), default for the app version kept`;
   }
-  return "Cloud-API: default for the app version";
+  return `Cloud-API: ${chosen.url}`;
 }
 
-export { branchApiName, cloudApiLogLine, probeCloudApi, resolveBranchCloudApiUrl };
+export {
+  CLOUD_API_BASE_URL,
+  type ChosenCloudApi,
+  branchApiName,
+  cloudApiLogLine,
+  isSet,
+  probeCloudApi,
+  resolveBranchCloudApiUrl,
+};
