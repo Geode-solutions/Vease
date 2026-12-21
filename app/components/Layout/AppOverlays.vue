@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { OPEN_OBJECT_EVENT, type OpenObjectDetail } from "@ogw_front/utils/openable_objects";
 import FeedBackSnackers from "@ogw_front/components/FeedBack/Snackers.vue";
-import { OPEN_OBJECT_EVENT } from "@ogw_front/utils/openable_objects";
 import { useEventListener } from "@vueuse/core";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
@@ -18,7 +18,7 @@ function onOpenObject(event: Event): void {
   if (!(event instanceof CustomEvent)) {
     return;
   }
-  const item: { id?: unknown; geode_object_type?: unknown } = event.detail ?? {};
+  const item: OpenObjectDetail = event.detail ?? {};
   if (!userInterfaceStore.openObject(item)) {
     useFeedbackStore().add_warning(
       `No enabled tool opens ${String(item.geode_object_type)}: enable the extension that does`,

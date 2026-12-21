@@ -2,6 +2,7 @@ import type { ExtensionTab, ExtensionTool, ToolId } from "@vease/utils/extension
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ExtensionId } from "@ogw_front/types/identifiers";
 import type { IconName } from "@ogw_front/types/ui";
+import type { OpenObjectDetail } from "@ogw_front/utils/openable_objects";
 import { consola } from "consola";
 import { useExtensionsStore } from "@vease/stores/extensions";
 
@@ -118,7 +119,7 @@ function useToolsRegistry(): ToolsRegistry {
 
 interface OpenedObjects {
   openedObject: Ref<OpenedObject | undefined>;
-  openObject: (item: { id?: unknown; geode_object_type?: unknown }) => boolean;
+  openObject: (item: OpenObjectDetail) => boolean;
   closeOpenedObject: () => void;
 }
 
@@ -130,7 +131,7 @@ function useOpenedObjects(
   const openedObject = ref<OpenedObject | undefined>(undefined);
 
   // False when no active tool opens the data type
-  function openObject(item: { id?: unknown; geode_object_type?: unknown }): boolean {
+  function openObject(item: OpenObjectDetail): boolean {
     const tool = activeTools.value.find((activeTool) =>
       (activeTool.opens ?? []).some((openedType) => openedType === item.geode_object_type),
     );
