@@ -68,6 +68,8 @@ const cloudExpect = {
 // oxlint-disable-next-line import/no-default-export
 export default defineConfig<{ mode: string }>({
   expect: defaultExpect,
+  // Points the app at the Cloud-API of the branch before any app server starts
+  globalSetup: "./global_setup.ts",
   testDir: "./tests",
   fullyParallel: true,
   workers,
