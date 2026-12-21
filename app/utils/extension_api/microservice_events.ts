@@ -5,6 +5,8 @@ import {
 } from "@vease/utils/events/sse_reader";
 import type { ExtensionAPI, ExtensionMicroservice } from "./contract";
 import { consola } from "consola";
+import { useInfraStore } from "@ogw_front/stores/infra";
+import { watch } from "vue";
 import { withInstanceToken } from "@ogw_internal/utils/instance_token";
 
 // The data of an event as the back sends it: JSON, else plain text
@@ -56,6 +58,29 @@ function openEventStream(
   });
 }
 
+// Starts once the instance token is known, never if the signal aborts first. In local and desktop
+// Modes, an extension may ask for its stream before the launch of the back gives the token: the
+// Attempts made without it would be refused, and use up the retries of the stream
+function onceInstanceToken(signal: AbortSignal, start: () => void): void {
+  const infraStore = useInfraStore();
+  if (infraStore.microservices_token !== undefined) {
+    start();
+    return;
+  }
+  const stop = watch(
+    () => infraStore.microservices_token,
+    (token) => {
+      if (token === undefined) {
+        return;
+      }
+      stop();
+      signal.removeEventListener("abort", stop);
+      start();
+    },
+  );
+  signal.addEventListener("abort", stop, { once: true });
+}
+
 // The event streams an extension opens on its microservice; dispose closes those still open
 function createMicroserviceEvents(registeredStore: () => ExtensionMicroservice): {
   events: ExtensionAPI["microservice"]["events"];
@@ -70,7 +95,9 @@ function createMicroserviceEvents(registeredStore: () => ExtensionMicroservice):
     const store = registeredStore();
     const controller = new AbortController();
     streams.add(controller);
-    openEventStream(store, eventNames, onEvent, controller.signal);
+    onceInstanceToken(controller.signal, () => {
+      openEventStream(store, eventNames, onEvent, controller.signal);
+    });
     return (): void => {
       controller.abort();
       streams.delete(controller);

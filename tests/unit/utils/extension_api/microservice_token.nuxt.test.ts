@@ -1,5 +1,6 @@
 // Third party imports
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { consola } from "consola";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 // Local imports
@@ -13,6 +14,9 @@ vi.setConfig({ testTimeout: 10_000 });
 
 const TOKEN = "instance-token";
 const AUTHORIZATION = `Bearer ${TOKEN}`;
+const HTTP_UNAUTHORIZED = 401;
+// Past the 3 attempts of the event stream, 1 s apart
+const TOKEN_DELAY_MS = 3000;
 
 describe("extension api microservice and the instance token", () => {
   let stream: SseStream = sseStream();
@@ -108,5 +112,78 @@ describe("extension api microservice and the instance token", () => {
     await microservice.register(fakeMicroservice("compute"));
 
     expect(microservice.authHeaders()).toStrictEqual({ Authorization: AUTHORIZATION });
+  });
+});
+
+describe("extension api microservice events before the instance token", () => {
+  let stream: SseStream = sseStream();
+  // Like the microservices: a request without the instance token is refused
+  const fetchMock = vi.fn<typeof fetch>();
+
+  beforeEach(() => {
+    setupActivePinia();
+    stream = sseStream();
+    fetchMock.mockReset();
+    fetchMock.mockImplementation(async (_url, init) => {
+      await Promise.resolve();
+      const headers = new Headers(init?.headers);
+      if (headers.get("Authorization") === AUTHORIZATION) {
+        return stream.response;
+      }
+      return new Response(undefined, { status: HTTP_UNAUTHORIZED });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(consola, "warn").mockReturnValue(undefined);
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  test("events waits for the instance token, without using up its attempts", async () => {
+    const error = vi.spyOn(consola, "error").mockReturnValue(undefined);
+    const { microservice } = createMicroservice(MODELING);
+    await microservice.register(fakeMicroservice("compute"));
+
+    microservice.events(["done"], vi.fn<() => void>());
+    await vi.advanceTimersByTimeAsync(TOKEN_DELAY_MS);
+    useInfraStore().set_microservices_token(TOKEN);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      "/compute/events",
+      expect.objectContaining({
+        headers: { Accept: "text/event-stream", Authorization: AUTHORIZATION },
+      }),
+    );
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  test("closing the stream before the instance token never opens it", async () => {
+    const { microservice } = createMicroservice(MODELING);
+    await microservice.register(fakeMicroservice("compute"));
+
+    const close = microservice.events(["done"], vi.fn<() => void>());
+    await vi.advanceTimersByTimeAsync(TOKEN_DELAY_MS);
+    close();
+    useInfraStore().set_microservices_token(TOKEN);
+    await vi.advanceTimersByTimeAsync(TOKEN_DELAY_MS);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("dispose before the instance token never opens the stream", async () => {
+    const { microservice, dispose } = createMicroservice(MODELING);
+    await microservice.register(fakeMicroservice("compute"));
+
+    microservice.events(["done"], vi.fn<() => void>());
+    dispose();
+    useInfraStore().set_microservices_token(TOKEN);
+    await vi.advanceTimersByTimeAsync(TOKEN_DELAY_MS);
+
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
