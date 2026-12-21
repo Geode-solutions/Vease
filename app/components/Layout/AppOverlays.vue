@@ -12,6 +12,7 @@ import { isUpdaterAvailable } from "@vease/stores/updater";
 
 const updaterAvailable = isUpdaterAvailable();
 const userInterfaceStore = useUserInterfaceStore();
+const feedbackStore = useFeedbackStore();
 
 // The object tree opens a data in the tool that opens its type, from an enabled extension
 function onOpenObject(event: Event): void {
@@ -20,7 +21,7 @@ function onOpenObject(event: Event): void {
   }
   const item: OpenObjectDetail = event.detail ?? {};
   if (!userInterfaceStore.openObject(item)) {
-    useFeedbackStore().add_warning(
+    feedbackStore.add_warning(
       `No enabled tool opens ${String(item.geode_object_type)}: enable the extension that does`,
     );
   }
