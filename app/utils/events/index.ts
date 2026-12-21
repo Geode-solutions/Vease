@@ -5,8 +5,9 @@ import { consola } from "consola";
 import { EVENTS_SOURCE } from "@vease/utils/activity_display";
 import { getBackStore } from "@vease/utils/external_stores";
 import { useActivityStore } from "@ogw_front/stores/activity";
-import { useEventSource } from "@vueuse/core";
+import { withInstanceToken } from "@ogw_internal/utils/instance_token";
 
+import { EVENT_STREAM_RETRIES, EVENT_STREAM_RETRY_DELAY_MS, readEventStream } from "./sse_reader";
 import type { MicroserviceId } from "@ogw_front/types/identifiers";
 import { backEventHandlers } from "./back";
 
@@ -14,6 +15,9 @@ import { backEventHandlers } from "./back";
 type EventName = string;
 
 type EventHandlerMap = Record<EventName, (payload: unknown) => unknown>;
+
+// The stream of the last connected back: a new connection replaces it
+let eventStream: AbortController | undefined = undefined;
 
 // "2 objects" for the events carrying a data list (save_viewable_file)
 function eventLabel(payload: unknown): string | undefined {
@@ -69,33 +73,42 @@ function dispatchEvent(
   handler(payload);
 }
 
+function onBackEvent(event: EventName, data: string): void {
+  // Like EventSource, only the events with a handler are listened to
+  if (!Object.hasOwn(backEventHandlers, event)) {
+    return;
+  }
+  consola.debug("[Back] Event received:", event, data);
+  try {
+    dispatchEvent(event, data, backEventHandlers, "BACK");
+  } catch (error) {
+    consola.error(`[Back] Handling of the "${event}" event failed:`, error);
+  }
+}
+
 function connectToEventSource(): void {
   const backStore = getBackStore();
   consola.info("[PLUGIN] Connecting to EventSource...");
-  const url = computed(() => `${backStore.base_url}/events`);
-  consola.info("[PLUGIN] EventSource URL:", url.value);
+  consola.info("[PLUGIN] EventSource URL:", `${backStore.base_url}/events`);
+  eventStream?.abort();
+  const controller = new AbortController();
+  eventStream = controller;
 
-  const { event, data } = useEventSource(url, Object.keys(backEventHandlers), {
-    autoReconnect: {
-      retries: 3,
-      delay: 1000,
-      onFailed() {
-        consola.error("[PLUGIN] EventSource connection failed after 3 retries.");
-      },
+  void readEventStream({
+    connection: () => ({
+      url: `${backStore.base_url}/events`,
+      headers: withInstanceToken({ instance_token: true }, { Accept: "text/event-stream" }),
+    }),
+    onEvent: onBackEvent,
+    retries: EVENT_STREAM_RETRIES,
+    delayMs: EVENT_STREAM_RETRY_DELAY_MS,
+    onFailed() {
+      consola.error(
+        `[PLUGIN] EventSource connection failed after ${EVENT_STREAM_RETRIES} retries.`,
+      );
     },
+    signal: controller.signal,
   });
-
-  watch(
-    [event, data],
-    ([eventName, rawData]) => {
-      if (typeof eventName !== "string" || eventName === "") {
-        return;
-      }
-      consola.debug("[Back] Event received:", eventName, rawData);
-      dispatchEvent(eventName, rawData, backEventHandlers, "BACK");
-    },
-    { immediate: true },
-  );
 }
 
 export { connectToEventSource };

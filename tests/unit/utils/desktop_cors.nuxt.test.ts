@@ -6,6 +6,7 @@ vi.setConfig({ testTimeout: 10_000 });
 
 const GOOGLE_PREFLIGHT_ORIGIN = "http://localhost:39265";
 const GOOGLE_PREFLIGHT_METHODS = "DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT";
+const ALLOWED_REQUEST_HEADERS = "*, Authorization";
 
 // Vease#878: Google's identitytoolkit answers the login preflight with its own
 // Access-Control-Allow-Origin, lowercase over HTTP/2. A case-sensitive check
@@ -34,7 +35,19 @@ describe("withWildcardCors()", () => {
 
     expect(mergedHeader(responseHeaders, "Access-Control-Allow-Origin")).toBe("*");
     expect(mergedHeader(responseHeaders, "Access-Control-Allow-Methods")).toBe("*");
-    expect(mergedHeader(responseHeaders, "Access-Control-Allow-Headers")).toBe("*");
+    expect(mergedHeader(responseHeaders, "Access-Control-Allow-Headers")).toBe(
+      ALLOWED_REQUEST_HEADERS,
+    );
+  });
+
+  // The Fetch spec never lets the "*" wildcard cover Authorization, which carries the instance token
+  test("withWildcardCors lists Authorization in Access-Control-Allow-Headers", () => {
+    const allowedHeaders = mergedHeader(withWildcardCors({}), "Access-Control-Allow-Headers")
+      .split(",")
+      .map((header) => header.trim());
+
+    expect(allowedHeaders).toContain("*");
+    expect(allowedHeaders).toContain("Authorization");
   });
 
   test("keeps the other response headers", () => {
@@ -51,7 +64,7 @@ describe("withWildcardCors()", () => {
     expect(withWildcardCors(undefined)).toStrictEqual({
       "Access-Control-Allow-Origin": ["*"],
       "Access-Control-Allow-Methods": ["*"],
-      "Access-Control-Allow-Headers": ["*"],
+      "Access-Control-Allow-Headers": [ALLOWED_REQUEST_HEADERS],
     });
   });
 });

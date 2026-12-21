@@ -7,7 +7,9 @@ import { getBackStore } from "@vease/utils/external_stores";
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
+import { setupActivePinia } from "@vease_tests/utils";
 import { useAppStore } from "@ogw_front/stores/app";
+import { useInfraStore } from "@ogw_front/stores/infra";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -51,6 +53,7 @@ const appStore = { base_url: APP_BASE_URL, exportStores: vi.fn<() => Promise<unk
 
 describe("the export controller handlers", () => {
   beforeEach(() => {
+    setupActivePinia();
     fetchMock.mockResolvedValue({ statusCode: 200, response: {} });
     openViewer();
     /* oxlint-disable no-unsafe-type-assertion -- established pattern for mocking partial stores */
@@ -58,9 +61,10 @@ describe("the export controller handlers", () => {
       viewerStore as unknown as ReturnType<typeof useViewerStore>,
     );
     vi.mocked(useAppStore).mockReturnValue(appStore as unknown as ReturnType<typeof useAppStore>);
-    vi.mocked(getBackStore).mockReturnValue({ base_url: BACK_URL } as unknown as ReturnType<
-      typeof getBackStore
-    >);
+    vi.mocked(getBackStore).mockReturnValue({
+      $id: "back",
+      base_url: BACK_URL,
+    } as unknown as ReturnType<typeof getBackStore>);
     /* oxlint-enable no-unsafe-type-assertion */
     viewerStore.request.mockResolvedValue({ blob: new Blob([SCREENSHOT_CONTENT]) });
     appStore.exportStores.mockResolvedValue(SNAPSHOT);
@@ -124,6 +128,7 @@ describe("the export controller handlers", () => {
       params: { snapshot: SNAPSHOT, filename: "project.vease" },
       method: schema.methods[0],
       baseURL: BACK_URL,
+      headers: {},
     });
     await expect(upload(fetchMock)).resolves.toStrictEqual({
       url: `${APP_BASE_URL}${UPLOAD_URL}`,
@@ -132,6 +137,16 @@ describe("the export controller handlers", () => {
     });
     expect(fileDownload).not.toHaveBeenCalled();
     expect(viewerStore.request).not.toHaveBeenCalled();
+  });
+
+  test("sends the instance token with the project export", async () => {
+    useInfraStore().set_microservices_token("instance-token");
+
+    await runControllerCommand("export-project", { uploadUrl: UPLOAD_URL });
+
+    expect(fetchRaw).toHaveBeenCalledWith(
+      expect.objectContaining({ headers: { Authorization: "Bearer instance-token" } }),
+    );
   });
 
   test("rejects an unexpected project archive", async () => {
