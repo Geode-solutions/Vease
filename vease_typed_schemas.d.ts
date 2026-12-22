@@ -17,9 +17,9 @@ import type {
  * Signs the open Vease tab in as the user of a Firebase custom token, so a server driving
  * Vease can log its tab in without sending a password to the browser. Get the token from
  * the Cloud-API route cloud_api/auth/custom_token. The sign-in lasts until the tab closes.
- * When a verified user is already signed in, the same user is left signed in and another
- * user is refused (log out first). Fails on a malformed token and on a user whose email is
- * not verified.
+ * When a user is already signed in, the same verified user is left signed in; another user
+ * is signed out first, in the other Vease tabs of the browser too, and replaced. Fails on a
+ * malformed token and on a user whose email is not verified.
  */
 export interface ControllerAuthLoginParams {
   /**
