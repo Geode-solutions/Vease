@@ -8,6 +8,7 @@ vi.setConfig({ testTimeout: 10_000 });
 
 const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
+const INTERNAL_SERVER_ERROR = 500;
 const IDS = ["mesh-1", "mesh-2"];
 const VIEWER_ERROR = {
   code: -32_603,
@@ -40,7 +41,7 @@ describe("forEachData()", () => {
     });
   });
 
-  test("has no status when the failures have different ones", async () => {
+  test("answers 400 when every data is refused, for different reasons", async () => {
     const error = await failureOf(
       await fetchErrorOf({ code: NOT_FOUND, name: "Not Found", description: "No mesh-1" }),
       await fetchErrorOf({ code: BAD_REQUEST, name: "Bad Request", description: "Bad mesh-2" }),
@@ -49,14 +50,25 @@ describe("forEachData()", () => {
     expect(error).toBeInstanceOf(ControllerError);
     expect(error).toMatchObject({
       message: "No mesh-1; Bad mesh-2",
-      code: undefined,
-      errorName: undefined,
+      code: BAD_REQUEST,
+      errorName: "Bad Request",
     });
   });
 
-  test("has no status when the shared code is not an HTTP error", async () => {
-    const error = await failureOf(VIEWER_ERROR, VIEWER_ERROR);
+  test.each([
+    { title: "no failure has an HTTP status", first: VIEWER_ERROR, message: "No mesh" },
+    {
+      title: "only some data are refused",
+      first: new ControllerError("Bad mesh-1"),
+      message: "Bad mesh-1; No mesh",
+    },
+  ])("answers 500 when $title", async ({ first, message }) => {
+    const error = await failureOf(first, VIEWER_ERROR);
 
-    expect(error).toMatchObject({ message: "No mesh", code: undefined, errorName: undefined });
+    expect(error).toMatchObject({
+      message,
+      code: INTERNAL_SERVER_ERROR,
+      errorName: "Internal Server Error",
+    });
   });
 });

@@ -5,16 +5,21 @@ import type { Message } from "@ogw_front/types/ui";
 
 type ErrorStatus = Pick<ErrorResponse, "code" | "name">;
 
-class ControllerError extends Error {
-  public readonly code?: ErrorStatus["code"];
-  // The name stays the class of the error
-  public readonly errorName?: ErrorStatus["name"];
+const REFUSED: ErrorStatus = { code: 400, name: "Bad Request" };
+// The command is right, but Vease could not run it
+const FAILED: ErrorStatus = { code: 500, name: "Internal Server Error" };
 
-  public constructor(message: Message, status?: ErrorStatus) {
+// By default, Vease refuses the command: its caller must change it
+class ControllerError extends Error {
+  public readonly code: ErrorStatus["code"];
+  // The name stays the class of the error
+  public readonly errorName: ErrorStatus["name"];
+
+  public constructor(message: Message, status: ErrorStatus = REFUSED) {
     super(message);
     this.name = "ControllerError";
-    this.code = status?.code;
-    this.errorName = status?.name;
+    this.code = status.code;
+    this.errorName = status.name;
   }
 }
 
@@ -37,9 +42,9 @@ function errorStatus(error: unknown): ErrorStatus | undefined {
     return undefined;
   }
   if (error instanceof ControllerError) {
-    return { code, name: error.errorName ?? name };
+    return { code, name: error.errorName };
   }
   return { code, name };
 }
 
-export { type ErrorStatus, ControllerError, errorMessage, errorStatus, need };
+export { type ErrorStatus, ControllerError, FAILED, REFUSED, errorMessage, errorStatus, need };

@@ -5,8 +5,8 @@ import { isDirectlyLinked } from "@ogw_internal/stores/viewers/links";
 import { promiseTimeout } from "@vueuse/core";
 
 // Local imports
+import { ControllerError, FAILED } from "@vease/utils/controller/errors";
 import { checkViewer, targetViewer } from "@vease/utils/controller/target_viewers";
-import { ControllerError } from "@vease/utils/controller/errors";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 
 interface ViewersList {
@@ -77,7 +77,10 @@ async function waitViewersShown(viewerIds: ViewerId[]): Promise<void> {
       await store.closeViewer(viewerId);
     }),
   );
-  throw new ControllerError("The new viewers did not show within 10 s: open the 3D view first");
+  throw new ControllerError(
+    "The new viewers did not show within 10 s: open the 3D view first",
+    FAILED,
+  );
 }
 
 // oxlint-disable-next-line typescript/require-await -- every handler is async
@@ -89,6 +92,10 @@ async function createViewer(params: unknown): Promise<ViewersList & { id: Viewer
   // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
   const { sourceId, synced } = (params ?? {}) as CreateViewerParams;
   const source = targetViewer(sourceId);
+  // The store refuses it too, as any failure
+  if (useViewersStore().viewers.length >= MAX_VIEWERS) {
+    throw new ControllerError(`A project shows at most ${MAX_VIEWERS} viewers`);
+  }
   const mode: ViewerMode = synced === true ? "duplicate_linked" : "duplicate";
   const id = await useViewersStore().createViewer(mode, source);
   await waitViewersShown([id]);
@@ -99,7 +106,12 @@ async function closeViewer(params: unknown): Promise<ViewersList> {
   // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
   const { viewerId } = params as CloseViewerParams;
   checkViewer(viewerId);
-  await useViewersStore().closeViewer(viewerId);
+  const store = useViewersStore();
+  // The store refuses it too, as any failure
+  if (store.viewers.length <= 1) {
+    throw new ControllerError("The last viewer cannot be closed");
+  }
+  await store.closeViewer(viewerId);
   return describeViewers();
 }
 

@@ -101,7 +101,11 @@ describe("controller client", () => {
       error: new ControllerError("No mesh", { code: NOT_FOUND, name: "Not Found" }),
       status: { code: NOT_FOUND, name: "Not Found" },
     },
-    { title: "without a status", error: new ControllerError("No mesh"), status: {} },
+    {
+      title: "refusing the command",
+      error: new ControllerError("No mesh"),
+      status: { code: BAD_REQUEST, name: "Bad Request" },
+    },
   ])("replies with the status of a ControllerError $title", async ({ error, status }) => {
     controllerHandlers.fake = vi.fn<() => Promise<unknown>>().mockRejectedValue(error);
     handleCommandMessage(commandMessage("r1", "fake"));
