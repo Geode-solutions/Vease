@@ -12,7 +12,7 @@ type ControllerReply =
   // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the browser
   | { requestId: string; ok: true; result: unknown }
   // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the browser
-  | { requestId: string; ok: false; error: string };
+  | { requestId: string; ok: false; error: string; code?: number; name?: string };
 
 interface CommandSink {
   push: (message: string) => void | Promise<void>;

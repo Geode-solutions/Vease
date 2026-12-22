@@ -1,6 +1,3 @@
-// Third party imports
-import { createError } from "h3";
-
 // Local imports
 import type {
   CommandOptions,
@@ -9,6 +6,12 @@ import type {
   ControllerReply,
   PendingRequest,
 } from "@vease_server/utils/command_bus_types";
+import {
+  connectionLostError,
+  notReadyError,
+  replyError,
+  timeoutError,
+} from "@vease_server/utils/command_bus_errors";
 
 const COMMAND_TIMEOUT_MS = 30_000;
 // Vease opens its tab a few seconds after its server starts: a command sent meanwhile waits for it
@@ -16,7 +19,6 @@ const SUBSCRIBER_WAIT_MS = 20_000;
 const LONG_COMMAND_TIMEOUT_MS = 120_000;
 // How long a timed out command waited on by its caller may still reply: a late reply can be lost, or the command hang
 const LATE_REPLY_WAIT_MS = 600_000;
-const SERVICE_UNAVAILABLE = 503;
 
 // Every open Vease tab subscribes; commands go to the most recent one still open
 const sinks: CommandSink[] = [];
@@ -28,29 +30,6 @@ function wakeSubscriberWaiters(): void {
   for (const wake of subscriberWaiters) {
     wake();
   }
-}
-
-function notReadyError(): Error {
-  return createError({
-    statusCode: SERVICE_UNAVAILABLE,
-    statusMessage: "Service Unavailable",
-    message:
-      "Vease is not ready: the application is not open, or its window did not finish loading. " +
-      "Open Vease or wait for it, then retry",
-  });
-}
-
-// The browser may still run what it already received, so the caller must not take it as not done
-function connectionLostError(command: string): Error {
-  return new Error(
-    `Lost the connection to Vease while it ran the "${command}" command: it may have been applied, check the current state before trying again`,
-  );
-}
-
-function timeoutError(command: string): Error {
-  return new Error(
-    `Vease did not answer the "${command}" command in time: it may still be running, check the current state before trying again`,
-  );
 }
 
 function rejectPendingOf(sink: CommandSink): void {
@@ -204,7 +183,7 @@ function resolveReply(reply: ControllerReply): void {
   if (reply.ok) {
     request.resolve(reply.result);
   } else {
-    request.reject(new Error(reply.error));
+    request.reject(replyError(reply));
   }
   request.onSettled?.();
 }

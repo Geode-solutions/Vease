@@ -28,7 +28,9 @@ export interface ControllerCommandsStreamResponse {
 }
 
 export interface ControllerCommandsReplyParams {
+  code?: number;
   error?: string;
+  name?: string;
   ok: boolean;
   requestId: string;
   result?: any;

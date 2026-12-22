@@ -3,10 +3,10 @@ import { consola } from "consola";
 
 // Local imports
 import type { ControllerCommand, ControllerReply } from "@vease_server/utils/command_bus_types";
+import { errorCause, errorMessage } from "@vease/utils/controller/errors";
 import type { Timestamp } from "@ogw_front/types/time";
 import { appServerUrl } from "@vease/utils/app_server_url";
 import { commandHandlers } from "@vease/utils/controller/handlers/index";
-import { errorMessage } from "@vease/utils/controller/errors";
 
 interface CommandContext {
   // Epoch ms on the browser clock after which the server no longer waits for the reply
@@ -62,7 +62,7 @@ async function runCommand({
     return { requestId, ok: true, result: await handler(params, { deadline }) };
   } catch (error) {
     // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
-    return { requestId, ok: false, error: errorMessage(error) };
+    return { requestId, ok: false, error: errorMessage(error), ...errorCause(error) };
   }
 }
 

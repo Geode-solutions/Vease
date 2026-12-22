@@ -73,6 +73,12 @@
             "result": {},
             "error": {
               "type": "string"
+            },
+            "code": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
             }
           },
           "required": ["requestId", "ok"],
