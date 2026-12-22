@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from ..client import VeaseClient
-from . import Resource
+from . import Resource, body
 
 
 class HorizonStackResource(Resource):
@@ -25,10 +25,11 @@ class HorizonStackResource(Resource):
 
         unit_names, when given, names the units around the horizons: one more than horizons.
         """
-        params: dict[str, Any] = {"name": name, "horizons": list(horizons)}
-        # The route schema takes unit_names in snake_case: body() would camelCase it
-        if unit_names is not None:
-            params["unit_names"] = list(unit_names)
+        params = body(
+            name=name,
+            horizons=list(horizons),
+            unit_names=None if unit_names is None else list(unit_names),
+        )
         return self.client.post(self.route("create"), json=params)
 
     def info(self, id: str) -> dict[str, Any]:

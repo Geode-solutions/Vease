@@ -25,7 +25,7 @@ function resolveItem(item: AttributeItem | undefined, attribute: BackAttribute):
   const resolved = item ?? 0;
   if (resolved >= attribute.nb_items) {
     throw new ControllerError(
-      `item ${resolved} is out of range for "${attribute.attribute_name}" (nb_items ${attribute.nb_items})`,
+      `item ${resolved} is out of range for "${attribute.attribute_name}" (nbItems ${attribute.nb_items})`,
     );
   }
   return resolved;

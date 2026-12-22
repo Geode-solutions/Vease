@@ -1,14 +1,15 @@
 {
   "route": "/delete",
   "methods": ["POST"],
+  "description": "Deletes loaded data from Vease and from every viewer. A data that cannot be deleted is reported in `failed` without stopping the others: the request fails only when none could be deleted.",
   "type": "object",
   "properties": {
     "ids": {
       "type": "array",
+      "description": "Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.",
       "items": {
-        "type": "string",
-        "minLength": 32,
-        "maxLength": 32
+        "title": "DataId",
+        "description": "Id of a loaded data."
       },
       "minItems": 1
     }
@@ -19,9 +20,46 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "description": "Ids of the deleted data.",
+            "items": {
+              "title": "DataId",
+              "description": "Id of a deleted data."
+            }
+          },
+          "failed": {
+            "type": "array",
+            "description": "The data that could not be deleted, with the reason. Absent when every data was deleted.",
+            "items": {
+              "title": "ControllerDataFailedItem",
+              "type": "object",
+              "description": "A data that could not be deleted.",
+              "properties": {
+                "id": {
+                  "title": "DataId",
+                  "description": "Id of the data."
+                },
+                "error": {
+                  "type": "string",
+                  "description": "Why the data could not be deleted."
+                }
+              },
+              "required": ["id", "error"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["ids"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

@@ -6,6 +6,7 @@ import {
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
 import { controllerHandlers } from "@vease/utils/controller/index";
+import { fakeDataId } from "@vease_tests/utils/route_response";
 import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 
 // The test files mock @ogw_front/stores/data and @vease/utils/external_stores; these helpers fill the mocks
@@ -31,7 +32,7 @@ interface Stores {
 }
 
 const IMAGE_2D: DataItem = {
-  data_id: "image-1",
+  data_id: fakeDataId("image-1"),
   geode_id: "geode-4",
   name: "raster",
   viewer_object_type: "image",
@@ -42,14 +43,14 @@ const IMAGE_2D: DataItem = {
 
 const IMAGE_3D: DataItem = {
   ...IMAGE_2D,
-  data_id: "image-2",
+  data_id: fakeDataId("image-2"),
   geode_id: "geode-5",
   name: "volume",
   geode_object_type: "RasterImage3D",
 };
 
 const MESH: DataItem = {
-  data_id: "mesh-1",
+  data_id: fakeDataId("mesh-1"),
   geode_id: "geode-1",
   name: "surface",
   viewer_object_type: "mesh",
@@ -60,19 +61,24 @@ const MESH: DataItem = {
 
 const MODEL: DataItem = {
   ...MESH,
-  data_id: "model-1",
+  data_id: fakeDataId("model-1"),
   geode_id: "geode-2",
   name: "brep",
   viewer_object_type: "model",
   geode_object_type: "BRep",
 };
 
-const OTHER_MESH: DataItem = { ...MESH, data_id: "mesh-2", geode_id: "geode-3", name: "other" };
+const OTHER_MESH: DataItem = {
+  ...MESH,
+  data_id: fakeDataId("mesh-2"),
+  geode_id: "geode-3",
+  name: "other",
+};
 
 const ORANGE_HEX = "#ff8800";
 const ORANGE = { red: 255, green: 136, blue: 0, alpha: 1 };
 const ONCE = 1;
-const MISSING_ID = "missing";
+const MISSING_ID = fakeDataId("missing");
 const DEPTH_MAX = 10;
 const TIME_STEP = 0.5;
 const TIME_STEP_INDEX = 1;

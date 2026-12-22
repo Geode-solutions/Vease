@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { consola } from "consola";
 import { eventWithBody } from "@vease_tests/utils/server_utils";
 import { getResponseStatus } from "h3";
-import handler from "@vease_server/api/controller/commands/reply.post";
+import handler from "@vease_server/api/controller/internal/commands/reply.post";
 import { resolveReply } from "@vease_server/utils/command_bus";
 
 vi.mock(import("@vease_server/utils/command_bus"));
@@ -13,7 +13,7 @@ vi.setConfig({ testTimeout: 10_000 });
 
 const BAD_REQUEST = 400;
 
-describe("the POST /api/controller/commands/reply endpoint", () => {
+describe("the POST /api/controller/internal/commands/reply endpoint", () => {
   beforeEach(() => {
     vi.spyOn(consola, "error").mockReturnValue(undefined);
   });

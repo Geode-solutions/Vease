@@ -128,12 +128,12 @@ def test_data_load_uploads_the_file(tmp_path: Path):
             {
                 "id": DATA_ID,
                 "name": "first",
-                "geode_object_type": "TriangulatedSurface3D",
+                "geodeObjectType": "TriangulatedSurface3D",
             },
             {
                 "id": OTHER_ID,
                 "name": "second",
-                "geode_object_type": "TriangulatedSurface3D",
+                "geodeObjectType": "TriangulatedSurface3D",
             },
         ]
     }
@@ -253,7 +253,7 @@ def test_style_image_posts_visibility_and_opacity():
     assert not hasattr(style.image, "color")
 
 
-def test_horizon_stack_create_keeps_unit_names_in_snake_case():
+def test_horizon_stack_create_sends_unit_names():
     client = FakeClient({"id": DATA_ID, "name": "stack"})
     stack = HorizonStackResource(client)
 
@@ -268,7 +268,7 @@ def test_horizon_stack_create_keeps_unit_names_in_snake_case():
         {
             "name": "stack",
             "horizons": ["top", "base"],
-            "unit_names": ["u1", "u2", "u3"],
+            "unitNames": ["u1", "u2", "u3"],
         },
         {"name": "other", "horizons": ["top"]},
     ]

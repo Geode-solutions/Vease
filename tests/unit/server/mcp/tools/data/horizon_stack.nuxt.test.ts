@@ -42,7 +42,7 @@ describe("create-horizon-stack MCP tool", () => {
       url: controllerUrl("horizon_stack/create"),
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: { name: "stack", horizons: ["Top", "Bottom"], unit_names: ["A", "B", "C"] },
+      body: { name: "stack", horizons: ["Top", "Bottom"], unitNames: ["A", "B", "C"] },
     });
     expect(result).toBe(`Horizon stack created: {"id":"${STACK_ID}","name":"stack"}`);
   });

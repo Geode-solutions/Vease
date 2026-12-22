@@ -10,7 +10,7 @@ import { z } from "zod";
 import { callControllerApi } from "@vease_server/mcp/utils/controller_api";
 import { controllerResponse } from "@vease_server/mcp/utils/controller_response";
 
-const LOADED_DATA_KEYS = ["id", "name", "geode_object_type", "viewer_object_type"];
+const LOADED_DATA_KEYS = ["id", "name", "geodeObjectType", "viewerObjectType"];
 
 function pickKeys(value: object, keys: readonly string[]): Record<string, unknown> {
   return Object.fromEntries(
@@ -46,7 +46,7 @@ export default defineMcpTool({
   name: "load-file",
   description:
     "The required way to load a file into Vease. Accepts an absolute path to a file already on " +
-    "disk and returns the id, name and geode_object_type of the loaded data, ready to style. One " +
+    "disk and returns the id, name and geodeObjectType of the loaded data, ready to style. One " +
     "file may hold several objects, so 1 or more data may be loaded: one entry each. A " +
     ".vease project file (from the export tool) is opened as a project and replaces everything " +
     "currently loaded in Vease.",

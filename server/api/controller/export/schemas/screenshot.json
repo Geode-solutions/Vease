@@ -1,20 +1,25 @@
 {
   "route": "/screenshot",
   "methods": ["POST"],
+  "description": "Saves a screenshot of a viewer as a PNG or JPEG image file on the machine running Vease.",
   "type": "object",
   "properties": {
     "filePath": {
       "type": "string",
+      "description": "Absolute path of the image file to write, ending in .png or .jpg. Its directory must exist.",
       "minLength": 1
     },
     "includeBackground": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "Whether the image shows the background of the viewer; false gives a PNG image a transparent background. Defaults to true; a JPEG image always shows it."
     },
     "overwrite": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "Whether to replace an existing file at filePath. Defaults to false: the request fails when the file exists."
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -24,13 +29,16 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
       "response": {
         "type": "object",
+        "description": "The result of the request.",
         "properties": {
           "filePath": {
-            "type": "string"
+            "type": "string",
+            "description": "Path of the written file."
           }
         },
         "required": ["filePath"],

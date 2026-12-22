@@ -4,6 +4,7 @@ import { getBackStore, getDataStyleStore } from "@vease/utils/external_stores";
 import { vi } from "vitest";
 
 // Local imports
+import { fakeDataId, fakeGeodeId } from "@vease_tests/utils/route_response";
 import type { RequestArgs } from "@vease_tests/utils/request_answers";
 
 // Data and store mocks of the data-details tests, which vi.mock @ogw_front/stores/data and @vease/utils/external_stores
@@ -11,7 +12,7 @@ import type { RequestArgs } from "@vease_tests/utils/request_answers";
 const DEPTH_MAX = 10;
 
 const MESH: DataItem = {
-  data_id: "mesh-1",
+  data_id: fakeDataId("mesh-1"),
   geode_id: "geode-1",
   name: "surface",
   viewer_object_type: "mesh",
@@ -21,7 +22,7 @@ const MESH: DataItem = {
 };
 
 const MODEL: DataItem = {
-  data_id: "model-1",
+  data_id: fakeDataId("model-1"),
   geode_id: "geode-2",
   name: "brep",
   viewer_object_type: "model",
@@ -31,7 +32,7 @@ const MODEL: DataItem = {
 };
 
 const IMAGE_2D: DataItem = {
-  data_id: "image-1",
+  data_id: fakeDataId("image-1"),
   geode_id: "geode-3",
   name: "raster",
   viewer_object_type: "image",
@@ -42,7 +43,7 @@ const IMAGE_2D: DataItem = {
 
 const IMAGE_3D: DataItem = {
   ...IMAGE_2D,
-  data_id: "image-2",
+  data_id: fakeDataId("image-2"),
   geode_id: "geode-4",
   name: "volume",
   geode_object_type: "RasterImage3D",
@@ -55,15 +56,29 @@ const IMAGE_CASES = [
 
 const MODEL_COMPONENTS = [
   {
-    id: "c1",
-    geode_id: "c1",
+    id: fakeGeodeId("c1"),
+    geode_id: fakeGeodeId("c1"),
     title: "Corner 1",
     category: "Corner",
     block_id: 1,
     is_active: true,
   },
-  { id: "s1", geode_id: "s1", title: "Top", category: "Surface", block_id: 2, is_active: true },
-  { id: "s2", geode_id: "s2", title: "Bottom", category: "Surface", block_id: 3, is_active: true },
+  {
+    id: fakeGeodeId("s1"),
+    geode_id: fakeGeodeId("s1"),
+    title: "Top",
+    category: "Surface",
+    block_id: 2,
+    is_active: true,
+  },
+  {
+    id: fakeGeodeId("s2"),
+    geode_id: fakeGeodeId("s2"),
+    title: "Bottom",
+    category: "Surface",
+    block_id: 3,
+    is_active: true,
+  },
 ];
 
 const request = vi.fn<(args: RequestArgs) => Promise<unknown>>();
@@ -82,16 +97,16 @@ interface CollectionFixture {
 }
 
 const FAULTS: CollectionFixture = {
-  geode_id: "f1",
+  geode_id: fakeGeodeId("f1"),
   title: "Faults",
   category: "SurfaceCollection",
-  children: [{ geode_id: "s1" }],
+  children: [{ geode_id: fakeGeodeId("s1") }],
 };
 const BOUNDARY: CollectionFixture = {
-  geode_id: "b1",
+  geode_id: fakeGeodeId("b1"),
   title: "Top boundary",
   category: "ModelBoundary",
-  children: [{ geode_id: "s2" }, { geode_id: "c1" }],
+  children: [{ geode_id: fakeGeodeId("s2") }, { geode_id: fakeGeodeId("c1") }],
 };
 
 function setupDataDetailsStores(): void {

@@ -12,6 +12,7 @@ import {
   loadStyleRoute,
   styleRoutesOnDisk,
 } from "@vease_tests/unit/server/api/controller/style/style_routes";
+import { attributeColorings, partlyStyled } from "@vease_tests/utils/style_route_fixtures";
 import { dispatchCommand } from "@vease_server/utils/command_bus";
 import { eventWithBody } from "@vease_tests/utils/server_utils";
 
@@ -23,6 +24,7 @@ vi.mock(import("@vease_server/utils/command_bus"), () => ({
 }));
 
 const BAD_REQUEST = 400;
+const INTERNAL_SERVER_ERROR = 500;
 const RANGE_MAXIMUM = 100;
 const TIME_STEP = 0.5;
 
@@ -109,7 +111,10 @@ describe("the POST /api/controller/style/*/attribute endpoints", () => {
     async ({ route, value }) => {
       const handler = await loadStyleRoute(route);
       const params = { ids: [DATA_ID, OTHER_ID], ...value };
-      const result = { ids: [DATA_ID, OTHER_ID], attributes: [] };
+      const result = {
+        ids: [DATA_ID, OTHER_ID],
+        attributes: attributeColorings(route, [DATA_ID, OTHER_ID]),
+      };
       vi.mocked(dispatchCommand).mockResolvedValue(result);
 
       await expect(handler(eventWithBody(params))).resolves.toStrictEqual({
@@ -119,6 +124,37 @@ describe("the POST /api/controller/style/*/attribute endpoints", () => {
       expect(dispatchCommand).toHaveBeenCalledExactlyOnceWith(`style/${route}`, params);
     },
   );
+
+  test.each(ALL_ROUTES)("style/%s reports the data it could not color", async (route) => {
+    const handler = await loadStyleRoute(route);
+    const result = {
+      ...partlyStyled(DATA_ID, OTHER_ID),
+      attributes: attributeColorings(route, [DATA_ID]),
+    };
+    vi.mocked(dispatchCommand).mockResolvedValue(result);
+
+    await expect(
+      handler(eventWithBody({ ids: [DATA_ID, OTHER_ID], ...NAME })),
+    ).resolves.toStrictEqual({ statusCode: 200, response: result });
+  });
+
+  test("answers 500 when the command answers a coloring without its colormap", async () => {
+    const handler = await loadStyleRoute("mesh/points/vertex/attribute");
+    const withoutColormap = {
+      id: DATA_ID,
+      target: "points",
+      location: "vertex",
+      attribute: "depth",
+      item: 0,
+      minimum: 0,
+      maximum: RANGE_MAXIMUM,
+    };
+    vi.mocked(dispatchCommand).mockResolvedValue({ ids: [DATA_ID], attributes: [withoutColormap] });
+    const event = eventWithBody({ ids: [DATA_ID], ...NAME });
+
+    await expect(handler(event)).resolves.toMatchObject({ code: INTERNAL_SERVER_ERROR });
+    expect(getResponseStatus(event)).toBe(INTERNAL_SERVER_ERROR);
+  });
 
   test.each(INVALID_BODIES)("style/$route rejects $reason with 400", async ({ route, body }) => {
     const handler = await loadStyleRoute(route);

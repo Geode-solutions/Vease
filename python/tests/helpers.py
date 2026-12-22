@@ -243,13 +243,13 @@ IMAGE = "image00000000000000000000000000a"
 
 
 def attribute(target: str, location: str, name: str) -> dict[str, Any]:
-    return {"target": target, "location": location, "name": name, "nb_items": 1}
+    return {"target": target, "location": location, "name": name, "nbItems": 1}
 
 
 DETAILS: dict[str, dict[str, Any]] = {
     MESH: {
         "id": MESH,
-        "viewer_object_type": "mesh",
+        "viewerObjectType": "mesh",
         "targets": ["points", "edges", "polygons"],
         "attributes": [
             attribute("points", "vertex", "depth"),
@@ -259,26 +259,26 @@ DETAILS: dict[str, dict[str, Any]] = {
     },
     OTHER_MESH: {
         "id": OTHER_MESH,
-        "viewer_object_type": "mesh",
+        "viewerObjectType": "mesh",
         "targets": ["points", "edges", "polygons"],
         "attributes": [attribute("polygons", "polygon", "depth")],
     },
     MODEL: {
         "id": MODEL,
-        "viewer_object_type": "model",
+        "viewerObjectType": "model",
         "targets": ["points", "edges", "lines", "surfaces"],
         "components": [
-            {"geode_id": "l1", "name": "Line 1", "type": "Line"},
-            {"geode_id": "s1", "name": "Top", "type": "Surface"},
-            {"geode_id": "s2", "name": "Fault", "type": "Surface"},
+            {"geodeId": "l1", "name": "Line 1", "type": "Line"},
+            {"geodeId": "s1", "name": "Top", "type": "Surface"},
+            {"geodeId": "s2", "name": "Fault", "type": "Surface"},
             {
-                "geode_id": "f1",
+                "geodeId": "f1",
                 "name": "Faults",
                 "type": "SurfaceCollection",
                 "items": ["s2"],
             },
             {
-                "geode_id": "b1",
+                "geodeId": "b1",
                 "name": "Boundary",
                 "type": "ModelBoundary",
                 "items": ["s1", "l1", "x9"],
@@ -291,7 +291,7 @@ DETAILS: dict[str, dict[str, Any]] = {
     },
     IMAGE: {
         "id": IMAGE,
-        "viewer_object_type": "image",
+        "viewerObjectType": "image",
         "targets": [],
         "attributes": [],
     },

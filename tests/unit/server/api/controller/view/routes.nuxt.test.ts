@@ -1,9 +1,11 @@
+import { CAMERA, CAMERA_POSITIONS } from "@vease_tests/utils/view_route_fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import camera from "@vease_server/api/controller/view/camera.post";
 import { consola } from "consola";
 import { dispatchCommand } from "@vease_server/utils/command_bus";
 import { eventWithBody } from "@vease_tests/utils/server_utils";
 import focus from "@vease_server/api/controller/view/focus.post";
+import { getResponseStatus } from "h3";
 import lookAt from "@vease_server/api/controller/view/look_at.post";
 import orient from "@vease_server/api/controller/view/orient.post";
 import reset from "@vease_server/api/controller/view/reset.post";
@@ -19,50 +21,75 @@ vi.mock(import("@vease_server/utils/command_bus"), () => ({
 }));
 
 const BAD_REQUEST = 400;
+const INTERNAL_SERVER_ERROR = 500;
 const DATA_ID = "0123456789abcdef0123456789abcdef";
 const POSITION_ID = 7;
 const Z_SCALING = 2.5;
 
 const ROUTES = [
-  { route: "reset", handler: reset, command: "reset-view", params: {} },
-  { route: "focus", handler: focus, command: "focus-view", params: { id: DATA_ID } },
+  { route: "reset", handler: reset, command: "reset-view", params: {}, result: {} },
+  {
+    route: "focus",
+    handler: focus,
+    command: "focus-view",
+    params: { id: DATA_ID },
+    result: { id: DATA_ID },
+  },
   {
     route: "focus",
     handler: focus,
     command: "focus-view",
     params: { id: DATA_ID, componentIds: ["corner-1"] },
+    result: { id: DATA_ID },
   },
-  { route: "orient", handler: orient, command: "orient-view", params: { orientation: "zplus" } },
+  {
+    route: "orient",
+    handler: orient,
+    command: "orient-view",
+    params: { orientation: "zplus" },
+    result: { orientation: "zplus" },
+  },
   {
     route: "look_at",
     handler: lookAt,
     command: "look-at-view",
     params: { center: [1, 2, 3], direction: [0, 0, 1], viewUp: [0, 1, 0], viewAngle: 30 },
+    result: { camera: CAMERA },
   },
   {
     route: "look_at",
     handler: lookAt,
     command: "look-at-view",
     params: { id: DATA_ID, componentIds: ["corner-1"], direction: [1, 0, 0] },
+    result: {},
   },
-  { route: "save", handler: save, command: "save-view", params: { name: "top" } },
+  {
+    route: "save",
+    handler: save,
+    command: "save-view",
+    params: { name: "top" },
+    result: { positions: CAMERA_POSITIONS },
+  },
   {
     route: "camera",
     handler: camera,
     command: "camera-view",
     params: { position: [1, 2, 3], focalPoint: [0, 0, 0], azimuth: 30, elevation: -10, zoom: 1.5 },
+    result: { camera: CAMERA },
   },
   {
     route: "restore",
     handler: restore,
     command: "restore-view",
     params: { positionId: POSITION_ID },
+    result: { positionId: POSITION_ID, name: "top" },
   },
   {
     route: "scene",
     handler: scene,
     command: "set-scene",
     params: { zScaling: Z_SCALING, backgroundColor: "#202020", axes: false, grid: true },
+    result: { zScaling: Z_SCALING, backgroundColor: "#202020", axes: false, grid: true },
   },
 ];
 
@@ -136,8 +163,7 @@ describe("the POST /api/controller/view/* endpoints", () => {
 
   test.each(ROUTES)(
     "view/$route forwards $params to the $command command",
-    async ({ handler, command, params }) => {
-      const result = { applied: true };
+    async ({ handler, command, params, result }) => {
       vi.mocked(dispatchCommand).mockResolvedValue(result);
 
       await expect(handler(eventWithBody(params))).resolves.toStrictEqual({
@@ -147,6 +173,14 @@ describe("the POST /api/controller/view/* endpoints", () => {
       expect(dispatchCommand).toHaveBeenCalledWith(command, params);
     },
   );
+
+  test("view/camera fails on a camera that does not match its schema", async () => {
+    vi.mocked(dispatchCommand).mockResolvedValue({ camera: { ...CAMERA, viewAngle: "wide" } });
+    const event = eventWithBody({ focalPoint: [0, 0, 0] });
+
+    await expect(camera(event)).resolves.toMatchObject({ code: INTERNAL_SERVER_ERROR });
+    expect(getResponseStatus(event)).toBe(INTERNAL_SERVER_ERROR);
+  });
 
   test.each(INVALID_BODIES)("view/$route rejects $reason with 400", async ({ handler, body }) => {
     await expect(handler(eventWithBody(body))).resolves.toMatchObject({ code: BAD_REQUEST });

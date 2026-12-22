@@ -1,0 +1,13 @@
+{
+  "route": "/stream",
+  "methods": ["GET"],
+  "description": "Internal: used by the Vease browser, not meant for scripts. Server-sent events stream of the commands the controller routes send to the browser, which answers each one with POST /api/controller/internal/commands/reply.",
+  "type": "object",
+  "properties": {},
+  "required": [],
+  "additionalProperties": false,
+  "response": {
+    "format": "binary",
+    "description": "A text/event-stream of `command` events, kept open. The data of each event is a JSON command: its requestId, its command name, its params and its timeout in milliseconds."
+  }
+}

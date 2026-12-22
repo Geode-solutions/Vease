@@ -11,7 +11,7 @@ import { LONG_COMMAND_TIMEOUT_MS, dispatchCommand } from "@vease_server/utils/co
 import { cancelUpload, expectUpload } from "@vease_server/utils/file_transfer";
 
 const BAD_REQUEST = 400;
-const UPLOAD_URL = "/api/controller/files/upload";
+const UPLOAD_URL = "/api/controller/internal/files/upload";
 
 // What an export route exports: the browser command that builds the file, and its accepted formats
 interface ExportKind {

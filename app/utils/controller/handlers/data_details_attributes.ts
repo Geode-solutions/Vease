@@ -17,10 +17,10 @@ interface AttributeSummary {
   target: TargetName;
   location: AttributeKind;
   name: AttributeName;
-  nb_items: Count;
+  nbItems: Count;
   min: AttributeRangeMinimum;
   max: AttributeRangeMaximum;
-  time_steps?: AttributeTimeValue[];
+  timeSteps?: AttributeTimeValue[];
 }
 
 function summarizeAttribute(
@@ -29,10 +29,10 @@ function summarizeAttribute(
   attribute: BackAttribute,
 ): AttributeSummary {
   const { min, max } = getAttributeRange(attribute, 0);
-  const { attribute_name: name, nb_items, time_steps } = attribute;
-  const summary: AttributeSummary = { target, location, name, nb_items, min, max };
-  if (time_steps !== undefined && time_steps.length > 0) {
-    summary.time_steps = time_steps;
+  const { attribute_name: name, nb_items: nbItems, time_steps: timeSteps } = attribute;
+  const summary: AttributeSummary = { target, location, name, nbItems, min, max };
+  if (timeSteps !== undefined && timeSteps.length > 0) {
+    summary.timeSteps = timeSteps;
   }
   return summary;
 }

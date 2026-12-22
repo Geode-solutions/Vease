@@ -35,7 +35,6 @@ vi.mock(import("vuefire"), async (importOriginal) => {
 
 const TOKEN_UID = "user-1";
 const EMAIL = "test@example.com";
-const OTHER_USER_ERROR = "Another user is signed in to Vease: log out first";
 const INVALID_TOKEN_ERROR = "Invalid custom token";
 
 // Firebase custom tokens are JWTs: the handler only reads the uid claim of their payload
@@ -84,7 +83,7 @@ const AUTH = auth as unknown as Auth;
 /* oxlint-enable no-unsafe-type-assertion */
 
 async function login(token = CUSTOM_TOKEN): Promise<unknown> {
-  const result = await runControllerCommand("auth-login", { custom_token: token });
+  const result = await runControllerCommand("auth-login", { customToken: token });
   return result;
 }
 
@@ -111,13 +110,20 @@ describe("the auth-login controller handler", () => {
     expect(persistenceOrder).toBeLessThan(signInOrder);
   });
 
-  test("refuses the token over another verified user, without signing in or out", async () => {
+  test("signs another verified user out, then signs the token's user in for the tab", async () => {
     signedInAs(fakeUser({ uid: "user-2", email: "other@example.com" }));
+    signInResolvesWith(fakeUser());
 
-    await expect(login()).rejects.toThrow(OTHER_USER_ERROR);
-    expect(setPersistence).not.toHaveBeenCalled();
-    expect(signInWithCustomToken).not.toHaveBeenCalled();
-    expect(signOut).not.toHaveBeenCalled();
+    await expect(login()).resolves.toStrictEqual({ email: EMAIL });
+    expect(signOut).toHaveBeenCalledWith(AUTH);
+    expect(setPersistence).toHaveBeenCalledWith(AUTH, browserSessionPersistence);
+    expect(signInWithCustomToken).toHaveBeenCalledWith(AUTH, CUSTOM_TOKEN);
+
+    // The other user is gone before the session persistence and the sign-in apply
+    const [signOutOrder = Infinity] = vi.mocked(signOut).mock.invocationCallOrder;
+    const [persistenceOrder = 0] = vi.mocked(setPersistence).mock.invocationCallOrder;
+
+    expect(signOutOrder).toBeLessThan(persistenceOrder);
   });
 
   test("keeps the session of the same verified user and returns its email", async () => {
