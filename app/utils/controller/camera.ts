@@ -11,7 +11,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 import type { vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
 // Local imports
-import { ControllerError } from "@vease/utils/controller/errors";
+import { ControllerError, FAILED } from "@vease/utils/controller/errors";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 
 interface CameraDescription {
@@ -69,7 +69,7 @@ function currentCamera(viewerId: ViewerId): CameraDescription | undefined {
 function activeCamera(viewerId: ViewerId): vtkCamera {
   const renderWindow = getHybridViewerStore(viewerId).genericRenderWindow.value;
   if (renderWindow === undefined) {
-    throw new ControllerError("The viewer is not shown yet: open the 3D view first");
+    throw new ControllerError("The viewer is not shown yet: open the 3D view first", FAILED);
   }
   return renderWindow.getRenderer().getActiveCamera();
 }

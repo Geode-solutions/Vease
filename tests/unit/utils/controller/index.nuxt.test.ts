@@ -2,7 +2,9 @@ import { COMMAND_TIMEOUT_MS, commandMessage } from "@vease_tests/utils/controlle
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { controllerHandlers, handleCommandMessage } from "@vease/utils/controller/index";
 import { createError, readBody } from "h3";
+import { ControllerError } from "@vease/utils/controller/errors";
 import { appServerUrl } from "@vease/utils/app_server_url";
+import { fetchErrorOf } from "@vease_tests/utils/fetch_error";
 import { registerEndpoint } from "@nuxt/test-utils/runtime";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -13,6 +15,8 @@ vi.mock(import("@vease/utils/app_server_url"), () => ({
 }));
 
 const BROWSER_NOW = 1_000_000;
+const BAD_REQUEST = 400;
+const NOT_FOUND = 404;
 
 describe("controller client", () => {
   let failNextReply = false;
@@ -74,10 +78,53 @@ describe("controller client", () => {
     });
   });
 
-  test("replies with the microservice error description of a failed request", async () => {
+  test("replies with the Python message of a viewer error, without its code", async () => {
+    controllerHandlers.fake = vi.fn<() => Promise<unknown>>().mockRejectedValue({
+      code: -32_603,
+      message: "Exception raised",
+      data: { exception: "ValueError('No BRep object found')" },
+    });
+    handleCommandMessage(commandMessage("r1", "fake"));
+    await vi.waitFor(() => {
+      expect(replyMock).toHaveBeenCalledWith(expect.anything());
+    });
+
+    expect(replyMock.mock.calls).toStrictEqual([
+      // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
+      [{ requestId: "r1", ok: false, error: "No BRep object found" }],
+    ]);
+  });
+
+  test.each([
+    {
+      title: "with a status",
+      error: new ControllerError("No mesh", { code: NOT_FOUND, name: "Not Found" }),
+      status: { code: NOT_FOUND, name: "Not Found" },
+    },
+    {
+      title: "refusing the command",
+      error: new ControllerError("No mesh"),
+      status: { code: BAD_REQUEST, name: "Bad Request" },
+    },
+  ])("replies with the status of a ControllerError $title", async ({ error, status }) => {
+    controllerHandlers.fake = vi.fn<() => Promise<unknown>>().mockRejectedValue(error);
+    handleCommandMessage(commandMessage("r1", "fake"));
+    await vi.waitFor(() => {
+      expect(replyMock).toHaveBeenCalledWith(expect.anything());
+    });
+
+    expect(replyMock.mock.calls).toStrictEqual([
+      // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
+      [{ requestId: "r1", ok: false, error: "No mesh", ...status }],
+    ]);
+  });
+
+  test("replies with the description, code and name of a microservice error", async () => {
     controllerHandlers.fake = vi.fn<() => Promise<unknown>>().mockRejectedValue(
-      Object.assign(new Error('[POST] "http://back/create/point_set": 400 Bad Request'), {
-        data: { code: 400, name: "Bad Request", description: "points must not be empty" },
+      await fetchErrorOf({
+        code: BAD_REQUEST,
+        name: "Bad Request",
+        description: "points must not be empty",
       }),
     );
     handleCommandMessage(commandMessage("r1", "fake"));
@@ -90,6 +137,8 @@ describe("controller client", () => {
       // oxlint-disable-next-line eslint/id-length -- `ok` is the reply field shared with the server
       ok: false,
       error: "points must not be empty",
+      code: BAD_REQUEST,
+      name: "Bad Request",
     });
   });
 

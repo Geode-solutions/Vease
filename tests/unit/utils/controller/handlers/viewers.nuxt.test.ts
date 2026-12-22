@@ -3,6 +3,7 @@ import { controllerHandlers } from "@vease/utils/controller/index";
 import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { setupActivePinia } from "@vease_tests/utils";
+import { toErrorResponse } from "@ogw_shared/utils/error_response";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -23,6 +24,8 @@ function mockRenderWindow(renderWindow: { value?: object }): void {
 }
 
 const MAX_VIEWERS = 4;
+const BAD_REQUEST = 400;
+const INTERNAL_SERVER_ERROR = 500;
 
 describe("the viewer management controller handlers", () => {
   beforeEach(() => {
@@ -87,7 +90,10 @@ describe("the viewer management controller handlers", () => {
 
     const created = controllerHandlers["create-viewer"]?.({});
     await Promise.all([
-      expect(created).rejects.toThrow("The new viewers did not show within 10 s"),
+      expect(created).rejects.toMatchObject({
+        message: "The new viewers did not show within 10 s: open the 3D view first",
+        code: INTERNAL_SERVER_ERROR,
+      }),
       vi.advanceTimersByTimeAsync(SHOW_TIMEOUT_MS + SHOW_DELAY_MS),
     ]);
 
@@ -104,6 +110,18 @@ describe("the viewer management controller handlers", () => {
     await expect(controllerHandlers["create-viewer"]?.({})).rejects.toThrow(
       "A project shows at most 4 viewers",
     );
+  });
+
+  test("create-viewer keeps the response of a failed microservice call", async () => {
+    const data = { code: 404, name: "Not Found", description: "No view with this id" };
+    const failure = Object.assign(new Error("Request failed"), { data });
+    vi.spyOn(useViewersStore(), "createViewer").mockRejectedValue(failure);
+
+    const error: unknown = await controllerHandlers["create-viewer"]?.({}).catch(
+      (error_: unknown) => error_,
+    );
+
+    expect(toErrorResponse(error)).toStrictEqual(data);
   });
 
   test("close-viewer closes the viewer and lists the open ones", async () => {
@@ -124,6 +142,33 @@ describe("the viewer management controller handlers", () => {
     });
 
     expectRouteResponse("viewers/close", result);
+  });
+
+  test("create-viewer refuses more viewers than a project shows", async () => {
+    const viewersStore = useViewersStore();
+    viewersStore.viewers = Array.from({ length: MAX_VIEWERS }, (_viewer, index) => ({
+      id: `viewer_${index}`,
+      name: `Viewer ${index}`,
+      view_id: `view_${index}`,
+    }));
+    const createViewer = vi.spyOn(viewersStore, "createViewer").mockResolvedValue("viewer_5");
+
+    await expect(controllerHandlers["create-viewer"]?.({})).rejects.toMatchObject({
+      message: "A project shows at most 4 viewers",
+      code: BAD_REQUEST,
+    });
+    expect(createViewer).not.toHaveBeenCalled();
+  });
+
+  test("close-viewer refuses to close the last viewer", async () => {
+    const viewersStore = useViewersStore();
+    viewersStore.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }];
+    const closeViewer = vi.spyOn(viewersStore, "closeViewer").mockResolvedValue();
+
+    await expect(
+      controllerHandlers["close-viewer"]?.({ viewerId: "viewer_1" }),
+    ).rejects.toMatchObject({ message: "The last viewer cannot be closed", code: BAD_REQUEST });
+    expect(closeViewer).not.toHaveBeenCalled();
   });
 
   test("close-viewer rejects an unknown viewer", async () => {

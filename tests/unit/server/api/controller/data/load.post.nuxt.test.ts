@@ -9,6 +9,7 @@ import {
   uploadFile,
 } from "@vease_server/utils/data_file";
 import { consola } from "consola";
+import { fetchErrorOf } from "@vease_tests/utils/fetch_error";
 import handler from "@vease_server/api/controller/data/load.post";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -199,6 +200,21 @@ describe("the POST /api/controller/data/load endpoint", () => {
     await expect(handleWithStatus(handler, eventWithFile("model.msh"))).resolves.toMatchObject({
       body: { code: BAD_GATEWAY, name: "Back down" },
       status: BAD_GATEWAY,
+    });
+  });
+
+  // Vease#961: only the status line of the back response was kept
+  test("answers with the status and reason of a file the back cannot load", async () => {
+    const body = {
+      code: BAD_REQUEST,
+      name: "Bad Request",
+      description: "Cannot load BRep from file: model.msh. Unsupported version 5",
+    };
+    vi.mocked(saveViewableFile).mockRejectedValueOnce(await fetchErrorOf(body));
+
+    await expect(handleWithStatus(handler, eventWithFile("model.msh"))).resolves.toStrictEqual({
+      body,
+      status: BAD_REQUEST,
     });
   });
 
