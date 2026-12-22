@@ -32,7 +32,8 @@ function errorMessage(error: unknown): Message {
   return toErrorResponse(error).description;
 }
 
-// The HTTP status behind an error. None for a viewer error, whose code is negative, or for an error without a code
+// The HTTP status behind an error. None for an error without a code.
+// A viewer error can carry its own status, otherwise its code is negative and it has none either
 function errorCause(error: unknown): ErrorCause | undefined {
   const { code, name } = toErrorResponse(error);
   if (code < FIRST_ERROR_STATUS || code > LAST_ERROR_STATUS) {
