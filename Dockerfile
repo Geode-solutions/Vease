@@ -8,7 +8,7 @@ FROM ghcr.io/geode-solutions/vease-viewer:$BRANCH AS viewer
 
 FROM node:24 AS builder
 
-# An ARG declared before the first FROM is empty inside a stage until declared again
+# An ARG declared before the first FROM is only visible to FROM lines: declare it again to use it in this stage
 ARG BRANCH
 
 WORKDIR /app
