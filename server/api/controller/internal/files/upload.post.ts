@@ -3,7 +3,7 @@ import { createError, getQuery, readRawBody } from "h3";
 
 // Local imports
 import { completeUpload, hasUpload } from "@vease_server/utils/file_transfer";
-import schemas, { type ControllerFilesUploadResponse } from "vease/vease_typed_schemas.js";
+import schemas, { type ControllerInternalFilesUploadResponse } from "vease/vease_typed_schemas.js";
 import { defineRawEventHandler } from "@ogw_server/utils/typed_handler";
 
 const BAD_REQUEST = 400;
@@ -11,8 +11,8 @@ const NOT_FOUND = 404;
 
 // Binary request body: the route cannot go through defineTypedEventHandler
 export default defineRawEventHandler(
-  schemas.api.controller.files.upload,
-  async (event): Promise<ControllerFilesUploadResponse> => {
+  schemas.api.controller.internal.files.upload,
+  async (event): Promise<ControllerInternalFilesUploadResponse> => {
     const { token } = getQuery(event);
     if (typeof token !== "string" || token === "") {
       throw createError({ statusCode: BAD_REQUEST, statusMessage: "Missing upload token" });

@@ -1,15 +1,16 @@
 {
   "route": "/details",
   "methods": ["GET"],
+  "description": "Describes a loaded data: its type, what the style routes can target on it, its model components, its attributes with their value range and its current style, in one viewer.",
   "type": "object",
   "properties": {
     "id": {
-      "type": "string",
-      "minLength": 32,
-      "maxLength": 32
+      "title": "DataId",
+      "description": "Id of the data, as GET /api/controller/data/list returns it."
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -19,9 +20,417 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "id": {
+            "title": "DataId",
+            "description": "Id of the data."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the data, as Vease shows it."
+          },
+          "geodeObjectType": {
+            "title": "GeodeObjectType",
+            "description": "Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep."
+          },
+          "viewerObjectType": {
+            "title": "ViewerObjectType",
+            "description": "How Vease displays the data: image, mesh or model."
+          },
+          "dimension": {
+            "type": "integer",
+            "description": "Dimension of an image: 2 or 3. Only for an image.",
+            "enum": [2, 3]
+          },
+          "targets": {
+            "type": "array",
+            "description": "What the style routes can target on the data: its elements (points, edges, cells, polygons, polyhedra) for a mesh; points, edges and the component types it has (corners, lines, surfaces, blocks) for a model; none for an image.",
+            "items": {
+              "title": "ControllerDataTarget",
+              "type": "string",
+              "description": "A target of the data.",
+              "enum": [
+                "points",
+                "edges",
+                "cells",
+                "polygons",
+                "polyhedra",
+                "corners",
+                "lines",
+                "surfaces",
+                "blocks"
+              ]
+            }
+          },
+          "components": {
+            "type": "array",
+            "description": "The components of a model: its mesh components (corners, lines, surfaces, blocks) with their style, then its collection components with the components they hold. Only for a model.",
+            "items": {
+              "title": "ControllerDataComponent",
+              "type": "object",
+              "description": "A component of the model.",
+              "properties": {
+                "geodeId": {
+                  "title": "GeodeId",
+                  "description": "Geode id of the component in the model."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name of the component."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Type of the component: Corner, Line, Surface or Block for a mesh component, its collection type for a collection component."
+                },
+                "style": {
+                  "title": "ControllerDataComponentStyle",
+                  "type": "object",
+                  "description": "Style set on the mesh component itself in the viewer: a value it takes from the style of its component type is absent. Only for a mesh component.",
+                  "properties": {
+                    "visibility": {
+                      "type": "boolean",
+                      "description": "Whether the component is shown."
+                    },
+                    "coloring": {
+                      "type": "string",
+                      "description": "How the component is colored: \"constant\" for its color, else the location of the attribute it is colored by (e.g. \"vertex\")."
+                    },
+                    "color": {
+                      "type": "string",
+                      "description": "Constant color of the component, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "items": {
+                  "type": "array",
+                  "description": "Geode ids of the components a collection component holds. Only for a collection component.",
+                  "items": {
+                    "title": "GeodeId",
+                    "description": "Geode id of a component of the model."
+                  }
+                }
+              },
+              "required": ["geodeId", "name", "type"],
+              "additionalProperties": false
+            }
+          },
+          "attributes": {
+            "type": "array",
+            "description": "The attributes the data can be colored by, with their value range. Empty for an image.",
+            "items": {
+              "title": "ControllerDataAttribute",
+              "type": "object",
+              "description": "An attribute of the data.",
+              "properties": {
+                "target": {
+                  "title": "ControllerDataTarget",
+                  "type": "string",
+                  "description": "Target the attribute is on (see targets).",
+                  "enum": [
+                    "points",
+                    "edges",
+                    "cells",
+                    "polygons",
+                    "polyhedra",
+                    "corners",
+                    "lines",
+                    "surfaces",
+                    "blocks"
+                  ]
+                },
+                "location": {
+                  "title": "ControllerDataAttributeLocation",
+                  "type": "string",
+                  "description": "Element kind the attribute is stored on.",
+                  "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
+                },
+                "name": {
+                  "title": "AttributeName",
+                  "description": "Name of the attribute."
+                },
+                "nbItems": {
+                  "type": "integer",
+                  "description": "Number of components of each value: 1 for a scalar, 3 for a 3D vector."
+                },
+                "min": {
+                  "title": "AttributeRangeMinimum",
+                  "description": "Smallest value of the attribute (of its first component)."
+                },
+                "max": {
+                  "title": "AttributeRangeMaximum",
+                  "description": "Largest value of the attribute (of its first component)."
+                },
+                "timeSteps": {
+                  "type": "array",
+                  "description": "Time values of an attribute that varies in time. Absent otherwise.",
+                  "items": {
+                    "type": "number",
+                    "description": "A time value."
+                  }
+                }
+              },
+              "required": ["target", "location", "name", "nbItems", "min", "max"],
+              "additionalProperties": false
+            }
+          },
+          "style": {
+            "title": "ControllerDataStyle",
+            "type": "object",
+            "description": "Current style of the data in the viewer: its visibility, its opacity (image), its coloring (model), the style of each element kind or component type (points, edges, cells, polygons, polyhedra, corners, lines, surfaces, blocks) and the time steps shown. Only these keys are described; the style may hold others.",
+            "properties": {
+              "visibility": {
+                "type": "boolean",
+                "description": "Whether the data is shown."
+              },
+              "opacity": {
+                "type": "number",
+                "description": "Opacity of an image, from 0 (transparent) to 1 (opaque).",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "coloring": {
+                "title": "ControllerDataColoring",
+                "type": "object",
+                "description": "How the data or its elements are colored: the active coloring, the constant color, the textures, and the attribute coloring of each element kind (vertex, edge, cell, polygon, polyhedron).",
+                "properties": {
+                  "active": {
+                    "type": "string",
+                    "description": "Active coloring, e.g. \"constant\" for the constant color, \"textures\", or the element kind of the attribute it colors by (\"vertex\", \"edge\", \"cell\", \"polygon\", \"polyhedron\")."
+                  },
+                  "constant": {
+                    "type": "string",
+                    "description": "Constant color, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
+                  },
+                  "textures": {
+                    "type": "array",
+                    "description": "Textures applied to the cells or polygons.",
+                    "items": {
+                      "title": "ControllerDataTexture",
+                      "type": "object",
+                      "description": "A texture applied to the elements.",
+                      "properties": {
+                        "textureName": {
+                          "type": "string",
+                          "description": "Name of the texture."
+                        },
+                        "id": {
+                          "title": "DataId",
+                          "description": "Id of the loaded data holding the texture image."
+                        }
+                      },
+                      "required": ["textureName", "id"]
+                    }
+                  }
+                },
+                "patternProperties": {
+                  "^(vertex|edge|cell|polygon|polyhedron)$": {
+                    "title": "ControllerDataAttributeColoring",
+                    "type": "object",
+                    "description": "Coloring by an attribute stored on the element kind its key names: the attribute and item shown, and the settings kept for each attribute.",
+                    "properties": {
+                      "name": {
+                        "title": "AttributeName",
+                        "description": "Name of the attribute shown, absent until one is picked."
+                      },
+                      "item": {
+                        "title": "AttributeItem",
+                        "description": "Index of the component of the attribute shown: 0 for a scalar."
+                      },
+                      "storedConfigs": {
+                        "type": "object",
+                        "description": "Coloring settings kept for each attribute already shown, keyed by attribute name.",
+                        "additionalProperties": {
+                          "type": "object",
+                          "description": "Settings of an attribute: the last item shown, then the settings of each item, keyed by item index.",
+                          "properties": {
+                            "lastItem": {
+                              "title": "AttributeItem",
+                              "description": "Index of the last component of the attribute shown."
+                            }
+                          },
+                          "patternProperties": {
+                            "^[0-9]+$": {
+                              "title": "ControllerDataAttributeStoredConfig",
+                              "type": "object",
+                              "description": "Coloring settings of one item of the attribute, kept when another attribute is picked.",
+                              "properties": {
+                                "minimum": {
+                                  "type": "number",
+                                  "description": "Value mapped to the start of the colormap."
+                                },
+                                "maximum": {
+                                  "type": "number",
+                                  "description": "Value mapped to the end of the colormap."
+                                },
+                                "colormap": {
+                                  "type": "string",
+                                  "description": "Name of the colormap preset (see GET /api/controller/colormaps)."
+                                },
+                                "noDataColor": {
+                                  "type": "string",
+                                  "description": "Color of the elements without a value, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
+                                }
+                              },
+                              "required": []
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "required": []
+                  }
+                }
+              },
+              "timeSteps": {
+                "type": "object",
+                "description": "Time step shown for each time dependent attribute, keyed by attribute series then by attribute name.",
+                "additionalProperties": {
+                  "type": "object",
+                  "description": "Time step shown for each attribute of a series, keyed by attribute name.",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "description": "Index of the time step shown in the time values of the attribute.",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "required": [],
+            "patternProperties": {
+              "^(points|edges|cells|polygons|polyhedra|corners|lines|surfaces|blocks)$": {
+                "title": "ControllerDataStyleGroup",
+                "type": "object",
+                "description": "Style of the elements its key names (points, edges, cells, polygons, polyhedra), or for a model the style of its components of that type (corners, lines, surfaces, blocks).",
+                "properties": {
+                  "visibility": {
+                    "type": "boolean",
+                    "description": "Whether they are shown."
+                  },
+                  "coloring": {
+                    "title": "ControllerDataColoring",
+                    "type": "object",
+                    "description": "How the data or its elements are colored: the active coloring, the constant color, the textures, and the attribute coloring of each element kind (vertex, edge, cell, polygon, polyhedron).",
+                    "properties": {
+                      "active": {
+                        "type": "string",
+                        "description": "Active coloring, e.g. \"constant\" for the constant color, \"textures\", or the element kind of the attribute it colors by (\"vertex\", \"edge\", \"cell\", \"polygon\", \"polyhedron\")."
+                      },
+                      "constant": {
+                        "type": "string",
+                        "description": "Constant color, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
+                      },
+                      "textures": {
+                        "type": "array",
+                        "description": "Textures applied to the cells or polygons.",
+                        "items": {
+                          "title": "ControllerDataTexture",
+                          "type": "object",
+                          "description": "A texture applied to the elements.",
+                          "properties": {
+                            "textureName": {
+                              "type": "string",
+                              "description": "Name of the texture."
+                            },
+                            "id": {
+                              "title": "DataId",
+                              "description": "Id of the loaded data holding the texture image."
+                            }
+                          },
+                          "required": ["textureName", "id"]
+                        }
+                      }
+                    },
+                    "patternProperties": {
+                      "^(vertex|edge|cell|polygon|polyhedron)$": {
+                        "title": "ControllerDataAttributeColoring",
+                        "type": "object",
+                        "description": "Coloring by an attribute stored on the element kind its key names: the attribute and item shown, and the settings kept for each attribute.",
+                        "properties": {
+                          "name": {
+                            "title": "AttributeName",
+                            "description": "Name of the attribute shown, absent until one is picked."
+                          },
+                          "item": {
+                            "title": "AttributeItem",
+                            "description": "Index of the component of the attribute shown: 0 for a scalar."
+                          },
+                          "storedConfigs": {
+                            "type": "object",
+                            "description": "Coloring settings kept for each attribute already shown, keyed by attribute name.",
+                            "additionalProperties": {
+                              "type": "object",
+                              "description": "Settings of an attribute: the last item shown, then the settings of each item, keyed by item index.",
+                              "properties": {
+                                "lastItem": {
+                                  "title": "AttributeItem",
+                                  "description": "Index of the last component of the attribute shown."
+                                }
+                              },
+                              "patternProperties": {
+                                "^[0-9]+$": {
+                                  "title": "ControllerDataAttributeStoredConfig",
+                                  "type": "object",
+                                  "description": "Coloring settings of one item of the attribute, kept when another attribute is picked.",
+                                  "properties": {
+                                    "minimum": {
+                                      "type": "number",
+                                      "description": "Value mapped to the start of the colormap."
+                                    },
+                                    "maximum": {
+                                      "type": "number",
+                                      "description": "Value mapped to the end of the colormap."
+                                    },
+                                    "colormap": {
+                                      "type": "string",
+                                      "description": "Name of the colormap preset (see GET /api/controller/colormaps)."
+                                    },
+                                    "noDataColor": {
+                                      "type": "string",
+                                      "description": "Color of the elements without a value, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
+                                    }
+                                  },
+                                  "required": []
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": []
+                      }
+                    }
+                  },
+                  "size": {
+                    "type": "number",
+                    "description": "Size of the points, in pixels. Only for points."
+                  },
+                  "width": {
+                    "type": "number",
+                    "description": "Width of the edges, in pixels. Only for edges."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "geodeObjectType",
+          "viewerObjectType",
+          "targets",
+          "attributes",
+          "style"
+        ],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

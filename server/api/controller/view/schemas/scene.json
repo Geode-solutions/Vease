@@ -1,24 +1,30 @@
 {
   "route": "/scene",
   "methods": ["POST"],
+  "description": "Changes the scene settings of a viewer: z scaling, background color, orientation axes and grid. Needs at least one of them; returns the settings it applied.",
   "type": "object",
   "properties": {
     "zScaling": {
       "type": "number",
+      "description": "Factor the z coordinates are multiplied by in the view, above 0: 1 shows the data unstretched.",
       "exclusiveMinimum": 0
     },
     "backgroundColor": {
       "type": "string",
+      "description": "Background color, as #rrggbb. An alpha suffix (#rrggbbaa) is accepted and ignored.",
       "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
     },
     "axes": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "Whether the orientation axes marker shows."
     },
     "grid": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "Whether the grid scale, the graduated axes around the shown data, shows."
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -28,9 +34,33 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "zScaling": {
+            "type": "number",
+            "description": "The applied z scaling. Absent when not given."
+          },
+          "backgroundColor": {
+            "type": "string",
+            "description": "The applied background color, as given. Absent when not given."
+          },
+          "axes": {
+            "type": "boolean",
+            "description": "Whether the orientation axes marker now shows. Absent when not given."
+          },
+          "grid": {
+            "type": "boolean",
+            "description": "Whether the grid scale now shows. Absent when not given."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

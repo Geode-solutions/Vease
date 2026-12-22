@@ -37,8 +37,8 @@ class DataResource(Resource):
     def load(self, filename: str) -> dict[str, Any]:
         """Load a file and return the loaded data: one file may hold several objects.
 
-        Returns {"data": [{"id", "name", "geode_object_type", "viewer_object_type"}, ...]},
-        one entry per object of the file, each ready to style; viewer_object_type ("mesh",
+        Returns {"data": [{"id", "name", "geodeObjectType", "viewerObjectType"}, ...]},
+        one entry per object of the file, each ready to style; viewerObjectType ("mesh",
         "model" or "image") tells which vease.style tree applies.
         A .vease file imports the whole project instead and returns {"project": filename},
         without id: read the imported data with list().

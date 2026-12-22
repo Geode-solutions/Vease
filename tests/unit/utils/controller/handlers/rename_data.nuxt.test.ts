@@ -1,5 +1,6 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { expectRouteResponse, fakeDataId } from "@vease_tests/utils/route_response";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { renameData } from "@vease/utils/data_actions";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
@@ -19,7 +20,7 @@ vi.mock(import("@vease/utils/data_actions"), () => ({
 }));
 
 const ITEM: DataItem = {
-  data_id: "mesh-1",
+  data_id: fakeDataId("mesh-1"),
   geode_id: "geode-1",
   name: "surface",
   viewer_object_type: "mesh",
@@ -46,12 +47,15 @@ describe("the rename-data controller handler", () => {
   });
 
   test("renames without rendering", async () => {
-    await expect(
-      runControllerCommand("rename-data", { id: ITEM.data_id, name: "renamed" }),
-    ).resolves.toStrictEqual({
+    const renamed = await runControllerCommand("rename-data", {
       id: ITEM.data_id,
       name: "renamed",
     });
+
+    expect(renamed).toStrictEqual({ id: ITEM.data_id, name: "renamed" });
+
+    expectRouteResponse("data/rename", renamed);
+
     expect(renameData).toHaveBeenCalledWith(ITEM.data_id, "renamed");
     expect(hybridViewerStore.remoteRender).not.toHaveBeenCalled();
   });

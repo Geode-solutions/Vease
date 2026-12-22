@@ -23,6 +23,7 @@ import type {
 } from "@vease/utils/external_stores";
 import { ATTRIBUTE_STYLE_COMMANDS } from "@vease/utils/controller/handlers/style/attribute";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import type { useDataStore } from "@ogw_front/stores/data";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -119,16 +120,26 @@ describe("the style/model attribute controller commands", () => {
     async ({ command, schemaId, setter: attributeSetter, activate, target, kind, geodeIds }) => {
       answerAttributes(stores, { [schemaId]: [DEPTH] });
 
-      await expect(colorOne(command, { id: MODEL.data_id, name: "depth" })).resolves.toStrictEqual({
-        id: MODEL.data_id,
-        target,
-        location: kind,
-        attribute: "depth",
-        item: 0,
-        colormap: "batlow",
-        minimum: 0,
-        maximum: DEPTH_MAX,
+      const result = await runCommand(command, { ids: [MODEL.data_id], name: "depth" });
+
+      expect(result).toStrictEqual({
+        ids: [MODEL.data_id],
+        attributes: [
+          {
+            id: MODEL.data_id,
+            target,
+            location: kind,
+            attribute: "depth",
+            item: 0,
+            colormap: "batlow",
+            minimum: 0,
+            maximum: DEPTH_MAX,
+          },
+        ],
       });
+
+      expectRouteResponse(command, result);
+
       expect(styleSetter(stores, attributeSetter)).toHaveBeenCalledExactlyOnceWith(
         MODEL.data_id,
         geodeIds,

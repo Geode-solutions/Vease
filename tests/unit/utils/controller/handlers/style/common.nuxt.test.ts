@@ -23,6 +23,7 @@ import {
 } from "@vease/utils/external_stores";
 import { STYLE_COMMANDS } from "@vease/utils/controller/handlers/style/index";
 import { controllerHandlers } from "@vease/utils/controller/index";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import type { useDataStore } from "@ogw_front/stores/data";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
@@ -104,18 +105,21 @@ describe("the style commands", () => {
   });
 
   test("reports the data it could not style and keeps the others", async () => {
-    await expect(
-      runCommand("style/mesh/color", {
-        ids: [MESH.data_id, MISSING_ID, MODEL.data_id],
-        color: ORANGE_HEX,
-      }),
-    ).resolves.toStrictEqual({
+    const result = await runCommand("style/mesh/color", {
+      ids: [MESH.data_id, MISSING_ID, MODEL.data_id],
+      color: ORANGE_HEX,
+    });
+
+    expect(result).toStrictEqual({
       ids: [MESH.data_id],
       failed: [
         { id: MISSING_ID, error: MISSING_ERROR },
         { id: MODEL.data_id, error: '"brep" is a model; use the style/model routes' },
       ],
     });
+
+    expectRouteResponse("style/mesh/color", result);
+
     expect(styleSetter(stores, "setMeshRemoteColor")).toHaveBeenCalledExactlyOnceWith(
       MESH.data_id,
       ORANGE,

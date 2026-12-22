@@ -1,25 +1,31 @@
 {
   "route": "/create",
   "methods": ["POST"],
+  "description": "Creates a horizon stack, the stratigraphic column of horizons and of the units between them, from their names, and loads it into Vease.",
   "type": "object",
   "properties": {
     "name": {
       "type": "string",
+      "description": "Name of the new horizon stack, as Vease shows it.",
       "minLength": 1
     },
     "horizons": {
       "type": "array",
+      "description": "Names of the horizons, from top to bottom: at least one, all different.",
       "items": {
         "type": "string",
+        "description": "Name of a horizon.",
         "minLength": 1
       },
       "minItems": 1,
       "uniqueItems": true
     },
-    "unit_names": {
+    "unitNames": {
       "type": "array",
+      "description": "Names of the units, from top to bottom: the one above the first horizon, one between each two horizons and the one below the last, so one more than the horizons. Defaults to unnamed units.",
       "items": {
-        "type": "string"
+        "type": "string",
+        "description": "Name of a unit."
       }
     }
   },
@@ -29,9 +35,25 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "id": {
+            "title": "DataId",
+            "description": "Id of the created horizon stack."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the created horizon stack, as Vease shows it."
+          }
+        },
+        "required": ["id", "name"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

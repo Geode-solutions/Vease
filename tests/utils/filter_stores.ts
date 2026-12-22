@@ -11,6 +11,7 @@ import { vi } from "vitest";
 // Local imports
 import { DEPTH, MESH, OTHER } from "@vease_tests/utils/filter_fixtures";
 import type { RequestArgs } from "@vease_tests/utils/request_answers";
+import { fakeDataId } from "@vease_tests/utils/route_response";
 import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 
 // Store mocks of the filter controller handler tests, which vi.mock @ogw_front/stores/data and @vease/utils/external_stores
@@ -20,14 +21,14 @@ const backSchemas = back_schemas.opengeodeweb_back;
 const IMAGES: DataItem[] = [
   {
     ...MESH,
-    data_id: "image-1",
+    data_id: fakeDataId("image-1"),
     name: "raster",
     viewer_object_type: "image",
     geode_object_type: "RasterImage2D",
   },
   {
     ...MESH,
-    data_id: "image-2",
+    data_id: fakeDataId("image-2"),
     name: "volume",
     viewer_object_type: "image",
     geode_object_type: "RasterImage3D",

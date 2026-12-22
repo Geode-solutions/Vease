@@ -1,12 +1,12 @@
 {
   "route": "/info",
   "methods": ["GET"],
+  "description": "Describes a loaded horizon stack: its horizons and its units, from top to bottom.",
   "type": "object",
   "properties": {
     "id": {
-      "type": "string",
-      "minLength": 32,
-      "maxLength": 32
+      "title": "DataId",
+      "description": "Id of the horizon stack, as GET /api/controller/data/list returns it."
     }
   },
   "required": ["id"],
@@ -15,9 +15,59 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "horizons": {
+            "type": "array",
+            "description": "The horizons of the stack, from top to bottom.",
+            "items": {
+              "title": "ControllerHorizonStackComponent",
+              "type": "object",
+              "description": "A horizon of the stack.",
+              "properties": {
+                "id": {
+                  "title": "GeodeId",
+                  "description": "Geode id of the horizon in the stack."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name of the horizon; empty when it has none."
+                }
+              },
+              "required": ["id", "name"],
+              "additionalProperties": false
+            }
+          },
+          "units": {
+            "type": "array",
+            "description": "The units of the stack, from top to bottom.",
+            "items": {
+              "title": "ControllerHorizonStackComponent",
+              "type": "object",
+              "description": "A unit of the stack.",
+              "properties": {
+                "id": {
+                  "title": "GeodeId",
+                  "description": "Geode id of the unit in the stack."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name of the unit; empty when it has none."
+                }
+              },
+              "required": ["id", "name"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["horizons", "units"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

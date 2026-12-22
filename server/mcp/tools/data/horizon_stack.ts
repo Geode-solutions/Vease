@@ -29,9 +29,9 @@ export default defineMcpTool({
   handler: async ({ name, horizons, unitNames }) => {
     const result = await callControllerAction(
       "/api/controller/horizon_stack/create",
-      { name, horizons, unit_names: unitNames },
+      { name, horizons, unitNames },
       {
-        accepted: ["name", "horizons", "unit_names"],
+        accepted: ["name", "horizons", "unitNames"],
         context: "to create a horizon stack",
         errorPrefix: "Error creating horizon stack",
       },

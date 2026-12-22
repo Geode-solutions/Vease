@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { VIEWERS } from "@vease_tests/utils/view_route_fixtures";
 import close from "@vease_server/api/controller/viewers/close.post";
 import { consola } from "consola";
 import count from "@vease_server/api/controller/viewers/count.post";
@@ -20,25 +21,61 @@ const BAD_REQUEST = 400;
 const TWO_VIEWERS = 2;
 const TOO_MANY_VIEWERS = 5;
 
+// A single viewer is left once viewer_2 closes, or once the cameras are unlinked: no link
+const SINGLE_VIEWER = { ...VIEWERS, viewers: VIEWERS.viewers.slice(0, 1), links: [] };
+const UNLINKED_VIEWERS = { ...VIEWERS, links: [] };
+
 const ROUTES = [
-  { route: "list", handler: list, command: "list-viewers", params: {} },
-  { route: "create", handler: create, command: "create-viewer", params: {} },
+  { route: "list", handler: list, command: "list-viewers", params: {}, result: VIEWERS },
+  {
+    route: "create",
+    handler: create,
+    command: "create-viewer",
+    params: {},
+    result: { id: "viewer_2", ...UNLINKED_VIEWERS },
+  },
   {
     route: "create",
     handler: create,
     command: "create-viewer",
     params: { sourceId: "viewer_1", synced: true },
+    result: { id: "viewer_2", ...VIEWERS },
   },
-  { route: "close", handler: close, command: "close-viewer", params: { viewerId: "viewer_2" } },
-  { route: "count", handler: count, command: "set-viewer-count", params: { count: TWO_VIEWERS } },
-  { route: "sync", handler: sync, command: "sync-viewers", params: { synced: false } },
+  {
+    route: "close",
+    handler: close,
+    command: "close-viewer",
+    params: { viewerId: "viewer_2" },
+    result: SINGLE_VIEWER,
+  },
+  {
+    route: "count",
+    handler: count,
+    command: "set-viewer-count",
+    params: { count: TWO_VIEWERS },
+    result: VIEWERS,
+  },
+  {
+    route: "sync",
+    handler: sync,
+    command: "sync-viewers",
+    params: { synced: false },
+    result: UNLINKED_VIEWERS,
+  },
   {
     route: "sync",
     handler: sync,
     command: "sync-viewers",
     params: { synced: true, viewerIds: ["viewer_1", "viewer_2"] },
+    result: VIEWERS,
   },
-  { route: "reset", handler: reset, command: "reset-view", params: { viewerId: "viewer_2" } },
+  {
+    route: "reset",
+    handler: reset,
+    command: "reset-view",
+    params: { viewerId: "viewer_2" },
+    result: {},
+  },
 ];
 
 const INVALID_BODIES = [
@@ -70,8 +107,7 @@ describe("the /api/controller/viewers/* endpoints", () => {
 
   test.each(ROUTES)(
     "$route forwards $params to the $command command",
-    async ({ handler, command, params }) => {
-      const result = { applied: true };
+    async ({ handler, command, params, result }) => {
       vi.mocked(dispatchCommand).mockResolvedValue(result);
 
       await expect(handler(eventWithBody(params))).resolves.toStrictEqual({

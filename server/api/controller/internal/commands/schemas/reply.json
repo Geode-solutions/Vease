@@ -1,0 +1,43 @@
+{
+  "route": "/reply",
+  "methods": ["POST"],
+  "description": "Internal: used by the Vease browser, not meant for scripts. The browser answers a command received from GET /api/controller/internal/commands/stream with its result or its error.",
+  "type": "object",
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "description": "Id of the command answered, as the command stream sent it."
+    },
+    "ok": {
+      "type": "boolean",
+      "description": "Whether the command succeeded."
+    },
+    "result": {
+      "description": "What the command returned, when it succeeded: any JSON value."
+    },
+    "error": {
+      "type": "string",
+      "description": "Why the command failed, when it failed."
+    }
+  },
+  "required": ["requestId", "ok"],
+  "additionalProperties": false,
+  "response": {
+    "type": "object",
+    "properties": {
+      "statusCode": {
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
+      },
+      "response": {
+        "type": "object",
+        "description": "The result of the request: always empty.",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "required": ["statusCode", "response"],
+    "additionalProperties": false
+  }
+}

@@ -1,14 +1,17 @@
 {
   "route": "/save",
   "methods": ["POST"],
+  "description": "Saves the current camera of a viewer under a name, then lists every saved camera position. Saved positions belong to the project: POST /api/controller/view/restore applies one to any viewer. Fails when the viewer has not shown anything yet.",
   "type": "object",
   "properties": {
     "name": {
       "type": "string",
+      "description": "Name to save the position under; it need not be unique.",
       "minLength": 1
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -18,9 +21,38 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "positions": {
+            "type": "array",
+            "description": "Every saved camera position, the new one included.",
+            "items": {
+              "title": "ControllerCameraPosition",
+              "type": "object",
+              "description": "A saved camera position.",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "Id of the saved position: the positionId POST /api/controller/view/restore takes."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name the position was saved under."
+                }
+              },
+              "required": ["id", "name"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["positions"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

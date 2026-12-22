@@ -15,7 +15,7 @@ import { getBackStore } from "@vease/utils/external_stores";
 interface CreateHorizonStackParams {
   name: DataName;
   horizons: ModelComponentName[];
-  unit_names?: ModelComponentName[];
+  unitNames?: ModelComponentName[];
 }
 
 interface NamedComponent {
@@ -36,7 +36,7 @@ const schemas = back_schemas.opengeodeweb_back;
 
 async function createHorizonStack(params: unknown): Promise<{ id: DataId; name: DataName }> {
   // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
-  const { name, horizons, unit_names: unitNames = [] } = params as CreateHorizonStackParams;
+  const { name, horizons, unitNames = [] } = params as CreateHorizonStackParams;
   if (unitNames.length > 0 && unitNames.length !== horizons.length + 1) {
     throw new ControllerError(
       `${horizons.length} horizons need ${horizons.length + 1} unit names, got ${unitNames.length}`,

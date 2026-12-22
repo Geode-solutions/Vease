@@ -1,0 +1,19 @@
+{
+  "route": "/download",
+  "methods": ["GET"],
+  "description": "Internal: used by the Vease browser, not meant for scripts. The browser downloads the file a controller route staged for it, such as a project to import.",
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string",
+      "description": "One-time token of the staged file, from the command that asked for the download.",
+      "minLength": 1
+    }
+  },
+  "required": ["token"],
+  "additionalProperties": false,
+  "response": {
+    "format": "binary",
+    "description": "The bytes of the staged file, as application/octet-stream."
+  }
+}

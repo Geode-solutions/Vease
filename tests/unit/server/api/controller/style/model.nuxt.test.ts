@@ -15,6 +15,7 @@ import {
 } from "@vease_tests/unit/server/api/controller/style/style_routes";
 import { dispatchCommand } from "@vease_server/utils/command_bus";
 import { eventWithBody } from "@vease_tests/utils/server_utils";
+import { partlyStyled } from "@vease_tests/utils/style_route_fixtures";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -24,6 +25,7 @@ vi.mock(import("@vease_server/utils/command_bus"), () => ({
 }));
 
 const BAD_REQUEST = 400;
+const INTERNAL_SERVER_ERROR = 500;
 const POINT_SIZE = 4.5;
 const COMPONENT_IDS = ["surface-1", "surface-2"];
 
@@ -116,6 +118,25 @@ describe("the POST /api/controller/style/model/* endpoints", () => {
       expect(dispatchCommand).toHaveBeenCalledExactlyOnceWith(`style/${route}`, params);
     },
   );
+
+  test("style/model/surfaces/visibility reports the data it could not style", async () => {
+    const handler = await loadStyleRoute("model/surfaces/visibility");
+    const result = partlyStyled(DATA_ID, OTHER_ID);
+    vi.mocked(dispatchCommand).mockResolvedValue(result);
+
+    await expect(
+      handler(eventWithBody({ ids: [DATA_ID, OTHER_ID], visibility: true })),
+    ).resolves.toStrictEqual({ statusCode: 200, response: result });
+  });
+
+  test("style/model/surfaces/visibility answers 500 when the command answers no ids", async () => {
+    const handler = await loadStyleRoute("model/surfaces/visibility");
+    vi.mocked(dispatchCommand).mockResolvedValue({});
+    const event = eventWithBody({ ids: [DATA_ID], visibility: true });
+
+    await expect(handler(event)).resolves.toMatchObject({ code: INTERNAL_SERVER_ERROR });
+    expect(getResponseStatus(event)).toBe(INTERNAL_SERVER_ERROR);
+  });
 
   test.each(INVALID_BODIES)("style/$route rejects $reason with 400", async ({ route, body }) => {
     const handler = await loadStyleRoute(route);

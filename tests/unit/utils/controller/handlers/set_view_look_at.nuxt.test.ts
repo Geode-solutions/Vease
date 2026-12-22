@@ -14,6 +14,7 @@ import {
   setupViewStores,
 } from "@vease_tests/utils/view_fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import type { getHybridViewerStore } from "@vease/utils/external_stores";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import type { useDataStore } from "@ogw_front/stores/data";
@@ -157,6 +158,8 @@ describe("the view controller look_at handler", () => {
     });
     expect(movingWhenSynced).toStrictEqual([false]);
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
+
+    expectRouteResponse("view/look_at", result);
   });
 
   test("look_at waits for a running camera animation to end", async () => {

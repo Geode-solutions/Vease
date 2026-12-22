@@ -80,7 +80,7 @@ def test_reports_the_version_of_this_build(vease: Vease):
 def test_loads_styles_and_snapshots_a_mesh(vease: Vease, tmp_path: Path):
     loaded = vease.data.load(str(DATA / "test.og_psf3d"))["data"]
     mesh_id = loaded[0]["id"]
-    assert loaded[0]["viewer_object_type"] == "mesh"
+    assert loaded[0]["viewerObjectType"] == "mesh"
     details = vease.data.details(mesh_id)
     assert "test_polygon" in {attribute["name"] for attribute in details["attributes"]}
 
@@ -98,13 +98,13 @@ def test_styles_the_components_of_a_model(vease: Vease):
     loaded = vease.data.load(str(DATA / "test.og_brep"))["data"]
     model_id = loaded[0]["id"]
     components = vease.data.details(model_id)["components"]
-    surfaces = [c["geode_id"] for c in components if c["type"] == "Surface"]
+    surfaces = [c["geodeId"] for c in components if c["type"] == "Surface"]
     assert surfaces
 
     vease.style.model.blocks.visibility(model_id, False)
     vease.style.model.surfaces.color(model_id, "#d74242", component_ids=surfaces[:1])
 
-    styled = {c["geode_id"]: c for c in vease.data.details(model_id)["components"]}
+    styled = {c["geodeId"]: c for c in vease.data.details(model_id)["components"]}
     assert styled[surfaces[0]]["style"]["color"] == "#d74242"
 
 
