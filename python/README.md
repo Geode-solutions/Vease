@@ -96,6 +96,30 @@ Each command prints JSON: `state`, and while Vease runs its `url`, `mcp_url`, `p
 `log_path`. `start` records them in `~/.vease/session.json` (or `$VEASE_SESSION_FILE`), and
 `Vease.connect()` without arguments then connects to that Vease; its `close()` leaves it open.
 
+## Leave several Vease open
+
+```python
+for path in datasets:
+    with Vease.launch(keep_open=True) as vease:
+        vease.data.load(path)
+        ...  # an exception here stops this Vease
+```
+
+Each Vease stays open at the end of its block, and its URL, pid and log path are logged as a
+warning. `Vease.connect(url)` connects to it again; close it from its window. An
+exception in the `with` block stops Vease, `sys.exit()` and Ctrl+C included; without a `with`
+block, a script that fails leaves it open.
+
+From a terminal, give each Vease its own `$VEASE_SESSION_FILE`:
+
+```bash
+VEASE_SESSION_FILE=a.json python -m vease start
+VEASE_SESSION_FILE=b.json python -m vease start
+VEASE_SESSION_FILE=a.json python -m vease stop
+```
+
+`Vease.connect()` without arguments connects to the one `$VEASE_SESSION_FILE` records.
+
 ## Example
 
 ```python
