@@ -7,7 +7,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from helpers import Started, missing, posix_only, refuse, run_cli
+from helpers import (
+    Started,
+    missing,
+    posix_only,
+    recording_wait_for_url,
+    refuse,
+    run_cli,
+)
 
 import vease as scripting_module
 from vease import Vease
@@ -203,3 +210,166 @@ def test_launch_timeout_points_to_the_login(
     assert "not ready after 0s" in str(raised.value)
     assert "log in once in the app" in str(raised.value)
     assert not stopped[0].is_alive()
+
+
+def launch(folder: Path, **kwargs: Any) -> tuple[Vease, VeaseProcess]:
+    vease = Vease.launch(folder, check_version=False, **kwargs)
+    assert vease.process is not None
+    return vease, vease.process
+
+
+@posix_only
+def test_keep_open_leaves_vease_open_after_the_block(
+    vease_folder: Path, caplog: pytest.LogCaptureFixture
+):
+    vease, process = launch(vease_folder, keep_open=True)
+    try:
+        with vease:
+            pass
+
+        assert process.is_alive()
+        with Vease.connect(vease.url, check_version=False) as connected:
+            assert connected.url == vease.url
+        [report] = [record.getMessage() for record in caplog.records]
+        assert vease.url in report
+        assert f"pid {process.process.pid}" in report
+        assert str(process.log_path) in report
+    finally:
+        process.stop()
+
+
+@posix_only
+@pytest.mark.parametrize("error", [ValueError, KeyboardInterrupt])
+def test_keep_open_stops_vease_when_the_block_raises(
+    vease_folder: Path, caplog: pytest.LogCaptureFixture, error: type[BaseException]
+):
+    vease, process = launch(vease_folder, keep_open=True)
+    try:
+        with pytest.raises(error), vease:
+            raise error
+
+        assert not process.is_alive()
+        assert caplog.records == []
+    finally:
+        process.stop()
+
+
+@posix_only
+def test_keep_open_stops_vease_when_the_block_raises_after_close(vease_folder: Path):
+    vease, process = launch(vease_folder, keep_open=True)
+    try:
+        with pytest.raises(ValueError), vease:
+            vease.close()
+            assert process.is_alive()
+            raise ValueError
+
+        assert not process.is_alive()
+    finally:
+        process.stop()
+
+
+@posix_only
+def test_keep_open_reports_the_vease_left_open_once(
+    vease_folder: Path, caplog: pytest.LogCaptureFixture
+):
+    vease, process = launch(vease_folder, keep_open=True)
+    try:
+        vease.close()
+        vease.close()
+
+        assert process.is_alive()
+        assert len(caplog.records) == 1
+    finally:
+        process.stop()
+
+
+@posix_only
+def test_keep_open_does_not_report_a_vease_already_closed(
+    vease_folder: Path, caplog: pytest.LogCaptureFixture
+):
+    vease, process = launch(vease_folder, keep_open=True)
+    process.stop()
+
+    vease.close()
+
+    assert caplog.records == []
+
+
+@posix_only
+def test_launch_stops_vease_after_the_block_by_default(
+    vease_folder: Path, caplog: pytest.LogCaptureFixture
+):
+    vease, process = launch(vease_folder)
+    try:
+        with vease:
+            assert process.is_alive()
+
+        assert not process.is_alive()
+        assert caplog.records == []
+    finally:
+        process.stop()
+
+
+@posix_only
+def test_keep_open_leaves_several_vease_open(vease_folder: Path):
+    urls: list[str] = []
+    processes: list[VeaseProcess] = []
+    try:
+        for _ in range(2):
+            vease, process = launch(vease_folder, keep_open=True)
+            processes.append(process)
+            with vease:
+                urls.append(vease.url)
+
+        assert all(process.is_alive() for process in processes)
+        assert len(set(urls)) == 2
+    finally:
+        for process in processes:
+            process.stop()
+
+
+@posix_only
+@pytest.mark.parametrize("keep_open", [False, True])
+def test_the_end_of_the_block_calls_an_overridden_close(
+    vease_folder: Path, keep_open: bool
+):
+    closed: list[str] = []
+
+    class CleaningVease(Vease):
+        def close(self) -> None:
+            closed.append(self.url)
+            super().close()
+
+    vease = CleaningVease.launch(
+        vease_folder, check_version=False, keep_open=keep_open
+    )
+    assert vease.process is not None
+    try:
+        with vease:
+            pass
+
+        assert closed == [vease.url]
+        assert vease.process.is_alive() == keep_open
+    finally:
+        vease.process.stop()
+
+
+@posix_only
+def test_launch_stops_vease_when_the_constructor_raises(
+    vease_folder: Path, monkeypatch: pytest.MonkeyPatch
+):
+    class FailingVease(Vease):
+        def __init__(self, *args: Any, **kwargs: Any):
+            raise ValueError("no")
+
+    started: list[VeaseProcess] = []
+    monkeypatch.setattr(VeaseProcess, "_wait_for_url", recording_wait_for_url(started))
+    try:
+        with pytest.raises(ValueError, match="no"):
+            FailingVease.launch(vease_folder, check_version=False, keep_open=True)
+
+        [process] = started
+        assert not process.is_alive()
+    finally:
+        for process in started:
+            process.stop()
