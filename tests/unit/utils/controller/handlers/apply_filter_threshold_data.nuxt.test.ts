@@ -23,6 +23,7 @@ import type {
   getDataStyleStore,
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import type { useDataStore } from "@ogw_front/stores/data";
 
@@ -101,9 +102,14 @@ describe("the filter controller handlers", () => {
       "threshold needs attribute",
     );
 
-    await runControllerCommand("apply-threshold", { ids: [MESH.data_id], remove: true });
+    const removed = await runControllerCommand("apply-threshold", {
+      ids: [MESH.data_id],
+      remove: true,
+    });
 
     expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith([MESH.data_id], []);
+
+    expectRouteResponse("filter/threshold", removed);
   });
 
   test("threshold needs both minimum and maximum, or neither", async () => {

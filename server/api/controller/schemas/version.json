@@ -1,6 +1,7 @@
 {
   "route": "/version",
   "methods": ["GET"],
+  "description": "Returns the version of the running Vease application, for a script to check it matches the version it was written for.",
   "type": "object",
   "properties": {},
   "required": [],
@@ -9,13 +10,16 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
       "response": {
         "type": "object",
+        "description": "The result of the request.",
         "properties": {
           "version": {
-            "type": "string"
+            "type": "string",
+            "description": "Version of Vease, e.g. 1.2.3."
           }
         },
         "required": ["version"],

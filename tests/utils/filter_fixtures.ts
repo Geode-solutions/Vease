@@ -1,13 +1,14 @@
 // Third party imports
 import type { DataItem } from "@ogw_front/stores/data";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
+import { fakeDataId } from "@vease_tests/utils/route_response";
 
 // Data and back answers of the filter controller handler tests
 
 const backSchemas = back_schemas.opengeodeweb_back;
 
 const MESH: DataItem = {
-  data_id: "mesh-1",
+  data_id: fakeDataId("mesh-1"),
   geode_id: "geode-1",
   name: "surface",
   viewer_object_type: "mesh",
@@ -17,7 +18,7 @@ const MESH: DataItem = {
 };
 
 const VERTEX_SCHEMA_ID = backSchemas.vertex_attribute_names.$id;
-const OTHER: DataItem = { ...MESH, data_id: "mesh-2", name: "other" };
+const OTHER: DataItem = { ...MESH, data_id: fakeDataId("mesh-2"), name: "other" };
 const DEPTH_MAX = 10;
 const OTHER_DEPTH_MAX = 20;
 const DEPTH = { attribute_name: "depth", nb_items: 1, min_value: 0, max_value: DEPTH_MAX };

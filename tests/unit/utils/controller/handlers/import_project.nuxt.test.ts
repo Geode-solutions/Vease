@@ -23,7 +23,7 @@ vi.mock(import("@ogw_front/stores/app"), () => ({
 }));
 
 const PROJECT_CONTENT = "PK\u0003\u0004project";
-const DOWNLOAD_URL = "/api/controller/files/download?token=import-token";
+const DOWNLOAD_URL = "/api/controller/internal/files/download?token=import-token";
 const APP_BASE_URL = "https://session.a.run.app:443/server";
 
 describe("the import-project controller handler", () => {

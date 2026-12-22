@@ -17,6 +17,7 @@ import type {
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
 import { MODEL_STYLE_COMMANDS } from "@vease/utils/controller/handlers/style/model";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import { setDataVisibility } from "@vease/utils/data_actions";
 import type { useDataStore } from "@ogw_front/stores/data";
 
@@ -118,9 +119,14 @@ describe("the style/model controller commands", () => {
   });
 
   test("hides the whole model through the data tree", async () => {
-    await expect(
-      runCommand("style/model/visibility", { ids: [MODEL.data_id], visibility: false }),
-    ).resolves.toStrictEqual({ ids: [MODEL.data_id] });
+    const result = await runCommand("style/model/visibility", {
+      ids: [MODEL.data_id],
+      visibility: false,
+    });
+
+    expect(result).toStrictEqual({ ids: [MODEL.data_id] });
+
+    expectRouteResponse("style/model/visibility", result);
 
     expect(setDataVisibility).toHaveBeenCalledExactlyOnceWith(MODEL.data_id, false, ["viewer_1"]);
     expect(styleSetter(stores, "setModelRemoteVisibility")).not.toHaveBeenCalled();
@@ -130,11 +136,11 @@ describe("the style/model controller commands", () => {
   test.each(WHOLE_CASES)(
     "$command styles the whole model with the model setter",
     async ({ command, params, calls }) => {
-      await expect(runCommand(command, { ids: [MODEL.data_id], ...params })).resolves.toStrictEqual(
-        {
-          ids: [MODEL.data_id],
-        },
-      );
+      const result = await runCommand(command, { ids: [MODEL.data_id], ...params });
+
+      expect(result).toStrictEqual({ ids: [MODEL.data_id] });
+
+      expectRouteResponse(command, result);
 
       expect(calls.map(([setter]) => styleSetter(stores, setter).mock.calls)).toStrictEqual(
         calls.map(([, ...args]) => [args]),
@@ -147,11 +153,11 @@ describe("the style/model controller commands", () => {
   test.each(COMPONENT_CASES)(
     "$command styles every component of the target type by default",
     async ({ command, params, setter, args, type, geodeIds }) => {
-      await expect(runCommand(command, { ids: [MODEL.data_id], ...params })).resolves.toStrictEqual(
-        {
-          ids: [MODEL.data_id],
-        },
-      );
+      const result = await runCommand(command, { ids: [MODEL.data_id], ...params });
+
+      expect(result).toStrictEqual({ ids: [MODEL.data_id] });
+
+      expectRouteResponse(command, result);
 
       expect(stores.dataStore.getMeshComponentGeodeIds).toHaveBeenCalledWith(MODEL.data_id, type);
       expect(styleSetter(stores, setter)).toHaveBeenCalledExactlyOnceWith(

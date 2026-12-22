@@ -1,10 +1,12 @@
 {
   "route": "/count",
   "methods": ["POST"],
+  "description": "Opens or closes viewers until the given number is open, and returns the open viewers. New viewers duplicate the first one, and are linked to their neighbours when every camera is linked; the last viewers close first. Fails when a new viewer does not show within 10 s (the 3D view must be open): the new viewers that did not show are closed again.",
   "type": "object",
   "properties": {
     "count": {
       "type": "integer",
+      "description": "Number of viewers to show, from 1 to 4.",
       "minimum": 1,
       "maximum": 4
     }
@@ -15,9 +17,54 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "viewers": {
+            "type": "array",
+            "description": "The open viewers, in the order Vease shows them.",
+            "items": {
+              "title": "ControllerViewer",
+              "type": "object",
+              "description": "An open viewer.",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Id of the viewer (viewer_1, viewer_2, ...): the viewerId the other routes take."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...)."
+                }
+              },
+              "required": ["id", "name"],
+              "additionalProperties": false
+            }
+          },
+          "links": {
+            "type": "array",
+            "description": "The camera links. Viewers linked directly, or through other viewers, share one camera. Empty when no camera is linked.",
+            "items": {
+              "type": "array",
+              "description": "A link: the ids of the viewers it joins directly.",
+              "items": {
+                "type": "string",
+                "description": "Id of a linked viewer."
+              }
+            }
+          },
+          "maxViewers": {
+            "type": "integer",
+            "description": "The most viewers Vease shows at once (4)."
+          }
+        },
+        "required": ["viewers", "links", "maxViewers"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

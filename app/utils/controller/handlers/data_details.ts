@@ -30,6 +30,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { ViewerId } from "@ogw_front/stores/viewers";
 import { getDataStyleStore } from "@vease/utils/external_stores";
+import { styleSummary } from "@vease/utils/controller/style_summary";
 
 interface TargetsDescription {
   targets: TargetName[];
@@ -85,7 +86,7 @@ async function describeModel(modelId: ModelId, viewerId: ViewerId): Promise<Targ
   const meshComponents = storedComponents
     .filter(({ category }) => meshComponentTypes.has(category))
     .map(({ geode_id, title, category }) => ({
-      geode_id,
+      geodeId: geode_id,
       name: title,
       type: category,
       style: componentStyle(modelId, geode_id, viewerId),
@@ -94,7 +95,7 @@ async function describeModel(modelId: ModelId, viewerId: ViewerId): Promise<Targ
     target,
     geodeIds: meshComponents
       .filter(({ type }) => type === MODEL_COMPONENT_TYPE[target])
-      .map(({ geode_id }) => geode_id),
+      .map(({ geodeId }) => geodeId),
   })).filter(({ geodeIds }) => geodeIds.length > 0);
   const sourceAttributes = await fetchSourceAttributes(
     modelId,
@@ -135,10 +136,10 @@ async function dataDetails(params: unknown): Promise<unknown> {
   return {
     id: data_id,
     name,
-    geode_object_type,
-    viewer_object_type,
+    geodeObjectType: geode_object_type,
+    viewerObjectType: viewer_object_type,
     ...description,
-    style: getDataStyleStore(viewerId).getStyle(data_id),
+    style: styleSummary(getDataStyleStore(viewerId).getStyle(data_id)),
   };
 }
 

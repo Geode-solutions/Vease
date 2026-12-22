@@ -10,6 +10,7 @@ import {
   setupViewStores,
 } from "@vease_tests/utils/view_fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import type { useDataStore } from "@ogw_front/stores/data";
@@ -36,7 +37,12 @@ describe("the view controller handlers", () => {
   });
 
   test("reset resets the camera", async () => {
-    await expect(runControllerCommand("reset-view", {})).resolves.toStrictEqual({});
+    const result = await runControllerCommand("reset-view", {});
+
+    expect(result).toStrictEqual({});
+
+    expectRouteResponse("view/reset", result);
+
     expect(hybridViewerStore.resetCamera).toHaveBeenCalledTimes(ONCE);
   });
 
@@ -102,9 +108,11 @@ describe("the view controller handlers", () => {
   });
 
   test("focus focuses the camera on the whole data", async () => {
-    await runControllerCommand("focus-view", { id: MODEL.data_id });
+    const result = await runControllerCommand("focus-view", { id: MODEL.data_id });
 
     expect(hybridViewerStore.focusCameraOnObject).toHaveBeenCalledWith(MODEL.data_id, []);
+
+    expectRouteResponse("view/focus", result);
   });
 
   test("focus converts component geode ids to viewer ids", async () => {

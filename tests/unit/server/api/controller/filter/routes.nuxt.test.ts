@@ -23,6 +23,13 @@ const EXPLODE_FACTOR = 0.2;
 const SLICE_INDEX = 5;
 const AXIS_OUT_OF_RANGE = 3;
 const THRESHOLD_MAXIMUM = 10;
+// The last layer along i, j and k of a 10 x 20 x 5 grid
+const LAST_I = 9;
+const LAST_J = 19;
+const LAST_K = 4;
+const MAX_INDICES = [LAST_I, LAST_J, LAST_K];
+const NO_SHRINK_FACTOR = 1;
+const INTERNAL_SERVER_ERROR = 500;
 
 const ROUTES = [
   {
@@ -30,24 +37,28 @@ const ROUTES = [
     handler: shrink,
     command: "apply-shrink",
     params: { ids: [DATA_ID], factor: SHRINK_FACTOR },
+    result: { ids: [DATA_ID], factor: SHRINK_FACTOR },
   },
   {
     route: "explode",
     handler: explode,
     command: "apply-explode",
     params: { ids: [DATA_ID], factor: EXPLODE_FACTOR },
+    result: { ids: [DATA_ID], factor: EXPLODE_FACTOR },
   },
   {
     route: "slice",
     handler: slice,
     command: "apply-slice",
     params: { ids: [DATA_ID], slices: [{ axis: 2, index: SLICE_INDEX }] },
+    result: { ids: [DATA_ID], maxIndices: MAX_INDICES },
   },
   {
     route: "clip",
     handler: clip,
     command: "apply-clip",
     params: { ids: [DATA_ID], planes: [{ origin: [0, 0, 0], normal: [0, 0, 1] }] },
+    result: { ids: [DATA_ID] },
   },
   {
     route: "threshold",
@@ -61,12 +72,28 @@ const ROUTES = [
       minimum: 1,
       maximum: THRESHOLD_MAXIMUM,
     },
+    result: {
+      ids: [DATA_ID],
+      attribute: "depth",
+      location: "vertex",
+      item: 0,
+      minimum: 1,
+      maximum: THRESHOLD_MAXIMUM,
+    },
+  },
+  {
+    route: "threshold",
+    handler: threshold,
+    command: "apply-threshold",
+    params: { ids: [DATA_ID], remove: true },
+    result: { ids: [DATA_ID] },
   },
   {
     route: "shrink",
     handler: shrink,
     command: "apply-shrink",
     params: { ids: [DATA_ID], remove: true },
+    result: { ids: [DATA_ID], factor: NO_SHRINK_FACTOR },
   },
 ];
 
@@ -119,8 +146,7 @@ describe("the POST /api/controller/filter/* endpoints", () => {
 
   test.each(ROUTES)(
     "filter/$route forwards $params to the $command command",
-    async ({ handler, command, params }) => {
-      const result = { ids: [DATA_ID] };
+    async ({ handler, command, params, result }) => {
       vi.mocked(dispatchCommand).mockResolvedValue(result);
 
       await expect(handler(eventWithBody(params))).resolves.toStrictEqual({
@@ -130,6 +156,14 @@ describe("the POST /api/controller/filter/* endpoints", () => {
       expect(dispatchCommand).toHaveBeenCalledWith(command, params);
     },
   );
+
+  test("filter/slice fails on max indices that do not match its schema", async () => {
+    vi.mocked(dispatchCommand).mockResolvedValue({ ids: [DATA_ID], maxIndices: [1, 1] });
+    const event = eventWithBody({ ids: [DATA_ID], remove: true });
+
+    await expect(slice(event)).resolves.toMatchObject({ code: INTERNAL_SERVER_ERROR });
+    expect(getResponseStatus(event)).toBe(INTERNAL_SERVER_ERROR);
+  });
 
   test.each(INVALID_BODIES)("filter/$route rejects $reason with 400", async ({ handler, body }) => {
     const event = eventWithBody(body);

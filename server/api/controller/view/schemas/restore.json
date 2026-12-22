@@ -1,13 +1,16 @@
 {
   "route": "/restore",
   "methods": ["POST"],
+  "description": "Moves the camera of a viewer to a saved camera position.",
   "type": "object",
   "properties": {
     "positionId": {
-      "type": "integer"
+      "type": "integer",
+      "description": "Id of the saved position, as GET /api/controller/viewer/state lists it in cameraPositions."
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -17,9 +20,25 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "positionId": {
+            "type": "integer",
+            "description": "Id of the restored position."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the restored position."
+          }
+        },
+        "required": ["positionId", "name"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

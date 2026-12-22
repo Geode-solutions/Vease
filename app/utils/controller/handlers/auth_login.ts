@@ -6,14 +6,14 @@ import { useFirebaseApp } from "vuefire";
 import { type VerifiedLogin, loginTabWithCustomToken } from "@vease/utils/verified_login";
 
 interface AuthLoginParams {
-  custom_token: string;
+  customToken: string;
 }
 
 // Handlers run outside any injection context: useFirebaseApp falls back to the default app there
 async function authLogin(params: unknown): Promise<VerifiedLogin> {
   // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
-  const { custom_token } = params as AuthLoginParams;
-  const login = await loginTabWithCustomToken(getAuth(useFirebaseApp()), custom_token);
+  const { customToken } = params as AuthLoginParams;
+  const login = await loginTabWithCustomToken(getAuth(useFirebaseApp()), customToken);
   return login;
 }
 

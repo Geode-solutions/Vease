@@ -15,6 +15,7 @@ import {
 } from "@vease_tests/utils/data_details_fixtures";
 import { answerAttributes, requestedSchemaIds } from "@vease_tests/utils/request_answers";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { expectRouteResponse, fakeGeodeId } from "@vease_tests/utils/route_response";
 import type { getBackStore, getDataStyleStore } from "@vease/utils/external_stores";
 import { ControllerError } from "@vease/utils/controller/errors";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
@@ -43,7 +44,7 @@ describe("the data-details controller handler", () => {
 
   test("lists model components grouped by type", async () => {
     item.mockResolvedValue(MODEL);
-    getStyle.mockReturnValue({ id: MODEL.data_id });
+    getStyle.mockReturnValue({ data_id: MODEL.data_id });
     getAllMeshComponents.mockResolvedValue(MODEL_COMPONENTS);
     answerAttributes(request, {
       [backSchemas.model_component_polygon_attribute_names.$id]: [
@@ -62,46 +63,48 @@ describe("the data-details controller handler", () => {
     expect(details).toMatchObject({
       targets: ["points", "edges", "corners", "surfaces"],
       components: [
-        { geode_id: "c1", name: "Corner 1", type: "Corner" },
-        { geode_id: "s1", name: "Top", type: "Surface" },
-        { geode_id: "s2", name: "Bottom", type: "Surface" },
+        { geodeId: fakeGeodeId("c1"), name: "Corner 1", type: "Corner" },
+        { geodeId: fakeGeodeId("s1"), name: "Top", type: "Surface" },
+        { geodeId: fakeGeodeId("s2"), name: "Bottom", type: "Surface" },
       ],
       attributes: [
         {
           target: "surfaces",
           location: "polygon",
           name: "thickness",
-          nb_items: 1,
+          nbItems: 1,
           min: 1,
           max: 2,
-          time_steps: [0, 1],
+          timeSteps: [0, 1],
         },
       ],
     });
     expect(request).toHaveBeenCalledWith({
       schema: backSchemas.model_component_polygon_attribute_names,
-      params: { id: MODEL.data_id, component_ids: ["s1", "s2"] },
+      params: { id: MODEL.data_id, component_ids: [fakeGeodeId("s1"), fakeGeodeId("s2")] },
     });
     expect(request).toHaveBeenCalledWith({
       schema: backSchemas.model_component_vertex_attribute_names,
-      params: { id: MODEL.data_id, component_ids: ["c1"] },
+      params: { id: MODEL.data_id, component_ids: [fakeGeodeId("c1")] },
     });
+
+    expectRouteResponse("data/details", details);
   });
 
   test.each(IMAGE_CASES)(
     "describes the image $image.name with its dimension and no attributes",
     async ({ image, dimension }) => {
-      const style = { id: image.data_id, visibility: true, opacity: 1 };
+      const style = { visibility: true, opacity: 1 };
       item.mockResolvedValue(image);
-      getStyle.mockReturnValue(style);
+      getStyle.mockReturnValue({ data_id: image.data_id, ...style });
 
       const details = await controllerHandlers["data-details"]?.({ id: image.data_id });
 
       expect(details).toStrictEqual({
         id: image.data_id,
         name: image.name,
-        geode_object_type: image.geode_object_type,
-        viewer_object_type: "image",
+        geodeObjectType: image.geode_object_type,
+        viewerObjectType: "image",
         dimension,
         targets: [],
         attributes: [],
@@ -109,12 +112,19 @@ describe("the data-details controller handler", () => {
       });
       expect(request).not.toHaveBeenCalled();
       expect(getAllMeshComponents).not.toHaveBeenCalled();
+
+      expectRouteResponse("data/details", details);
     },
   );
 
   test("never asks the back for the attributes of an image, whatever its style", async () => {
     item.mockResolvedValue(IMAGE_3D);
-    getStyle.mockReturnValue({ id: IMAGE_3D.data_id, visibility: true, cells: {}, points: {} });
+    getStyle.mockReturnValue({
+      data_id: IMAGE_3D.data_id,
+      visibility: true,
+      cells: {},
+      points: {},
+    });
 
     const details = await controllerHandlers["data-details"]?.({ id: IMAGE_3D.data_id });
 
@@ -124,13 +134,13 @@ describe("the data-details controller handler", () => {
 
   test("lists collection components after the mesh components, with their items", async () => {
     item.mockResolvedValue(MODEL);
-    getStyle.mockReturnValue({ id: MODEL.data_id });
+    getStyle.mockReturnValue({ data_id: MODEL.data_id });
     // The store lists the collection components with the mesh components, without their items
     getAllMeshComponents.mockResolvedValue([
       ...MODEL_COMPONENTS,
       {
-        id: "b1",
-        geode_id: "b1",
+        id: fakeGeodeId("b1"),
+        geode_id: fakeGeodeId("b1"),
         title: "Top boundary",
         category: "ModelBoundary",
         block_id: 9,
@@ -147,35 +157,50 @@ describe("the data-details controller handler", () => {
 
     expect(details).toMatchObject({
       components: [
-        { geode_id: "c1", name: "Corner 1", type: "Corner", style: {} },
-        { geode_id: "s1", name: "Top", type: "Surface", style: {} },
-        { geode_id: "s2", name: "Bottom", type: "Surface", style: {} },
-        { geode_id: "f1", name: "Faults", type: "SurfaceCollection", items: ["s1"] },
-        { geode_id: "b1", name: "Top boundary", type: "ModelBoundary", items: ["s2", "c1"] },
+        { geodeId: fakeGeodeId("c1"), name: "Corner 1", type: "Corner", style: {} },
+        { geodeId: fakeGeodeId("s1"), name: "Top", type: "Surface", style: {} },
+        { geodeId: fakeGeodeId("s2"), name: "Bottom", type: "Surface", style: {} },
+        {
+          geodeId: fakeGeodeId("f1"),
+          name: "Faults",
+          type: "SurfaceCollection",
+          items: [fakeGeodeId("s1")],
+        },
+        {
+          geodeId: fakeGeodeId("b1"),
+          name: "Top boundary",
+          type: "ModelBoundary",
+          items: [fakeGeodeId("s2"), fakeGeodeId("c1")],
+        },
       ],
     });
     expect(details).not.toHaveProperty("collections");
     expect(fetchAllCollectionComponents).toHaveBeenCalledWith(MODEL.data_id);
+
+    expectRouteResponse("data/details", details);
   });
 
   test("lists no component for a model without any, and none for a mesh", async () => {
     item.mockResolvedValue(MODEL);
-    getStyle.mockReturnValue({ id: MODEL.data_id });
+    getStyle.mockReturnValue({ data_id: MODEL.data_id });
     getAllMeshComponents.mockResolvedValue([]);
     answerAttributes(request, {});
     const model = await controllerHandlers["data-details"]?.({ id: MODEL.data_id });
     item.mockResolvedValue(MESH);
-    getStyle.mockReturnValue({ id: MESH.data_id });
+    getStyle.mockReturnValue({ data_id: MESH.data_id });
 
     const mesh = await controllerHandlers["data-details"]?.({ id: MESH.data_id });
 
     expect(model).toMatchObject({ components: [] });
     expect(mesh).not.toHaveProperty("components");
+
+    expectRouteResponse("data/details", model);
+    expectRouteResponse("data/details", mesh);
   });
 
   test("describes a model without reading mesh attributes", async () => {
     item.mockResolvedValue(MODEL);
-    getStyle.mockReturnValue({ id: MODEL.data_id, points: {}, edges: {} });
+    getStyle.mockReturnValue({ data_id: MODEL.data_id, points: {}, edges: {} });
     getAllMeshComponents.mockResolvedValue([]);
     answerAttributes(request, {});
 

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { expectRouteResponse, fakeDataId } from "@vease_tests/utils/route_response";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { getBackStore } from "@vease/utils/external_stores";
 import { importItem } from "@ogw_front/utils/import_workflow";
@@ -22,7 +23,12 @@ vi.mock(import("@ogw_front/utils/import_workflow"), () => ({
 }));
 
 const created = back_schemas.opengeodeweb_back.create;
-const ITEM = { id: "new-1", name: "created", geode_id: "g", geode_object_type: "EdgedCurve3D" };
+const ITEM = {
+  id: fakeDataId("new-1"),
+  name: "created",
+  geode_id: "g",
+  geode_object_type: "EdgedCurve3D",
+};
 const SQUARE: [number, number, number][] = [
   [0, 0, 0],
   [1, 0, 0],
@@ -149,9 +155,16 @@ describe("the create-data controller handler", () => {
   });
 
   test("imports the created item and renders once", async () => {
-    await expect(
-      runControllerCommand("create-data", { kind: "curve", name: "loop", points: SQUARE }),
-    ).resolves.toStrictEqual({ id: ITEM.id, name: ITEM.name });
+    const result = await runControllerCommand("create-data", {
+      kind: "curve",
+      name: "loop",
+      points: SQUARE,
+    });
+
+    expect(result).toStrictEqual({ id: ITEM.id, name: ITEM.name });
+
+    expectRouteResponse("data/create", result);
+
     expect(importItem).toHaveBeenCalledWith(ITEM);
     expect(renderEveryViewer).toHaveBeenCalledTimes(ONCE);
   });

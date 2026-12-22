@@ -26,7 +26,7 @@ const OTHER_IMAGE_ID = "77777777777777777777777777777777";
 
 // An image has neither targets nor attributes: only its visibility and its opacity are styled
 function imageDetails(id: string = IMAGE_ID, name = "raster"): StyleDetails {
-  return { id, name, viewer_object_type: "image", targets: [], attributes: [] };
+  return { id, name, viewerObjectType: "image", targets: [], attributes: [] };
 }
 
 // A polygonal surface: vertex attributes are listed for both its points and its polygons
@@ -34,7 +34,7 @@ function surfaceDetails(id: string = SURFACE_ID, name = "surface"): StyleDetails
   return {
     id,
     name,
-    viewer_object_type: "mesh",
+    viewerObjectType: "mesh",
     targets: ["points", "edges", "polygons"],
     attributes: [
       { target: "points", location: "vertex", name: "depth" },
@@ -49,7 +49,7 @@ function surfaceDetails(id: string = SURFACE_ID, name = "surface"): StyleDetails
 const SOLID: StyleDetails = {
   id: SOLID_ID,
   name: "solid",
-  viewer_object_type: "mesh",
+  viewerObjectType: "mesh",
   targets: ["points", "edges", "polygons", "polyhedra"],
   attributes: [
     { target: "points", location: "vertex", name: "depth" },
@@ -61,7 +61,7 @@ const SOLID: StyleDetails = {
 const MODEL: StyleDetails = {
   id: MODEL_ID,
   name: "model",
-  viewer_object_type: "model",
+  viewerObjectType: "model",
   targets: ["points", "edges", "corners", "lines", "surfaces", "blocks"],
   attributes: [
     { target: "lines", location: "edge", name: "length" },

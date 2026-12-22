@@ -1,42 +1,58 @@
 {
   "route": "/load",
   "methods": ["POST"],
+  "description": "Loads a file into Vease, sent as a multipart/form-data body. A file in any format Vease opens is loaded as one or more data per kind of object the file holds, and the request answers once they are ready to style. A .vease project replaces everything loaded in Vease. A load waits for a project import still running: it answers 409 (Conflict) when that import is still running after 2 minutes, retry it later.",
   "type": "object",
-  "properties": {},
-  "required": [],
+  "properties": {
+    "file": {
+      "type": "string",
+      "contentMediaType": "application/octet-stream",
+      "description": "The file to load, as the `file` field of the multipart/form-data body, with its file name: a file in any format Vease opens, or a .vease project (see POST /api/controller/export/project)."
+    }
+  },
+  "required": ["file"],
   "additionalProperties": false,
   "response": {
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
       "response": {
+        "description": "The result of the request: the loaded data, or the imported project.",
         "oneOf": [
           {
             "title": "ControllerDataLoadedData",
             "type": "object",
+            "description": "The data loaded from a file.",
             "properties": {
               "data": {
                 "type": "array",
+                "description": "The loaded data: one or more per kind of object the file holds.",
                 "items": {
                   "title": "ControllerDataLoadedItem",
                   "type": "object",
+                  "description": "A data loaded from the file.",
                   "properties": {
                     "id": {
-                      "title": "DataId"
+                      "title": "DataId",
+                      "description": "Id of the loaded data."
                     },
                     "name": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Name of the loaded data, as Vease shows it."
                     },
-                    "geode_object_type": {
-                      "title": "GeodeObjectType"
+                    "geodeObjectType": {
+                      "title": "GeodeObjectType",
+                      "description": "Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep."
                     },
-                    "viewer_object_type": {
-                      "title": "ViewerObjectType"
+                    "viewerObjectType": {
+                      "title": "ViewerObjectType",
+                      "description": "How Vease displays the data: image, mesh or model."
                     }
                   },
-                  "required": ["id", "name", "geode_object_type", "viewer_object_type"],
+                  "required": ["id", "name", "geodeObjectType", "viewerObjectType"],
                   "additionalProperties": false
                 },
                 "minItems": 1
@@ -48,9 +64,11 @@
           {
             "title": "ControllerDataLoadedProject",
             "type": "object",
+            "description": "The imported project.",
             "properties": {
               "project": {
-                "type": "string"
+                "type": "string",
+                "description": "File name of the imported .vease project."
               }
             },
             "required": ["project"],

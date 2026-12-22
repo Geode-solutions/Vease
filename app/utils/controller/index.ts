@@ -17,8 +17,8 @@ type QueuedCommand = ControllerCommand & CommandContext;
 
 type ControllerHandler = (params: unknown, context?: CommandContext) => Promise<unknown>;
 
-const COMMAND_STREAM_URL = "/api/controller/commands/stream";
-const COMMAND_REPLY_URL = "/api/controller/commands/reply";
+const COMMAND_STREAM_URL = "/api/controller/internal/commands/stream";
+const COMMAND_REPLY_URL = "/api/controller/internal/commands/reply";
 const FIRST_RECONNECT_DELAY_MS = 1000;
 const SECOND_RECONNECT_DELAY_MS = 2000;
 const MAX_RECONNECT_DELAY_MS = 5000;

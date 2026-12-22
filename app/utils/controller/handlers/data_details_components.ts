@@ -1,5 +1,5 @@
 // Third party imports
-import type { GeodeIdentified, ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
+import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ModelComponentName, ModelComponentType } from "@ogw_front/types/model";
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { CssColor } from "@ogw_front/types/ui";
@@ -19,7 +19,8 @@ interface ComponentStyleSummary {
 
 // A mesh component (corner, line, surface, block) carries its style,
 // A collection component the geode ids of the components it holds
-interface ComponentSummary extends GeodeIdentified {
+interface ComponentSummary {
+  geodeId: ModelComponentId;
   name: ModelComponentName;
   type: ModelComponentType;
   style?: ComponentStyleSummary;
@@ -57,7 +58,7 @@ async function describeCollectionComponents(modelId: ModelId): Promise<Component
   return Object.values(byType)
     .flat()
     .map(({ geode_id, title, category, children }) => ({
-      geode_id,
+      geodeId: geode_id,
       name: title,
       type: category,
       items: children.map((child) => child.geode_id),

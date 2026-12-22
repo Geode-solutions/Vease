@@ -188,15 +188,15 @@ function styleCalls(
   request: StyleRequest,
   randomColor: string,
 ): RouteCall[] {
-  if (details.viewer_object_type === "image") {
+  if (details.viewerObjectType === "image") {
     return imageCalls(details, request);
   }
   if (request.opacity !== undefined) {
     throw new StylePlanError(
-      `opacity only applies to images; "${details.name}" is a ${details.viewer_object_type}`,
+      `opacity only applies to images; "${details.name}" is a ${details.viewerObjectType}`,
     );
   }
-  if (details.viewer_object_type === "model") {
+  if (details.viewerObjectType === "model") {
     return modelCalls(details, request);
   }
   return meshCalls(details, request, randomColor);

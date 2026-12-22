@@ -25,6 +25,7 @@ vi.mock(import("@vease_server/utils/command_bus"), async (importOriginal) => ({
   dispatchCommand: vi.fn<(command: string, params: unknown) => Promise<never>>(),
 }));
 
+// Saved items, as the back answers them
 const ITEM = {
   id: "item-1",
   name: "model",
@@ -36,6 +37,20 @@ const OTHER_ITEM = {
   name: "other",
   geode_object_type: "BRep",
   viewer_object_type: "model",
+};
+
+// The same items, as the route answers them
+const LOADED = {
+  id: "item-1",
+  name: "model",
+  geodeObjectType: "BRep",
+  viewerObjectType: "model",
+};
+const OTHER_LOADED = {
+  id: "item-2",
+  name: "other",
+  geodeObjectType: "BRep",
+  viewerObjectType: "model",
 };
 
 const BAD_REQUEST = 400;
@@ -58,7 +73,7 @@ describe("the POST /api/controller/data/load endpoint", () => {
 
     expect(uploadFile).toHaveBeenCalledWith(expect.objectContaining({ filename: "model.msh" }));
     expect(saveViewableFile).toHaveBeenCalledWith("model.msh", "BRep");
-    expect(result).toStrictEqual({ statusCode: 200, response: { data: [ITEM] } });
+    expect(result).toStrictEqual({ statusCode: 200, response: { data: [LOADED] } });
   });
 
   test("answers only what identifies each loaded data, not the whole saved object", async () => {
@@ -76,7 +91,7 @@ describe("the POST /api/controller/data/load endpoint", () => {
 
     expect(result).toStrictEqual({
       statusCode: 200,
-      response: { data: [ITEM] },
+      response: { data: [LOADED] },
     });
   });
 
@@ -90,7 +105,7 @@ describe("the POST /api/controller/data/load endpoint", () => {
 
     expect(saveViewableFile).toHaveBeenNthCalledWith(1, "mesh.vtk", types[0]);
     expect(saveViewableFile).toHaveBeenNthCalledWith(2, "mesh.vtk", types[1]);
-    expect(result).toStrictEqual({ statusCode: 200, response: { data: [OTHER_ITEM, ITEM] } });
+    expect(result).toStrictEqual({ statusCode: 200, response: { data: [OTHER_LOADED, LOADED] } });
   });
 
   test("returns and awaits every object saved from a multi-object file", async () => {
@@ -98,7 +113,7 @@ describe("the POST /api/controller/data/load endpoint", () => {
 
     const result = await handler(eventWithFile("model.msh"));
 
-    expect(result).toStrictEqual({ statusCode: 200, response: { data: [ITEM, OTHER_ITEM] } });
+    expect(result).toStrictEqual({ statusCode: 200, response: { data: [LOADED, OTHER_LOADED] } });
     expect(vi.mocked(dispatchCommand).mock.calls).toStrictEqual([
       ["await-data", { id: "item-1" }, { timeout: LONG_COMMAND_TIMEOUT_MS }],
       ["await-data", { id: "item-2" }, { timeout: LONG_COMMAND_TIMEOUT_MS }],
