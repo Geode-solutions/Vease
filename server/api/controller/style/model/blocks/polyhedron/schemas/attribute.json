@@ -1,7 +1,7 @@
 {
   "route": "/attribute",
   "methods": ["POST"],
-  "description": "Colors the blocks of the given models by a polyhedron attribute (one value per polyhedron) in a viewer, through a colormap over a value range, and makes it their active coloring: the blocks named in componentIds, else all of them. Each data must be a model with blocks; componentIds needs a single id in ids and blocks of that model. The attribute must be a polyhedron attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+  "description": "Colors the blocks of the given models by a polyhedron attribute (one value per polyhedron) in a viewer, through a colormap over a value range, and makes it their active coloring: the blocks named in componentIds, else all of them. Each data must be a model with blocks; componentIds needs a single id in ids and blocks of that model. The attribute must be a polyhedron attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
   "type": "object",
   "properties": {
     "ids": {
@@ -15,7 +15,7 @@
     },
     "componentIds": {
       "type": "array",
-      "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+      "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
       "items": {
         "type": "string",
         "description": "Geode id of a component."
@@ -29,7 +29,7 @@
     },
     "item": {
       "type": "integer",
-      "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+      "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
       "minimum": 0
     },
     "colormap": {
@@ -47,7 +47,7 @@
     },
     "timeStep": {
       "type": "number",
-      "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+      "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
     },
     "noDataColor": {
       "type": "string",

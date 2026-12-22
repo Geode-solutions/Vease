@@ -84,7 +84,7 @@ const AUTH = auth as unknown as Auth;
 /* oxlint-enable no-unsafe-type-assertion */
 
 async function login(token = CUSTOM_TOKEN): Promise<unknown> {
-  const result = await runControllerCommand("auth-login", { custom_token: token });
+  const result = await runControllerCommand("auth-login", { customToken: token });
   return result;
 }
 

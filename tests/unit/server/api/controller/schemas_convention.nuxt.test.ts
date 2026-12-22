@@ -4,6 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 // Local imports
 import {
   collectRoutes,
+  miscasedProperties,
   schemaAt,
   uncompilableRoutes,
   undescribedProperties,
@@ -45,6 +46,10 @@ describe("the controller route schemas", () => {
 
   test("describe every request and response property", () => {
     expect(undescribedProperties(routes)).toStrictEqual([]);
+  });
+
+  test("name every request and response property in camelCase", () => {
+    expect(miscasedProperties(routes)).toStrictEqual([]);
   });
 
   test("type every response schema", () => {

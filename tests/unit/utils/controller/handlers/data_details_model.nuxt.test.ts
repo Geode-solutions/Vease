@@ -63,19 +63,19 @@ describe("the data-details controller handler", () => {
     expect(details).toMatchObject({
       targets: ["points", "edges", "corners", "surfaces"],
       components: [
-        { geode_id: fakeGeodeId("c1"), name: "Corner 1", type: "Corner" },
-        { geode_id: fakeGeodeId("s1"), name: "Top", type: "Surface" },
-        { geode_id: fakeGeodeId("s2"), name: "Bottom", type: "Surface" },
+        { geodeId: fakeGeodeId("c1"), name: "Corner 1", type: "Corner" },
+        { geodeId: fakeGeodeId("s1"), name: "Top", type: "Surface" },
+        { geodeId: fakeGeodeId("s2"), name: "Bottom", type: "Surface" },
       ],
       attributes: [
         {
           target: "surfaces",
           location: "polygon",
           name: "thickness",
-          nb_items: 1,
+          nbItems: 1,
           min: 1,
           max: 2,
-          time_steps: [0, 1],
+          timeSteps: [0, 1],
         },
       ],
     });
@@ -94,17 +94,17 @@ describe("the data-details controller handler", () => {
   test.each(IMAGE_CASES)(
     "describes the image $image.name with its dimension and no attributes",
     async ({ image, dimension }) => {
-      const style = { data_id: image.data_id, visibility: true, opacity: 1 };
+      const style = { visibility: true, opacity: 1 };
       item.mockResolvedValue(image);
-      getStyle.mockReturnValue(style);
+      getStyle.mockReturnValue({ data_id: image.data_id, ...style });
 
       const details = await controllerHandlers["data-details"]?.({ id: image.data_id });
 
       expect(details).toStrictEqual({
         id: image.data_id,
         name: image.name,
-        geode_object_type: image.geode_object_type,
-        viewer_object_type: "image",
+        geodeObjectType: image.geode_object_type,
+        viewerObjectType: "image",
         dimension,
         targets: [],
         attributes: [],
@@ -157,17 +157,17 @@ describe("the data-details controller handler", () => {
 
     expect(details).toMatchObject({
       components: [
-        { geode_id: fakeGeodeId("c1"), name: "Corner 1", type: "Corner", style: {} },
-        { geode_id: fakeGeodeId("s1"), name: "Top", type: "Surface", style: {} },
-        { geode_id: fakeGeodeId("s2"), name: "Bottom", type: "Surface", style: {} },
+        { geodeId: fakeGeodeId("c1"), name: "Corner 1", type: "Corner", style: {} },
+        { geodeId: fakeGeodeId("s1"), name: "Top", type: "Surface", style: {} },
+        { geodeId: fakeGeodeId("s2"), name: "Bottom", type: "Surface", style: {} },
         {
-          geode_id: fakeGeodeId("f1"),
+          geodeId: fakeGeodeId("f1"),
           name: "Faults",
           type: "SurfaceCollection",
           items: [fakeGeodeId("s1")],
         },
         {
-          geode_id: fakeGeodeId("b1"),
+          geodeId: fakeGeodeId("b1"),
           name: "Top boundary",
           type: "ModelBoundary",
           items: [fakeGeodeId("s2"), fakeGeodeId("c1")],

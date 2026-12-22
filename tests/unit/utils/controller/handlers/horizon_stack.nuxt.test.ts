@@ -43,7 +43,7 @@ describe("the horizon stack controller handlers", () => {
     const created = await runControllerCommand("create-horizon-stack", {
       name: "stack",
       horizons: ["Top", "Bottom"],
-      unit_names: ["A", "B", "C"],
+      unitNames: ["A", "B", "C"],
     });
 
     expect(created).toStrictEqual({ id: STACK_ID, name: "stack" });
@@ -71,7 +71,7 @@ describe("the horizon stack controller handlers", () => {
       runControllerCommand("create-horizon-stack", {
         name: "stack",
         horizons: ["Top"],
-        unit_names: ["A"],
+        unitNames: ["A"],
       }),
     ).rejects.toThrow(/1 horizons need 2 unit names, got 1/u);
     expect(backStore.request).not.toHaveBeenCalled();

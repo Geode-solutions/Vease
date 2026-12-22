@@ -46,7 +46,7 @@ type AttributeRequest = StyleRequest & { attribute: string };
 // A component id needs a model component target, and model points or edges carry no attributes
 function checkAttributeTarget(details: StyleDetails, request: AttributeRequest): void {
   const { target, componentIds } = request;
-  const onModel = details.viewer_object_type === "model";
+  const onModel = details.viewerObjectType === "model";
   if (componentIds !== undefined && (!onModel || target === undefined)) {
     throw new StylePlanError(
       onModel
@@ -94,7 +94,7 @@ function elementAttributeCall(details: StyleDetails, request: AttributeRequest):
   const found = findAttribute(details, request);
   const { componentIds, attribute, item, colormap, minimum, maximum, timeStep, noDataColor } =
     request;
-  const onModel = details.viewer_object_type === "model";
+  const onModel = details.viewerObjectType === "model";
   return call(
     `${onModel ? "model" : "mesh"}/${found.target}/${found.location}/attribute`,
     details,
@@ -112,7 +112,7 @@ function elementAttributeCall(details: StyleDetails, request: AttributeRequest):
 }
 
 function attributeCall(details: StyleDetails, request: AttributeRequest): RouteCall {
-  if (details.viewer_object_type === "image") {
+  if (details.viewerObjectType === "image") {
     throw new StylePlanError(`"${details.name}" is an image: images have no attributes`);
   }
   return elementAttributeCall(details, request);

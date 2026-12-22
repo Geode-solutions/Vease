@@ -12,9 +12,9 @@ const SURFACE_GEODE_ID = fakeGeodeId("surface-1");
 const CORNER_GEODE_ID = fakeGeodeId("corner-1");
 const COLLECTION_GEODE_ID = fakeGeodeId("collection-1");
 
-const DARK = { red: 20, green: 20, blue: 20, alpha: 1 };
-const WHITE = { red: 255, green: 255, blue: 255, alpha: 1 };
-const GREY = { red: 128, green: 128, blue: 128, alpha: 1 };
+const DARK = "#141414";
+const WHITE = "#ffffff";
+const GREY = "#808080";
 
 function emptyAttributeColoring(): { storedConfigs: Record<string, never> } {
   return { storedConfigs: {} };
@@ -24,23 +24,21 @@ function emptyAttributeColoring(): { storedConfigs: Record<string, never> } {
 const MESH_DETAILS = {
   id: MESH_ID,
   name: "surface",
-  geode_object_type: "PolygonalSurface3D",
-  viewer_object_type: "mesh",
+  geodeObjectType: "PolygonalSurface3D",
+  viewerObjectType: "mesh",
   targets: ["points", "edges", "polygons"],
   attributes: [
     {
       target: "polygons",
       location: "vertex",
       name: "elevation",
-      nb_items: 1,
+      nbItems: 1,
       min: -12.5,
       max: 40,
-      time_steps: [0, 1],
+      timeSteps: [0, 1],
     },
   ],
   style: {
-    data_id: MESH_ID,
-    viewer_id: "viewer_1",
     visibility: true,
     points: {
       visibility: false,
@@ -52,7 +50,7 @@ const MESH_DETAILS = {
       width: 1,
       coloring: {
         active: "constant",
-        constant: { ...DARK, alpha: 0.25 },
+        constant: "#14141440",
         edge: emptyAttributeColoring(),
         vertex: emptyAttributeColoring(),
       },
@@ -62,7 +60,7 @@ const MESH_DETAILS = {
       coloring: {
         active: "vertex",
         constant: WHITE,
-        textures: [{ texture_name: "photo", id: TEXTURE_ID }],
+        textures: [{ textureName: "photo", id: TEXTURE_ID }],
         polygon: emptyAttributeColoring(),
         vertex: {
           name: "elevation",
@@ -70,7 +68,7 @@ const MESH_DETAILS = {
           storedConfigs: {
             elevation: {
               lastItem: 0,
-              0: { minimum: -12.5, maximum: 40, colorMap: "Rainbow Uniform", no_data_color: GREY },
+              0: { minimum: -12.5, maximum: 40, colormap: "Rainbow Uniform", noDataColor: GREY },
             },
           },
         },
@@ -84,19 +82,19 @@ const MESH_DETAILS = {
 const MODEL_DETAILS = {
   id: MODEL_ID,
   name: "model",
-  geode_object_type: "BRep",
-  viewer_object_type: "model",
+  geodeObjectType: "BRep",
+  viewerObjectType: "model",
   targets: ["points", "edges", "corners", "surfaces"],
   components: [
-    { geode_id: CORNER_GEODE_ID, name: "Corner 1", type: "Corner", style: {} },
+    { geodeId: CORNER_GEODE_ID, name: "Corner 1", type: "Corner", style: {} },
     {
-      geode_id: SURFACE_GEODE_ID,
+      geodeId: SURFACE_GEODE_ID,
       name: "Top",
       type: "Surface",
       style: { visibility: false, coloring: "constant", color: "#d74242" },
     },
     {
-      geode_id: COLLECTION_GEODE_ID,
+      geodeId: COLLECTION_GEODE_ID,
       name: "Boundary",
       type: "ModelBoundary",
       items: [SURFACE_GEODE_ID],
@@ -104,7 +102,6 @@ const MODEL_DETAILS = {
   ],
   attributes: [],
   style: {
-    data_id: MODEL_ID,
     visibility: true,
     coloring: { active: "constant", constant: WHITE },
     points: { visibility: false, size: 10 },
@@ -128,12 +125,12 @@ const MODEL_DETAILS = {
 const IMAGE_DETAILS = {
   id: IMAGE_ID,
   name: "image",
-  geode_object_type: "RasterImage2D",
-  viewer_object_type: "image",
+  geodeObjectType: "RasterImage2D",
+  viewerObjectType: "image",
   dimension: 2,
   targets: [],
   attributes: [],
-  style: { data_id: IMAGE_ID, visibility: true, opacity: 1 },
+  style: { visibility: true, opacity: 1 },
 };
 
 export { IMAGE_DETAILS, MESH_DETAILS, MESH_ID, MODEL_DETAILS };

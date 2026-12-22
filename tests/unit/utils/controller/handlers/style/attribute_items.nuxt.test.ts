@@ -73,7 +73,7 @@ describe("the style/mesh attribute controller commands", () => {
   });
 
   test.each([
-    { params: { name: "velocity", item: VELOCITY_ITEMS }, error: "nb_items 3" },
+    { params: { name: "velocity", item: VELOCITY_ITEMS }, error: "nbItems 3" },
     {
       params: { name: "depth", colormap: "rainbowish" },
       error: 'Unknown colormap "rainbowish"; read vease://colormaps',

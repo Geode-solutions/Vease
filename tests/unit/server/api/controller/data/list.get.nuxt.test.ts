@@ -26,8 +26,8 @@ describe("the GET /api/controller/data/list endpoint", () => {
         {
           id: "0123456789abcdef0123456789abcdef",
           name: "surface",
-          geode_object_type: "PolygonalSurface3D",
-          viewer_object_type: "mesh",
+          geodeObjectType: "PolygonalSurface3D",
+          viewerObjectType: "mesh",
           visible: true,
         },
       ],

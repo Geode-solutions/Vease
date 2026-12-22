@@ -18,6 +18,7 @@ interface SchemaNode {
   isProperty: boolean;
 }
 
+const CAMEL_CASE = /^[a-z][a-zA-Z0-9]*$/u;
 const ALTERNATIVE_KEYWORDS = ["oneOf", "anyOf", "allOf"];
 // Keywords any of which gives a schema a type; `format` marks a binary response
 const TYPING_KEYWORDS = ["type", "$ref", "oneOf", "anyOf", "allOf", "enum", "const", "format"];
@@ -153,6 +154,20 @@ function undescribedProperties(routes: RouteSchema[]): string[] {
   );
 }
 
+// The name of a property, the last key of its JSON path
+function propertyName(path: string): string {
+  return path.slice(path.lastIndexOf(".") + 1);
+}
+
+// "<$id> <path>" of every request or response property whose name is not camelCase
+function miscasedProperties(routes: RouteSchema[]): string[] {
+  return routes.flatMap((route) =>
+    [...requestNodes(route), ...responseNodes(route)]
+      .filter(({ path, isProperty }) => isProperty && !CAMEL_CASE.test(propertyName(path)))
+      .map(({ path }) => `${route.$id} ${path}`),
+  );
+}
+
 // "<$id> <path>" of every response schema that accepts anything
 function untypedResponseSchemas(routes: RouteSchema[]): string[] {
   return routes.flatMap((route) =>
@@ -197,6 +212,7 @@ export {
   collectRoutes,
   isRoute,
   isSchema,
+  miscasedProperties,
   responseSchema,
   schemaAt,
   uncompilableRoutes,

@@ -35,11 +35,11 @@
             "type": "string",
             "description": "Name of the data, as Vease shows it."
           },
-          "geode_object_type": {
+          "geodeObjectType": {
             "title": "GeodeObjectType",
             "description": "Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep."
           },
-          "viewer_object_type": {
+          "viewerObjectType": {
             "title": "ViewerObjectType",
             "description": "How Vease displays the data: image, mesh or model."
           },
@@ -76,7 +76,7 @@
               "type": "object",
               "description": "A component of the model.",
               "properties": {
-                "geode_id": {
+                "geodeId": {
                   "title": "GeodeId",
                   "description": "Geode id of the component in the model."
                 },
@@ -118,7 +118,7 @@
                   }
                 }
               },
-              "required": ["geode_id", "name", "type"],
+              "required": ["geodeId", "name", "type"],
               "additionalProperties": false
             }
           },
@@ -156,7 +156,7 @@
                   "title": "AttributeName",
                   "description": "Name of the attribute."
                 },
-                "nb_items": {
+                "nbItems": {
                   "type": "integer",
                   "description": "Number of components of each value: 1 for a scalar, 3 for a 3D vector."
                 },
@@ -168,7 +168,7 @@
                   "title": "AttributeRangeMaximum",
                   "description": "Largest value of the attribute (of its first component)."
                 },
-                "time_steps": {
+                "timeSteps": {
                   "type": "array",
                   "description": "Time values of an attribute that varies in time. Absent otherwise.",
                   "items": {
@@ -177,19 +177,15 @@
                   }
                 }
               },
-              "required": ["target", "location", "name", "nb_items", "min", "max"],
+              "required": ["target", "location", "name", "nbItems", "min", "max"],
               "additionalProperties": false
             }
           },
           "style": {
             "title": "ControllerDataStyle",
             "type": "object",
-            "description": "Current style of the data in the viewer, as Vease stores it: its visibility, its opacity (image), its coloring (model), the style of each element kind or component type (points, edges, cells, polygons, polyhedra, corners, lines, surfaces, blocks) and the time steps shown. Only these keys are described; the style may hold others.",
+            "description": "Current style of the data in the viewer: its visibility, its opacity (image), its coloring (model), the style of each element kind or component type (points, edges, cells, polygons, polyhedra, corners, lines, surfaces, blocks) and the time steps shown. Only these keys are described; the style may hold others.",
             "properties": {
-              "data_id": {
-                "title": "DataId",
-                "description": "Id of the data."
-              },
               "visibility": {
                 "type": "boolean",
                 "description": "Whether the data is shown."
@@ -210,36 +206,8 @@
                     "description": "Active coloring, e.g. \"constant\" for the constant color, \"textures\", or the element kind of the attribute it colors by (\"vertex\", \"edge\", \"cell\", \"polygon\", \"polyhedron\")."
                   },
                   "constant": {
-                    "title": "ControllerDataColor",
-                    "type": "object",
-                    "description": "Constant color.",
-                    "properties": {
-                      "red": {
-                        "type": "integer",
-                        "description": "Red channel, from 0 to 255.",
-                        "minimum": 0,
-                        "maximum": 255
-                      },
-                      "green": {
-                        "type": "integer",
-                        "description": "Green channel, from 0 to 255.",
-                        "minimum": 0,
-                        "maximum": 255
-                      },
-                      "blue": {
-                        "type": "integer",
-                        "description": "Blue channel, from 0 to 255.",
-                        "minimum": 0,
-                        "maximum": 255
-                      },
-                      "alpha": {
-                        "type": "number",
-                        "description": "Opacity, from 0 (transparent) to 1 (opaque).",
-                        "minimum": 0,
-                        "maximum": 1
-                      }
-                    },
-                    "required": ["red", "green", "blue", "alpha"]
+                    "type": "string",
+                    "description": "Constant color, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
                   },
                   "textures": {
                     "type": "array",
@@ -249,7 +217,7 @@
                       "type": "object",
                       "description": "A texture applied to the elements.",
                       "properties": {
-                        "texture_name": {
+                        "textureName": {
                           "type": "string",
                           "description": "Name of the texture."
                         },
@@ -258,7 +226,7 @@
                           "description": "Id of the loaded data holding the texture image."
                         }
                       },
-                      "required": ["texture_name", "id"]
+                      "required": ["textureName", "id"]
                     }
                   }
                 },
@@ -302,41 +270,13 @@
                                   "type": "number",
                                   "description": "Value mapped to the end of the colormap."
                                 },
-                                "colorMap": {
+                                "colormap": {
                                   "type": "string",
                                   "description": "Name of the colormap preset (see GET /api/controller/colormaps)."
                                 },
-                                "no_data_color": {
-                                  "title": "ControllerDataColor",
-                                  "type": "object",
-                                  "description": "Color of the elements without a value.",
-                                  "properties": {
-                                    "red": {
-                                      "type": "integer",
-                                      "description": "Red channel, from 0 to 255.",
-                                      "minimum": 0,
-                                      "maximum": 255
-                                    },
-                                    "green": {
-                                      "type": "integer",
-                                      "description": "Green channel, from 0 to 255.",
-                                      "minimum": 0,
-                                      "maximum": 255
-                                    },
-                                    "blue": {
-                                      "type": "integer",
-                                      "description": "Blue channel, from 0 to 255.",
-                                      "minimum": 0,
-                                      "maximum": 255
-                                    },
-                                    "alpha": {
-                                      "type": "number",
-                                      "description": "Opacity, from 0 (transparent) to 1 (opaque).",
-                                      "minimum": 0,
-                                      "maximum": 1
-                                    }
-                                  },
-                                  "required": ["red", "green", "blue", "alpha"]
+                                "noDataColor": {
+                                  "type": "string",
+                                  "description": "Color of the elements without a value, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
                                 }
                               },
                               "required": []
@@ -363,7 +303,7 @@
                 }
               }
             },
-            "required": ["data_id"],
+            "required": [],
             "patternProperties": {
               "^(points|edges|cells|polygons|polyhedra|corners|lines|surfaces|blocks)$": {
                 "title": "ControllerDataStyleGroup",
@@ -384,36 +324,8 @@
                         "description": "Active coloring, e.g. \"constant\" for the constant color, \"textures\", or the element kind of the attribute it colors by (\"vertex\", \"edge\", \"cell\", \"polygon\", \"polyhedron\")."
                       },
                       "constant": {
-                        "title": "ControllerDataColor",
-                        "type": "object",
-                        "description": "Constant color.",
-                        "properties": {
-                          "red": {
-                            "type": "integer",
-                            "description": "Red channel, from 0 to 255.",
-                            "minimum": 0,
-                            "maximum": 255
-                          },
-                          "green": {
-                            "type": "integer",
-                            "description": "Green channel, from 0 to 255.",
-                            "minimum": 0,
-                            "maximum": 255
-                          },
-                          "blue": {
-                            "type": "integer",
-                            "description": "Blue channel, from 0 to 255.",
-                            "minimum": 0,
-                            "maximum": 255
-                          },
-                          "alpha": {
-                            "type": "number",
-                            "description": "Opacity, from 0 (transparent) to 1 (opaque).",
-                            "minimum": 0,
-                            "maximum": 1
-                          }
-                        },
-                        "required": ["red", "green", "blue", "alpha"]
+                        "type": "string",
+                        "description": "Constant color, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
                       },
                       "textures": {
                         "type": "array",
@@ -423,7 +335,7 @@
                           "type": "object",
                           "description": "A texture applied to the elements.",
                           "properties": {
-                            "texture_name": {
+                            "textureName": {
                               "type": "string",
                               "description": "Name of the texture."
                             },
@@ -432,7 +344,7 @@
                               "description": "Id of the loaded data holding the texture image."
                             }
                           },
-                          "required": ["texture_name", "id"]
+                          "required": ["textureName", "id"]
                         }
                       }
                     },
@@ -476,41 +388,13 @@
                                       "type": "number",
                                       "description": "Value mapped to the end of the colormap."
                                     },
-                                    "colorMap": {
+                                    "colormap": {
                                       "type": "string",
                                       "description": "Name of the colormap preset (see GET /api/controller/colormaps)."
                                     },
-                                    "no_data_color": {
-                                      "title": "ControllerDataColor",
-                                      "type": "object",
-                                      "description": "Color of the elements without a value.",
-                                      "properties": {
-                                        "red": {
-                                          "type": "integer",
-                                          "description": "Red channel, from 0 to 255.",
-                                          "minimum": 0,
-                                          "maximum": 255
-                                        },
-                                        "green": {
-                                          "type": "integer",
-                                          "description": "Green channel, from 0 to 255.",
-                                          "minimum": 0,
-                                          "maximum": 255
-                                        },
-                                        "blue": {
-                                          "type": "integer",
-                                          "description": "Blue channel, from 0 to 255.",
-                                          "minimum": 0,
-                                          "maximum": 255
-                                        },
-                                        "alpha": {
-                                          "type": "number",
-                                          "description": "Opacity, from 0 (transparent) to 1 (opaque).",
-                                          "minimum": 0,
-                                          "maximum": 1
-                                        }
-                                      },
-                                      "required": ["red", "green", "blue", "alpha"]
+                                    "noDataColor": {
+                                      "type": "string",
+                                      "description": "Color of the elements without a value, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
                                     }
                                   },
                                   "required": []
@@ -539,8 +423,8 @@
         "required": [
           "id",
           "name",
-          "geode_object_type",
-          "viewer_object_type",
+          "geodeObjectType",
+          "viewerObjectType",
           "targets",
           "attributes",
           "style"

@@ -33,11 +33,11 @@
                   "type": "string",
                   "description": "Name of the data, as Vease shows it."
                 },
-                "geode_object_type": {
+                "geodeObjectType": {
                   "title": "GeodeObjectType",
                   "description": "Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep."
                 },
-                "viewer_object_type": {
+                "viewerObjectType": {
                   "title": "ViewerObjectType",
                   "description": "How Vease displays the data: image, mesh or model."
                 },
@@ -46,7 +46,7 @@
                   "description": "Whether the data is shown."
                 }
               },
-              "required": ["id", "name", "geode_object_type", "viewer_object_type", "visible"],
+              "required": ["id", "name", "geodeObjectType", "viewerObjectType", "visible"],
               "additionalProperties": false
             }
           }

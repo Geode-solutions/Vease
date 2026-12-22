@@ -23,7 +23,7 @@ describe("the horizon stack controller routes", () => {
   });
 
   test("create dispatches create-horizon-stack with the stack", async () => {
-    const params = { name: "stack", horizons: ["Top"], unit_names: ["A", "B"] };
+    const params = { name: "stack", horizons: ["Top"], unitNames: ["A", "B"] };
     const result = { id: STACK_ID, name: "stack" };
     vi.mocked(dispatchCommand).mockResolvedValue(result);
 

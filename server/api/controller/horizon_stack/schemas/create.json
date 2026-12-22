@@ -20,7 +20,7 @@
       "minItems": 1,
       "uniqueItems": true
     },
-    "unit_names": {
+    "unitNames": {
       "type": "array",
       "description": "Names of the units, from top to bottom: the one above the first horizon, one between each two horizons and the one below the last, so one more than the horizons. Defaults to unnamed units.",
       "items": {

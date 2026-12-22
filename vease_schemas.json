@@ -9,13 +9,13 @@
           "description": "Signs the open Vease tab in as the user of a Firebase custom token, so a server driving Vease can log its tab in without sending a password to the browser. Get the token from the Cloud-API route cloud_api/auth/custom_token. The sign-in lasts until the tab closes. When a verified user is already signed in, the same user is left signed in and another user is refused (log out first). Fails on a malformed token and on a user whose email is not verified.",
           "type": "object",
           "properties": {
-            "custom_token": {
+            "customToken": {
               "type": "string",
               "minLength": 1,
               "description": "Firebase custom token of the user to sign in, as the Cloud-API route cloud_api/auth/custom_token returns it."
             }
           },
-          "required": ["custom_token"],
+          "required": ["customToken"],
           "additionalProperties": false,
           "response": {
             "type": "object",
@@ -145,7 +145,7 @@
                               "type": "string",
                               "description": "Name of the loaded data, as Vease shows it."
                             },
-                            "geode_object_type": {
+                            "geodeObjectType": {
                               "title": "GeodeObjectType",
                               "description": "Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep.",
                               "type": "string",
@@ -180,14 +180,14 @@
                                 "Well"
                               ]
                             },
-                            "viewer_object_type": {
+                            "viewerObjectType": {
                               "title": "ViewerObjectType",
                               "description": "How Vease displays the data: image, mesh or model.",
                               "type": "string",
                               "enum": ["image", "mesh", "model"]
                             }
                           },
-                          "required": ["id", "name", "geode_object_type", "viewer_object_type"],
+                          "required": ["id", "name", "geodeObjectType", "viewerObjectType"],
                           "additionalProperties": false
                         },
                         "minItems": 1
@@ -255,7 +255,7 @@
                           "type": "string",
                           "description": "Name of the data, as Vease shows it."
                         },
-                        "geode_object_type": {
+                        "geodeObjectType": {
                           "title": "GeodeObjectType",
                           "description": "Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep.",
                           "type": "string",
@@ -290,7 +290,7 @@
                             "Well"
                           ]
                         },
-                        "viewer_object_type": {
+                        "viewerObjectType": {
                           "title": "ViewerObjectType",
                           "description": "How Vease displays the data: image, mesh or model.",
                           "type": "string",
@@ -301,13 +301,7 @@
                           "description": "Whether the data is shown."
                         }
                       },
-                      "required": [
-                        "id",
-                        "name",
-                        "geode_object_type",
-                        "viewer_object_type",
-                        "visible"
-                      ],
+                      "required": ["id", "name", "geodeObjectType", "viewerObjectType", "visible"],
                       "additionalProperties": false
                     }
                   }
@@ -364,7 +358,7 @@
                     "type": "string",
                     "description": "Name of the data, as Vease shows it."
                   },
-                  "geode_object_type": {
+                  "geodeObjectType": {
                     "title": "GeodeObjectType",
                     "description": "Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep.",
                     "type": "string",
@@ -399,7 +393,7 @@
                       "Well"
                     ]
                   },
-                  "viewer_object_type": {
+                  "viewerObjectType": {
                     "title": "ViewerObjectType",
                     "description": "How Vease displays the data: image, mesh or model.",
                     "type": "string",
@@ -438,7 +432,7 @@
                       "type": "object",
                       "description": "A component of the model.",
                       "properties": {
-                        "geode_id": {
+                        "geodeId": {
                           "title": "GeodeId",
                           "description": "Geode id of the component in the model.",
                           "type": "string",
@@ -486,7 +480,7 @@
                           }
                         }
                       },
-                      "required": ["geode_id", "name", "type"],
+                      "required": ["geodeId", "name", "type"],
                       "additionalProperties": false
                     }
                   },
@@ -526,7 +520,7 @@
                           "type": "string",
                           "minLength": 1
                         },
-                        "nb_items": {
+                        "nbItems": {
                           "type": "integer",
                           "description": "Number of components of each value: 1 for a scalar, 3 for a 3D vector."
                         },
@@ -540,7 +534,7 @@
                           "description": "Largest value of the attribute (of its first component).",
                           "type": "number"
                         },
-                        "time_steps": {
+                        "timeSteps": {
                           "type": "array",
                           "description": "Time values of an attribute that varies in time. Absent otherwise.",
                           "items": {
@@ -549,22 +543,15 @@
                           }
                         }
                       },
-                      "required": ["target", "location", "name", "nb_items", "min", "max"],
+                      "required": ["target", "location", "name", "nbItems", "min", "max"],
                       "additionalProperties": false
                     }
                   },
                   "style": {
                     "title": "ControllerDataStyle",
                     "type": "object",
-                    "description": "Current style of the data in the viewer, as Vease stores it: its visibility, its opacity (image), its coloring (model), the style of each element kind or component type (points, edges, cells, polygons, polyhedra, corners, lines, surfaces, blocks) and the time steps shown. Only these keys are described; the style may hold others.",
+                    "description": "Current style of the data in the viewer: its visibility, its opacity (image), its coloring (model), the style of each element kind or component type (points, edges, cells, polygons, polyhedra, corners, lines, surfaces, blocks) and the time steps shown. Only these keys are described; the style may hold others.",
                     "properties": {
-                      "data_id": {
-                        "title": "DataId",
-                        "description": "Id of the data.",
-                        "type": "string",
-                        "minLength": 32,
-                        "maxLength": 32
-                      },
                       "visibility": {
                         "type": "boolean",
                         "description": "Whether the data is shown."
@@ -585,36 +572,8 @@
                             "description": "Active coloring, e.g. \"constant\" for the constant color, \"textures\", or the element kind of the attribute it colors by (\"vertex\", \"edge\", \"cell\", \"polygon\", \"polyhedron\")."
                           },
                           "constant": {
-                            "title": "ControllerDataColor",
-                            "type": "object",
-                            "description": "Constant color.",
-                            "properties": {
-                              "red": {
-                                "type": "integer",
-                                "description": "Red channel, from 0 to 255.",
-                                "minimum": 0,
-                                "maximum": 255
-                              },
-                              "green": {
-                                "type": "integer",
-                                "description": "Green channel, from 0 to 255.",
-                                "minimum": 0,
-                                "maximum": 255
-                              },
-                              "blue": {
-                                "type": "integer",
-                                "description": "Blue channel, from 0 to 255.",
-                                "minimum": 0,
-                                "maximum": 255
-                              },
-                              "alpha": {
-                                "type": "number",
-                                "description": "Opacity, from 0 (transparent) to 1 (opaque).",
-                                "minimum": 0,
-                                "maximum": 1
-                              }
-                            },
-                            "required": ["red", "green", "blue", "alpha"]
+                            "type": "string",
+                            "description": "Constant color, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
                           },
                           "textures": {
                             "type": "array",
@@ -624,7 +583,7 @@
                               "type": "object",
                               "description": "A texture applied to the elements.",
                               "properties": {
-                                "texture_name": {
+                                "textureName": {
                                   "type": "string",
                                   "description": "Name of the texture."
                                 },
@@ -636,7 +595,7 @@
                                   "maxLength": 32
                                 }
                               },
-                              "required": ["texture_name", "id"]
+                              "required": ["textureName", "id"]
                             }
                           }
                         },
@@ -686,41 +645,13 @@
                                           "type": "number",
                                           "description": "Value mapped to the end of the colormap."
                                         },
-                                        "colorMap": {
+                                        "colormap": {
                                           "type": "string",
                                           "description": "Name of the colormap preset (see GET /api/controller/colormaps)."
                                         },
-                                        "no_data_color": {
-                                          "title": "ControllerDataColor",
-                                          "type": "object",
-                                          "description": "Color of the elements without a value.",
-                                          "properties": {
-                                            "red": {
-                                              "type": "integer",
-                                              "description": "Red channel, from 0 to 255.",
-                                              "minimum": 0,
-                                              "maximum": 255
-                                            },
-                                            "green": {
-                                              "type": "integer",
-                                              "description": "Green channel, from 0 to 255.",
-                                              "minimum": 0,
-                                              "maximum": 255
-                                            },
-                                            "blue": {
-                                              "type": "integer",
-                                              "description": "Blue channel, from 0 to 255.",
-                                              "minimum": 0,
-                                              "maximum": 255
-                                            },
-                                            "alpha": {
-                                              "type": "number",
-                                              "description": "Opacity, from 0 (transparent) to 1 (opaque).",
-                                              "minimum": 0,
-                                              "maximum": 1
-                                            }
-                                          },
-                                          "required": ["red", "green", "blue", "alpha"]
+                                        "noDataColor": {
+                                          "type": "string",
+                                          "description": "Color of the elements without a value, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
                                         }
                                       },
                                       "required": []
@@ -747,7 +678,7 @@
                         }
                       }
                     },
-                    "required": ["data_id"],
+                    "required": [],
                     "patternProperties": {
                       "^(points|edges|cells|polygons|polyhedra|corners|lines|surfaces|blocks)$": {
                         "title": "ControllerDataStyleGroup",
@@ -768,36 +699,8 @@
                                 "description": "Active coloring, e.g. \"constant\" for the constant color, \"textures\", or the element kind of the attribute it colors by (\"vertex\", \"edge\", \"cell\", \"polygon\", \"polyhedron\")."
                               },
                               "constant": {
-                                "title": "ControllerDataColor",
-                                "type": "object",
-                                "description": "Constant color.",
-                                "properties": {
-                                  "red": {
-                                    "type": "integer",
-                                    "description": "Red channel, from 0 to 255.",
-                                    "minimum": 0,
-                                    "maximum": 255
-                                  },
-                                  "green": {
-                                    "type": "integer",
-                                    "description": "Green channel, from 0 to 255.",
-                                    "minimum": 0,
-                                    "maximum": 255
-                                  },
-                                  "blue": {
-                                    "type": "integer",
-                                    "description": "Blue channel, from 0 to 255.",
-                                    "minimum": 0,
-                                    "maximum": 255
-                                  },
-                                  "alpha": {
-                                    "type": "number",
-                                    "description": "Opacity, from 0 (transparent) to 1 (opaque).",
-                                    "minimum": 0,
-                                    "maximum": 1
-                                  }
-                                },
-                                "required": ["red", "green", "blue", "alpha"]
+                                "type": "string",
+                                "description": "Constant color, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
                               },
                               "textures": {
                                 "type": "array",
@@ -807,7 +710,7 @@
                                   "type": "object",
                                   "description": "A texture applied to the elements.",
                                   "properties": {
-                                    "texture_name": {
+                                    "textureName": {
                                       "type": "string",
                                       "description": "Name of the texture."
                                     },
@@ -819,7 +722,7 @@
                                       "maxLength": 32
                                     }
                                   },
-                                  "required": ["texture_name", "id"]
+                                  "required": ["textureName", "id"]
                                 }
                               }
                             },
@@ -869,41 +772,13 @@
                                               "type": "number",
                                               "description": "Value mapped to the end of the colormap."
                                             },
-                                            "colorMap": {
+                                            "colormap": {
                                               "type": "string",
                                               "description": "Name of the colormap preset (see GET /api/controller/colormaps)."
                                             },
-                                            "no_data_color": {
-                                              "title": "ControllerDataColor",
-                                              "type": "object",
-                                              "description": "Color of the elements without a value.",
-                                              "properties": {
-                                                "red": {
-                                                  "type": "integer",
-                                                  "description": "Red channel, from 0 to 255.",
-                                                  "minimum": 0,
-                                                  "maximum": 255
-                                                },
-                                                "green": {
-                                                  "type": "integer",
-                                                  "description": "Green channel, from 0 to 255.",
-                                                  "minimum": 0,
-                                                  "maximum": 255
-                                                },
-                                                "blue": {
-                                                  "type": "integer",
-                                                  "description": "Blue channel, from 0 to 255.",
-                                                  "minimum": 0,
-                                                  "maximum": 255
-                                                },
-                                                "alpha": {
-                                                  "type": "number",
-                                                  "description": "Opacity, from 0 (transparent) to 1 (opaque).",
-                                                  "minimum": 0,
-                                                  "maximum": 1
-                                                }
-                                              },
-                                              "required": ["red", "green", "blue", "alpha"]
+                                            "noDataColor": {
+                                              "type": "string",
+                                              "description": "Color of the elements without a value, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque."
                                             }
                                           },
                                           "required": []
@@ -932,8 +807,8 @@
                 "required": [
                   "id",
                   "name",
-                  "geode_object_type",
-                  "viewer_object_type",
+                  "geodeObjectType",
+                  "viewerObjectType",
                   "targets",
                   "attributes",
                   "style"
@@ -1744,7 +1619,7 @@
               "minItems": 1,
               "uniqueItems": true
             },
-            "unit_names": {
+            "unitNames": {
               "type": "array",
               "description": "Names of the units, from top to bottom: the one above the first horizon, one between each two horizons and the one below the last, so one more than the horizons. Defaults to unnamed units.",
               "items": {
@@ -2163,7 +2038,7 @@
                 "$id": "api/controller/style/mesh/cells/cell/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the cells of the given meshes by a cell attribute (one value per cell) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with cells (see targets in GET /api/controller/data/details). The attribute must be a cell attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the cells of the given meshes by a cell attribute (one value per cell) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with cells (see targets in GET /api/controller/data/details). The attribute must be a cell attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -2185,7 +2060,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -2203,7 +2078,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -2620,7 +2495,7 @@
                 "$id": "api/controller/style/mesh/cells/vertex/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the cells of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with cells (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the cells of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with cells (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -2642,7 +2517,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -2660,7 +2535,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -2819,7 +2694,7 @@
                 "$id": "api/controller/style/mesh/edges/edge/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the edges of the given meshes by an edge attribute (one value per edge) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with edges (see targets in GET /api/controller/data/details). The attribute must be an edge attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the edges of the given meshes by an edge attribute (one value per edge) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with edges (see targets in GET /api/controller/data/details). The attribute must be an edge attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -2841,7 +2716,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -2859,7 +2734,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -3276,7 +3151,7 @@
                 "$id": "api/controller/style/mesh/edges/vertex/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the edges of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with edges (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the edges of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with edges (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -3298,7 +3173,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -3316,7 +3191,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -3735,7 +3610,7 @@
                 "$id": "api/controller/style/mesh/points/vertex/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the points of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with points (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the points of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with points (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -3757,7 +3632,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -3775,7 +3650,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -3934,7 +3809,7 @@
                 "$id": "api/controller/style/mesh/polygons/polygon/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the polygons of the given meshes by a polygon attribute (one value per polygon) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polygons (see targets in GET /api/controller/data/details). The attribute must be a polygon attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the polygons of the given meshes by a polygon attribute (one value per polygon) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polygons (see targets in GET /api/controller/data/details). The attribute must be a polygon attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -3956,7 +3831,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -3974,7 +3849,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -4391,7 +4266,7 @@
                 "$id": "api/controller/style/mesh/polygons/vertex/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the polygons of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polygons (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the polygons of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polygons (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -4413,7 +4288,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -4431,7 +4306,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -4590,7 +4465,7 @@
                 "$id": "api/controller/style/mesh/polyhedra/polyhedron/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the polyhedra of the given meshes by a polyhedron attribute (one value per polyhedron) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polyhedra (see targets in GET /api/controller/data/details). The attribute must be a polyhedron attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the polyhedra of the given meshes by a polyhedron attribute (one value per polyhedron) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polyhedra (see targets in GET /api/controller/data/details). The attribute must be a polyhedron attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -4612,7 +4487,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -4630,7 +4505,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -4960,7 +4835,7 @@
                 "$id": "api/controller/style/mesh/polyhedra/vertex/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the polyhedra of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polyhedra (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the polyhedra of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with polyhedra (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -4982,7 +4857,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -5000,7 +4875,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -5334,7 +5209,7 @@
                 "$id": "api/controller/style/model/blocks/polyhedron/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the blocks of the given models by a polyhedron attribute (one value per polyhedron) in a viewer, through a colormap over a value range, and makes it their active coloring: the blocks named in componentIds, else all of them. Each data must be a model with blocks; componentIds needs a single id in ids and blocks of that model. The attribute must be a polyhedron attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the blocks of the given models by a polyhedron attribute (one value per polyhedron) in a viewer, through a colormap over a value range, and makes it their active coloring: the blocks named in componentIds, else all of them. Each data must be a model with blocks; componentIds needs a single id in ids and blocks of that model. The attribute must be a polyhedron attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -5351,7 +5226,7 @@
                   },
                   "componentIds": {
                     "type": "array",
-                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                     "items": {
                       "type": "string",
                       "description": "Geode id of a component."
@@ -5365,7 +5240,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -5383,7 +5258,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -5556,7 +5431,7 @@
                 },
                 "componentIds": {
                   "type": "array",
-                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                   "items": {
                     "type": "string",
                     "description": "Geode id of a component."
@@ -5651,7 +5526,7 @@
                 },
                 "componentIds": {
                   "type": "array",
-                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                   "items": {
                     "type": "string",
                     "description": "Geode id of a component."
@@ -5747,7 +5622,7 @@
                 },
                 "componentIds": {
                   "type": "array",
-                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                   "items": {
                     "type": "string",
                     "description": "Geode id of a component."
@@ -5827,7 +5702,7 @@
                 "$id": "api/controller/style/model/blocks/vertex/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the blocks of the given models by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring: the blocks named in componentIds, else all of them. Each data must be a model with blocks; componentIds needs a single id in ids and blocks of that model. The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the blocks of the given models by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring: the blocks named in componentIds, else all of them. Each data must be a model with blocks; componentIds needs a single id in ids and blocks of that model. The attribute must be a vertex attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -5844,7 +5719,7 @@
                   },
                   "componentIds": {
                     "type": "array",
-                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                     "items": {
                       "type": "string",
                       "description": "Geode id of a component."
@@ -5858,7 +5733,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -5876,7 +5751,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -6051,7 +5926,7 @@
                 },
                 "componentIds": {
                   "type": "array",
-                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                   "items": {
                     "type": "string",
                     "description": "Geode id of a component."
@@ -6146,7 +6021,7 @@
                 },
                 "componentIds": {
                   "type": "array",
-                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                   "items": {
                     "type": "string",
                     "description": "Geode id of a component."
@@ -6242,7 +6117,7 @@
                 },
                 "componentIds": {
                   "type": "array",
-                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                   "items": {
                     "type": "string",
                     "description": "Geode id of a component."
@@ -6322,7 +6197,7 @@
                 "$id": "api/controller/style/model/corners/vertex/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the corners of the given models by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring: the corners named in componentIds, else all of them. Each data must be a model with corners; componentIds needs a single id in ids and corners of that model. The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the corners of the given models by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring: the corners named in componentIds, else all of them. Each data must be a model with corners; componentIds needs a single id in ids and corners of that model. The attribute must be a vertex attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -6339,7 +6214,7 @@
                   },
                   "componentIds": {
                     "type": "array",
-                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                     "items": {
                       "type": "string",
                       "description": "Geode id of a component."
@@ -6353,7 +6228,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -6371,7 +6246,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -6618,7 +6493,7 @@
                 "$id": "api/controller/style/model/lines/edge/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the lines of the given models by an edge attribute (one value per edge) in a viewer, through a colormap over a value range, and makes it their active coloring: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. The attribute must be an edge attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the lines of the given models by an edge attribute (one value per edge) in a viewer, through a colormap over a value range, and makes it their active coloring: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. The attribute must be an edge attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -6635,7 +6510,7 @@
                   },
                   "componentIds": {
                     "type": "array",
-                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                     "items": {
                       "type": "string",
                       "description": "Geode id of a component."
@@ -6649,7 +6524,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -6667,7 +6542,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -6840,7 +6715,7 @@
                 },
                 "componentIds": {
                   "type": "array",
-                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                   "items": {
                     "type": "string",
                     "description": "Geode id of a component."
@@ -6935,7 +6810,7 @@
                 },
                 "componentIds": {
                   "type": "array",
-                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                   "items": {
                     "type": "string",
                     "description": "Geode id of a component."
@@ -7031,7 +6906,7 @@
                 },
                 "componentIds": {
                   "type": "array",
-                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                   "items": {
                     "type": "string",
                     "description": "Geode id of a component."
@@ -7111,7 +6986,7 @@
                 "$id": "api/controller/style/model/lines/vertex/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the lines of the given models by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the lines of the given models by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring: the lines named in componentIds, else all of them. Each data must be a model with lines; componentIds needs a single id in ids and lines of that model. The attribute must be a vertex attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -7128,7 +7003,7 @@
                   },
                   "componentIds": {
                     "type": "array",
-                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                     "items": {
                       "type": "string",
                       "description": "Geode id of a component."
@@ -7142,7 +7017,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -7160,7 +7035,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -7580,7 +7455,7 @@
                 "$id": "api/controller/style/model/surfaces/polygon/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the surfaces of the given models by a polygon attribute (one value per polygon) in a viewer, through a colormap over a value range, and makes it their active coloring: the surfaces named in componentIds, else all of them. Each data must be a model with surfaces; componentIds needs a single id in ids and surfaces of that model. The attribute must be a polygon attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the surfaces of the given models by a polygon attribute (one value per polygon) in a viewer, through a colormap over a value range, and makes it their active coloring: the surfaces named in componentIds, else all of them. Each data must be a model with surfaces; componentIds needs a single id in ids and surfaces of that model. The attribute must be a polygon attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -7597,7 +7472,7 @@
                   },
                   "componentIds": {
                     "type": "array",
-                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                     "items": {
                       "type": "string",
                       "description": "Geode id of a component."
@@ -7611,7 +7486,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -7629,7 +7504,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",
@@ -7802,7 +7677,7 @@
                 },
                 "componentIds": {
                   "type": "array",
-                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                   "items": {
                     "type": "string",
                     "description": "Geode id of a component."
@@ -7897,7 +7772,7 @@
                 },
                 "componentIds": {
                   "type": "array",
-                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                   "items": {
                     "type": "string",
                     "description": "Geode id of a component."
@@ -7993,7 +7868,7 @@
                 },
                 "componentIds": {
                   "type": "array",
-                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                  "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                   "items": {
                     "type": "string",
                     "description": "Geode id of a component."
@@ -8073,7 +7948,7 @@
                 "$id": "api/controller/style/model/surfaces/vertex/attribute",
                 "route": "/attribute",
                 "methods": ["POST"],
-                "description": "Colors the surfaces of the given models by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring: the surfaces named in componentIds, else all of them. Each data must be a model with surfaces; componentIds needs a single id in ids and surfaces of that model. The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+                "description": "Colors the surfaces of the given models by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring: the surfaces named in componentIds, else all of them. Each data must be a model with surfaces; componentIds needs a single id in ids and surfaces of that model. The attribute must be a vertex attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
                 "type": "object",
                 "properties": {
                   "ids": {
@@ -8090,7 +7965,7 @@
                   },
                   "componentIds": {
                     "type": "array",
-                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+                    "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
                     "items": {
                       "type": "string",
                       "description": "Geode id of a component."
@@ -8104,7 +7979,7 @@
                   },
                   "item": {
                     "type": "integer",
-                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+                    "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
                     "minimum": 0
                   },
                   "colormap": {
@@ -8122,7 +7997,7 @@
                   },
                   "timeStep": {
                     "type": "number",
-                    "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+                    "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
                   },
                   "noDataColor": {
                     "type": "string",

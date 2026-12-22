@@ -26,7 +26,7 @@ export interface ControllerAuthLoginParams {
    * Firebase custom token of the user to sign in, as the Cloud-API route
    * cloud_api/auth/custom_token returns it.
    */
-  custom_token: string;
+  customToken: string;
 }
 
 export interface ControllerAuthLoginResponse {
@@ -141,10 +141,10 @@ export interface ControllerDataLoaded {
  * A data loaded from the file.
  */
 export interface ControllerDataLoadedItem {
-  geode_object_type: GeodeObjectType; // Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep.
+  geodeObjectType: GeodeObjectType; // Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep.
   id: DataId; // Id of the loaded data.
   name: string; // Name of the loaded data, as Vease shows it.
-  viewer_object_type: ViewerObjectType; // How Vease displays the data: image, mesh or model.
+  viewerObjectType: ViewerObjectType; // How Vease displays the data: image, mesh or model.
 }
 
 /**
@@ -178,10 +178,10 @@ export interface ControllerDataListResponseResponse {
  * A loaded data.
  */
 export interface ControllerDataListItem {
-  geode_object_type: GeodeObjectType; // Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep.
+  geodeObjectType: GeodeObjectType; // Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep.
   id: DataId; // Id of the data.
   name: string; // Name of the data, as Vease shows it.
-  viewer_object_type: ViewerObjectType; // How Vease displays the data: image, mesh or model.
+  viewerObjectType: ViewerObjectType; // How Vease displays the data: image, mesh or model.
   visible: boolean; // Whether the data is shown.
 }
 
@@ -219,14 +219,14 @@ export interface ControllerDataDetailsResponseResponse {
    */
   components?: ControllerDataComponent[];
   dimension?: number; // Dimension of an image: 2 or 3. Only for an image.
-  geode_object_type: GeodeObjectType; // Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep.
+  geodeObjectType: GeodeObjectType; // Geode type of the data, e.g. PointSet3D, PolygonalSurface3D or BRep.
   id: DataId; // Id of the data.
   name: string; // Name of the data, as Vease shows it.
   /**
-   * Current style of the data in the viewer, as Vease stores it: its visibility, its opacity
-   * (image), its coloring (model), the style of each element kind or component type (points,
-   * edges, cells, polygons, polyhedra, corners, lines, surfaces, blocks) and the time steps
-   * shown. Only these keys are described; the style may hold others.
+   * Current style of the data in the viewer: its visibility, its opacity (image), its
+   * coloring (model), the style of each element kind or component type (points, edges, cells,
+   * polygons, polyhedra, corners, lines, surfaces, blocks) and the time steps shown. Only
+   * these keys are described; the style may hold others.
    */
   style: ControllerDataStyle;
   /**
@@ -235,7 +235,7 @@ export interface ControllerDataDetailsResponseResponse {
    * lines, surfaces, blocks) for a model; none for an image.
    */
   targets: ControllerDataTarget[];
-  viewer_object_type: ViewerObjectType; // How Vease displays the data: image, mesh or model.
+  viewerObjectType: ViewerObjectType; // How Vease displays the data: image, mesh or model.
 }
 
 /**
@@ -246,9 +246,9 @@ export interface ControllerDataAttribute {
   max: AttributeRangeMaximum; // Largest value of the attribute (of its first component).
   min: AttributeRangeMinimum; // Smallest value of the attribute (of its first component).
   name: AttributeName; // Name of the attribute.
-  nb_items: number; // Number of components of each value: 1 for a scalar, 3 for a 3D vector.
+  nbItems: number; // Number of components of each value: 1 for a scalar, 3 for a 3D vector.
   target: ControllerDataTarget; // Target the attribute is on (see targets).
-  time_steps?: number[]; // Time values of an attribute that varies in time. Absent otherwise.
+  timeSteps?: number[]; // Time values of an attribute that varies in time. Absent otherwise.
 }
 
 /**
@@ -302,7 +302,7 @@ export type ControllerDataTarget =
  * A component of the model.
  */
 export interface ControllerDataComponent {
-  geode_id: GeodeId; // Geode id of the component in the model.
+  geodeId: GeodeId; // Geode id of the component in the model.
   items?: GeodeId[]; // Geode ids of the components a collection component holds. Only for a collection component.
   name: string; // Name of the component.
   /**
@@ -345,10 +345,10 @@ export interface ControllerDataComponentStyle {
 }
 
 /**
- * Current style of the data in the viewer, as Vease stores it: its visibility, its opacity
- * (image), its coloring (model), the style of each element kind or component type (points,
- * edges, cells, polygons, polyhedra, corners, lines, surfaces, blocks) and the time steps
- * shown. Only these keys are described; the style may hold others.
+ * Current style of the data in the viewer: its visibility, its opacity (image), its
+ * coloring (model), the style of each element kind or component type (points, edges, cells,
+ * polygons, polyhedra, corners, lines, surfaces, blocks) and the time steps shown. Only
+ * these keys are described; the style may hold others.
  */
 export interface ControllerDataStyle {
   /**
@@ -357,7 +357,6 @@ export interface ControllerDataStyle {
    * polyhedron).
    */
   coloring?: ControllerDataColoring;
-  data_id: DataId; // Id of the data.
   opacity?: number; // Opacity of an image, from 0 (transparent) to 1 (opaque).
   /**
    * Time step shown for each time dependent attribute, keyed by attribute series then by
@@ -382,19 +381,8 @@ export interface ControllerDataColoring {
    * of the attribute it colors by ("vertex", "edge", "cell", "polygon", "polyhedron").
    */
   active?: string;
-  constant?: ControllerDataColor; // Constant color.
+  constant?: string; // Constant color, as a CSS hex color: #rrggbb, or #rrggbbaa when it is not opaque.
   textures?: ControllerDataTexture[]; // Textures applied to the cells or polygons.
-  [property: string]: any;
-}
-
-/**
- * Constant color.
- */
-export interface ControllerDataColor {
-  alpha: number; // Opacity, from 0 (transparent) to 1 (opaque).
-  blue: number; // Blue channel, from 0 to 255.
-  green: number; // Green channel, from 0 to 255.
-  red: number; // Red channel, from 0 to 255.
   [property: string]: any;
 }
 
@@ -403,7 +391,7 @@ export interface ControllerDataColor {
  */
 export interface ControllerDataTexture {
   id: DataId; // Id of the loaded data holding the texture image.
-  texture_name: string; // Name of the texture.
+  textureName: string; // Name of the texture.
   [property: string]: any;
 }
 
@@ -863,7 +851,7 @@ export interface ControllerHorizonStackCreateParams {
    * two horizons and the one below the last, so one more than the horizons. Defaults to
    * unnamed units.
    */
-  unit_names?: string[];
+  unitNames?: string[];
 }
 
 export interface ControllerHorizonStackCreateResponse {
@@ -1077,10 +1065,10 @@ export interface FluffyControllerStyleFailedItem {
  * Colors the cells of the given meshes by a cell attribute (one value per cell) in a
  * viewer, through a colormap over a value range, and makes it their active coloring. Each
  * data must be a mesh with cells (see targets in GET /api/controller/data/details). The
- * attribute must be a cell attribute of each data; item must be below its nb_items,
- * timeStep one of its time values and colormap a known preset. A data that cannot be styled
- * is reported in `failed` without stopping the others: the request fails only when none
- * could be styled.
+ * attribute must be a cell attribute of each data; item must be below its nbItems, timeStep
+ * one of its time values and colormap a known preset. A data that cannot be styled is
+ * reported in `failed` without stopping the others: the request fails only when none could
+ * be styled.
  */
 export interface ControllerStyleMeshCellsCellAttributeParams {
   /**
@@ -1091,7 +1079,7 @@ export interface ControllerStyleMeshCellsCellAttributeParams {
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -1112,7 +1100,7 @@ export interface ControllerStyleMeshCellsCellAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -1305,7 +1293,7 @@ export interface IndecentControllerStyleFailedItem {
  * Colors the cells of the given meshes by a vertex attribute (one value per vertex) in a
  * viewer, through a colormap over a value range, and makes it their active coloring. Each
  * data must be a mesh with cells (see targets in GET /api/controller/data/details). The
- * attribute must be a vertex attribute of each data; item must be below its nb_items,
+ * attribute must be a vertex attribute of each data; item must be below its nbItems,
  * timeStep one of its time values and colormap a known preset. A data that cannot be styled
  * is reported in `failed` without stopping the others: the request fails only when none
  * could be styled.
@@ -1319,7 +1307,7 @@ export interface ControllerStyleMeshCellsVertexAttributeParams {
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -1340,7 +1328,7 @@ export interface ControllerStyleMeshCellsVertexAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -1396,7 +1384,7 @@ export interface HilariousControllerStyleFailedItem {
  * Colors the edges of the given meshes by an edge attribute (one value per edge) in a
  * viewer, through a colormap over a value range, and makes it their active coloring. Each
  * data must be a mesh with edges (see targets in GET /api/controller/data/details). The
- * attribute must be an edge attribute of each data; item must be below its nb_items,
+ * attribute must be an edge attribute of each data; item must be below its nbItems,
  * timeStep one of its time values and colormap a known preset. A data that cannot be styled
  * is reported in `failed` without stopping the others: the request fails only when none
  * could be styled.
@@ -1410,7 +1398,7 @@ export interface ControllerStyleMeshEdgesEdgeAttributeParams {
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -1431,7 +1419,7 @@ export interface ControllerStyleMeshEdgesEdgeAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -1614,7 +1602,7 @@ export interface FriskyControllerStyleFailedItem {
  * Colors the edges of the given meshes by a vertex attribute (one value per vertex) in a
  * viewer, through a colormap over a value range, and makes it their active coloring. Each
  * data must be a mesh with edges (see targets in GET /api/controller/data/details). The
- * attribute must be a vertex attribute of each data; item must be below its nb_items,
+ * attribute must be a vertex attribute of each data; item must be below its nbItems,
  * timeStep one of its time values and colormap a known preset. A data that cannot be styled
  * is reported in `failed` without stopping the others: the request fails only when none
  * could be styled.
@@ -1628,7 +1616,7 @@ export interface ControllerStyleMeshEdgesVertexAttributeParams {
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -1649,7 +1637,7 @@ export interface ControllerStyleMeshEdgesVertexAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -1832,7 +1820,7 @@ export interface ControllerStyleFailedItem2 {
  * Colors the points of the given meshes by a vertex attribute (one value per vertex) in a
  * viewer, through a colormap over a value range, and makes it their active coloring. Each
  * data must be a mesh with points (see targets in GET /api/controller/data/details). The
- * attribute must be a vertex attribute of each data; item must be below its nb_items,
+ * attribute must be a vertex attribute of each data; item must be below its nbItems,
  * timeStep one of its time values and colormap a known preset. A data that cannot be styled
  * is reported in `failed` without stopping the others: the request fails only when none
  * could be styled.
@@ -1846,7 +1834,7 @@ export interface ControllerStyleMeshPointsVertexAttributeParams {
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -1867,7 +1855,7 @@ export interface ControllerStyleMeshPointsVertexAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -1923,7 +1911,7 @@ export interface ControllerStyleFailedItem3 {
  * Colors the polygons of the given meshes by a polygon attribute (one value per polygon) in
  * a viewer, through a colormap over a value range, and makes it their active coloring. Each
  * data must be a mesh with polygons (see targets in GET /api/controller/data/details). The
- * attribute must be a polygon attribute of each data; item must be below its nb_items,
+ * attribute must be a polygon attribute of each data; item must be below its nbItems,
  * timeStep one of its time values and colormap a known preset. A data that cannot be styled
  * is reported in `failed` without stopping the others: the request fails only when none
  * could be styled.
@@ -1937,7 +1925,7 @@ export interface ControllerStyleMeshPolygonsPolygonAttributeParams {
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -1958,7 +1946,7 @@ export interface ControllerStyleMeshPolygonsPolygonAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -2145,7 +2133,7 @@ export interface ControllerStyleFailedItem7 {
  * Colors the polygons of the given meshes by a vertex attribute (one value per vertex) in a
  * viewer, through a colormap over a value range, and makes it their active coloring. Each
  * data must be a mesh with polygons (see targets in GET /api/controller/data/details). The
- * attribute must be a vertex attribute of each data; item must be below its nb_items,
+ * attribute must be a vertex attribute of each data; item must be below its nbItems,
  * timeStep one of its time values and colormap a known preset. A data that cannot be styled
  * is reported in `failed` without stopping the others: the request fails only when none
  * could be styled.
@@ -2159,7 +2147,7 @@ export interface ControllerStyleMeshPolygonsVertexAttributeParams {
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -2180,7 +2168,7 @@ export interface ControllerStyleMeshPolygonsVertexAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -2237,7 +2225,7 @@ export interface ControllerStyleFailedItem8 {
  * polyhedron) in a viewer, through a colormap over a value range, and makes it their active
  * coloring. Each data must be a mesh with polyhedra (see targets in GET
  * /api/controller/data/details). The attribute must be a polyhedron attribute of each data;
- * item must be below its nb_items, timeStep one of its time values and colormap a known
+ * item must be below its nbItems, timeStep one of its time values and colormap a known
  * preset. A data that cannot be styled is reported in `failed` without stopping the others:
  * the request fails only when none could be styled.
  */
@@ -2250,7 +2238,7 @@ export interface ControllerStyleMeshPolyhedraPolyhedronAttributeParams {
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -2271,7 +2259,7 @@ export interface ControllerStyleMeshPolyhedraPolyhedronAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -2413,7 +2401,7 @@ export interface ControllerStyleFailedItem11 {
  * Colors the polyhedra of the given meshes by a vertex attribute (one value per vertex) in
  * a viewer, through a colormap over a value range, and makes it their active coloring. Each
  * data must be a mesh with polyhedra (see targets in GET /api/controller/data/details). The
- * attribute must be a vertex attribute of each data; item must be below its nb_items,
+ * attribute must be a vertex attribute of each data; item must be below its nbItems,
  * timeStep one of its time values and colormap a known preset. A data that cannot be styled
  * is reported in `failed` without stopping the others: the request fails only when none
  * could be styled.
@@ -2427,7 +2415,7 @@ export interface ControllerStyleMeshPolyhedraVertexAttributeParams {
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -2448,7 +2436,7 @@ export interface ControllerStyleMeshPolyhedraVertexAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -2590,7 +2578,7 @@ export interface ControllerStyleFailedItem14 {
  * polyhedron) in a viewer, through a colormap over a value range, and makes it their active
  * coloring: the blocks named in componentIds, else all of them. Each data must be a model
  * with blocks; componentIds needs a single id in ids and blocks of that model. The
- * attribute must be a polyhedron attribute of each data; item must be below its nb_items,
+ * attribute must be a polyhedron attribute of each data; item must be below its nbItems,
  * timeStep one of its time values and colormap a known preset. A data that cannot be styled
  * is reported in `failed` without stopping the others: the request fails only when none
  * could be styled.
@@ -2603,14 +2591,14 @@ export interface ControllerStyleModelBlocksPolyhedronAttributeParams {
   colormap?: string;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -2631,7 +2619,7 @@ export interface ControllerStyleModelBlocksPolyhedronAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -2692,7 +2680,7 @@ export interface ControllerStyleFailedItem15 {
 export interface ControllerStyleModelBlocksVisibilityParams {
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
@@ -2745,7 +2733,7 @@ export interface ControllerStyleModelBlocksColoringParams {
   coloring: ControllerStyleModelBlocksColoringParamsColoring;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
@@ -2803,7 +2791,7 @@ export interface ControllerStyleModelBlocksColorParams {
   color: string;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
@@ -2845,7 +2833,7 @@ export interface ControllerStyleFailedItem18 {
  * viewer, through a colormap over a value range, and makes it their active coloring: the
  * blocks named in componentIds, else all of them. Each data must be a model with blocks;
  * componentIds needs a single id in ids and blocks of that model. The attribute must be a
- * vertex attribute of each data; item must be below its nb_items, timeStep one of its time
+ * vertex attribute of each data; item must be below its nbItems, timeStep one of its time
  * values and colormap a known preset. A data that cannot be styled is reported in `failed`
  * without stopping the others: the request fails only when none could be styled.
  */
@@ -2857,14 +2845,14 @@ export interface ControllerStyleModelBlocksVertexAttributeParams {
   colormap?: string;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -2885,7 +2873,7 @@ export interface ControllerStyleModelBlocksVertexAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -2947,7 +2935,7 @@ export interface ControllerStyleFailedItem19 {
 export interface ControllerStyleModelCornersVisibilityParams {
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
@@ -3000,7 +2988,7 @@ export interface ControllerStyleModelCornersColoringParams {
   coloring: ControllerStyleModelBlocksColoringParamsColoring;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
@@ -3052,7 +3040,7 @@ export interface ControllerStyleModelCornersColorParams {
   color: string;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
@@ -3094,7 +3082,7 @@ export interface ControllerStyleFailedItem22 {
  * viewer, through a colormap over a value range, and makes it their active coloring: the
  * corners named in componentIds, else all of them. Each data must be a model with corners;
  * componentIds needs a single id in ids and corners of that model. The attribute must be a
- * vertex attribute of each data; item must be below its nb_items, timeStep one of its time
+ * vertex attribute of each data; item must be below its nbItems, timeStep one of its time
  * values and colormap a known preset. A data that cannot be styled is reported in `failed`
  * without stopping the others: the request fails only when none could be styled.
  */
@@ -3106,14 +3094,14 @@ export interface ControllerStyleModelCornersVertexAttributeParams {
   colormap?: string;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -3134,7 +3122,7 @@ export interface ControllerStyleModelCornersVertexAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -3231,7 +3219,7 @@ export interface ControllerStyleFailedItem24 {
  * viewer, through a colormap over a value range, and makes it their active coloring: the
  * lines named in componentIds, else all of them. Each data must be a model with lines;
  * componentIds needs a single id in ids and lines of that model. The attribute must be an
- * edge attribute of each data; item must be below its nb_items, timeStep one of its time
+ * edge attribute of each data; item must be below its nbItems, timeStep one of its time
  * values and colormap a known preset. A data that cannot be styled is reported in `failed`
  * without stopping the others: the request fails only when none could be styled.
  */
@@ -3243,14 +3231,14 @@ export interface ControllerStyleModelLinesEdgeAttributeParams {
   colormap?: string;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -3271,7 +3259,7 @@ export interface ControllerStyleModelLinesEdgeAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -3332,7 +3320,7 @@ export interface ControllerStyleFailedItem25 {
 export interface ControllerStyleModelLinesVisibilityParams {
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
@@ -3385,7 +3373,7 @@ export interface ControllerStyleModelLinesColoringParams {
   coloring: ControllerStyleModelBlocksColoringParamsColoring;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
@@ -3437,7 +3425,7 @@ export interface ControllerStyleModelLinesColorParams {
   color: string;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
@@ -3479,7 +3467,7 @@ export interface ControllerStyleFailedItem28 {
  * viewer, through a colormap over a value range, and makes it their active coloring: the
  * lines named in componentIds, else all of them. Each data must be a model with lines;
  * componentIds needs a single id in ids and lines of that model. The attribute must be a
- * vertex attribute of each data; item must be below its nb_items, timeStep one of its time
+ * vertex attribute of each data; item must be below its nbItems, timeStep one of its time
  * values and colormap a known preset. A data that cannot be styled is reported in `failed`
  * without stopping the others: the request fails only when none could be styled.
  */
@@ -3491,14 +3479,14 @@ export interface ControllerStyleModelLinesVertexAttributeParams {
   colormap?: string;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -3519,7 +3507,7 @@ export interface ControllerStyleModelLinesVertexAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -3696,9 +3684,9 @@ export interface ControllerStyleFailedItem32 {
  * a viewer, through a colormap over a value range, and makes it their active coloring: the
  * surfaces named in componentIds, else all of them. Each data must be a model with
  * surfaces; componentIds needs a single id in ids and surfaces of that model. The attribute
- * must be a polygon attribute of each data; item must be below its nb_items, timeStep one
- * of its time values and colormap a known preset. A data that cannot be styled is reported
- * in `failed` without stopping the others: the request fails only when none could be styled.
+ * must be a polygon attribute of each data; item must be below its nbItems, timeStep one of
+ * its time values and colormap a known preset. A data that cannot be styled is reported in
+ * `failed` without stopping the others: the request fails only when none could be styled.
  */
 export interface ControllerStyleModelSurfacesPolygonAttributeParams {
   /**
@@ -3708,14 +3696,14 @@ export interface ControllerStyleModelSurfacesPolygonAttributeParams {
   colormap?: string;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -3736,7 +3724,7 @@ export interface ControllerStyleModelSurfacesPolygonAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;
@@ -3798,7 +3786,7 @@ export interface ControllerStyleFailedItem33 {
 export interface ControllerStyleModelSurfacesVisibilityParams {
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
@@ -3851,7 +3839,7 @@ export interface ControllerStyleModelSurfacesColoringParams {
   coloring: ControllerStyleModelBlocksColoringParamsColoring;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
@@ -3903,7 +3891,7 @@ export interface ControllerStyleModelSurfacesColorParams {
   color: string;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
@@ -3945,7 +3933,7 @@ export interface ControllerStyleFailedItem36 {
  * viewer, through a colormap over a value range, and makes it their active coloring: the
  * surfaces named in componentIds, else all of them. Each data must be a model with
  * surfaces; componentIds needs a single id in ids and surfaces of that model. The attribute
- * must be a vertex attribute of each data; item must be below its nb_items, timeStep one of
+ * must be a vertex attribute of each data; item must be below its nbItems, timeStep one of
  * its time values and colormap a known preset. A data that cannot be styled is reported in
  * `failed` without stopping the others: the request fails only when none could be styled.
  */
@@ -3957,14 +3945,14 @@ export interface ControllerStyleModelSurfacesVertexAttributeParams {
   colormap?: string;
   /**
    * Geode ids of the components to style, as GET /api/controller/data/details lists them in
-   * components (geode_id): at least one, of the type of the route, and only with a single id
+   * components (geodeId): at least one, of the type of the route, and only with a single id
    * in ids. Defaults to every component of that type.
    */
   componentIds?: string[];
   ids: DataId[]; // Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.
   /**
    * Component of the attribute to color by, for a vector attribute, from 0 and below its
-   * nb_items. Defaults to 0.
+   * nbItems. Defaults to 0.
    */
   item?: number;
   /**
@@ -3985,7 +3973,7 @@ export interface ControllerStyleModelSurfacesVertexAttributeParams {
    */
   noDataColor?: string;
   /**
-   * Time value to show, for an attribute that varies in time: one of its time_steps in GET
+   * Time value to show, for an attribute that varies in time: one of its timeSteps in GET
    * /api/controller/data/details. Defaults to the time step already shown, else the first one.
    */
   timeStep?: number;

@@ -1,7 +1,7 @@
 {
   "route": "/attribute",
   "methods": ["POST"],
-  "description": "Colors the points of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with points (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nb_items, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
+  "description": "Colors the points of the given meshes by a vertex attribute (one value per vertex) in a viewer, through a colormap over a value range, and makes it their active coloring. Each data must be a mesh with points (see targets in GET /api/controller/data/details). The attribute must be a vertex attribute of each data; item must be below its nbItems, timeStep one of its time values and colormap a known preset. A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
   "type": "object",
   "properties": {
     "ids": {
@@ -20,7 +20,7 @@
     },
     "item": {
       "type": "integer",
-      "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nb_items. Defaults to 0.",
+      "description": "Component of the attribute to color by, for a vector attribute, from 0 and below its nbItems. Defaults to 0.",
       "minimum": 0
     },
     "colormap": {
@@ -38,7 +38,7 @@
     },
     "timeStep": {
       "type": "number",
-      "description": "Time value to show, for an attribute that varies in time: one of its time_steps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
+      "description": "Time value to show, for an attribute that varies in time: one of its timeSteps in GET /api/controller/data/details. Defaults to the time step already shown, else the first one."
     },
     "noDataColor": {
       "type": "string",

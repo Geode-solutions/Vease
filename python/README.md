@@ -130,7 +130,7 @@ colors = vease.style.distinct_colors(ids)["colors"]
 # Blocks are drawn over the surfaces that bound them: hide them to see those surfaces
 vease.style.model.blocks.visibility(model_id, False)
 components = vease.data.details(model_id)["components"]
-collections = [c["geode_id"] for c in components if "items" in c]
+collections = [c["geodeId"] for c in components if "items" in c]
 legend = vease.style.color_collections(model_id, collections)
 vease.style.color_collections(model_id, [faults_id], color="#d74242")
 
@@ -150,7 +150,7 @@ vease.export.project("/abs/path/session.vease", overwrite=True)
 # data-space ray center + t * direction. The returned camera is in scene coordinates
 # (z multiplied by the z scaling), like vease.viewer.state() and vease.view.camera()
 vease.view.look_at(direction=[0, 0, 1], center=[1000, 2000, -500], view_up=[0, 1, 0])
-surface_id = next(c["geode_id"] for c in components if c["type"] == "Surface")
+surface_id = next(c["geodeId"] for c in components if c["type"] == "Surface")
 vease.view.look_at(direction=[1, 0, 0], id=model_id, component_ids=[surface_id])
 ```
 

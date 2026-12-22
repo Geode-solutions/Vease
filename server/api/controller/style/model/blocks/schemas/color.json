@@ -15,7 +15,7 @@
     },
     "componentIds": {
       "type": "array",
-      "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geode_id): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
+      "description": "Geode ids of the components to style, as GET /api/controller/data/details lists them in components (geodeId): at least one, of the type of the route, and only with a single id in ids. Defaults to every component of that type.",
       "items": {
         "type": "string",
         "description": "Geode id of a component."

@@ -55,12 +55,12 @@ describe("the data-details controller handler", () => {
 
     expect(details).toMatchObject({
       components: [
-        { geode_id: fakeGeodeId("c1"), style: {} },
+        { geodeId: fakeGeodeId("c1"), style: {} },
         {
-          geode_id: fakeGeodeId("s1"),
+          geodeId: fakeGeodeId("s1"),
           style: { visibility: false, coloring: "constant", color: "#d74242" },
         },
-        { geode_id: fakeGeodeId("s2"), style: {} },
+        { geodeId: fakeGeodeId("s2"), style: {} },
       ],
     });
     expect(getComponentStyle).toHaveBeenCalledWith(MODEL.data_id, fakeGeodeId("s1"));
@@ -69,9 +69,9 @@ describe("the data-details controller handler", () => {
   });
 
   test("describes a mesh with its targets and attributes", async () => {
-    const style = { data_id: MESH.data_id, visibility: true, points: { size: 2 }, polygons: {} };
+    const style = { visibility: true, points: { size: 2 }, polygons: {} };
     item.mockResolvedValue(MESH);
-    getStyle.mockReturnValue(style);
+    getStyle.mockReturnValue({ data_id: MESH.data_id, ...style });
     answerAttributes(request, {
       [backSchemas.polygon_attribute_names.$id]: [
         { attribute_name: "depth", nb_items: 1, min_value: 0, max_value: DEPTH_MAX },
@@ -83,8 +83,8 @@ describe("the data-details controller handler", () => {
     expect(details).toMatchObject({
       id: MESH.data_id,
       name: "surface",
-      geode_object_type: "PolygonalSurface3D",
-      viewer_object_type: "mesh",
+      geodeObjectType: "PolygonalSurface3D",
+      viewerObjectType: "mesh",
       targets: ["points", "polygons"],
       style,
     });
@@ -93,7 +93,7 @@ describe("the data-details controller handler", () => {
         target: "polygons",
         location: "polygon",
         name: "depth",
-        nb_items: 1,
+        nbItems: 1,
         min: 0,
         max: DEPTH_MAX,
       },
@@ -134,7 +134,7 @@ describe("the data-details controller handler", () => {
     const details = await controllerHandlers["data-details"]?.({ id: MESH.data_id });
 
     expect(details).toHaveProperty("attributes", [
-      { target: "polygons", location: "vertex", name: "height", nb_items: 1, min: 0, max: 1 },
+      { target: "polygons", location: "vertex", name: "height", nbItems: 1, min: 0, max: 1 },
     ]);
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("polygon attributes"),
