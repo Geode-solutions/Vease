@@ -19,6 +19,7 @@ import type {
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_schemas.json";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import type { useDataStore } from "@ogw_front/stores/data";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -72,7 +73,7 @@ describe("the style/mesh attribute controller commands", () => {
   });
 
   test.each([
-    { params: { name: "velocity", item: VELOCITY_ITEMS }, error: "nb_items 3" },
+    { params: { name: "velocity", item: VELOCITY_ITEMS }, error: "nbItems 3" },
     {
       params: { name: "depth", colormap: "rainbowish" },
       error: 'Unknown colormap "rainbowish"; read vease://colormaps',
@@ -120,9 +121,15 @@ describe("the style/mesh attribute controller commands", () => {
   });
 
   test("applies a time step that exists", async () => {
-    await expect(
-      colorOne(POLYGON_COMMAND, { id: MESH.data_id, name: "pressure", timeStep: TIME_STEP }),
-    ).resolves.toMatchObject({ timeStep: TIME_STEP });
+    const result = await runCommand(POLYGON_COMMAND, {
+      ids: [MESH.data_id],
+      name: "pressure",
+      timeStep: TIME_STEP,
+    });
+
+    expect(result).toMatchObject({ attributes: [{ timeStep: TIME_STEP }] });
+
+    expectRouteResponse(POLYGON_COMMAND, result);
 
     expect(
       styleSetter(stores, "setMeshPolygonsRemotePolygonAttributeTimeStep"),
@@ -179,12 +186,17 @@ describe("the style/mesh attribute controller commands", () => {
   });
 
   test("reports the data of the other viewer type as failed", async () => {
-    await expect(
-      runCommand(POLYGON_COMMAND, { ids: [MESH.data_id, MODEL.data_id], name: "depth" }),
-    ).resolves.toMatchObject({
+    const result = await runCommand(POLYGON_COMMAND, {
+      ids: [MESH.data_id, MODEL.data_id],
+      name: "depth",
+    });
+
+    expect(result).toMatchObject({
       ids: [MESH.data_id],
       attributes: [{ id: MESH.data_id, attribute: "depth" }],
       failed: [{ id: MODEL.data_id, error: '"brep" is a model; use the style/model routes' }],
     });
+
+    expectRouteResponse(POLYGON_COMMAND, result);
   });
 });

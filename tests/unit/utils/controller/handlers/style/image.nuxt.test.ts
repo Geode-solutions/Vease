@@ -18,6 +18,7 @@ import type {
 } from "@vease/utils/external_stores";
 import { IMAGE_STYLE_COMMANDS } from "@vease/utils/controller/handlers/style/image";
 import { STYLE_COMMANDS } from "@vease/utils/controller/handlers/style/index";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import { setDataVisibility } from "@vease/utils/data_actions";
 import type { useDataStore } from "@ogw_front/stores/data";
 
@@ -74,12 +75,14 @@ describe("the style/image controller commands", () => {
   });
 
   test("hides 2D and 3D images through the data tree, then renders once", async () => {
-    await expect(
-      runCommand("style/image/visibility", {
-        ids: [IMAGE_2D.data_id, IMAGE_3D.data_id],
-        visibility: false,
-      }),
-    ).resolves.toStrictEqual({ ids: [IMAGE_2D.data_id, IMAGE_3D.data_id] });
+    const result = await runCommand("style/image/visibility", {
+      ids: [IMAGE_2D.data_id, IMAGE_3D.data_id],
+      visibility: false,
+    });
+
+    expect(result).toStrictEqual({ ids: [IMAGE_2D.data_id, IMAGE_3D.data_id] });
+
+    expectRouteResponse("style/image/visibility", result);
 
     expect(vi.mocked(setDataVisibility).mock.calls).toStrictEqual([
       [IMAGE_2D.data_id, false, ["viewer_1"]],
@@ -90,12 +93,14 @@ describe("the style/image controller commands", () => {
   });
 
   test("sets the opacity of 2D and 3D images, then renders once", async () => {
-    await expect(
-      runCommand("style/image/opacity", {
-        ids: [IMAGE_2D.data_id, IMAGE_3D.data_id],
-        opacity: HALF,
-      }),
-    ).resolves.toStrictEqual({ ids: [IMAGE_2D.data_id, IMAGE_3D.data_id] });
+    const result = await runCommand("style/image/opacity", {
+      ids: [IMAGE_2D.data_id, IMAGE_3D.data_id],
+      opacity: HALF,
+    });
+
+    expect(result).toStrictEqual({ ids: [IMAGE_2D.data_id, IMAGE_3D.data_id] });
+
+    expectRouteResponse("style/image/opacity", result);
 
     const setImageRemoteOpacity = styleSetter(stores, "setImageRemoteOpacity");
 
@@ -108,15 +113,20 @@ describe("the style/image controller commands", () => {
   });
 
   test.each(IMAGE_COMMANDS)("$command rejects a mesh and a model", async ({ command, params }) => {
-    await expect(
-      runCommand(command, { ids: [IMAGE_2D.data_id, MESH.data_id, MODEL.data_id], ...params }),
-    ).resolves.toStrictEqual({
+    const result = await runCommand(command, {
+      ids: [IMAGE_2D.data_id, MESH.data_id, MODEL.data_id],
+      ...params,
+    });
+
+    expect(result).toStrictEqual({
       ids: [IMAGE_2D.data_id],
       failed: [
         { id: MESH.data_id, error: '"surface" is a mesh; use the style/mesh routes' },
         { id: MODEL.data_id, error: '"brep" is a model; use the style/model routes' },
       ],
     });
+
+    expectRouteResponse(command, result);
   });
 
   test.each(NON_IMAGE_CASES)("$command rejects the image $name", async ({ command, image }) => {

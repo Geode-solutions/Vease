@@ -3,7 +3,7 @@ import { consola } from "consola";
 import { expectUpload } from "@vease_server/utils/file_transfer";
 import fs from "node:fs/promises";
 import { getResponseStatus } from "h3";
-import handler from "@vease_server/api/controller/files/upload.post";
+import handler from "@vease_server/api/controller/internal/files/upload.post";
 import os from "node:os";
 import path from "node:path";
 import { uploadEvent } from "@vease_tests/utils/controller_route_events";
@@ -13,7 +13,7 @@ vi.setConfig({ testTimeout: 10_000 });
 const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
 
-describe("the POST /api/controller/files/upload endpoint", () => {
+describe("the POST /api/controller/internal/files/upload endpoint", () => {
   let directory = "";
 
   beforeEach(async () => {
@@ -31,7 +31,7 @@ describe("the POST /api/controller/files/upload endpoint", () => {
     const bytes = Buffer.from("\u0089PNG\u0000\u00FF", "latin1");
 
     await expect(
-      handler(uploadEvent(`/api/controller/files/upload?token=${token}`, bytes)),
+      handler(uploadEvent(`/api/controller/internal/files/upload?token=${token}`, bytes)),
     ).resolves.toStrictEqual({ statusCode: 200, response: {} });
     await expect(fs.readFile(filePath)).resolves.toStrictEqual(bytes);
   });
@@ -43,7 +43,7 @@ describe("the POST /api/controller/files/upload endpoint", () => {
 
     await handler(
       uploadEvent(
-        `/api/controller/files/upload?token=${token}&filePath=${encodeURIComponent(otherPath)}`,
+        `/api/controller/internal/files/upload?token=${token}&filePath=${encodeURIComponent(otherPath)}`,
         Buffer.from("bytes"),
       ),
     );
@@ -55,7 +55,7 @@ describe("the POST /api/controller/files/upload endpoint", () => {
   test("rejects an empty body without consuming the token", async () => {
     const filePath = path.join(directory, "shot.png");
     const token = expectUpload(filePath);
-    const url = `/api/controller/files/upload?token=${token}`;
+    const url = `/api/controller/internal/files/upload?token=${token}`;
     const event = uploadEvent(url, Buffer.alloc(0));
 
     await expect(handler(event)).resolves.toMatchObject({ code: BAD_REQUEST });
@@ -67,13 +67,19 @@ describe("the POST /api/controller/files/upload endpoint", () => {
   });
 
   test("answers 404 to an unknown token before reading the body", async () => {
-    const event = uploadEvent("/api/controller/files/upload?token=unknown", Buffer.alloc(0));
+    const event = uploadEvent(
+      "/api/controller/internal/files/upload?token=unknown",
+      Buffer.alloc(0),
+    );
 
     await expect(handler(event)).resolves.toMatchObject({ code: NOT_FOUND });
   });
 
   test("answers 404 to an unknown token", async () => {
-    const event = uploadEvent("/api/controller/files/upload?token=unknown", Buffer.from("x"));
+    const event = uploadEvent(
+      "/api/controller/internal/files/upload?token=unknown",
+      Buffer.from("x"),
+    );
 
     await expect(handler(event)).resolves.toMatchObject({ code: NOT_FOUND });
     expect(getResponseStatus(event)).toBe(NOT_FOUND);

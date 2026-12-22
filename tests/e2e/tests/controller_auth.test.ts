@@ -62,7 +62,7 @@ test("controller signs the tab in with a custom token", async ({ window }) => {
   // The custom token goes in the body, which Playwright leaves out of its errors
   const login = await expectOk<{ email: string }>(
     await window.request.post(controllerUrl(baseUrl, "auth/login"), {
-      data: { custom_token: customToken },
+      data: { customToken },
     }),
   );
 

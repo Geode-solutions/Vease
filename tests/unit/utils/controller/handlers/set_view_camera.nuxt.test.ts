@@ -12,6 +12,7 @@ import {
   viewerStore,
 } from "@vease_tests/utils/view_fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import type { getHybridViewerStore } from "@vease/utils/external_stores";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import { sentCameras } from "@vease_tests/utils/controller_handler_calls";
@@ -71,6 +72,8 @@ describe("the view controller handlers", () => {
     expect(result).toMatchObject({
       camera: { focalPoint: [0, 0, 0], viewAngle: camera.getViewAngle() },
     });
+
+    expectRouteResponse("view/camera", result);
   });
 
   test("camera renders and sends the final camera to the remote viewer", async () => {
@@ -100,11 +103,12 @@ describe("the view controller handlers", () => {
   });
 
   test("orient sets the camera orientation", async () => {
-    await expect(
-      runControllerCommand("orient-view", { orientation: "zplus" }),
-    ).resolves.toStrictEqual({
-      orientation: "zplus",
-    });
+    const result = await runControllerCommand("orient-view", { orientation: "zplus" });
+
+    expect(result).toStrictEqual({ orientation: "zplus" });
+
+    expectRouteResponse("view/orient", result);
+
     expect(hybridViewerStore.setCameraOrientation).toHaveBeenCalledWith("zplus");
   });
 });

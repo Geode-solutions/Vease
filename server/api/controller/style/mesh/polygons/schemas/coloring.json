@@ -1,23 +1,26 @@
 {
   "route": "/coloring",
   "methods": ["POST"],
+  "description": "Switches the polygons of the given meshes in a viewer between their constant color and their textures. Each data must be a mesh with polygons (see targets in GET /api/controller/data/details). A data that cannot be styled is reported in `failed` without stopping the others: the request fails only when none could be styled.",
   "type": "object",
   "properties": {
     "ids": {
       "type": "array",
+      "description": "Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.",
       "items": {
-        "type": "string",
-        "minLength": 32,
-        "maxLength": 32
+        "title": "DataId",
+        "description": "Id of a loaded data."
       },
       "minItems": 1
     },
     "coloring": {
       "type": "string",
+      "description": "Coloring to show: constant for the color set by the color route, textures for the textures applied to them.",
       "enum": ["constant", "textures"]
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -27,9 +30,46 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "description": "Ids of the styled data.",
+            "items": {
+              "title": "DataId",
+              "description": "Id of a styled data."
+            }
+          },
+          "failed": {
+            "type": "array",
+            "description": "The data that could not be styled, with the reason. Absent when every data was styled.",
+            "items": {
+              "title": "ControllerStyleFailedItem",
+              "type": "object",
+              "description": "A data that could not be styled.",
+              "properties": {
+                "id": {
+                  "title": "DataId",
+                  "description": "Id of the data."
+                },
+                "error": {
+                  "type": "string",
+                  "description": "Why the data could not be styled."
+                }
+              },
+              "required": ["id", "error"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["ids"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

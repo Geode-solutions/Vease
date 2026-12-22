@@ -1,3 +1,9 @@
+import {
+  IMAGE_DETAILS,
+  MESH_DETAILS,
+  MESH_ID,
+  MODEL_DETAILS,
+} from "@vease_tests/utils/data_details_route_fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { consola } from "consola";
 import { createMockEvent } from "@vease_tests/utils/server_utils";
@@ -14,7 +20,14 @@ vi.mock(import("@vease_server/utils/command_bus"), () => ({
 }));
 
 const BAD_REQUEST = 400;
-const DATA_ID = "0123456789abcdef0123456789abcdef";
+const INTERNAL_SERVER_ERROR = 500;
+const DATA_ID = MESH_ID;
+
+const DETAILS_CASES = [
+  { kind: "a mesh with its element styles", details: MESH_DETAILS },
+  { kind: "a model with its components", details: MODEL_DETAILS },
+  { kind: "an image with its dimension", details: IMAGE_DETAILS },
+];
 
 describe("the GET /api/controller/data/details endpoint", () => {
   beforeEach(() => {
@@ -22,19 +35,27 @@ describe("the GET /api/controller/data/details endpoint", () => {
     vi.spyOn(consola, "error").mockReturnValue(undefined);
   });
 
-  test("dispatches data-details with the requested id", async () => {
-    const result = { id: DATA_ID, targets: ["points"] };
-    vi.mocked(dispatchCommand).mockResolvedValue(result);
+  test.each(DETAILS_CASES)("answers the details of $kind", async ({ details }) => {
+    vi.mocked(dispatchCommand).mockResolvedValue(details);
 
-    await expect(handler(detailsEvent(DATA_ID))).resolves.toStrictEqual({
+    await expect(handler(detailsEvent(details.id))).resolves.toStrictEqual({
       statusCode: 200,
-      response: result,
+      response: details,
     });
-    expect(dispatchCommand).toHaveBeenCalledWith("data-details", { id: DATA_ID });
+    expect(dispatchCommand).toHaveBeenCalledWith("data-details", { id: details.id });
+  });
+
+  test("fails on a style group that does not match its schema", async () => {
+    const style = { ...MESH_DETAILS.style, points: { visibility: "hidden" } };
+    vi.mocked(dispatchCommand).mockResolvedValue({ ...MESH_DETAILS, style });
+    const event = detailsEvent(DATA_ID);
+
+    await expect(handler(event)).resolves.toMatchObject({ code: INTERNAL_SERVER_ERROR });
+    expect(getResponseStatus(event)).toBe(INTERNAL_SERVER_ERROR);
   });
 
   test("forwards the viewerId to data-details", async () => {
-    vi.mocked(dispatchCommand).mockResolvedValue({});
+    vi.mocked(dispatchCommand).mockResolvedValue(MESH_DETAILS);
     const event = createMockEvent({
       method: "GET",
       url: `/api/controller/data/details?id=${DATA_ID}&viewerId=viewer_2`,

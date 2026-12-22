@@ -1,0 +1,33 @@
+{
+  "route": "/upload",
+  "methods": ["POST"],
+  "description": "Internal: used by the Vease browser, not meant for scripts. The browser uploads the file an export route asked it to build, as the raw request body; the server writes it where the export route was told to.",
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string",
+      "description": "One-time token of the expected upload, from the command that asked for the file.",
+      "minLength": 1
+    }
+  },
+  "required": ["token"],
+  "additionalProperties": false,
+  "response": {
+    "type": "object",
+    "properties": {
+      "statusCode": {
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
+      },
+      "response": {
+        "type": "object",
+        "description": "The result of the request: always empty.",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "required": ["statusCode", "response"],
+    "additionalProperties": false
+  }
+}

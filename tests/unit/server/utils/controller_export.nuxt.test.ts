@@ -49,7 +49,11 @@ describe("exportToFile()", () => {
     expect(expectUpload).toHaveBeenCalledWith(filePath, { overwrite: false });
     expect(dispatchCommand).toHaveBeenCalledWith(
       "export-report",
-      { verbose: true, format: "csv", uploadUrl: `/api/controller/files/upload?token=${TOKEN}` },
+      {
+        verbose: true,
+        format: "csv",
+        uploadUrl: `/api/controller/internal/files/upload?token=${TOKEN}`,
+      },
       { timeout: LONG_COMMAND_TIMEOUT_MS },
     );
   });
@@ -164,7 +168,11 @@ describe("exportToFile()", () => {
     expect(expectUpload).toHaveBeenCalledWith(filePath, { overwrite: true });
     expect(dispatchCommand).toHaveBeenCalledWith(
       "export-report",
-      { verbose: true, format: "txt", uploadUrl: `/api/controller/files/upload?token=${TOKEN}` },
+      {
+        verbose: true,
+        format: "txt",
+        uploadUrl: `/api/controller/internal/files/upload?token=${TOKEN}`,
+      },
       { timeout: LONG_COMMAND_TIMEOUT_MS },
     );
   });

@@ -1,6 +1,7 @@
 {
   "route": "/colormaps",
   "methods": ["GET"],
+  "description": "Lists the names of the colormap presets Vease can color an attribute with, grouped by category.",
   "type": "object",
   "properties": {},
   "required": [],
@@ -9,17 +10,22 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
       "response": {
         "type": "object",
+        "description": "The result of the request.",
         "properties": {
           "categories": {
             "type": "object",
+            "description": "The colormap preset names of each category, keyed by category name.",
             "additionalProperties": {
               "type": "array",
+              "description": "Names of the colormap presets of the category.",
               "items": {
-                "type": "string"
+                "type": "string",
+                "description": "Name of a colormap preset."
               }
             }
           }

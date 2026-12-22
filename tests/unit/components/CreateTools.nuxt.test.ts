@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { markRaw, nextTick } from "vue";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import CreateTools from "@vease/components/CreateTools.vue";
 import type GlassCardComponent from "@ogw_front/components/GlassCard.vue";
-import { markRaw } from "vue";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -24,6 +24,22 @@ const TOOL_ID_ONE = "tool-alpha";
 const TOOL_TITLE_ONE = "Alpha Tool";
 const TOOL_DESC_ONE = "Description for alpha tool";
 const DUMMY_COMPONENT_NAME = "DummyToolComponent";
+const OPENING_TOOL_ID = "tool-opening";
+const OPENED_DATA_ID = "problem-data";
+
+function registerOpeningTool(): void {
+  const userInterfaceStore = useUserInterfaceStore();
+  userInterfaceStore.toolsDefinitions.push({
+    id: OPENING_TOOL_ID,
+    title: "Opening Tool",
+    opens: ["PhysicalProblem"],
+    component: markRaw({
+      name: "OpeningToolComponent",
+      props: ["dataId"],
+      template: "<div class='opening-tool-stub'>{{ dataId ?? 'new' }}</div>",
+    }),
+  });
+}
 
 describe("the CreateTools component", () => {
   beforeEach(() => {
@@ -117,5 +133,60 @@ describe("the CreateTools component", () => {
     await card.trigger("click");
 
     expect(wrapper.text()).toContain(`Component not found for **${TOOL_ID_ONE}**`);
+  });
+
+  test("opens a data of the object tree in the tool that opens its type", async () => {
+    registerOpeningTool();
+    const userInterfaceStore = useUserInterfaceStore();
+    userInterfaceStore.showCreateTools = false;
+    const wrapper = mountWithPlugins(CreateTools);
+
+    const opened = userInterfaceStore.openObject({
+      id: OPENED_DATA_ID,
+      geode_object_type: "PhysicalProblem",
+    });
+    await nextTick();
+
+    expect(opened).toBe(true);
+    expect(userInterfaceStore.showCreateTools).toBe(true);
+    expect(wrapper.find(".opening-tool-stub").text()).toBe(OPENED_DATA_ID);
+  });
+
+  test("a tool chosen in the list starts without a data", async () => {
+    registerOpeningTool();
+    const userInterfaceStore = useUserInterfaceStore();
+    const wrapper = mountWithPlugins(CreateTools);
+    userInterfaceStore.openObject({ id: OPENED_DATA_ID, geode_object_type: "PhysicalProblem" });
+    await nextTick();
+
+    await wrapper.find(".back-btn button").trigger("click");
+    await wrapper.find(`[data-testid="createToolCard-${OPENING_TOOL_ID}"]`).trigger("click");
+
+    expect(userInterfaceStore.openedObject).toBeUndefined();
+    expect(wrapper.find(".opening-tool-stub").text()).toBe("new");
+  });
+
+  test("closing the tools forgets the opened data", async () => {
+    registerOpeningTool();
+    const userInterfaceStore = useUserInterfaceStore();
+    mountWithPlugins(CreateTools);
+    userInterfaceStore.openObject({ id: OPENED_DATA_ID, geode_object_type: "PhysicalProblem" });
+    await nextTick();
+
+    userInterfaceStore.setShowCreateTools(false);
+    await nextTick();
+
+    expect(userInterfaceStore.openedObject).toBeUndefined();
+  });
+
+  test("a data no active tool opens is not opened", () => {
+    registerOpeningTool();
+    const userInterfaceStore = useUserInterfaceStore();
+
+    expect(userInterfaceStore.openObject({ id: OPENED_DATA_ID, geode_object_type: "BRep" })).toBe(
+      false,
+    );
+    expect(userInterfaceStore.openObject({ geode_object_type: "PhysicalProblem" })).toBe(false);
+    expect(userInterfaceStore.openedObject).toBeUndefined();
   });
 });

@@ -1,40 +1,48 @@
 {
   "route": "/threshold",
   "methods": ["POST"],
+  "description": "Shows only the elements of the data whose attribute value lies in a range, in a viewer, or removes the threshold. Every data must hold the attribute on the same kind of element, as a time series for all of them or for none; a time series is thresholded on its first time step.",
   "type": "object",
   "properties": {
     "ids": {
       "type": "array",
+      "description": "Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.",
       "items": {
-        "type": "string",
-        "minLength": 32,
-        "maxLength": 32
+        "title": "DataId",
+        "description": "Id of a loaded data."
       },
       "minItems": 1
     },
     "remove": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "true removes the threshold from the data, and the other settings are ignored. Defaults to false."
     },
     "attribute": {
       "type": "string",
+      "description": "Name of the attribute, as GET /api/controller/data/details lists it in attributes; needed unless remove is true.",
       "minLength": 1
     },
     "location": {
       "type": "string",
+      "description": "Element kind the attribute is stored on: vertex (or point, the same), edge, cell, polygon or polyhedron. cell also matches edge, polygon and polyhedron attributes. Defaults to the first kind holding the attribute.",
       "enum": ["vertex", "edge", "cell", "polygon", "polyhedron", "point"]
     },
     "item": {
       "type": "integer",
+      "description": "Component of the attribute to threshold on, for a vector attribute, from 0. Defaults to 0.",
       "minimum": 0
     },
     "minimum": {
-      "type": "number"
+      "type": "number",
+      "description": "Lowest value kept. Give both minimum and maximum, or neither: the range then spans the values of the attribute over every data."
     },
     "maximum": {
-      "type": "number"
+      "type": "number",
+      "description": "Highest value kept. Give both minimum and maximum, or neither: the range then spans the values of the attribute over every data."
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -44,9 +52,47 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "description": "Ids of the data the filter was applied to.",
+            "items": {
+              "title": "DataId",
+              "description": "Id of a filtered data."
+            }
+          },
+          "attribute": {
+            "title": "AttributeName",
+            "description": "Name of the thresholded attribute. Absent when the threshold was removed."
+          },
+          "location": {
+            "title": "ControllerDataAttributeLocation",
+            "type": "string",
+            "description": "Element kind the attribute was found on, in the first data. Absent when the threshold was removed.",
+            "enum": ["vertex", "edge", "cell", "polygon", "polyhedron"]
+          },
+          "item": {
+            "title": "AttributeItem",
+            "description": "The thresholded component of the attribute. Absent when the threshold was removed."
+          },
+          "minimum": {
+            "title": "AttributeRangeMinimum",
+            "description": "Lowest value kept. Absent when the threshold was removed."
+          },
+          "maximum": {
+            "title": "AttributeRangeMaximum",
+            "description": "Highest value kept. Absent when the threshold was removed."
+          }
+        },
+        "required": ["ids"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

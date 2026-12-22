@@ -1,5 +1,6 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { expectRouteResponse, fakeDataId } from "@vease_tests/utils/route_response";
 import { deleteData } from "@vease/utils/data_actions";
 import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
@@ -19,7 +20,7 @@ vi.mock(import("@vease/utils/data_actions"), () => ({
 }));
 
 const ITEM: DataItem = {
-  data_id: "mesh-1",
+  data_id: fakeDataId("mesh-1"),
   geode_id: "geode-1",
   name: "surface",
   viewer_object_type: "mesh",
@@ -28,7 +29,8 @@ const ITEM: DataItem = {
   created_at: "2026-10-08",
 };
 
-const OTHER_ID = "mesh-2";
+const OTHER_ID = fakeDataId("mesh-2");
+const UNKNOWN_ID = fakeDataId("unknown");
 const ONCE = 1;
 
 const dataStore = { item: vi.fn<(id: string) => Promise<DataItem>>() };
@@ -45,11 +47,12 @@ describe("the delete-data controller handler", () => {
   });
 
   test("deletes every listed data and renders once", async () => {
-    await expect(
-      runControllerCommand("delete-data", { ids: [ITEM.data_id, OTHER_ID] }),
-    ).resolves.toStrictEqual({
-      ids: [ITEM.data_id, OTHER_ID],
-    });
+    const deleted = await runControllerCommand("delete-data", { ids: [ITEM.data_id, OTHER_ID] });
+
+    expect(deleted).toStrictEqual({ ids: [ITEM.data_id, OTHER_ID] });
+
+    expectRouteResponse("data/delete", deleted);
+
     expect(deleteData).toHaveBeenCalledWith(ITEM.data_id);
     expect(deleteData).toHaveBeenCalledWith(OTHER_ID);
     expect(renderEveryViewer).toHaveBeenCalledTimes(ONCE);
@@ -58,16 +61,22 @@ describe("the delete-data controller handler", () => {
   test("reports the unknown ids and deletes the others", async () => {
     dataStore.item
       .mockResolvedValueOnce(ITEM)
-      .mockRejectedValueOnce(new Error("Item not found: nope"));
+      .mockRejectedValueOnce(new Error(`Item not found: ${UNKNOWN_ID}`));
 
-    await expect(
-      runControllerCommand("delete-data", { ids: [ITEM.data_id, "nope"] }),
-    ).resolves.toStrictEqual({
+    const deleted = await runControllerCommand("delete-data", { ids: [ITEM.data_id, UNKNOWN_ID] });
+
+    expect(deleted).toStrictEqual({
       ids: [ITEM.data_id],
       failed: [
-        { id: "nope", error: 'No data with id "nope"; read vease://data for the loaded data' },
+        {
+          id: UNKNOWN_ID,
+          error: `No data with id "${UNKNOWN_ID}"; read vease://data for the loaded data`,
+        },
       ],
     });
+
+    expectRouteResponse("data/delete", deleted);
+
     expect(deleteData).toHaveBeenCalledTimes(ONCE);
   });
 

@@ -23,7 +23,7 @@ describe("controller client", () => {
   let failNextReply = false;
   const replyMock = vi.fn<(body: unknown) => void>();
 
-  registerEndpoint("/api/controller/commands/reply", {
+  registerEndpoint("/api/controller/internal/commands/reply", {
     method: "POST",
     handler: async (event) => {
       if (failNextReply) {

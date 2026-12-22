@@ -11,6 +11,7 @@ import type { Description, IconName, Title } from "@ogw_front/types/ui";
 import type { SchemaDefinition, TableName } from "@ogw_internal/database/types";
 import type { Bounds } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
 import type { ModelComponentRelationRecord } from "@ogw_internal/database/tables/model_components_relation";
@@ -36,6 +37,10 @@ interface ExtensionTool {
   // "icon": iconSource is an icon of the app icon set (ph-...), "svg": the url of an svg image
   iconType?: string;
   iconSource?: IconName;
+  // The data types the tool opens from the object tree: the tool is shown with the id of the
+  // Opened data as its dataId prop. Every tool component receives dataId, undefined unless the
+  // Tool was opened from the object tree, so only the tools that declare opens need to read it
+  opens?: GeodeObjectType[];
 }
 
 interface ExtensionTab {
