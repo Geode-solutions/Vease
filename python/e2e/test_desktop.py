@@ -60,9 +60,9 @@ def vease() -> Iterator[Vease]:
     if sys.platform != "win32":
         # Vease leads its own process group, with its back and viewer
         deadline = time.monotonic() + STOP_TIMEOUT
-        while _group_alive(process.process.pid) and time.monotonic() < deadline:
+        while _group_alive(process.pid) and time.monotonic() < deadline:
             time.sleep(0.2)
-        assert not _group_alive(process.process.pid), "Vease left processes behind"
+        assert not _group_alive(process.pid), "Vease left processes behind"
 
 
 def screenshot(vease: Vease, path: Path) -> bytes:
