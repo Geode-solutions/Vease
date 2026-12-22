@@ -35,6 +35,7 @@ describe("the preferences menu", () => {
     expect(useLanguage().language.value).toBe("fr");
     expect(document.querySelector("[data-testid='preferences']")?.textContent).toContain("Langue");
     expect(localStorage.getItem("ogw-language")).toBe('"fr"');
+
     wrapper.unmount();
   });
 
@@ -45,6 +46,7 @@ describe("the preferences menu", () => {
 
     expect(useFeaturesStore().dotMode).toBe("off");
     expect(localStorage.getItem("ogw-featureDots")).toBe('"off"');
+
     wrapper.unmount();
   });
 });

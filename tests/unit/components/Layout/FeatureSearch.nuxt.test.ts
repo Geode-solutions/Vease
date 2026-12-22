@@ -50,6 +50,7 @@ describe("the search of the features", () => {
     await searchFor(wrapper, query);
 
     expect(resultIds(wrapper)[0]).toBe(expected);
+
     wrapper.unmount();
   });
 
@@ -64,6 +65,7 @@ describe("the search of the features", () => {
     await wrapper.find(`[data-testid='${RESULT_PREFIX}ruler']`).trigger("click");
 
     expect(onClick).toHaveBeenCalledWith(expect.any(Event));
+
     wrapper.unmount();
   });
 
@@ -76,6 +78,7 @@ describe("the search of the features", () => {
 
     expect(userInterfaceStore.showCreateTools).toBe(true);
     expect(userInterfaceStore.openedObject).toStrictEqual({ toolId: "Curve" });
+
     wrapper.unmount();
   });
 
@@ -93,6 +96,7 @@ describe("the search of the features", () => {
     await searchFor(wrapper, "zzzz");
 
     expect(featuresStore.highlighted).toBeUndefined();
+
     wrapper.unmount();
   });
 
@@ -103,6 +107,7 @@ describe("the search of the features", () => {
     await wrapper.find("[data-testid='featureSearchDetails-ruler']").trigger("click");
 
     expect(useFeaturesStore().opened).toBe("ruler");
+
     wrapper.unmount();
   });
 
@@ -117,6 +122,7 @@ describe("the search of the features", () => {
     await wrapper.find("input").trigger("keydown", { key: "Escape" });
 
     expect(resultIds(wrapper)).toStrictEqual([]);
+
     wrapper.unmount();
   });
 
@@ -129,6 +135,7 @@ describe("the search of the features", () => {
 
     expect(useUserInterfaceStore().showStepper).toBe(false);
     expect(wrapper.text()).toContain("Available once Vease has started");
+
     wrapper.unmount();
   });
 
@@ -140,6 +147,7 @@ describe("the search of the features", () => {
 
     expect(useUserInterfaceStore().showChatPiP).toBe(true);
     expect(useUserInterfaceStore().chatDraft).toBe("seismic inversion");
+
     wrapper.unmount();
   });
 
@@ -160,6 +168,7 @@ describe("the search of the features", () => {
     await searchFor(nextWrapper, "faille");
 
     expect(resultIds(nextWrapper)).not.toContain("createFault");
+
     nextWrapper.unmount();
   });
 });
