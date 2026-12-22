@@ -3,6 +3,7 @@ import { controllerHandlers } from "@vease/utils/controller/index";
 import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 import { setupActivePinia } from "@vease_tests/utils";
+import { toErrorResponse } from "@ogw_shared/utils/error_response";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -104,6 +105,18 @@ describe("the viewer management controller handlers", () => {
     await expect(controllerHandlers["create-viewer"]?.({})).rejects.toThrow(
       "A project shows at most 4 viewers",
     );
+  });
+
+  test("create-viewer keeps the response of a failed microservice call", async () => {
+    const data = { code: 404, name: "Not Found", description: "No view with this id" };
+    const failure = Object.assign(new Error("Request failed"), { data });
+    vi.spyOn(useViewersStore(), "createViewer").mockRejectedValue(failure);
+
+    const error: unknown = await controllerHandlers["create-viewer"]?.({}).catch(
+      (error_: unknown) => error_,
+    );
+
+    expect(toErrorResponse(error)).toStrictEqual(data);
   });
 
   test("close-viewer closes the viewer and lists the open ones", async () => {

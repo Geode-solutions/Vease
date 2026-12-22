@@ -1,9 +1,9 @@
 // Local imports
 import {
   ControllerError,
-  type ErrorCause,
-  errorCause,
+  type ErrorStatus,
   errorMessage,
+  errorStatus,
 } from "@vease/utils/controller/errors";
 import type { Index, Message } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -19,10 +19,10 @@ interface EachDataResult<Result> {
   failed: FailedData[];
 }
 
-// Failures with different statuses have no status in common
-function sharedCause(causes: (ErrorCause | undefined)[]): ErrorCause | undefined {
-  const [first] = causes;
-  if (causes.some((cause) => cause?.code !== first?.code)) {
+// Failures with different codes have no status in common
+function sharedStatus(statuses: (ErrorStatus | undefined)[]): ErrorStatus | undefined {
+  const [first] = statuses;
+  if (statuses.some((status) => status?.code !== first?.code)) {
     return undefined;
   }
   return first;
@@ -41,20 +41,20 @@ async function forEachData<Result>(
   );
   const done: { id: DataId; result: Result }[] = [];
   const failed: FailedData[] = [];
-  const causes: (ErrorCause | undefined)[] = [];
+  const statuses: (ErrorStatus | undefined)[] = [];
   for (const [index, outcome] of settled.entries()) {
     const dataId = ids[index] ?? "";
     if (outcome.status === "fulfilled") {
       done.push({ id: dataId, result: outcome.value });
     } else {
       failed.push({ id: dataId, error: errorMessage(outcome.reason) });
-      causes.push(errorCause(outcome.reason));
+      statuses.push(errorStatus(outcome.reason));
     }
   }
   if (done.length === 0) {
     throw new ControllerError(
       [...new Set(failed.map(({ error }) => error))].join("; "),
-      sharedCause(causes),
+      sharedStatus(statuses),
     );
   }
   return { ids: done.map(({ id }) => id), results: done.map(({ result }) => result), failed };
