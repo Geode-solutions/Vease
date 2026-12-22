@@ -7,6 +7,7 @@ import { type RouteSchema, type Schema, isSchema } from "@vease_tests/utils/rout
 
 // A route schema file of server/api/controller, as the generator reads it
 interface SourceRoute {
+  // From server/api, with "/" on every system
   file: string;
   $id: string;
   schema: Schema;
@@ -20,7 +21,7 @@ function isRouteFile(file: string): boolean {
 
 // The $id the generator gives a route: api/<folders of its schemas folder>/<route without its leading slash> (generate_schemas.js in OpenGeodeWeb-Microservice)
 function generatedId(file: string, schema: Schema): string {
-  const folders = path.dirname(path.dirname(file)).split(path.sep);
+  const folders = path.dirname(path.dirname(file)).split("/");
   let route = "";
   if (typeof schema.route === "string") {
     route = schema.route.replace(/^\//u, "");
@@ -31,7 +32,7 @@ function generatedId(file: string, schema: Schema): string {
 // Every route schema file under server/api/controller, with the $id of its generated route
 function sourceRoutes(): SourceRoute[] {
   return readdirSync(path.join(API_DIR, "controller"), { recursive: true, encoding: "utf8" })
-    .map((file) => path.join("controller", file))
+    .map((file) => path.posix.join("controller", ...file.split(path.sep)))
     .filter((file) => isRouteFile(file))
     .toSorted()
     .flatMap((file) => {
