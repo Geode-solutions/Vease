@@ -25,10 +25,17 @@ import {
 import { navigateToDataManagerPage, navigateToViewerPage } from "@vease_tests/utils/navigate";
 import { openMeshMenu, toggleModelCorners } from "@vease_tests/utils/object_tree";
 import {
+  resetCamera,
+  selectCameraOrientation,
+  setZScaling,
+  toggleCameraOrientation,
+} from "#ogw_e2e/camera_interaction.js";
+import {
   setMeshEdgesColor,
   setMeshEdgesWidth,
   setMeshPolygonsVertexAttribute,
 } from "#ogw_e2e/data/index.js";
+import { expectZScaling } from "@vease_tests/utils/scene_tools";
 import { loadVeaseTestDatas } from "@vease_tests/utils/load";
 import { openCrsByButton } from "@vease_tests/utils/crs";
 import { test } from "@vease_tests/utils/fixtures";
@@ -42,6 +49,7 @@ const colorMapName = "vikO";
 const LAMBERT_93 = "RGF93 v1 / Lambert-93";
 const edgesWidth = 5;
 const modifiedEdgesWidth = 2;
+const zScaleValue = 3;
 
 test.use({ suiteId: import.meta.url });
 
@@ -104,6 +112,16 @@ test("assign a crs to the model", async ({ window }) => {
   await expect(window.getByTestId("projectCrs")).toContainText("EPSG:2154");
 });
 
+// The z scaling and the camera are saved with the project
+test("z scaling and camera orientation", async ({ window }) => {
+  await setZScaling(window, zScaleValue);
+  await resetCamera(window);
+  await toggleCameraOrientation(window);
+  await selectCameraOrientation(window, "X+");
+  await closeAllMenus(window);
+  await moveMouseOutOfTheWay(window);
+});
+
 test("export project", async ({ window, electronApp }, testInfo) => {
   exportedProjectPath = testInfo.outputPath("project.vease");
   await exportProject(window, exportedProjectPath, electronApp);
@@ -118,6 +136,8 @@ test("import exported project", async ({ restartApp }) => {
   await moveMouseOutOfTheWay(window);
 
   await expect(window.getByTestId("projectCrs")).toContainText("EPSG:2154");
+  await expectZScaling(window, zScaleValue);
+  await moveMouseOutOfTheWay(window);
 });
 
 // The app was restarted by the previous test: the window fixture still points to the closed page
@@ -141,5 +161,6 @@ test("import modified project", async ({ restartApp }) => {
 
   const window = await restartApp();
   await importProject(window, modifiedProjectPath);
+  await expectZScaling(window, zScaleValue);
   await moveMouseOutOfTheWay(window);
 });

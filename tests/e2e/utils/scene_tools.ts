@@ -34,4 +34,18 @@ async function expectFirstPlaneOrigin(window: Page, [x, y, z]: readonly number[]
   await expect(inputs.nth(2)).toHaveValue(String(z));
 }
 
-export { expectFirstPlaneOrigin, openSceneMenuItem, setSceneTextStyle };
+// Opens the z scaling panel to read its value, then closes it again
+async function expectZScaling(window: Page, zScaleValue: number): Promise<void> {
+  await closeAllMenus(window);
+  await window.getByTestId("zScalingButton").click();
+  await waitForActionSettled(window);
+  const input = window.getByTestId("zScaleInput").locator("input");
+
+  await expect(input).toHaveValue(String(zScaleValue));
+
+  await window.getByTestId("zScalingButton").click();
+  await waitForActionSettled(window);
+  await expect(input).toBeHidden();
+}
+
+export { expectFirstPlaneOrigin, expectZScaling, openSceneMenuItem, setSceneTextStyle };
