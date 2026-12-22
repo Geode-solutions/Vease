@@ -24,8 +24,19 @@ describe("the controller route schemas", () => {
     expect(routes).not.toHaveLength(0);
   });
 
-  test("are generated from the source schema files, with their description and request", () => {
+  test("are generated from the source schema files", () => {
     expect(unsyncedRoutes(sourceRoutes(), routes)).toStrictEqual([]);
+  });
+
+  test("are out of sync when a source response changes without npm run json", () => {
+    const sources = sourceRoutes();
+    for (const { schema } of sources) {
+      schema.response = { type: "object", description: "Changed" };
+    }
+
+    expect(unsyncedRoutes(sources, routes)).toContain(
+      "api/controller/version/response/description: differs from controller/schemas/version.json",
+    );
   });
 
   test("describe what every route does", () => {

@@ -1,13 +1,16 @@
 // What the data-details browser command answers, for the response check of GET /api/controller/data/details
 
-const MESH_ID = "0123456789abcdef0123456789abcdef";
-const MODEL_ID = "1123456789abcdef0123456789abcdef";
-const IMAGE_ID = "2123456789abcdef0123456789abcdef";
-const TEXTURE_ID = "3123456789abcdef0123456789abcdef";
+// Local imports
+import { fakeDataId, fakeGeodeId } from "@vease_tests/utils/route_response";
 
-const SURFACE_GEODE_ID = "00000000-0000-0000-0000-000000000001";
-const CORNER_GEODE_ID = "00000000-0000-0000-0000-000000000002";
-const COLLECTION_GEODE_ID = "00000000-0000-0000-0000-000000000003";
+const MESH_ID = fakeDataId("mesh-1");
+const MODEL_ID = fakeDataId("model-1");
+const IMAGE_ID = fakeDataId("image-1");
+const TEXTURE_ID = fakeDataId("texture-1");
+
+const SURFACE_GEODE_ID = fakeGeodeId("surface-1");
+const CORNER_GEODE_ID = fakeGeodeId("corner-1");
+const COLLECTION_GEODE_ID = fakeGeodeId("collection-1");
 
 const DARK = { red: 20, green: 20, blue: 20, alpha: 1 };
 const WHITE = { red: 255, green: 255, blue: 255, alpha: 1 };

@@ -43,11 +43,40 @@ function sourceRoutes(): SourceRoute[] {
     });
 }
 
-function requestPropertyNames(schema: Schema): string[] {
-  if (!isSchema(schema.properties)) {
+// A schema that only names a shared type ({"title": "DataId"}): the generator fills in its definition, which follows the installed OpenGeodeWeb packages
+function isSharedTypeStub(schema: Schema): boolean {
+  return (
+    typeof schema.title === "string" &&
+    Object.keys(schema).every((key) => key === "title" || key === "description")
+  );
+}
+
+function isArray(value: unknown): value is unknown[] {
+  return Array.isArray(value);
+}
+
+// The paths at which a generated value differs from its source, the definitions of the shared types aside
+function differingPaths(source: unknown, generated: unknown, location: string): string[] {
+  if (isArray(source) && isArray(generated) && source.length === generated.length) {
+    return source.flatMap((item, index) =>
+      differingPaths(item, generated[index], `${location}/${index}`),
+    );
+  }
+  if (isSchema(source) && isSchema(generated)) {
+    const keys = new Set(Object.keys(source));
+    if (!isSharedTypeStub(source)) {
+      for (const key of Object.keys(generated)) {
+        keys.add(key);
+      }
+    }
+    return [...keys].flatMap((key) =>
+      differingPaths(source[key], generated[key], `${location}/${key}`),
+    );
+  }
+  if (source === generated) {
     return [];
   }
-  return Object.keys(schema.properties).toSorted();
+  return [location];
 }
 
 // What a generated route lacks of its source file: none when vease_schemas.json was regenerated after the last schema change
@@ -55,14 +84,10 @@ function sourceMismatches(source: SourceRoute, route: RouteSchema | undefined): 
   if (route === undefined) {
     return [`${source.file}: no generated route ${source.$id}`];
   }
-  const mismatches: string[] = [];
-  if (route.description !== source.schema.description) {
-    mismatches.push(`${source.$id}: description differs from ${source.file}`);
-  }
-  if (requestPropertyNames(route).join(",") !== requestPropertyNames(source.schema).join(",")) {
-    mismatches.push(`${source.$id}: request properties differ from ${source.file}`);
-  }
-  return mismatches;
+  // The generator adds the $id
+  return differingPaths({ ...source.schema, $id: source.$id }, route, source.$id).map(
+    (location) => `${location}: differs from ${source.file}`,
+  );
 }
 
 // Every difference between the source route schema files and the generated routes, stale generated routes included
