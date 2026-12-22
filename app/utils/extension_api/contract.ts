@@ -29,6 +29,12 @@ type ToolId = string;
 // A tab of the data manager, by the id its definition declares
 type DataManagerTabId = string;
 
+interface ToolTexts {
+  title?: Title;
+  description?: Description;
+  keywords?: string[];
+}
+
 interface ExtensionTool {
   id: ToolId;
   component: Component;
@@ -41,6 +47,12 @@ interface ExtensionTool {
   // Opened data as its dataId prop. Every tool component receives dataId, undefined unless the
   // Tool was opened from the object tree, so only the tools that declare opens need to read it
   opens?: GeodeObjectType[];
+  // Everyday words that find the tool in the search of Vease
+  keywords?: string[];
+  // Marks the tool with a dot until the user has viewed it
+  isNew?: boolean;
+  // The title, description and keywords above are in English: their translations, by language
+  translations?: Partial<Record<"fr", ToolTexts>>;
 }
 
 interface ExtensionTab {

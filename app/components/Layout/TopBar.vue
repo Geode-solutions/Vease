@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import BrandMark from "@vease/components/Layout/BrandMark.vue";
 import ColorThemeToggle from "@vease/components/Layout/ColorThemeToggle.vue";
+import FeatureHint from "@ogw_front/components/Feature/Hint.vue";
+import FeatureSearch from "@vease/components/Layout/FeatureSearch.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
+import PreferencesMenu from "@vease/components/Layout/PreferencesMenu.vue";
 import SaveBeforeOpenDialog from "@vease/components/Layout/SaveBeforeOpenDialog.vue";
 import { Status } from "@ogw_front/utils/status";
 import ViewersLayoutSwitcher from "@ogw_front/components/Viewers/ViewersLayoutSwitcher.vue";
@@ -12,6 +15,7 @@ import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 const userInterfaceStore = useUserInterfaceStore();
 const infraStore = getInfraStore();
+const { t: translate } = useNuxtApp().$i18n;
 const { openProject, pendingChoice, choose } = useOpenProject();
 
 // GlassCard stops the clicks the menu would close on: its actions close it
@@ -93,11 +97,16 @@ function onImportFileSelected(event): void {
     </div>
 
     <v-spacer />
+    <FeatureSearch />
+    <v-spacer />
 
     <!-- Action Buttons -->
     <div class="d-flex align-center ga-3">
       <ViewersLayoutSwitcher class="mr-2" />
-      <ColorThemeToggle />
+      <div class="d-flex">
+        <ColorThemeToggle />
+        <PreferencesMenu />
+      </div>
       <v-btn
         data-testid="layoutImportButton"
         color="accent"
@@ -109,7 +118,8 @@ function onImportFileSelected(event): void {
         :disabled="!infraStore.microservices_connected"
         @click="userInterfaceStore.setShowStepper(!userInterfaceStore.showStepper)"
       >
-        Import
+        {{ translate("features.import.name") }}
+        <FeatureHint feature="import" location="bottom" />
       </v-btn>
       <v-btn
         color="primary"
@@ -122,7 +132,8 @@ function onImportFileSelected(event): void {
         :disabled="!infraStore.microservices_connected"
         @click="userInterfaceStore.setShowCreateTools(!userInterfaceStore.showCreateTools)"
       >
-        Create
+        {{ translate("features.create.name") }}
+        <FeatureHint feature="create" location="bottom" />
       </v-btn>
     </div>
 

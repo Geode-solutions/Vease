@@ -1,0 +1,50 @@
+{
+  "features": {
+    "import": {
+      "name": "Importer",
+      "description": "Charge des fichiers dans le projet.",
+      "keywords": "ouvrir, charger, ajouter, fichier, données, maillage, lire, envoyer"
+    },
+    "create": {
+      "name": "Créer",
+      "description": "Ouvre les outils qui créent de nouveaux objets : points, courbes, surfaces et piles d'horizons.",
+      "keywords": "nouveau, dessiner, ajouter, objet, construire, faire"
+    },
+    "createPoint": {
+      "name": "Points",
+      "description": "Crée un ou plusieurs points aux coordonnées exactes depuis la vue.",
+      "keywords": "créer un point, nouveau point, coordonnées, xyz, puits, emplacement"
+    },
+    "createCurve": {
+      "name": "Courbe",
+      "description": "Crée une courbe en choisissant des points dans la vue.",
+      "keywords": "créer une courbe, dessiner, ligne, polyligne, tracer, numériser"
+    },
+    "createPolygonalSurface": {
+      "name": "Surface",
+      "description": "Crée une surface polygonale en choisissant des points dans la vue.",
+      "keywords": "créer une surface, dessiner, polygone, face, contour"
+    },
+    "createHorizonStack": {
+      "name": "Pile d'horizons",
+      "description": "Crée une colonne stratigraphique à partir des noms d'horizons et d'unités.",
+      "keywords": "stratigraphie, colonne, couches, unités, horizons, géologie"
+    }
+  },
+  "featureSearch": {
+    "placeholder": "Rechercher une fonctionnalité",
+    "noResult": "Aucune fonctionnalité ne correspond à votre recherche.",
+    "askAI": "Demander à l'IA",
+    "details": "À propos de {name}",
+    "notReady": "Disponible une fois Vease démarré.",
+    "noViewer": "Ouvrez une vue pour utiliser cette fonctionnalité : {name}"
+  },
+  "preferences": {
+    "title": "Préférences",
+    "language": "Langue",
+    "dots": "Nouveautés",
+    "dotsViewed": "Afficher une pastille jusqu'à ce que je les aie vues",
+    "dotsNextLaunch": "Afficher une pastille jusqu'au prochain lancement",
+    "dotsOff": "Aucune pastille"
+  }
+}

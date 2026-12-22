@@ -1,8 +1,19 @@
 <script setup lang="ts">
+import FeatureHint from "@ogw_front/components/Feature/Hint.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
+import { toolFeature } from "@vease/utils/app_features";
+import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 const userInterfaceStore = useUserInterfaceStore();
+const { featureText } = useFeatureTexts();
+// Each active tool with its feature and texts
+const tools = computed(() =>
+  userInterfaceStore.activeTools.map((tool) => {
+    const feature = toolFeature(tool);
+    return { ...tool, feature: feature.id, text: featureText(feature) };
+  }),
+);
 const selectedTool = ref<string | undefined>(undefined);
 
 function getToolComponent(toolId): unknown {
@@ -77,12 +88,7 @@ function handleEscape(): void {
 
     <v-card-text class="pt-2 pb-6 flex-grow-1 overflow-y-auto px-3">
       <v-row density="compact">
-        <v-col
-          v-for="tool in userInterfaceStore.activeTools"
-          :key="tool.id"
-          cols="12"
-          class="d-flex pa-1"
-        >
+        <v-col v-for="tool in tools" :key="tool.id" cols="12" class="d-flex pa-1">
           <GlassCard
             variant="ui"
             class="cursor-pointer flex-grow-1 custom-tool-card"
@@ -109,7 +115,7 @@ function handleEscape(): void {
                 <v-img
                   v-else-if="tool.iconType === 'svg'"
                   :src="tool.iconSource"
-                  :alt="tool.title + ' icon'"
+                  :alt="tool.text.name + ' icon'"
                   height="18"
                   width="18"
                   contain
@@ -118,16 +124,17 @@ function handleEscape(): void {
               </v-sheet>
               <div class="min-w-0 flex-grow-1 text-left">
                 <div class="text-caption font-weight-bold mb-1" style="line-height: 1.2">
-                  {{ tool.title }}
+                  {{ tool.text.name }}
                 </div>
                 <div
                   class="text-caption text-medium-emphasis text-wrap mt-0.5"
                   style="font-size: 0.72rem !important; line-height: 1.2"
                 >
-                  {{ tool.description }}
+                  {{ tool.text.description }}
                 </div>
               </div>
             </div>
+            <FeatureHint :feature="tool.feature" />
           </GlassCard>
         </v-col>
       </v-row>

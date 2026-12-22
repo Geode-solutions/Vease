@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { OPEN_OBJECT_EVENT, type OpenObjectDetail } from "@ogw_front/utils/openable_objects";
+import FeatureCard from "@ogw_front/components/Feature/Card.vue";
 import FeedBackSnackers from "@ogw_front/components/FeedBack/Snackers.vue";
 import { useEventListener } from "@vueuse/core";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -35,4 +36,5 @@ useEventListener(globalThis, OPEN_OBJECT_EVENT, onOpenObject);
 
   <GlobalComponents />
   <HorizonStackDialog />
+  <FeatureCard />
 </template>

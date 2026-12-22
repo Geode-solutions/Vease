@@ -16,7 +16,8 @@ interface ToolDefinition extends Omit<ExtensionTool, "component"> {
 // A data of the object tree opened in the tool that opens its type
 interface OpenedObject {
   toolId: ToolId;
-  dataId: DataId;
+  // None for a tool opened from the search
+  dataId?: DataId;
 }
 
 interface DataManagerTab extends Omit<ExtensionTab, "component"> {
@@ -120,6 +121,7 @@ function useToolsRegistry(): ToolsRegistry {
 interface OpenedObjects {
   openedObject: Ref<OpenedObject | undefined>;
   openObject: (item: OpenObjectDetail) => boolean;
+  openTool: (toolId: ToolId) => void;
   closeOpenedObject: () => void;
 }
 
@@ -143,11 +145,16 @@ function useOpenedObjects(
     return true;
   }
 
+  function openTool(toolId: ToolId): void {
+    openedObject.value = { toolId };
+    showTools();
+  }
+
   function closeOpenedObject(): void {
     openedObject.value = undefined;
   }
 
-  return { openedObject, openObject, closeOpenedObject };
+  return { openedObject, openObject, openTool, closeOpenedObject };
 }
 
 interface DataManagerTabs {

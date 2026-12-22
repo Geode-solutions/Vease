@@ -1,0 +1,50 @@
+{
+  "features": {
+    "import": {
+      "name": "Import",
+      "description": "Loads files into the project.",
+      "keywords": "open, load, add, file, data, mesh, read, upload"
+    },
+    "create": {
+      "name": "Create",
+      "description": "Opens the tools that create new objects: points, curves, surfaces and horizon stacks.",
+      "keywords": "new, draw, add, object, build, make"
+    },
+    "createPoint": {
+      "name": "Points",
+      "description": "Create one or more points with exact coordinates from the viewer.",
+      "keywords": "create point, new point, coordinates, xyz, well, location"
+    },
+    "createCurve": {
+      "name": "Curve",
+      "description": "Create a curve object by picking points on the viewer.",
+      "keywords": "create curve, draw, line, polyline, trace, digitize"
+    },
+    "createPolygonalSurface": {
+      "name": "Surface",
+      "description": "Create a polygonal surface object by picking points on the viewer.",
+      "keywords": "create surface, draw, polygon, face, area, contour"
+    },
+    "createHorizonStack": {
+      "name": "Horizon Stack",
+      "description": "Create a stratigraphic column from horizon and unit names.",
+      "keywords": "stratigraphy, column, layers, units, horizons, geology"
+    }
+  },
+  "featureSearch": {
+    "placeholder": "Search a feature",
+    "noResult": "No feature matches your search.",
+    "askAI": "Ask the AI",
+    "details": "About {name}",
+    "notReady": "Available once Vease has started.",
+    "noViewer": "Open a viewer to use this feature: {name}"
+  },
+  "preferences": {
+    "title": "Preferences",
+    "language": "Language",
+    "dots": "New features",
+    "dotsViewed": "Show a dot until I have seen them",
+    "dotsNextLaunch": "Show a dot until the next launch",
+    "dotsOff": "No dots"
+  }
+}
