@@ -8,6 +8,7 @@ import {
   componentStyle,
   describeCollectionComponents,
 } from "@vease/utils/controller/handlers/data_details_components";
+import { ControllerError, FAILED } from "@vease/utils/controller/errors";
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import type { GeodeImageType, GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import {
@@ -25,7 +26,6 @@ import {
 } from "@vease/utils/controller/attributes";
 import { isImage, isMesh } from "@ogw_front/utils/viewer_object_type";
 import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
-import { ControllerError } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { ViewerId } from "@ogw_front/stores/viewers";
@@ -62,7 +62,7 @@ function isDetailsParams(params: unknown): params is { id: DataId } {
 // An image is only styled as a whole and carries no attributes: the back is not asked for them
 function describeImage({ name, geode_object_type }: DataItem): ImageDescription {
   if (!isImageType(geode_object_type)) {
-    throw new ControllerError(`"${name}" is an image of unknown type ${geode_object_type}`);
+    throw new ControllerError(`"${name}" is an image of unknown type ${geode_object_type}`, FAILED);
   }
   return { dimension: IMAGE_DIMENSION[geode_object_type], targets: [], attributes: [] };
 }

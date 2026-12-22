@@ -8,8 +8,8 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 import { withInstanceToken } from "@ogw_internal/utils/instance_token";
 
 // Local imports
+import { ControllerError, FAILED } from "@vease/utils/controller/errors";
 import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
-import { ControllerError } from "@vease/utils/controller/errors";
 import type { Url } from "@ogw_front/types/files";
 import { appServerUrl } from "@vease/utils/app_server_url";
 import { getBackStore } from "@vease/utils/external_stores";
@@ -60,7 +60,7 @@ async function screenshotBlob(
       ? response.blob
       : undefined;
   if (!isFileDownloadData(blob)) {
-    throw new ControllerError("Unexpected take_screenshot response type");
+    throw new ControllerError("Unexpected take_screenshot response type", FAILED);
   }
   return new Blob([blob]);
 }
@@ -77,7 +77,7 @@ async function projectBlob(): Promise<Blob> {
     headers: withInstanceToken({ instance_token: true }),
   });
   if (!isFileDownloadData(result)) {
-    throw new ControllerError("Unexpected export_project response type");
+    throw new ControllerError("Unexpected export_project response type", FAILED);
   }
   return new Blob([result]);
 }

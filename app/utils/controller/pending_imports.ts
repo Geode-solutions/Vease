@@ -1,5 +1,5 @@
 // Local imports
-import { ControllerError } from "@vease/utils/controller/errors";
+import { ControllerError, FAILED } from "@vease/utils/controller/errors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { Milliseconds } from "@ogw_front/types/time";
 
@@ -49,7 +49,7 @@ async function waitForImport(dataId: DataId, timeout: Milliseconds): Promise<voi
   // oxlint-disable-next-line promise/avoid-new -- the promise is settled later by the timer
   const expired = new Promise<never>((_resolve, reject) => {
     timer = setTimeout(() => {
-      reject(new ControllerError(`Data "${dataId}" was not imported in time`));
+      reject(new ControllerError(`Data "${dataId}" was not imported in time`, FAILED));
     }, timeout);
   });
   const tracked = imports.get(dataId);
