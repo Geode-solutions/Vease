@@ -69,19 +69,20 @@ function verifiedEmail(user: User): VerifiedLogin {
   return { email: user.email };
 }
 
-/* Signs the tab in as the user of the custom token, for as long as the tab lives. A verified user
-   already signed in stays signed in: the same user is a no-op, another user is refused.
+/* Signs the tab in as the user of the custom token, for as long as the tab lives. The same verified
+   user already signed in is a no-op; another user is signed out first and replaced. Firebase shares
+   the stored session between the tabs of the origin, so that sign-out reaches its other tabs too.
    The session persistence is a setting of the tab's whole Firebase Auth, not of this sign-in: a later
    login in the same tab, after a logout, also lasts until the tab closes (it survives reloads). Other
    tabs keep the default, stored persistence */
 async function loginTabWithCustomToken(auth: Auth, customToken: string): Promise<VerifiedLogin> {
   const uid = customTokenUid(customToken);
   const { currentUser } = auth;
-  if (currentUser?.emailVerified === true) {
-    if (currentUser.uid !== uid) {
-      throw new Error("Another user is signed in to Vease: log out first");
-    }
+  if (currentUser?.emailVerified === true && currentUser.uid === uid) {
     return verifiedEmail(currentUser);
+  }
+  if (currentUser !== null) {
+    await signOut(auth);
   }
   await setPersistence(auth, browserSessionPersistence);
   return verifiedEmail(await loginWithCustomToken(auth, customToken));
