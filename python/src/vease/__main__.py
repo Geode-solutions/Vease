@@ -105,7 +105,7 @@ def start(
     process = vease.process
     assert process is not None
     session = Session(
-        url=process.url, pid=process.process.pid, log_path=str(process.log_path)
+        url=process.url, pid=process.pid, log_path=str(process.log_path)
     )
     write_session(session)
     _print("started", session)
