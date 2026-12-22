@@ -1,4 +1,8 @@
-import { useDataManagerTabs, useToolsRegistry } from "@vease/composables/ui_registry";
+import {
+  useDataManagerTabs,
+  useOpenedObjects,
+  useToolsRegistry,
+} from "@vease/composables/ui_registry";
 import { useUiOverlays, useUiPanels } from "@vease/composables/ui_overlays";
 
 const useUserInterfaceStore = defineStore("userInterface", () => {
@@ -10,6 +14,9 @@ const useUserInterfaceStore = defineStore("userInterface", () => {
   const tabs = useDataManagerTabs();
   const overlays = useUiOverlays();
   const panels = useUiPanels();
+  const openedObjects = useOpenedObjects(tools.activeTools, () => {
+    overlays.setShowCreateTools(true);
+  });
 
   function setShowDropZone(value: boolean): void {
     showDropZone.value = value;
@@ -33,6 +40,7 @@ const useUserInterfaceStore = defineStore("userInterface", () => {
     ...tabs,
     ...overlays,
     ...panels,
+    ...openedObjects,
     showDropZone,
     droppedFiles,
     showButton,
@@ -47,6 +55,7 @@ const useUserInterfaceStore = defineStore("userInterface", () => {
 export type {
   DataManagerTab,
   DataManagerTabId,
+  OpenedObject,
   ToolDefinition,
   ToolId,
 } from "@vease/composables/ui_registry";

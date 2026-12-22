@@ -11,6 +11,7 @@ import type { Description, IconName, Title } from "@ogw_front/types/ui";
 import type { SchemaDefinition, TableName } from "@ogw_internal/database/types";
 import type { Bounds } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
 import type { ModelComponentRelationRecord } from "@ogw_internal/database/tables/model_components_relation";
@@ -20,7 +21,7 @@ import type { Status } from "@ogw_front/utils/status";
 import type { Table } from "dexie";
 
 // The only version of the extensions Vease accepts: any change of ExtensionAPI changes it
-const API_VERSION = "1.0.0";
+const API_VERSION = "2.0.0";
 
 // A tool of the create tools panel, by the id its definition declares
 type ToolId = string;
@@ -36,6 +37,10 @@ interface ExtensionTool {
   // "icon": iconSource is an icon of the app icon set (ph-...), "svg": the url of an svg image
   iconType?: string;
   iconSource?: IconName;
+  // The data types the tool opens from the object tree: the tool is shown with the id of the
+  // Opened data as its dataId prop. Every tool component receives dataId, undefined unless the
+  // Tool was opened from the object tree, so only the tools that declare opens need to read it
+  opens?: GeodeObjectType[];
 }
 
 interface ExtensionTab {
@@ -110,6 +115,12 @@ interface ExtensionAPI {
       params?: object,
       callbacks?: RequestCallbacks<Response>,
     ) => Promise<Response>;
+    // The events of the microservice's /events stream, sent with the instance token it requires. Only the named
+    // Events reach onEvent, their data parsed when it is JSON. Returns what closes the stream
+    events: (eventNames: string[], onEvent: (event: string, data: unknown) => void) => () => void;
+    // The Authorization of the instance token, for the requests to the microservice outside `request`, such as a
+    // Ping that must not count as busy nor log every success
+    authHeaders: () => Record<string, string>;
   };
   readonly database: {
     addTables: (tables: Record<TableName, SchemaDefinition>) => Promise<void>;
