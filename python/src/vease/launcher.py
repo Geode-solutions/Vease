@@ -169,6 +169,11 @@ class VeaseProcess:
                 )
             time.sleep(POLL_INTERVAL)
 
+    @property
+    def pid(self) -> int:
+        """Process id of the started Vease, which stop_vease() takes."""
+        return self.process.pid
+
     def is_alive(self) -> bool:
         """Whether the started Vease process still runs."""
         return self.process.poll() is None
@@ -177,20 +182,20 @@ class VeaseProcess:
         """Close Vease and the servers it started; does nothing if it already exited."""
         if not self.is_alive():
             return
-        logger.info("Stopping Vease (pid %s)", self.process.pid)
+        logger.info("Stopping Vease (pid %s)", self.pid)
         if sys.platform == "win32":
             subprocess.run(
-                ["taskkill", "/T", "/F", "/PID", str(self.process.pid)],
+                ["taskkill", "/T", "/F", "/PID", str(self.pid)],
                 capture_output=True,
                 check=False,
             )
         else:
-            _signal_group(self.process.pid, signal.SIGTERM)
+            _signal_group(self.pid, signal.SIGTERM)
         try:
             self.process.wait(STOP_TIMEOUT)
         except subprocess.TimeoutExpired:
             if sys.platform != "win32":
-                _signal_group(self.process.pid, signal.SIGKILL)
+                _signal_group(self.pid, signal.SIGKILL)
             self.process.kill()
             self.process.wait(STOP_TIMEOUT)
 
