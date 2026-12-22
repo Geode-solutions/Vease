@@ -22,6 +22,18 @@ const {
 const input = ref("");
 const messagesEnd = useTemplateRef("messagesEnd");
 
+// A question from the search is written here: the user reads it again and sends it
+watch(
+  () => userInterfaceStore.chatDraft,
+  (draft) => {
+    if (draft) {
+      input.value = draft;
+      userInterfaceStore.chatDraft = "";
+    }
+  },
+  { immediate: true },
+);
+
 const isBusy = computed(() => status.value === "submitted" || status.value === "streaming");
 
 function close(): void {

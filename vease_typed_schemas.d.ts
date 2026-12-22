@@ -4671,10 +4671,17 @@ export interface IndigoControllerViewer {
 }
 
 export interface LlmChatParams {
+  features?: Feature[];
   gatewayApiKey: string;
   messages: { [key: string]: any }[];
   model?: string;
   [property: string]: any;
+}
+
+export interface Feature {
+  description: string;
+  name: string;
+  place: string;
 }
 
 export interface ErrorResponse {

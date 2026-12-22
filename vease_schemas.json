@@ -177,7 +177,8 @@
                                 "ImplicitCrossSection",
                                 "HorizonStack3D",
                                 "Wire",
-                                "Well"
+                                "Well",
+                                "PhysicalProblem"
                               ]
                             },
                             "viewerObjectType": {
@@ -287,7 +288,8 @@
                             "ImplicitCrossSection",
                             "HorizonStack3D",
                             "Wire",
-                            "Well"
+                            "Well",
+                            "PhysicalProblem"
                           ]
                         },
                         "viewerObjectType": {
@@ -390,7 +392,8 @@
                       "ImplicitCrossSection",
                       "HorizonStack3D",
                       "Wire",
-                      "Well"
+                      "Well",
+                      "PhysicalProblem"
                     ]
                   },
                   "viewerObjectType": {
@@ -9253,6 +9256,25 @@
           "gatewayApiKey": {
             "type": "string",
             "minLength": 1
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": "string"
+                }
+              },
+              "required": ["name", "description", "place"],
+              "additionalProperties": false
+            }
           }
         },
         "required": ["messages", "gatewayApiKey"],
