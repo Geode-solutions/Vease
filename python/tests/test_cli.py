@@ -232,7 +232,7 @@ def test_keep_open_leaves_vease_open_after_the_block(
             assert connected.url == vease.url
         [report] = [record.getMessage() for record in caplog.records]
         assert vease.url in report
-        assert f"pid {process.process.pid}" in report
+        assert f"pid {process.pid}" in report
         assert str(process.log_path) in report
     finally:
         process.stop()

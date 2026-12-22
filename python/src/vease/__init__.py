@@ -123,6 +123,7 @@ class Vease:
         """Wrap a ready client; process is the Vease to close on close(), if owned.
 
         keep_open=True: close() leaves process open, a with block that raises closes it.
+        It has no effect without process.
         """
         self.client = client
         self.process = process
@@ -250,10 +251,11 @@ class Vease:
             self.process.stop()
         elif not self._reported_open and self.process.is_alive():
             self._reported_open = True
+            # A warning shows even when the script sets up no logging
             logger.warning(
                 "Vease left open at %s (pid %s), logging to %s",
                 self.url,
-                self.process.process.pid,
+                self.process.pid,
                 self.process.log_path,
             )
 
@@ -267,6 +269,7 @@ class Vease:
         traceback: TracebackType | None,
     ) -> None:
         if exc_type is not None:
+            # A failed block always stops Vease
             self._keep_open = False
         self.close()
 
