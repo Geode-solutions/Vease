@@ -21,7 +21,17 @@ describe("the GET /api/controller/data/list endpoint", () => {
   });
 
   test("dispatches list-data", async () => {
-    const result = { data: [{ id: "mesh-1", name: "surface" }] };
+    const result = {
+      data: [
+        {
+          id: "0123456789abcdef0123456789abcdef",
+          name: "surface",
+          geodeObjectType: "PolygonalSurface3D",
+          viewerObjectType: "mesh",
+          visible: true,
+        },
+      ],
+    };
     vi.mocked(dispatchCommand).mockResolvedValue(result);
 
     await expect(handler(listEvent())).resolves.toStrictEqual({

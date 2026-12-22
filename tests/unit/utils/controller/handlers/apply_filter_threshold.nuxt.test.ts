@@ -6,6 +6,7 @@ import type {
   getHybridViewerStore,
 } from "@vease/utils/external_stores";
 import { hybridViewerStore, request, setupFilterStores } from "@vease_tests/utils/filter_stores";
+import { expectRouteResponse } from "@vease_tests/utils/route_response";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import type { useDataStore } from "@ogw_front/stores/data";
 
@@ -30,9 +31,12 @@ describe("the filter controller handlers", () => {
   });
 
   test("thresholds with the attribute range by default", async () => {
-    await expect(
-      runControllerCommand("apply-threshold", { ids: [MESH.data_id], attribute: "depth" }),
-    ).resolves.toStrictEqual({
+    const result = await runControllerCommand("apply-threshold", {
+      ids: [MESH.data_id],
+      attribute: "depth",
+    });
+
+    expect(result).toStrictEqual({
       ids: [MESH.data_id],
       attribute: "depth",
       location: "polygon",
@@ -40,6 +44,9 @@ describe("the filter controller handlers", () => {
       minimum: 0,
       maximum: DEPTH_MAX,
     });
+
+    expectRouteResponse("filter/threshold", result);
+
     expect(hybridViewerStore.setThreshold).toHaveBeenCalledWith(
       [MESH.data_id],
       [

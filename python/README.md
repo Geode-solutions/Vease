@@ -96,6 +96,30 @@ Each command prints JSON: `state`, and while Vease runs its `url`, `mcp_url`, `p
 `log_path`. `start` records them in `~/.vease/session.json` (or `$VEASE_SESSION_FILE`), and
 `Vease.connect()` without arguments then connects to that Vease; its `close()` leaves it open.
 
+## Leave several Vease open
+
+```python
+for path in datasets:
+    with Vease.launch(keep_open=True) as vease:
+        vease.data.load(path)
+        ...  # an exception here stops this Vease
+```
+
+Each Vease stays open at the end of its block, and its URL, pid and log path are logged as a
+warning. `Vease.connect(url)` connects to it again; close it from its window. An
+exception in the `with` block stops Vease, `sys.exit()` and Ctrl+C included; without a `with`
+block, a script that fails leaves it open.
+
+From a terminal, give each Vease its own `$VEASE_SESSION_FILE`:
+
+```bash
+VEASE_SESSION_FILE=a.json python -m vease start
+VEASE_SESSION_FILE=b.json python -m vease start
+VEASE_SESSION_FILE=a.json python -m vease stop
+```
+
+`Vease.connect()` without arguments connects to the one `$VEASE_SESSION_FILE` records.
+
 ## Example
 
 ```python
@@ -130,7 +154,7 @@ colors = vease.style.distinct_colors(ids)["colors"]
 # Blocks are drawn over the surfaces that bound them: hide them to see those surfaces
 vease.style.model.blocks.visibility(model_id, False)
 components = vease.data.details(model_id)["components"]
-collections = [c["geode_id"] for c in components if "items" in c]
+collections = [c["geodeId"] for c in components if "items" in c]
 legend = vease.style.color_collections(model_id, collections)
 vease.style.color_collections(model_id, [faults_id], color="#d74242")
 
@@ -150,7 +174,7 @@ vease.export.project("/abs/path/session.vease", overwrite=True)
 # data-space ray center + t * direction. The returned camera is in scene coordinates
 # (z multiplied by the z scaling), like vease.viewer.state() and vease.view.camera()
 vease.view.look_at(direction=[0, 0, 1], center=[1000, 2000, -500], view_up=[0, 1, 0])
-surface_id = next(c["geode_id"] for c in components if c["type"] == "Surface")
+surface_id = next(c["geodeId"] for c in components if c["type"] == "Surface")
 vease.view.look_at(direction=[1, 0, 0], id=model_id, component_ids=[surface_id])
 ```
 

@@ -34,7 +34,7 @@ export default defineMcpTool({
     "to pick another one. Defaults: item 0, each data's own attribute range (give both minimum " +
     "and maximum to override it), the current colormap or batlow (implicit for " +
     "geode_implicit_attribute on ImplicitStructuralModel and ImplicitCrossSection); colormap " +
-    "names come from vease://colormaps. timeStep is one of the attribute time_steps values; " +
+    "names come from vease://colormaps. timeStep is one of the attribute timeSteps values; " +
     "without it a time series keeps its current step, or shows the first one.\n" +
     "Styles are per viewer (vease://viewers): without viewerId the style applies to the first " +
     "viewer, and the targets and attributes are read from that viewer.",
@@ -84,7 +84,7 @@ export default defineMcpTool({
     timeStep: z
       .number()
       .optional()
-      .describe("Time step to show: one of the attribute time_steps values"),
+      .describe("Time step to show: one of the attribute timeSteps values"),
     noDataColor: hexColor
       .optional()
       .describe("Hex color of the no-data values, #rrggbb or #rrggbbaa"),

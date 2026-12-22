@@ -175,7 +175,7 @@ class AttributeStyle(_StyleNode):
 
         item picks the component of a vector attribute (default 0). Each data uses its own
         attribute range unless both minimum and maximum are given. time_step is one of the
-        attribute's time_steps. no_data_color ("#rrggbb") colors the values out of range.
+        attribute's timeSteps. no_data_color ("#rrggbb") colors the values out of range.
         """
         return self._set(
             "attribute",
@@ -396,7 +396,7 @@ class StyleResource(Resource):
         groups: dict[tuple[str, str, str], list[str]] = {}
         for data_id in id_list(ids):
             details = self._details(data_id)
-            kind = details.get("viewer_object_type")
+            kind = details.get("viewerObjectType")
             found = [a for a in details.get("attributes", []) if a["name"] == name]
             if kind not in ("mesh", "model") or not found:
                 raise ValueError(
@@ -442,15 +442,15 @@ class StyleResource(Resource):
         """
         all_details = [self._details(data_id) for data_id in id_list(ids)]
         images = [
-            d["id"] for d in all_details if d.get("viewer_object_type") == "image"
+            d["id"] for d in all_details if d.get("viewerObjectType") == "image"
         ]
         if images:
             raise ValueError(f"Images show their own colors: {', '.join(images)}")
-        meshes = [d for d in all_details if d.get("viewer_object_type") == "mesh"]
+        meshes = [d for d in all_details if d.get("viewerObjectType") == "mesh"]
         colors = dict(zip((d["id"] for d in meshes), distinct_hex_colors(len(meshes))))
         results = [self.mesh.color(mesh_id, color) for mesh_id, color in colors.items()]
         for details in all_details:
-            if details.get("viewer_object_type") != "model":
+            if details.get("viewerObjectType") != "model":
                 continue
             for target in details.get("targets", []):
                 if target in MODEL_COMPONENT_TARGETS.values():
@@ -476,10 +476,10 @@ class StyleResource(Resource):
         Returns {collection_id: color}, e.g. to build a legend.
         """
         details = self._details(model_id)
-        if details.get("viewer_object_type") != "model":
+        if details.get("viewerObjectType") != "model":
             raise ValueError(f"{model_id} is not a model: only models have collections")
         components = details.get("components", [])
-        collections = {c["geode_id"]: c for c in components if "items" in c}
+        collections = {c["geodeId"]: c for c in components if "items" in c}
         wanted = id_list(collection_ids)
         unknown = [
             collection_id
@@ -488,13 +488,13 @@ class StyleResource(Resource):
         ]
         if unknown:
             known = ", ".join(
-                f"{c['name']} ({c['type']}): {c['geode_id']}"
+                f"{c['name']} ({c['type']}): {c['geodeId']}"
                 for c in collections.values()
             )
             raise ValueError(
                 f"Unknown collections {', '.join(unknown)}; {model_id} has: {known or 'none'}"
             )
-        component_types = {c["geode_id"]: c["type"] for c in components}
+        component_types = {c["geodeId"]: c["type"] for c in components}
         colors = (
             distinct_hex_colors(len(wanted))
             if color == "random"

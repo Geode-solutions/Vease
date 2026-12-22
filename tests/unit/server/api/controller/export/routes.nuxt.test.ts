@@ -23,7 +23,7 @@ vi.mock(import("@vease_server/utils/file_transfer"), async (importOriginal) => (
 
 const BAD_REQUEST = 400;
 const TOKEN = "upload-token";
-const UPLOAD_URL = `/api/controller/files/upload?token=${TOKEN}`;
+const UPLOAD_URL = `/api/controller/internal/files/upload?token=${TOKEN}`;
 
 describe("the POST /api/controller/export/* endpoints", () => {
   let directory = "";

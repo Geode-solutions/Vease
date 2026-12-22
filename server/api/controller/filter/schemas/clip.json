@@ -1,37 +1,45 @@
 {
   "route": "/clip",
   "methods": ["POST"],
+  "description": "Cuts away the elements of the data that lie in front of any of the given planes in a viewer, or removes the cut: an element is kept when it lies behind every plane, on the side opposite to its normal.",
   "type": "object",
   "properties": {
     "ids": {
       "type": "array",
+      "description": "Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.",
       "items": {
-        "type": "string",
-        "minLength": 32,
-        "maxLength": 32
+        "title": "DataId",
+        "description": "Id of a loaded data."
       },
       "minItems": 1
     },
     "remove": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "true removes the cut from the data, and the other settings are ignored. Defaults to false."
     },
     "planes": {
       "type": "array",
+      "description": "The cutting planes; needed unless remove is true. An empty list removes the cut.",
       "items": {
         "type": "object",
+        "description": "A cutting plane.",
         "properties": {
           "origin": {
             "type": "array",
+            "description": "A point of the plane, in data coordinates.",
             "items": {
-              "type": "number"
+              "type": "number",
+              "description": "A coordinate."
             },
             "minItems": 3,
             "maxItems": 3
           },
           "normal": {
             "type": "array",
+            "description": "Normal of the plane, in data coordinates: the elements on the side it points to are cut away.",
             "items": {
-              "type": "number"
+              "type": "number",
+              "description": "A component of the vector."
             },
             "minItems": 3,
             "maxItems": 3
@@ -43,6 +51,7 @@
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -52,9 +61,25 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "description": "Ids of the data the filter was applied to.",
+            "items": {
+              "title": "DataId",
+              "description": "Id of a filtered data."
+            }
+          }
+        },
+        "required": ["ids"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

@@ -3,6 +3,10 @@ import { type MultiPartData, createError, readMultipartFormData } from "h3";
 import { consola } from "consola";
 
 // Local imports
+import type {
+  GeodeObjectType,
+  ViewerObjectType,
+} from "@geode/opengeodeweb-microservice/data_types";
 import { LONG_COMMAND_TIMEOUT_MS, dispatchCommand } from "@vease_server/utils/command_bus";
 import {
   getAllowedFileExtensions,
@@ -12,7 +16,6 @@ import {
 } from "@vease_server/utils/data_file";
 import { stageDownload, takeDownload } from "@vease_server/utils/file_transfer";
 import type { Filename } from "@geode/opengeodeweb-back/schema_types";
-import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 
 import { getFileExtension } from "@ogw_shared/utils/response_handlers/load";
 
@@ -22,18 +25,26 @@ import schemas, {
 } from "vease/vease_typed_schemas.js";
 import { defineRawEventHandler } from "@ogw_server/utils/typed_handler";
 
-const DOWNLOAD_URL = "/api/controller/files/download";
+const DOWNLOAD_URL = "/api/controller/internal/files/download";
 const CONFLICT = 409;
 const BAD_GATEWAY = 502;
 
 // Settles once the browser is done with the last project import, even after the import timed out
 let runningImport: Promise<undefined> | undefined = undefined;
 
-interface SavedData {
-  data: [ControllerDataLoadedItem, ...ControllerDataLoadedItem[]];
+// A saved object, as the back describes it
+interface SavedItem {
+  id: string;
+  name: string;
+  geode_object_type: GeodeObjectType;
+  viewer_object_type: ViewerObjectType;
 }
 
-function isControllerDataLoadedItem(item: unknown): item is ControllerDataLoadedItem {
+interface SavedData {
+  data: [SavedItem, ...SavedItem[]];
+}
+
+function isSavedItem(item: unknown): item is SavedItem {
   return (
     typeof item === "object" &&
     item !== null &&
@@ -56,7 +67,7 @@ function isSavedData(response: unknown): response is SavedData {
     "data" in response &&
     Array.isArray(response.data) &&
     response.data.length > 0 &&
-    response.data.every((item) => isControllerDataLoadedItem(item))
+    response.data.every((item) => isSavedItem(item))
   );
 }
 
@@ -69,9 +80,9 @@ function savedData(response: unknown): SavedData {
 
 // The back answers with the whole saved object, geometry and components included.
 // A script only needs what identifies the data.
-function loadedItem(item: ControllerDataLoadedItem): ControllerDataLoadedItem {
+function loadedItem(item: SavedItem): ControllerDataLoadedItem {
   const { id, name, geode_object_type, viewer_object_type } = item;
-  return { id, name, geode_object_type, viewer_object_type };
+  return { id, name, geodeObjectType: geode_object_type, viewerObjectType: viewer_object_type };
 }
 
 // A file may hold several contents: it is saved once per geode object type, one after the other

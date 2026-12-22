@@ -1,15 +1,19 @@
 {
   "route": "/sync",
   "methods": ["POST"],
+  "description": "Links or unlinks the cameras of two viewers, or of every open viewer, and returns the open viewers. Linked viewers share one camera.",
   "type": "object",
   "properties": {
     "synced": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "true links the cameras, false unlinks them. Without viewerIds, true gives every viewer the camera of the first one, false removes every link."
     },
     "viewerIds": {
       "type": "array",
+      "description": "The two viewers to link or unlink, as GET /api/controller/viewers/list returns them. Defaults to every open viewer.",
       "items": {
         "type": "string",
+        "description": "Id of a viewer.",
         "pattern": "^viewer_[0-9]+$"
       },
       "minItems": 2,
@@ -23,9 +27,54 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "viewers": {
+            "type": "array",
+            "description": "The open viewers, in the order Vease shows them.",
+            "items": {
+              "title": "ControllerViewer",
+              "type": "object",
+              "description": "An open viewer.",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Id of the viewer (viewer_1, viewer_2, ...): the viewerId the other routes take."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name of the viewer, as Vease shows it (Viewer 1, Viewer 2, ...)."
+                }
+              },
+              "required": ["id", "name"],
+              "additionalProperties": false
+            }
+          },
+          "links": {
+            "type": "array",
+            "description": "The camera links. Viewers linked directly, or through other viewers, share one camera. Empty when no camera is linked.",
+            "items": {
+              "type": "array",
+              "description": "A link: the ids of the viewers it joins directly.",
+              "items": {
+                "type": "string",
+                "description": "Id of a linked viewer."
+              }
+            }
+          },
+          "maxViewers": {
+            "type": "integer",
+            "description": "The most viewers Vease shows at once (4)."
+          }
+        },
+        "required": ["viewers", "links", "maxViewers"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

@@ -37,11 +37,18 @@ vi.mock(import("@vease_server/utils/file_transfer"), async (importOriginal) => (
   stageDownload: vi.fn<typeof stageDownload>(),
 }));
 
+// A saved item, as the back answers it, then as the route does
 const ITEM = {
   id: "item-1",
   name: "model",
   geode_object_type: "BRep",
   viewer_object_type: "model",
+};
+const LOADED = {
+  id: "item-1",
+  name: "model",
+  geodeObjectType: "BRep",
+  viewerObjectType: "model",
 };
 const INTERNAL_SERVER_ERROR = 500;
 const CONFLICT = 409;
@@ -101,7 +108,7 @@ describe("the POST /api/controller/data/load endpoint with a .vease project", ()
     expect(pushedCommand(push)).toMatchObject({
       command: "import-project",
       params: {
-        downloadUrl: "/api/controller/files/download?token=import-token",
+        downloadUrl: "/api/controller/internal/files/download?token=import-token",
         filename: "scene.vease",
       },
       timeout: LONG_COMMAND_TIMEOUT_MS,
@@ -143,7 +150,7 @@ describe("the POST /api/controller/data/load endpoint with a .vease project", ()
     await reply(push, 0);
     await reply(push, 1);
 
-    await expect(loaded).resolves.toStrictEqual({ statusCode: 200, response: { data: [ITEM] } });
+    await expect(loaded).resolves.toStrictEqual({ statusCode: 200, response: { data: [LOADED] } });
     expect(uploadFile).toHaveBeenCalledTimes(ONCE);
   });
 
@@ -189,6 +196,6 @@ describe("the POST /api/controller/data/load endpoint with a .vease project", ()
     // The await-data of the loaded file; the import never replies
     await reply(push, 1);
 
-    await expect(loaded).resolves.toStrictEqual({ statusCode: 200, response: { data: [ITEM] } });
+    await expect(loaded).resolves.toStrictEqual({ statusCode: 200, response: { data: [LOADED] } });
   });
 });

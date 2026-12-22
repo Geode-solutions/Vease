@@ -3,7 +3,7 @@ import { defineTypedEventHandler } from "@ogw_server/utils/typed_handler";
 import { resolveReply } from "@vease_server/utils/command_bus";
 import schemas from "vease/vease_typed_schemas.js";
 
-export default defineTypedEventHandler(schemas.api.controller.commands.reply, (params) => {
+export default defineTypedEventHandler(schemas.api.controller.internal.commands.reply, (params) => {
   const { requestId, error } = params;
   const result: unknown = params.result;
   if (params.ok) {

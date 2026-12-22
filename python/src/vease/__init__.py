@@ -26,6 +26,12 @@ To keep one Vease open across scripts, start it once from a terminal:
 Vease.connect() then connects to it, and leaves it open on close(); so does
 Vease.connect("http://127.0.0.1:3000") for any running Vease.
 
+To leave several Vease open, one per dataset, launch them with keep_open=True:
+
+    for path in datasets:
+        with Vease.launch(keep_open=True) as vease:  # closed only if the block raises
+            vease.data.load(path)
+
 Entry points (help() on each gives its parameters and what it returns):
 
     Vease.launch, Vease.connect, install(version=None), __version__
@@ -51,6 +57,7 @@ Every call raises VeaseError (status_code, message) when Vease refuses it.
 
 from __future__ import annotations
 
+import logging
 import os
 from types import TracebackType
 from typing import Self
@@ -84,6 +91,8 @@ from .version import (
     warn_if_outdated,
 )
 
+logger = logging.getLogger(__name__)
+
 __version__ = package_version()
 
 __all__ = [
@@ -104,10 +113,22 @@ class Vease:
     Get one with Vease.connect() (a running Vease) or Vease.launch() (start one).
     """
 
-    def __init__(self, client: VeaseClient, process: VeaseProcess | None = None):
-        """Wrap a ready client; process is the Vease to close on close(), if owned."""
+    def __init__(
+        self,
+        client: VeaseClient,
+        process: VeaseProcess | None = None,
+        *,
+        keep_open: bool = False,
+    ):
+        """Wrap a ready client; process is the Vease to close on close(), if owned.
+
+        keep_open=True: close() leaves process open, a with block that raises closes it.
+        It has no effect without process.
+        """
         self.client = client
         self.process = process
+        self._keep_open = keep_open
+        self._reported_open = False
         self.data = DataResource(client)
         self.style = StyleResource(client)
         self.view = ViewResource(client)
@@ -172,8 +193,14 @@ class Vease:
         check_version: bool = True,
         email: str | None = None,
         password: str | None = None,
+        keep_open: bool = False,
     ) -> Self:
         """Start Vease, and close it on close() or at the end of a with block.
+
+        keep_open=True leaves it open instead, and logs its URL, pid and log path at that
+        point: Vease.connect(url) connects to it again, and the user closes it from its
+        window. An exception in the with block still closes it, sys.exit() and Ctrl+C
+        included; without a with block, a script that fails leaves it open.
 
         Runs the Vease executable in folder; without folder, the installed Vease this
         package drives, else the one on PATH, else the newest installed one.
@@ -196,11 +223,11 @@ class Vease:
         try:
             _wait_until_ready(client, process, ready_timeout)
             _check(client, check_version)
+            return cls(client, process, keep_open=keep_open)
         except BaseException:
             client.close()
             process.stop()
             raise
-        return cls(client, process)
 
     @property
     def url(self) -> str:
@@ -213,10 +240,24 @@ class Vease:
         return self.client.mcp_url
 
     def close(self) -> None:
-        """Close the connection, and Vease itself if this object started it."""
+        """Close the connection, and Vease itself if this object started it.
+
+        A Vease launched with keep_open=True stays open.
+        """
         self.client.close()
-        if self.process is not None:
+        if self.process is None:
+            return
+        if not self._keep_open:
             self.process.stop()
+        elif not self._reported_open and self.process.is_alive():
+            self._reported_open = True
+            # A warning shows even when the script sets up no logging
+            logger.warning(
+                "Vease left open at %s (pid %s), logging to %s",
+                self.url,
+                self.process.pid,
+                self.process.log_path,
+            )
 
     def __enter__(self) -> Self:
         return self
@@ -227,6 +268,9 @@ class Vease:
         exc: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
+        if exc_type is not None:
+            # A failed block always stops Vease
+            self._keep_open = False
         self.close()
 
 

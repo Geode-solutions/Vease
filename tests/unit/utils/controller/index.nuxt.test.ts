@@ -18,7 +18,7 @@ describe("controller client", () => {
   let failNextReply = false;
   const replyMock = vi.fn<(body: unknown) => void>();
 
-  registerEndpoint("/api/controller/commands/reply", {
+  registerEndpoint("/api/controller/internal/commands/reply", {
     method: "POST",
     handler: async (event) => {
       if (failNextReply) {
@@ -56,7 +56,7 @@ describe("controller client", () => {
       ok: true,
       result: { id: "x" },
     });
-    expect(appServerUrl).toHaveBeenCalledWith("/api/controller/commands/reply");
+    expect(appServerUrl).toHaveBeenCalledWith("/api/controller/internal/commands/reply");
   });
 
   test("replies with the error message when the handler throws", async () => {

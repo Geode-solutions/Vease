@@ -41,7 +41,7 @@ vi.mock(import("js-file-download"), () => ({
   default: vi.fn<typeof fileDownload>(),
 }));
 
-const UPLOAD_URL = "/api/controller/files/upload?token=export-token";
+const UPLOAD_URL = "/api/controller/internal/files/upload?token=export-token";
 const SCREENSHOT_CONTENT = "\u0089PNG screenshot";
 const PROJECT_CONTENT = "PK\u0003\u0004project";
 const SNAPSHOT = { treeview: {} };

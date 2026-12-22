@@ -13,13 +13,13 @@ vi.mock(import("@vease_server/utils/command_bus"), () => ({
 }));
 
 const BAD_REQUEST = 400;
-const PARAMS = { custom_token: "custom-token" };
+const PARAMS = { customToken: "custom-token" };
 const RESULT = { email: "test@example.com" };
 
 const INVALID_BODIES = [
-  { reason: "a missing custom_token", body: {} },
-  { reason: "an empty custom_token", body: { custom_token: "" } },
-  { reason: "an extra key", body: { custom_token: "custom-token", email: "test@example.com" } },
+  { reason: "a missing customToken", body: {} },
+  { reason: "an empty customToken", body: { customToken: "" } },
+  { reason: "an extra key", body: { customToken: "custom-token", email: "test@example.com" } },
 ];
 
 describe("the POST /api/controller/auth/login endpoint", () => {

@@ -1,26 +1,30 @@
 {
   "route": "/explode",
   "methods": ["POST"],
+  "description": "Moves the components of models apart in a viewer (an exploded view), or brings them back. Data that are not models are left as they are.",
   "type": "object",
   "properties": {
     "ids": {
       "type": "array",
+      "description": "Ids of the data to act on, as GET /api/controller/data/list returns them: at least one.",
       "items": {
-        "type": "string",
-        "minLength": 32,
-        "maxLength": 32
+        "title": "DataId",
+        "description": "Id of a loaded data."
       },
       "minItems": 1
     },
     "remove": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "true removes the explosion from the data, and the other settings are ignored. Defaults to false."
     },
     "factor": {
       "type": "number",
+      "description": "How far the components move apart, from 0 to 1: 0 leaves them in place. Defaults to 0.2.",
       "minimum": 0
     },
     "viewerId": {
       "type": "string",
+      "description": "Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1, viewer_2, ...). Defaults to the first open viewer.",
       "pattern": "^viewer_[0-9]+$"
     }
   },
@@ -30,9 +34,29 @@
     "type": "object",
     "properties": {
       "statusCode": {
-        "type": "integer"
+        "type": "integer",
+        "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
       },
-      "response": {}
+      "response": {
+        "type": "object",
+        "description": "The result of the request.",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "description": "Ids of the data the filter was applied to.",
+            "items": {
+              "title": "DataId",
+              "description": "Id of a filtered data."
+            }
+          },
+          "factor": {
+            "type": "number",
+            "description": "The applied factor: 0 when the explosion was removed."
+          }
+        },
+        "required": ["ids", "factor"],
+        "additionalProperties": false
+      }
     },
     "required": ["statusCode", "response"],
     "additionalProperties": false

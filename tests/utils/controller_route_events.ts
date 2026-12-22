@@ -13,7 +13,7 @@ function uploadEvent(url: string, rawBody: Buffer): MockEvent {
 }
 
 function downloadEvent(token: string): MockEvent {
-  return createMockEvent({ url: `/api/controller/files/download?token=${token}` });
+  return createMockEvent({ url: `/api/controller/internal/files/download?token=${token}` });
 }
 
 function listEvent(): MockEvent {

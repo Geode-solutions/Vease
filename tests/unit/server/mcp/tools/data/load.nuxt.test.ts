@@ -49,8 +49,8 @@ describe("load-file MCP tool", () => {
             {
               id: "item-1",
               name: "model",
-              geode_object_type: "BRep",
-              viewer_object_type: "model",
+              geodeObjectType: "BRep",
+              viewerObjectType: "model",
               native_file: "native.og_brep",
             },
           ],
@@ -70,7 +70,7 @@ describe("load-file MCP tool", () => {
       }),
     );
     expect(result).toBe(
-      'File loaded successfully: {"data":[{"id":"item-1","name":"model","geode_object_type":"BRep","viewer_object_type":"model"}]}',
+      'File loaded successfully: {"data":[{"id":"item-1","name":"model","geodeObjectType":"BRep","viewerObjectType":"model"}]}',
     );
   });
 
@@ -80,12 +80,12 @@ describe("load-file MCP tool", () => {
         statusCode: 200,
         response: {
           data: [
-            { id: "item-1", name: "first_surf", geode_object_type: "TriangulatedSurface3D" },
+            { id: "item-1", name: "first_surf", geodeObjectType: "TriangulatedSurface3D" },
             {
               id: "item-2",
               name: "second_surf",
-              geode_object_type: "TriangulatedSurface3D",
-              viewer_object_type: "mesh",
+              geodeObjectType: "TriangulatedSurface3D",
+              viewerObjectType: "mesh",
             },
           ],
         },
@@ -96,12 +96,12 @@ describe("load-file MCP tool", () => {
 
     const summary = JSON.stringify({
       data: [
-        { id: "item-1", name: "first_surf", geode_object_type: "TriangulatedSurface3D" },
+        { id: "item-1", name: "first_surf", geodeObjectType: "TriangulatedSurface3D" },
         {
           id: "item-2",
           name: "second_surf",
-          geode_object_type: "TriangulatedSurface3D",
-          viewer_object_type: "mesh",
+          geodeObjectType: "TriangulatedSurface3D",
+          viewerObjectType: "mesh",
         },
       ],
     });

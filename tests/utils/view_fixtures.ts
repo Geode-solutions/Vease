@@ -9,12 +9,13 @@ import { vi } from "vitest";
 
 // Local imports
 import type { ViewerRequest } from "@vease_tests/utils/controller_handler_calls";
+import { fakeDataId } from "@vease_tests/utils/route_response";
 import { openViewer } from "@vease_tests/unit/utils/controller/handlers/open_viewer";
 
 // Data and store mocks of the view controller handler tests, which vi.mock the data and viewer stores and @vease/utils/external_stores
 
 const MODEL: DataItem = {
-  data_id: "model-1",
+  data_id: fakeDataId("model-1"),
   geode_id: "geode-1",
   name: "brep",
   viewer_object_type: "model",
@@ -23,11 +24,16 @@ const MODEL: DataItem = {
   created_at: "2026-10-09",
 };
 
-const MESH: DataItem = { ...MODEL, data_id: "mesh-1", name: "surface", viewer_object_type: "mesh" };
+const MESH: DataItem = {
+  ...MODEL,
+  data_id: fakeDataId("mesh-1"),
+  name: "surface",
+  viewer_object_type: "mesh",
+};
 
 const IMAGE: DataItem = {
   ...MODEL,
-  data_id: "image-1",
+  data_id: fakeDataId("image-1"),
   name: "raster",
   viewer_object_type: "image",
   geode_object_type: "RasterImage2D",
