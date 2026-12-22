@@ -1,6 +1,8 @@
-import type { ExtensionTab, ExtensionTool } from "@vease/utils/extension_api/contract";
+import type { ExtensionTab, ExtensionTool, ToolId } from "@vease/utils/extension_api/contract";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ExtensionId } from "@ogw_front/types/identifiers";
 import type { IconName } from "@ogw_front/types/ui";
+import type { OpenObjectDetail } from "@ogw_front/utils/openable_objects";
 import { consola } from "consola";
 import { useExtensionsStore } from "@vease/stores/extensions";
 
@@ -9,6 +11,12 @@ interface ToolDefinition extends Omit<ExtensionTool, "component"> {
   // The extension it belongs to, none for a tool of Vease
   extensionPath?: ExtensionId;
   [key: string]: unknown;
+}
+
+// A data of the object tree opened in the tool that opens its type
+interface OpenedObject {
+  toolId: ToolId;
+  dataId: DataId;
 }
 
 interface DataManagerTab extends Omit<ExtensionTab, "component"> {
@@ -109,6 +117,39 @@ function useToolsRegistry(): ToolsRegistry {
   };
 }
 
+interface OpenedObjects {
+  openedObject: Ref<OpenedObject | undefined>;
+  openObject: (item: OpenObjectDetail) => boolean;
+  closeOpenedObject: () => void;
+}
+
+// A data of the object tree is opened in the active tool that opens its type
+function useOpenedObjects(
+  activeTools: ComputedRef<ToolDefinition[]>,
+  showTools: () => void,
+): OpenedObjects {
+  const openedObject = ref<OpenedObject | undefined>(undefined);
+
+  // False when no active tool opens the data type
+  function openObject(item: OpenObjectDetail): boolean {
+    const tool = activeTools.value.find((activeTool) =>
+      (activeTool.opens ?? []).some((openedType) => openedType === item.geode_object_type),
+    );
+    if (tool === undefined || typeof item.id !== "string") {
+      return false;
+    }
+    openedObject.value = { toolId: tool.id, dataId: item.id };
+    showTools();
+    return true;
+  }
+
+  function closeOpenedObject(): void {
+    openedObject.value = undefined;
+  }
+
+  return { openedObject, openObject, closeOpenedObject };
+}
+
 interface DataManagerTabs {
   dataManagerTabs: Ref<DataManagerTab[]>;
   activeDataManagerTabs: ComputedRef<DataManagerTab[]>;
@@ -146,6 +187,6 @@ function useDataManagerTabs(): DataManagerTabs {
   };
 }
 
-export type { DataManagerTab, ToolDefinition };
+export type { DataManagerTab, OpenedObject, ToolDefinition };
 export type { DataManagerTabId, ToolId } from "@vease/utils/extension_api/contract";
-export { useToolsRegistry, useDataManagerTabs };
+export { useDataManagerTabs, useOpenedObjects, useToolsRegistry };
