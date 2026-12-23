@@ -17,6 +17,8 @@ const WINDOWS_ICON = "favicon.ico";
 const ICON_SIZE = "256x256";
 const DESKTOP_ENTRY_MARKER = "X-Vease-Generated=true";
 const ICON_HASH_LENGTH = 12;
+// Only the entries of AppImages pass --no-sandbox
+const APPIMAGE_EXEC_REGEX = /^Exec="(?<quoted>.*)" --no-sandbox %U$/mu;
 
 // Absolute path of the folder holding the app's public assets, independent of the cwd
 function publicFolder(): string {
@@ -37,6 +39,15 @@ function windowIconPath(): string {
 function quoteExecArg(arg: string): string {
   const quoted = arg.replaceAll(/["`$\\]/gu, String.raw`\$&`);
   return `"${quoted.replaceAll("\\", String.raw`\\`).replaceAll("%", "%%")}"`;
+}
+
+// Path of the AppImage an entry written by desktopEntryContent launches, undoing quoteExecArg
+function entryAppImage(entry: string): string | undefined {
+  const quoted = APPIMAGE_EXEC_REGEX.exec(entry)?.groups?.quoted;
+  return quoted
+    ?.replaceAll("%%", "%")
+    .replaceAll(String.raw`\\`, "\\")
+    .replaceAll(/\\(?<escaped>.)/gu, "$<escaped>");
 }
 
 function desktopEntryContent(options: {
@@ -75,6 +86,40 @@ async function readOrUndefined(filePath: string): Promise<Buffer | undefined> {
   } catch {
     return undefined;
   }
+}
+
+async function fileExists(filePath: string): Promise<boolean> {
+  try {
+    await fs.access(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// In the portable zip, the running binary is started by a wrapper that adds --no-sandbox when
+// Needed (node_scripts/linux_no_sandbox.js): launched directly, it can abort on startup
+async function portableExecPath(): Promise<string> {
+  const wrapper = process.execPath.replace(/\.bin$/u, "");
+  return (await fileExists(wrapper)) ? wrapper : process.execPath;
+}
+
+// What the launcher entry should start, or undefined to keep the existing entry
+async function launchTarget(
+  existingEntry: string,
+): Promise<{ execPath: string; isAppImage: boolean } | undefined> {
+  const appImage = process.env.APPIMAGE;
+  if (appImage !== undefined && appImage !== "") {
+    return { execPath: appImage, isAppImage: true };
+  }
+  // A portable Vease, such as the one the Python package starts, must not take over the
+  // Launcher of the AppImage the user installed
+  const registeredAppImage = entryAppImage(existingEntry);
+  if (registeredAppImage !== undefined && (await fileExists(registeredAppImage))) {
+    consola.info(`Keeping launcher entry of the AppImage: ${registeredAppImage}`);
+    return undefined;
+  }
+  return { execPath: await portableExecPath(), isAppImage: false };
 }
 
 async function writeIfChanged(filePath: string, content: Buffer): Promise<boolean> {
@@ -136,15 +181,13 @@ async function registerLinuxDesktopEntry(): Promise<void> {
       return;
     }
 
-    const iconFile = await installIcon(iconDir);
+    const target = await launchTarget(existingEntry?.toString("utf8") ?? "");
+    if (target === undefined) {
+      return;
+    }
 
-    const appImage = process.env.APPIMAGE;
-    const isAppImage = appImage !== undefined && appImage !== "";
-    const entry = desktopEntryContent({
-      execPath: isAppImage ? appImage : process.execPath,
-      iconPath: iconFile,
-      isAppImage,
-    });
+    const iconFile = await installIcon(iconDir);
+    const entry = desktopEntryContent({ ...target, iconPath: iconFile });
     if (await writeIfChanged(desktopFile, Buffer.from(entry, "utf8"))) {
       consola.info(`Registered launcher entry: ${desktopFile}`);
       void refreshDesktopDatabase(applicationsDir);
