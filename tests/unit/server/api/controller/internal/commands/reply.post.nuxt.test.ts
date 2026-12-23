@@ -34,6 +34,19 @@ describe("the POST /api/controller/internal/commands/reply endpoint", () => {
     expect(resolveReply).toHaveBeenCalledWith({ requestId: "request-1", ok: false, error: "boom" });
   });
 
+  test("forwards the code and name of a failed reply to the bus", async () => {
+    const body = {
+      requestId: "request-1",
+      ok: false,
+      error: "boom",
+      code: BAD_REQUEST,
+      name: "Bad Request",
+    };
+    await handler(eventWithBody(body));
+
+    expect(resolveReply).toHaveBeenCalledWith(body);
+  });
+
   test("returns 400 for a body without requestId", async () => {
     const event = eventWithBody({ ok: true });
 
