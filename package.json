@@ -1,5 +1,4 @@
 {
-  "//": "h3 1.x: keeps npm from picking h3 2, which Nitro 2 does not support. Remove it once Nuxt runs on Nitro 3 (Nuxt 5).",
   "name": "vease",
   "version": "0.0.0",
   "description": "Desktop and cloud software for data visualization",
@@ -139,5 +138,6 @@
   },
   "overrides": {
     "cross-spawn": "7.0.6"
-  }
+  },
+  "//": "h3 1.x: keeps npm from picking h3 2, which Nitro 2 does not support. Remove it once Nuxt runs on Nitro 3 (Nuxt 5)."
 }
