@@ -1,15 +1,10 @@
 import type { ComputedRef, Ref } from "vue";
+import type { CreateHorizonStackParams } from "@vease/utils/controller/handlers/horizon_stack";
 import type { DataName } from "@ogw_front/types/data";
 import type { Index } from "@ogw_front/types/ui";
 import type { ModelComponentName } from "@ogw_front/types/model";
 
 const DEFAULT_NAME = "New Horizon Stack";
-
-interface HorizonStackPayload {
-  name: DataName;
-  horizons: ModelComponentName[];
-  unit_names: ModelComponentName[];
-}
 
 interface HorizonStackColumn {
   // Top to bottom; one more unit than horizons: units[index] is just above horizons[index]
@@ -24,7 +19,7 @@ interface HorizonStackForm extends HorizonStackColumn {
   name: Ref<DataName>;
   duplicateHorizons: ComputedRef<ModelComponentName[]>;
   isValid: ComputedRef<boolean>;
-  payload: () => HorizonStackPayload;
+  payload: () => CreateHorizonStackParams;
   reset: () => void;
 }
 
@@ -83,11 +78,11 @@ function useHorizonStackForm(): HorizonStackForm {
       duplicateHorizons.value.length === 0,
   );
 
-  function payload(): HorizonStackPayload {
+  function payload(): CreateHorizonStackParams {
     return {
       name: name.value.trim(),
       horizons: horizons.value.map((horizon) => horizon.trim()),
-      unit_names: unitNames(units.value),
+      unitNames: unitNames(units.value),
     };
   }
 
@@ -101,4 +96,4 @@ function useHorizonStackForm(): HorizonStackForm {
 }
 
 export { useHorizonStackForm };
-export type { HorizonStackForm, HorizonStackPayload };
+export type { HorizonStackForm };

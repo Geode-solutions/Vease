@@ -67,7 +67,7 @@ describe("the horizon stack form", () => {
     expect(form.payload()).toStrictEqual({
       name: "stack",
       horizons: ["Top", "Bottom"],
-      unit_names: ["A", "Unit 2", "C"],
+      unitNames: ["A", "Unit 2", "C"],
     });
   });
 
