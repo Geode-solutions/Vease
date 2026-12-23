@@ -84,6 +84,16 @@ Get the [latest](https://github.com/Geode-solutions/Vease/releases/latest) versi
    ./vease
    ```
 
+# 🤖 Drive Vease from a program
+
+Another program can load data, style them, move the camera and export screenshots in an open Vease:
+
+- from Python, with the [`vease` package](./python/README.md)
+- from any language, with the [HTTP routes](https://docs.geode-solutions.com/reference/vease/routes/general) of its controller (`/api/controller`)
+- from an AI agent, with its [MCP endpoint](https://docs.geode-solutions.com/reference/vease/agents)
+
+Start with the [Vease documentation](https://docs.geode-solutions.com/reference/vease/).
+
 # ⚖️ License
 
 [LGPL-2.1](https://opensource.org/license/lgpl-2-1)
