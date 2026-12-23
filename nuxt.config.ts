@@ -20,7 +20,7 @@ const styleLogosDirectory = path.dirname(
 
 const serverDirectories = ["local", "microservice", "cloud"];
 
-let build_dir = path.resolve(__dirname, ".nuxt");
+let types_dir = path.resolve(__dirname, ".nuxt");
 
 // Oxlint's type-aware linter auto-discovers each file's nearest tsconfig.json
 // By walking up directories, and any "extends" on that discovered file makes
@@ -36,9 +36,9 @@ let build_dir = path.resolve(__dirname, ".nuxt");
 // Nuxt's conventional folders and would otherwise silently drop internal/,
 // Tests/, etc. from the program). Regenerated on every Nuxt prepare so it
 // Can never drift from what Nuxt actually resolves.
-function remap_path_to_root(target: string, build_dir: string): string {
+function remap_path_to_root(target: string, types_dir: string): string {
   const relative = path
-    .relative(__dirname, path.resolve(build_dir, target))
+    .relative(__dirname, path.resolve(types_dir, target))
     .split(path.sep)
     .join("/");
   return relative.startsWith("./") || relative.startsWith("../") ? relative : `./${relative}`;
@@ -251,10 +251,10 @@ export default defineNuxtConfig({
   },
 
   hooks: {
-    // The build dir isn't always .nuxt (some runs use node_modules/.cache/nuxt/.nuxt),
-    // And tsConfig paths are relative to it
+    // TsConfig paths are relative to the types dir. It is not the build dir: some runs
+    // Build in node_modules/.cache/nuxt/.nuxt, the types stay in .nuxt
     ready: (nuxt) => {
-      build_dir = nuxt.options.buildDir;
+      types_dir = nuxt.options.typesDir;
     },
     "prepare:types": ({ tsConfig }) => {
       const paths = tsConfig.compilerOptions?.paths;
@@ -264,7 +264,7 @@ export default defineNuxtConfig({
       const root_paths = Object.fromEntries(
         Object.entries(paths).map(([alias, targets]) => [
           alias,
-          targets.map((target) => remap_path_to_root(target, build_dir)),
+          targets.map((target) => remap_path_to_root(target, types_dir)),
         ]),
       );
       fs.writeFileSync(
@@ -272,7 +272,7 @@ export default defineNuxtConfig({
         `${JSON.stringify(
           {
             compilerOptions: { ...tsConfig.compilerOptions, paths: root_paths },
-            include: ["**/*", remap_path_to_root("./nuxt.d.ts", build_dir)],
+            include: ["**/*", remap_path_to_root("./nuxt.d.ts", types_dir)],
           },
           undefined,
           2,
