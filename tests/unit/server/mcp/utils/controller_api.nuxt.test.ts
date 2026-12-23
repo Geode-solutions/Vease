@@ -95,6 +95,26 @@ describe("callControllerApi()", () => {
     expect(result).toStrictEqual(errResult("Error loading file: Invalid file type"));
   });
 
+  test.each([
+    { payload: { statusMessage: "Bad Request", message: "reason" }, expected: "Error: reason" },
+    { payload: { statusMessage: "Bad Request", message: "" }, expected: "Error: Bad Request" },
+  ])("reads $payload as $expected", async ({ payload, expected }) => {
+    fetchMock.mockResolvedValue(
+      fakeFetchResponse({
+        ok: false,
+        statusText: "Bad Request",
+        json: async () => {
+          await Promise.resolve();
+          return payload;
+        },
+      }),
+    );
+
+    await expect(callControllerApi("/x", { errorPrefix: "Error" })).resolves.toStrictEqual(
+      errResult(expected),
+    );
+  });
+
   test("falls back to a nested message, then statusText, then a generic message", async () => {
     fetchMock.mockResolvedValueOnce(
       fakeFetchResponse({

@@ -23,12 +23,13 @@ function extractErrorMessage(value: unknown): string | undefined {
     return value.description;
   }
 
-  if ("statusMessage" in value && typeof value.statusMessage === "string") {
-    return value.statusMessage;
+  // The reason of a raw h3 error, before its status name
+  if ("message" in value && typeof value.message === "string" && value.message !== "") {
+    return value.message;
   }
 
-  if ("message" in value && typeof value.message === "string") {
-    return value.message;
+  if ("statusMessage" in value && typeof value.statusMessage === "string") {
+    return value.statusMessage;
   }
 
   if ("data" in value) {

@@ -15,6 +15,7 @@ import { rejectionOf } from "@vease_tests/utils/promise_harness";
 
 vi.setConfig({ testTimeout: 10_000 });
 
+const BAD_REQUEST = 400;
 const SERVICE_UNAVAILABLE = 503;
 
 describe("command bus", () => {
@@ -53,7 +54,31 @@ describe("command bus", () => {
     const promise = dispatchCommand("set-style", {});
     resolveReply({ requestId: pushedRequestId(push), ok: false, error: "attribute not found" });
 
-    await expect(promise).rejects.toThrow("attribute not found");
+    const error = await rejectionOf(promise);
+
+    expect(error).toHaveProperty("message", "attribute not found");
+    // The route answers 500 to an error without a status
+    expect(error).not.toHaveProperty("statusCode");
+  });
+
+  test("rejects with the status of the browser error", async () => {
+    const push = createSink();
+    subscribeCommands({ push });
+
+    const promise = dispatchCommand("create-data", {});
+    resolveReply({
+      requestId: pushedRequestId(push),
+      ok: false,
+      error: "points must not be empty",
+      code: BAD_REQUEST,
+      name: "Bad Request",
+    });
+
+    await expect(rejectionOf(promise)).resolves.toMatchObject({
+      statusCode: BAD_REQUEST,
+      statusMessage: "Bad Request",
+      message: "points must not be empty",
+    });
   });
 
   test("throws a 503 when no browser subscribes in time", async () => {

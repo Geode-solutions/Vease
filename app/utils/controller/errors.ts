@@ -1,9 +1,25 @@
+// Local imports
+import { isHttpErrorStatus, toErrorResponse } from "@ogw_shared/utils/error_response";
+import type { ErrorResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { Message } from "@ogw_front/types/ui";
 
+type ErrorStatus = Pick<ErrorResponse, "code" | "name">;
+
+const REFUSED: ErrorStatus = { code: 400, name: "Bad Request" };
+// The command is right, but Vease could not run it
+const FAILED: ErrorStatus = { code: 500, name: "Internal Server Error" };
+
+// By default, Vease refuses the command: its caller must change it
 class ControllerError extends Error {
-  public constructor(message: Message) {
+  public readonly code: ErrorStatus["code"];
+  // The name stays the class of the error
+  public readonly errorName: ErrorStatus["name"];
+
+  public constructor(message: Message, status: ErrorStatus = REFUSED) {
     super(message);
     this.name = "ControllerError";
+    this.code = status.code;
+    this.errorName = status.name;
   }
 }
 
@@ -14,23 +30,21 @@ function need<Value>(action: string, field: string, value: Value | undefined): V
   return value;
 }
 
-// A failed $fetch carries the ErrorResponse body of the microservice, more telling than its message
-function errorMessage(error: unknown): string {
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "data" in error &&
-    typeof error.data === "object" &&
-    error.data !== null &&
-    "description" in error.data &&
-    typeof error.data.description === "string"
-  ) {
-    return error.data.description;
-  }
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return String(error);
+function errorMessage(error: unknown): Message {
+  return toErrorResponse(error).description;
 }
 
-export { ControllerError, errorMessage, need };
+// The HTTP status behind an error. None for an error without a code.
+// A viewer error can carry its own status, otherwise its code is negative and it has none either
+function errorStatus(error: unknown): ErrorStatus | undefined {
+  const { code, name } = toErrorResponse(error);
+  if (!isHttpErrorStatus(code)) {
+    return undefined;
+  }
+  if (error instanceof ControllerError) {
+    return { code, name: error.errorName };
+  }
+  return { code, name };
+}
+
+export { type ErrorStatus, ControllerError, FAILED, REFUSED, errorMessage, errorStatus, need };

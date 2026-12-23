@@ -883,7 +883,13 @@ export interface ControllerInternalCommandsStreamParams {}
  * received from GET /api/controller/internal/commands/stream with its result or its error.
  */
 export interface ControllerInternalCommandsReplyParams {
+  /**
+   * HTTP status of the failure (400 to 599), when its cause gives one. Without it, the
+   * failure is a 500.
+   */
+  code?: number;
   error?: string; // Why the command failed, when it failed.
+  name?: string; // Name of the error, sent with its code.
   ok: boolean; // Whether the command succeeded.
   requestId: string; // Id of the command answered, as the command stream sent it.
   result?: any; // What the command returned, when it succeeded: any JSON value.
