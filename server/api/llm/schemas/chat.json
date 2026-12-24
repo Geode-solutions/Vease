@@ -23,6 +23,9 @@
       "items": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -31,9 +34,12 @@
           },
           "place": {
             "type": "string"
+          },
+          "hasVideo": {
+            "type": "boolean"
           }
         },
-        "required": ["name", "description", "place"],
+        "required": ["id", "name", "description", "place", "hasVideo"],
         "additionalProperties": false
       }
     }

@@ -1665,6 +1665,60 @@
           }
         }
       },
+      "interface": {
+        "show_feature": {
+          "$id": "api/controller/interface/show_feature",
+          "route": "/show_feature",
+          "methods": ["POST"],
+          "description": "Shows the user a feature of the interface: makes its button stand out, or plays its demo video over the app.",
+          "type": "object",
+          "properties": {
+            "featureId": {
+              "type": "string",
+              "description": "Id of the feature, such as viewerTools.clippingPlanes. The error of an unknown id lists the ids.",
+              "minLength": 1
+            },
+            "mode": {
+              "type": "string",
+              "description": "highlight: its button, or the one that leads to it, stands out until the user clicks it. video: its demo opens over the app.",
+              "enum": ["highlight", "video"]
+            }
+          },
+          "required": ["featureId", "mode"],
+          "additionalProperties": false,
+          "response": {
+            "type": "object",
+            "properties": {
+              "statusCode": {
+                "type": "integer",
+                "description": "HTTP status of the success response: always 200. A failed request gets an error status instead, with an error body (code, name, description)."
+              },
+              "response": {
+                "type": "object",
+                "description": "The feature shown.",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Its name, in the language of the interface."
+                  },
+                  "place": {
+                    "type": "string",
+                    "description": "Where its button is, in English."
+                  },
+                  "isOnPage": {
+                    "type": "boolean",
+                    "description": "Whether the user sees it now. False when they first have to open its place: its button stands out once they do."
+                  }
+                },
+                "required": ["name", "place", "isOnPage"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["statusCode", "response"],
+            "additionalProperties": false
+          }
+        }
+      },
       "internal": {
         "commands": {
           "stream": {
@@ -9270,6 +9324,9 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string"
+                },
                 "name": {
                   "type": "string"
                 },
@@ -9278,9 +9335,12 @@
                 },
                 "place": {
                   "type": "string"
+                },
+                "hasVideo": {
+                  "type": "boolean"
                 }
               },
-              "required": ["name", "description", "place"],
+              "required": ["id", "name", "description", "place", "hasVideo"],
               "additionalProperties": false
             }
           }

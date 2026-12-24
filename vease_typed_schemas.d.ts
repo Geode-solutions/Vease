@@ -872,6 +872,51 @@ export interface ControllerHorizonStackCreateResponseResponse {
 }
 
 /**
+ * Shows the user a feature of the interface: makes its button stand out, or plays its demo
+ * video over the app.
+ */
+export interface ControllerInterfaceShowFeatureParams {
+  /**
+   * Id of the feature, such as viewerTools.clippingPlanes. The error of an unknown id lists
+   * the ids.
+   */
+  featureId: string;
+  /**
+   * highlight: its button, or the one that leads to it, stands out until the user clicks it.
+   * video: its demo opens over the app.
+   */
+  mode: Mode;
+}
+
+/**
+ * highlight: its button, or the one that leads to it, stands out until the user clicks it.
+ * video: its demo opens over the app.
+ */
+export type Mode = "highlight" | "video";
+
+export interface ControllerInterfaceShowFeatureResponse {
+  response: ControllerInterfaceShowFeatureResponseResponse; // The feature shown.
+  /**
+   * HTTP status of the success response: always 200. A failed request gets an error status
+   * instead, with an error body (code, name, description).
+   */
+  statusCode: number;
+}
+
+/**
+ * The feature shown.
+ */
+export interface ControllerInterfaceShowFeatureResponseResponse {
+  /**
+   * Whether the user sees it now. False when they first have to open its place: its button
+   * stands out once they do.
+   */
+  isOnPage: boolean;
+  name: string; // Its name, in the language of the interface.
+  place: string; // Where its button is, in English.
+}
+
+/**
  * Internal: used by the Vease browser, not meant for scripts. Server-sent events stream of
  * the commands the controller routes send to the browser, which answers each one with POST
  * /api/controller/internal/commands/reply.
@@ -4686,6 +4731,8 @@ export interface LlmChatParams {
 
 export interface Feature {
   description: string;
+  hasVideo: boolean;
+  id: string;
   name: string;
   place: string;
 }
@@ -4747,6 +4794,10 @@ export interface Schemas {
           TypedSchema<ControllerHorizonStackInfoParams, ControllerHorizonStackInfoResponse>;
         readonly create: (typeof json)["api"]["controller"]["horizon_stack"]["create"] &
           TypedSchema<ControllerHorizonStackCreateParams, ControllerHorizonStackCreateResponse>;
+      };
+      readonly interface: {
+        readonly show_feature: (typeof json)["api"]["controller"]["interface"]["show_feature"] &
+          TypedSchema<ControllerInterfaceShowFeatureParams, ControllerInterfaceShowFeatureResponse>;
       };
       readonly internal: {
         readonly commands: {

@@ -109,14 +109,24 @@ describe("the POST /api/llm/chat endpoint", () => {
 
   test("tells the model the features of the interface", async () => {
     const messages = [{ role: "user", parts: [{ type: "text", text: "hi" }] }];
-    const features = [{ name: "Ruler", description: "Measures.", place: "in the toolbar" }];
+    const features = [
+      {
+        id: "viewerTools.ruler",
+        name: "Ruler",
+        description: "Measures.",
+        place: "in the toolbar",
+        hasVideo: true,
+      },
+    ];
 
     await handler(eventWithBody({ messages, features, gatewayApiKey: "gateway-key" }));
 
     expect(streamTextMock).toHaveBeenCalledWith(
       expect.objectContaining({
         // oxlint-disable-next-line no-unsafe-assignment -- expect asymmetric matchers are typed any
-        instructions: expect.stringContaining("- Ruler (in the toolbar): Measures."),
+        instructions: expect.stringContaining(
+          "- Ruler (in the toolbar): Measures. [id: viewerTools.ruler, with a video]",
+        ),
       }),
     );
   });

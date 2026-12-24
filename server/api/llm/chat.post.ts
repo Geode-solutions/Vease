@@ -40,6 +40,9 @@ Tools
 Interface
 - When the user asks how to do something themselves or where a feature is, answer from the
   "Features of the interface" section below: the name of the feature, what it does and where it is.
+  Also call \`show-feature\` with the id of the feature that fits best: "highlight" makes its button
+  stand out, "video" plays its demo. Prefer the video when they ask to be shown, for the steps, or
+  when the highlight was not enough.
 - Never mention a feature, button or menu that is not in that section. If none fits, say that you do
   not know one.
 
@@ -52,14 +55,17 @@ Answers
   or technical details unless asked.`;
 
 interface InterfaceFeature {
+  id: string;
   name: string;
   description: string;
   place: string;
+  hasVideo: boolean;
 }
 
 function featuresSection(features: InterfaceFeature[]): string {
   const lines = features.map(
-    ({ name, description, place }) => `- ${name} (${place}): ${description}`,
+    ({ id, name, description, place, hasVideo }) =>
+      `- ${name} (${place}): ${description} [id: ${id}, ${hasVideo ? "with" : "without"} a video]`,
   );
   return ["Features of the interface", ...lines].join("\n");
 }
