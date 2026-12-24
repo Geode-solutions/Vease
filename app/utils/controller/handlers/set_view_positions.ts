@@ -8,7 +8,7 @@ import {
   type CameraPositionRecord,
   listCameraPositions,
 } from "@vease/utils/controller/handlers/viewer_state";
-import { ControllerError } from "@vease/utils/controller/errors";
+import { ControllerError, FAILED } from "@vease/utils/controller/errors";
 import { currentCameraOptions } from "@vease/utils/controller/camera";
 import { getHybridViewerStore } from "@vease/utils/external_stores";
 
@@ -21,7 +21,7 @@ async function saveCameraPosition(
 ): Promise<Applied> {
   const cameraOptions = currentCameraOptions(viewerId);
   if (cameraOptions === undefined) {
-    throw new ControllerError("The viewer is not shown yet: open the 3D view first");
+    throw new ControllerError("The viewer is not shown yet: open the 3D view first", FAILED);
   }
   await useCameraManagerStore().saveCameraPosition(name, cameraOptions);
   return { positions: await listCameraPositions() };

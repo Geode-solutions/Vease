@@ -18,6 +18,14 @@
     "error": {
       "type": "string",
       "description": "Why the command failed, when it failed."
+    },
+    "code": {
+      "type": "integer",
+      "description": "HTTP status of the failure (400 to 599), when its cause gives one. Without it, the failure is a 500."
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the error, sent with its code."
     }
   },
   "required": ["requestId", "ok"],
