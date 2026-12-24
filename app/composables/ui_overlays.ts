@@ -1,3 +1,4 @@
+import type { Message } from "@ogw_front/types/ui";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
 interface UiOverlays {
@@ -58,11 +59,14 @@ interface UiPanels {
   showCreateAOI: Ref<boolean>;
   showDataManagerPiP: Ref<boolean>;
   showChatPiP: Ref<boolean>;
+  // A question to write in the chat when it opens
+  chatDraft: Ref<Message>;
   showActivityPiP: Ref<boolean>;
   setShowCreateVOI: (value: boolean) => void;
   setShowCreateAOI: (value: boolean) => void;
   setShowDataManagerPiP: (value: boolean) => void;
   setShowChatPiP: (value: boolean) => void;
+  askChat: (question: Message) => void;
   setShowActivityPiP: (value: boolean) => void;
 }
 
@@ -71,6 +75,7 @@ function useUiPanels(): UiPanels {
   const showCreateAOI = ref(false);
   const showDataManagerPiP = ref(false);
   const showChatPiP = ref(false);
+  const chatDraft = ref("");
   const showActivityPiP = ref(false);
 
   function setShowCreateVOI(value: boolean): void {
@@ -89,6 +94,11 @@ function useUiPanels(): UiPanels {
     showChatPiP.value = value;
   }
 
+  function askChat(question: Message): void {
+    chatDraft.value = question;
+    showChatPiP.value = true;
+  }
+
   function setShowActivityPiP(value: boolean): void {
     showActivityPiP.value = value;
   }
@@ -98,11 +108,13 @@ function useUiPanels(): UiPanels {
     showCreateAOI,
     showDataManagerPiP,
     showChatPiP,
+    chatDraft,
     showActivityPiP,
     setShowCreateVOI,
     setShowCreateAOI,
     setShowDataManagerPiP,
     setShowChatPiP,
+    askChat,
     setShowActivityPiP,
   };
 }

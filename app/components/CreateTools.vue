@@ -1,8 +1,22 @@
 <script setup lang="ts">
+import { toolFeature, toolFeatureId } from "@vease/utils/app_features";
+import FeatureInfoButton from "@ogw_front/components/Feature/InfoButton.vue";
+import FeatureMark from "@ogw_front/components/Feature/Mark.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
+import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
+import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
+const featuresStore = useFeaturesStore();
 const userInterfaceStore = useUserInterfaceStore();
+const { featureText } = useFeatureTexts();
+// Each active tool with its feature and texts
+const tools = computed(() =>
+  userInterfaceStore.activeTools.map((tool) => {
+    const feature = toolFeature(tool);
+    return { ...tool, feature: feature.id, text: featureText(feature) };
+  }),
+);
 const selectedTool = ref<string | undefined>(undefined);
 
 function getToolComponent(toolId): unknown {
@@ -52,6 +66,16 @@ watch(
   { immediate: true },
 );
 
+watch(
+  selectedTool,
+  (toolId) => {
+    if (toolId !== undefined) {
+      featuresStore.markViewed(toolFeatureId(toolId));
+    }
+  },
+  { immediate: true },
+);
+
 function handleEscape(): void {
   if (userInterfaceStore.showCreateTools) {
     if (selectedTool.value) {
@@ -77,12 +101,7 @@ function handleEscape(): void {
 
     <v-card-text class="pt-2 pb-6 flex-grow-1 overflow-y-auto px-3">
       <v-row density="compact">
-        <v-col
-          v-for="tool in userInterfaceStore.activeTools"
-          :key="tool.id"
-          cols="12"
-          class="d-flex pa-1"
-        >
+        <v-col v-for="tool in tools" :key="tool.id" cols="12" class="d-flex pa-1">
           <GlassCard
             variant="ui"
             class="cursor-pointer flex-grow-1 custom-tool-card"
@@ -109,7 +128,7 @@ function handleEscape(): void {
                 <v-img
                   v-else-if="tool.iconType === 'svg'"
                   :src="tool.iconSource"
-                  :alt="tool.title + ' icon'"
+                  :alt="tool.text.name + ' icon'"
                   height="18"
                   width="18"
                   contain
@@ -118,16 +137,17 @@ function handleEscape(): void {
               </v-sheet>
               <div class="min-w-0 flex-grow-1 text-left">
                 <div class="text-caption font-weight-bold mb-1" style="line-height: 1.2">
-                  {{ tool.title }}
+                  {{ tool.text.name }}
                 </div>
                 <div
                   class="text-caption text-medium-emphasis text-wrap mt-0.5"
                   style="font-size: 0.72rem !important; line-height: 1.2"
                 >
-                  {{ tool.description }}
+                  {{ tool.text.summary }}
                 </div>
               </div>
             </div>
+            <FeatureMark :target="tool.feature" />
           </GlassCard>
         </v-col>
       </v-row>
@@ -135,17 +155,20 @@ function handleEscape(): void {
   </v-card>
 
   <div v-else class="position-relative tool-component-wrapper pa-2 d-flex flex-column h-100">
-    <GlassCard
-      variant="panel"
-      padding="pa-0"
-      class="ma-0 position-sticky back-btn rounded-circle"
-      width="32"
-      height="32"
-    >
-      <v-btn icon variant="text" size="small" @click="handleBack" class="w-100 h-100">
-        <v-icon size="16">ph-arrow-left</v-icon>
-      </v-btn>
-    </GlassCard>
+    <div class="d-flex align-center justify-space-between position-sticky tool-actions">
+      <GlassCard
+        variant="panel"
+        padding="pa-0"
+        class="ma-0 back-btn rounded-circle"
+        width="32"
+        height="32"
+      >
+        <v-btn icon variant="text" size="small" @click="handleBack" class="w-100 h-100">
+          <v-icon size="16">ph-arrow-left</v-icon>
+        </v-btn>
+      </GlassCard>
+      <FeatureInfoButton :feature="toolFeatureId(selectedTool)" />
+    </div>
     <GlassCard
       variant="panel"
       padding="pa-3"
@@ -168,7 +191,7 @@ function handleEscape(): void {
 </template>
 
 <style scoped>
-.back-btn {
+.tool-actions {
   top: 0;
   z-index: 2;
 }

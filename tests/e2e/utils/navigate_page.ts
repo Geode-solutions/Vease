@@ -5,6 +5,7 @@ import { consola } from "consola";
 // Local imports
 import { LOCALE, PAGE_HEIGHT, PAGE_WIDTH, TIMEZONE } from "./navigate_config";
 import { logBrowserConsole } from "@vease_utils/browser_console";
+import { turnOffDotsInBrowser } from "./feature_dots";
 
 async function newBrowserPage(
   browser: Browser,
@@ -23,6 +24,7 @@ async function newBrowserPage(
       consola.info("PAGE CLOSED:", newPage.url());
     });
   });
+  await turnOffDotsInBrowser(context);
   const page = await context.newPage();
   page.on("console", (msg) => {
     logBrowserConsole(msg.type(), msg.text(), "Browser console: ");

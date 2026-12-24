@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import BrandMark from "@vease/components/Layout/BrandMark.vue";
 import ColorThemeToggle from "@vease/components/Layout/ColorThemeToggle.vue";
+import FeatureSearch from "@vease/components/Layout/FeatureSearch.vue";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
+import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
+import PreferencesMenu from "@vease/components/Layout/PreferencesMenu.vue";
 import SaveBeforeOpenDialog from "@vease/components/Layout/SaveBeforeOpenDialog.vue";
 import { Status } from "@ogw_front/utils/status";
 import ViewersLayoutSwitcher from "@ogw_front/components/Viewers/ViewersLayoutSwitcher.vue";
@@ -12,6 +16,7 @@ import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 const userInterfaceStore = useUserInterfaceStore();
 const infraStore = getInfraStore();
+const { t: translate } = useNuxtApp().$i18n;
 const { openProject, pendingChoice, choose } = useOpenProject();
 
 // GlassCard stops the clicks the menu would close on: its actions close it
@@ -69,6 +74,12 @@ function onImportFileSelected(event): void {
           >
             Project
             <v-icon end size="18">ph-caret-down</v-icon>
+            <InfoTooltip
+              :text="translate('topBar.projectTooltip')"
+              opens="project"
+              location="bottom"
+              :disabled="showProjectMenu"
+            />
           </v-btn>
         </template>
         <GlassCard variant="panel" padding="pa-1" rounded="lg" class="mt-2">
@@ -79,25 +90,34 @@ function onImportFileSelected(event): void {
               class="rounded-md"
               data-testid="importProjectButton"
               @click="triggerImport()"
-            />
+            >
+              <FeatureTooltip feature="project.import" location="right" />
+            </v-list-item>
             <v-list-item
               prepend-icon="ph-upload-simple"
               title="Export Project"
               class="rounded-md"
               data-testid="exportProjectButton"
               @click="triggerExport()"
-            />
+            >
+              <FeatureTooltip feature="project.export" location="right" />
+            </v-list-item>
           </v-list>
         </GlassCard>
       </v-menu>
     </div>
 
     <v-spacer />
+    <FeatureSearch />
+    <v-spacer />
 
     <!-- Action Buttons -->
     <div class="d-flex align-center ga-3">
       <ViewersLayoutSwitcher class="mr-2" />
-      <ColorThemeToggle />
+      <div class="d-flex">
+        <ColorThemeToggle />
+        <PreferencesMenu />
+      </div>
       <v-btn
         data-testid="layoutImportButton"
         color="accent"
@@ -109,7 +129,8 @@ function onImportFileSelected(event): void {
         :disabled="!infraStore.microservices_connected"
         @click="userInterfaceStore.setShowStepper(!userInterfaceStore.showStepper)"
       >
-        Import
+        {{ translate("topBar.import") }}
+        <InfoTooltip :text="translate('topBar.importTooltip')" opens="import" location="bottom" />
       </v-btn>
       <v-btn
         color="primary"
@@ -122,7 +143,8 @@ function onImportFileSelected(event): void {
         :disabled="!infraStore.microservices_connected"
         @click="userInterfaceStore.setShowCreateTools(!userInterfaceStore.showCreateTools)"
       >
-        Create
+        {{ translate("topBar.create") }}
+        <InfoTooltip :text="translate('topBar.createTooltip')" opens="create" location="bottom" />
       </v-btn>
     </div>
 

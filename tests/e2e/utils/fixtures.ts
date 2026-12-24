@@ -15,6 +15,7 @@ import { expect } from "@playwright/test";
 // Local imports
 import { test as appTest } from "#ogw_e2e/app_test.js";
 import { navigateToApp } from "./navigate";
+import { turnOffDotsOnDesktop } from "./feature_dots";
 
 // Whole download deadline of a basemap build in OpenGeodeWeb-Back (FETCH_DEADLINE_SECONDS)
 const BUSY_TIMEOUT_MS = 30_000;
@@ -75,7 +76,8 @@ const test = appTest.extend<TestFixtures, WorkerFixtures>({
       process.env.APPDATA = configPath;
       // Windows resolves userData from the user profile, not from APPDATA: without its own folder, the workers would
       // Share one settings.json and see the settings (CRS history...) of the suites running on the other workers
-      process.env.VEASE_E2E_USER_DATA = path.join(configPath, "userData");
+      const userDataPath = path.join(configPath, "userData");
+      process.env.VEASE_E2E_USER_DATA = userDataPath;
       // Launched on demand instead of using the browser fixture, which would start (and require installing) a browser in DESKTOP mode too
       async function launchBrowser(): Promise<Browser> {
         const browser = await playwright[browserName].launch({
@@ -86,6 +88,7 @@ const test = appTest.extend<TestFixtures, WorkerFixtures>({
         return browser;
       }
       await use(async () => {
+        turnOffDotsOnDesktop(userDataPath);
         const { window, cleanup, electronApp } = await navigateToApp(mode, launchBrowser);
         desktopApp.electronApp = electronApp;
         return {

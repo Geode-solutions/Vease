@@ -70,6 +70,7 @@ export default defineConfig(async () => ({
     setupFiles: [
       path.resolve(__dirname, "./utils/setup_indexeddb.ts"),
       path.resolve(__dirname, "./utils/setup_global_hooks.ts"),
+      path.resolve(__dirname, "./utils/setup_i18n.ts"),
       path.resolve(__dirname, "./utils/fail_on_vue_warnings.ts"),
     ],
     projects: [
@@ -91,6 +92,7 @@ export default defineConfig(async () => ({
           setupFiles: [
             path.resolve(__dirname, "./utils/setup_indexeddb.ts"),
             path.resolve(__dirname, "./utils/setup_global_hooks.ts"),
+            path.resolve(__dirname, "./utils/setup_i18n.ts"),
             path.resolve(__dirname, "./utils/fail_on_vue_warnings.ts"),
           ],
           server: {
@@ -120,6 +122,7 @@ export default defineConfig(async () => ({
           setupFiles: [
             path.resolve(__dirname, "./utils/setup_indexeddb.ts"),
             path.resolve(__dirname, "./utils/setup_global_hooks.ts"),
+            path.resolve(__dirname, "./utils/setup_i18n.ts"),
             path.resolve(__dirname, "./utils/fail_on_vue_warnings.ts"),
           ],
           server: {

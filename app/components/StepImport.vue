@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { fileExtension, uploadPath } from "@ogw_front/utils/upload_path";
 import ApplyTimeSeries from "@vease/components/ApplyTimeSeries.vue";
+import FeatureInfoButton from "@ogw_front/components/Feature/InfoButton.vue";
 import FileSelector from "@ogw_front/components/FileSelector.vue";
+import { IMPORT_FEATURE } from "@vease/utils/app_features";
 import ImportFile from "@vease/components/ImportFile.vue";
 import MissingFilesSelector from "@ogw_front/components/MissingFilesSelector.vue";
 import ObjectSelector from "@ogw_front/components/ObjectSelector.vue";
@@ -199,6 +201,10 @@ watch(
 
 <template>
   <div class="d-flex flex-column fill-height overflow-hidden">
-    <Stepper :stepperTree="stepper_tree" @close="handleClose" @reset_values="reset_values" />
+    <Stepper :stepperTree="stepper_tree" @close="handleClose" @reset_values="reset_values">
+      <template #titleActions>
+        <FeatureInfoButton :feature="IMPORT_FEATURE" />
+      </template>
+    </Stepper>
   </div>
 </template>

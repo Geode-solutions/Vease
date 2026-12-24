@@ -1,0 +1,13 @@
+{
+  "extends": "../e2e/tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "paths": {
+      "@vease_demos/*": ["./*"],
+      "@vease_tests/*": ["../e2e/*"],
+      "@vease_utils/*": ["../../utils/*"],
+      "@vease_electron/*": ["../../electron/*"]
+    }
+  }
+}

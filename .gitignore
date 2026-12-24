@@ -44,6 +44,7 @@ __pycache__
 node_modules/
 /test-results/
 /playwright-report/
+/demo-results/
 /blob-report/
 /playwright/.cache/
 package-lock.json

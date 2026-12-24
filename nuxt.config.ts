@@ -103,6 +103,14 @@ export default defineNuxtConfig({
     scan: false,
   },
 
+  // The texts of the app, added to those of OpenGeodeWeb-Front
+  i18n: {
+    locales: [
+      { code: "en", file: "en.json" },
+      { code: "fr", file: "fr.json" },
+    ],
+  },
+
   modules: [
     ...(process.env.MODE === "DESKTOP" ? DESKTOP_MODULES : []),
     "vuetify-nuxt-module",

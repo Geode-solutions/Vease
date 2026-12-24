@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import type { Count, IconName, Index, Pixels, TestId, Title } from "@ogw_front/types/ui";
+import type { FeatureId } from "@ogw_front/types/features";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
+import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
 import type { Route } from "@ogw_front/types/server";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import { useAuth } from "@vease/composables/auth";
@@ -9,6 +12,7 @@ interface SidebarPage {
   title: Title;
   icon: IconName;
   testId?: TestId;
+  feature?: FeatureId;
   badge?: () => Count;
   isActive?: () => boolean;
   click: () => unknown;
@@ -42,6 +46,7 @@ const topPages = ref<SidebarPage[]>([
     title: "Data Manager",
     icon: "ph-database",
     testId: "dataManagerNavButton",
+    feature: "sideBar.dataManager",
     isActive: isRoute("/data_manager"),
     click: (): unknown => navigateTo("/data_manager"),
   },
@@ -49,17 +54,19 @@ const topPages = ref<SidebarPage[]>([
     title: "Extensions",
     icon: "ph-puzzle-piece",
     testId: "extensionsNavButton",
+    feature: "sideBar.extensions",
     isActive: isRoute("/extensions"),
     click: (): unknown => navigateTo("/extensions"),
   },
 ]);
 
 const bottomPages = computed(() => {
-  const pages = [
+  const pages: SidebarPage[] = [
     {
       title: "Chat",
       icon: "ph-chat",
       testId: "chatNavButton",
+      feature: "sideBar.chat",
       isActive: (): boolean => userInterfaceStore.showChatPiP,
       click: (): unknown => userInterfaceStore.setShowChatPiP(!userInterfaceStore.showChatPiP),
     },
@@ -67,6 +74,7 @@ const bottomPages = computed(() => {
       title: "Activity",
       icon: "ph-pulse",
       testId: "activityNavButton",
+      feature: "sideBar.activity",
       badge: (): number => activityStore.unseen_errors,
       isActive: (): boolean => userInterfaceStore.showActivityPiP,
       click: (): unknown =>
@@ -132,61 +140,55 @@ function onDrop(event: DragEvent, dropIndex: Index): void {
     >
       <div v-for="(item, index) in topPages" :key="index" class="mb-2 rail-item">
         <span v-if="item.isActive?.()" class="rail-item__bar" aria-hidden="true" />
-        <v-tooltip :text="item.title" location="right">
-          <template v-slot:activator="{ props }">
-            <v-btn
-              v-bind="props"
-              icon
-              :color="item.isActive?.() ? 'primary' : undefined"
-              :variant="item.isActive?.() ? 'tonal' : 'text'"
-              :data-testid="item.testId"
-              @click="item.click"
-              class="icon-style"
-              :width="BUTTON_SIZE"
-              :height="BUTTON_SIZE"
-              draggable="false"
-              @dragstart="startDrag($event, item)"
-              @drop="onDrop($event, index)"
-              @dragover.prevent
-            >
-              <v-icon :icon="item.icon" size="24" />
-            </v-btn>
-          </template>
-        </v-tooltip>
+        <v-btn
+          icon
+          :color="item.isActive?.() ? 'primary' : undefined"
+          :variant="item.isActive?.() ? 'tonal' : 'text'"
+          :data-testid="item.testId"
+          @click="item.click"
+          class="icon-style"
+          :width="BUTTON_SIZE"
+          :height="BUTTON_SIZE"
+          draggable="false"
+          @dragstart="startDrag($event, item)"
+          @drop="onDrop($event, index)"
+          @dragover.prevent
+        >
+          <v-icon :icon="item.icon" size="24" />
+          <FeatureTooltip v-if="item.feature" :feature="item.feature" location="right" />
+          <InfoTooltip v-else :text="item.title" location="right" />
+        </v-btn>
       </div>
 
       <v-spacer />
 
       <div v-for="(item, index) in bottomPages" :key="index" class="mb-2 rail-item">
         <span v-if="item.isActive?.()" class="rail-item__bar" aria-hidden="true" />
-        <v-tooltip :text="item.title" location="right">
-          <template v-slot:activator="{ props }">
-            <!-- On the button, not the icon: the count sits on the edge of the circle -->
-            <v-badge
-              :model-value="(item.badge?.() ?? 0) > 0"
-              :content="item.badge?.()"
-              color="error"
-              max="99"
-              offset-x="6"
-              :data-testid="`${item.testId}Badge`"
-            >
-              <v-btn
-                v-bind="props"
-                icon
-                :color="item.isActive?.() ? 'primary' : undefined"
-                :variant="item.isActive?.() ? 'tonal' : 'text'"
-                :data-testid="item.testId"
-                @click="item.click"
-                class="icon-style"
-                :width="BUTTON_SIZE"
-                :height="BUTTON_SIZE"
-                draggable="false"
-              >
-                <v-icon :icon="item.icon" size="24" />
-              </v-btn>
-            </v-badge>
-          </template>
-        </v-tooltip>
+        <!-- On the button, not the icon: the count sits on the edge of the circle -->
+        <v-badge
+          :model-value="(item.badge?.() ?? 0) > 0"
+          :content="item.badge?.()"
+          color="error"
+          max="99"
+          offset-x="6"
+          :data-testid="`${item.testId}Badge`"
+        >
+          <v-btn
+            icon
+            :color="item.isActive?.() ? 'primary' : undefined"
+            :variant="item.isActive?.() ? 'tonal' : 'text'"
+            :data-testid="item.testId"
+            @click="item.click"
+            class="icon-style"
+            :width="BUTTON_SIZE"
+            :height="BUTTON_SIZE"
+            draggable="false"
+          >
+            <v-icon :icon="item.icon" size="24" />
+            <FeatureTooltip v-if="item.feature" :feature="item.feature" location="right" />
+            <InfoTooltip v-else :text="item.title" location="right" />
+          </v-btn>
+        </v-badge>
       </div>
     </div>
   </v-navigation-drawer>

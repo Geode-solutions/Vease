@@ -4,6 +4,7 @@ import BatchActionBanner from "@vease/components/datamanager/BatchActionBanner.v
 import type { CreationDate } from "@ogw_front/types/data";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_front/stores/data";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import type { SearchQuery } from "@ogw_front/types/ui";
 import { middleTruncate } from "@ogw_front/utils/string";
 
@@ -176,13 +177,7 @@ function formatFullDate(dateStr: CreationDate | undefined): string {
             @click.stop="emit('toggle-visibility-selected')"
           >
             <v-icon size="16">{{ isAllVisible ? "ph-fill ph-eye" : "ph-eye-slash" }}</v-icon>
-            <v-tooltip activator="parent" location="top">
-              {{
-                selectedIds.length > 0
-                  ? `Toggle visibility for ${selectedIds.length} selected item(s)`
-                  : "Toggle visibility for all items"
-              }}
-            </v-tooltip>
+            <FeatureTooltip feature="dataManager.visibility" location="top" />
           </v-btn>
         </div>
       </template>
@@ -298,7 +293,7 @@ function formatFullDate(dateStr: CreationDate | undefined): string {
             @click.stop="emit('focus-camera', item)"
           >
             <v-icon size="18">ph-target</v-icon>
-            <v-tooltip activator="parent" location="top">Focus camera</v-tooltip>
+            <FeatureTooltip feature="dataManager.focus" location="top" />
           </v-btn>
 
           <v-btn
@@ -310,7 +305,7 @@ function formatFullDate(dateStr: CreationDate | undefined): string {
             @click.stop="emit('isolate', item)"
           >
             <v-icon size="18">ph-funnel-simple</v-icon>
-            <v-tooltip activator="parent" location="top">Isolate item</v-tooltip>
+            <FeatureTooltip feature="dataManager.isolate" location="top" />
           </v-btn>
 
           <v-btn

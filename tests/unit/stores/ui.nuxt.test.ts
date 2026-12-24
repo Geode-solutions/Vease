@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { DataItem } from "@ogw_front/stores/data";
+import { nextTick } from "vue";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useExtensionsStore } from "@vease/stores/extensions";
@@ -82,6 +83,20 @@ describe("the UI store", () => {
   });
 
   describe("tool management", () => {
+    test("closing the create panel forgets the opened tool", async () => {
+      const userInterfaceStore = useUserInterfaceStore();
+      userInterfaceStore.openTool("createPoint");
+      await nextTick();
+
+      expect(userInterfaceStore.showCreateTools).toBe(true);
+      expect(userInterfaceStore.openedObject).toStrictEqual({ toolId: "createPoint" });
+
+      userInterfaceStore.setShowCreateTools(false);
+      await nextTick();
+
+      expect(userInterfaceStore.openedObject).toBeUndefined();
+    });
+
     test("registerToolComponent registers a tool of an extension", () => {
       const userInterfaceStore = useUserInterfaceStore();
       const toolDef = { id: "testTool", component: {} };
