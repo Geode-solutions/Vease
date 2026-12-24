@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Feature } from "@ogw_front/types/features";
+import FeatureInfoButton from "@ogw_front/components/Feature/InfoButton.vue";
 import SearchBar from "@ogw_front/components/SearchBar.vue";
 import { getInfraStore } from "@vease/utils/external_stores";
 import { useFeatureSearch } from "@vease/composables/feature_search";
@@ -30,10 +31,8 @@ const results = computed(() =>
 // Every feature needs the back-end and the viewer
 const ready = computed(() => infraStore.microservices_connected);
 
-// The button of the result, or the one that opens its panel
 function highlight(feature?: Feature): void {
-  featuresStore.highlighted =
-    feature && featuresStore.buttonOf(feature.id) ? feature.id : feature?.parent;
+  featuresStore.highlighted = feature?.id;
 }
 
 function close(): void {
@@ -72,11 +71,6 @@ function selectFirst(): void {
   }
 }
 
-function showDetails(feature: Feature): void {
-  close();
-  featuresStore.open(feature.id);
-}
-
 function askAI(): void {
   userInterfaceStore.askChat(searched.value);
   leave();
@@ -94,8 +88,13 @@ function moveFocus(step: 1 | -1): void {
   stops[(current + step + stops.length) % stops.length]?.focus();
 }
 
-function onFocusOut(event: FocusEvent): void {
-  if (!(event.relatedTarget instanceof Node && root.value?.contains(event.relatedTarget))) {
+function onFocusOut({ relatedTarget }: FocusEvent): void {
+  // The card of a result is not in the page under it
+  const stays =
+    relatedTarget instanceof Element &&
+    (root.value?.contains(relatedTarget) === true ||
+      relatedTarget.closest("[data-feature-card]") !== null);
+  if (!stays) {
     close();
   }
 }
@@ -138,7 +137,7 @@ onBeforeUnmount(close);
       data-testid="featureSearchResults"
       @mousedown.stop
     >
-      <p v-if="!ready" class="text-caption text-medium-emphasis ma-0 px-4 pt-3">
+      <p v-if="!ready" class="text-body-small text-medium-emphasis ma-0 px-4 pt-3">
         {{ translate("featureSearch.notReady") }}
       </p>
       <div
@@ -167,18 +166,13 @@ onBeforeUnmount(close);
           />
           <span :class="$style.text">
             <strong class="d-block text-truncate">{{ text.name }}</strong>
-            <span :class="[$style.description, 'd-block text-truncate']">{{
-              text.description
-            }}</span>
+            <span :class="[$style.description, 'd-block text-truncate']">{{ text.summary }}</span>
           </span>
         </button>
-        <v-btn
-          icon="ph-info"
-          variant="text"
-          size="small"
-          :aria-label="translate('featureSearch.details', { name: text.name })"
+        <FeatureInfoButton
+          :feature="feature.id"
+          location="end"
           :data-testid="`featureSearchDetails-${feature.id}`"
-          @click="showDetails(feature)"
         />
       </div>
       <div v-if="results.length === 0" class="pa-4">

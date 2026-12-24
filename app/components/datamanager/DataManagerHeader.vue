@@ -4,6 +4,7 @@ import {
   type DataManagerTabId,
   useUserInterfaceStore,
 } from "@vease/stores/user_interface";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import SearchBar from "@ogw_front/components/SearchBar.vue";
 import { useTemplateRef } from "vue";
 // oxlint-disable-next-line eslint/no-duplicate-imports
@@ -81,7 +82,7 @@ defineExpose({
         @click="enterPiP"
       >
         <v-icon size="30">ph-picture-in-picture</v-icon>
-        <v-tooltip activator="parent" location="top">Picture in Picture</v-tooltip>
+        <FeatureTooltip feature="dataManager.pictureInPicture" location="top" />
       </v-btn>
     </v-tabs>
 

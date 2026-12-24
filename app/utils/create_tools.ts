@@ -4,7 +4,7 @@ function asyncTool(load: () => Promise<Component>): Component {
   return markRaw(defineAsyncComponent(load));
 }
 
-// Their texts are in i18n/locales, under `features.create<id>`
+// Their texts are in i18n/locales, under `features.create.<id>`
 const TOOLS = [
   {
     id: "Point",

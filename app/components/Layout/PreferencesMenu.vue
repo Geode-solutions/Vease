@@ -11,6 +11,7 @@ const DOT_LABELS = {
 } as const;
 
 const featuresStore = useFeaturesStore();
+const { setDotMode } = featuresStore;
 const { t: translate } = useNuxtApp().$i18n;
 const { language, languages, setLanguage } = useLanguage();
 </script>
@@ -40,11 +41,12 @@ const { language, languages, setLanguage } = useLanguage();
         <v-radio v-for="{ code, name } in languages" :key="code" :label="name" :value="code" />
       </v-radio-group>
       <v-radio-group
-        v-model="featuresStore.dotMode"
+        :model-value="featuresStore.dotMode"
         :label="translate('preferences.dots')"
         density="compact"
         hide-details
         data-testid="dotsPreference"
+        @update:model-value="setDotMode"
       >
         <v-radio
           v-for="mode in DOT_MODES"

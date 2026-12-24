@@ -1,43 +1,131 @@
 {
   "features": {
     "import": {
-      "name": "Import",
-      "description": "Loads files into the project.",
-      "keywords": "open, load, add, file, data, mesh, read, upload"
+      "files": {
+        "name": "Import files",
+        "summary": "Loads files into the project.",
+        "description": "Choose your files or drop them in the panel, confirm the type of data they contain, and add the files they depend on if some are missing. A time series is applied to a model that is already in the project.",
+        "keywords": "open, load, add, file, data, mesh, read, upload"
+      }
     },
     "create": {
-      "name": "Create",
-      "description": "Opens the tools that create new objects: points, curves, surfaces and horizon stacks.",
-      "keywords": "new, draw, add, object, build, make"
+      "point": {
+        "name": "Points",
+        "summary": "Create one or more points from their coordinates.",
+        "description": "Type the coordinates of each point, or turn on the pick mode to take them from the view. Add as many rows as you need: they make a single set of points.",
+        "keywords": "create point, new point, coordinates, xyz, well, location"
+      },
+      "curve": {
+        "name": "Curve",
+        "summary": "Create a curve by picking points in the view.",
+        "description": "Pick at least two points in the view, in order: the curve goes through them. You can correct their coordinates before you create it.",
+        "keywords": "create curve, draw, line, polyline, trace, digitize"
+      },
+      "polygonalSurface": {
+        "name": "Surface",
+        "summary": "Create a polygonal surface by picking points in the view.",
+        "description": "Pick at least three points in the view, along the outline of the surface. You can correct their coordinates before you create it.",
+        "keywords": "create surface, draw, polygon, face, area, contour"
+      },
+      "horizonStack": {
+        "name": "Horizon Stack",
+        "summary": "Create a stratigraphic column from horizon and unit names.",
+        "description": "Name the horizons from top to bottom, and the units between them if you need to. The result is a stratigraphic column that your models can refer to.",
+        "keywords": "stratigraphy, column, layers, units, horizons, geology"
+      }
     },
-    "createPoint": {
-      "name": "Points",
-      "description": "Create one or more points with exact coordinates from the viewer.",
-      "keywords": "create point, new point, coordinates, xyz, well, location"
+    "topBar": {
+      "theme": {
+        "name": "Light or dark theme",
+        "summary": "Switches between the light and the dark theme.",
+        "description": "Switches the whole interface between the light and the dark theme. Vease keeps your choice for the next launch.",
+        "keywords": "dark mode, light mode, color, appearance, night, contrast"
+      }
     },
-    "createCurve": {
-      "name": "Curve",
-      "description": "Create a curve object by picking points on the viewer.",
-      "keywords": "create curve, draw, line, polyline, trace, digitize"
+    "project": {
+      "import": {
+        "name": "Import a project",
+        "summary": "Opens a saved project.",
+        "description": "Choose a .vease file: its objects, their styles and the views come back as they were saved. Vease first offers to save the current project.",
+        "keywords": "open, load, vease file, restore, resume"
+      },
+      "export": {
+        "name": "Export the project",
+        "summary": "Saves the project in a file.",
+        "description": "Saves the objects, their styles and the views in a single .vease file, to go on later or to send it to someone.",
+        "keywords": "save, download, vease file, share, backup"
+      }
     },
-    "createPolygonalSurface": {
-      "name": "Surface",
-      "description": "Create a polygonal surface object by picking points on the viewer.",
-      "keywords": "create surface, draw, polygon, face, area, contour"
+    "sideBar": {
+      "dataManager": {
+        "name": "Data manager",
+        "summary": "Opens the table of all the data.",
+        "description": "Lists the objects of the project in a table, with their type and their coordinate system. Search, rename, hide or delete them there, one by one or several at once.",
+        "keywords": "table, list, data, objects, manage, delete"
+      },
+      "extensions": {
+        "name": "Extensions",
+        "summary": "Opens the page of the extensions.",
+        "description": "Extensions add tools to Vease. Add one from its file or from the marketplace, then turn it on or off in this page.",
+        "keywords": "plugins, marketplace, add-ons, modules, install"
+      },
+      "chat": {
+        "name": "Chat",
+        "summary": "Opens the chat with the assistant.",
+        "description": "Ask a question about Vease or your data, or ask for an action, such as coloring a model. The chat stays over the view while you work.",
+        "keywords": "ai, assistant, question, help, ask"
+      },
+      "activity": {
+        "name": "Activity",
+        "summary": "Opens the log of what Vease does.",
+        "description": "Lists the last operations with their duration and their errors. Unfold a line to read its details, useful to report a problem.",
+        "keywords": "log, errors, history, requests, debug"
+      }
     },
-    "createHorizonStack": {
-      "name": "Horizon Stack",
-      "description": "Create a stratigraphic column from horizon and unit names.",
-      "keywords": "stratigraphy, column, layers, units, horizons, geology"
+    "dataManager": {
+      "visibility": {
+        "name": "Visibility of the data",
+        "summary": "Shows or hides several data at once.",
+        "description": "The eye at the top of the table shows or hides all the data, or only the selected ones when some lines are checked.",
+        "keywords": "show, hide, eye, selection, several, all"
+      },
+      "pictureInPicture": {
+        "name": "Data manager over the view",
+        "summary": "Keeps the table over the 3D view.",
+        "description": "Goes back to the 3D view with the table in a small window, to see at once what you change. Move it, resize it, or bring it back to full screen.",
+        "keywords": "picture in picture, floating, window, small, overlay"
+      },
+      "focus": {
+        "name": "Focus on a data",
+        "summary": "Shows a data in the 3D view.",
+        "description": "Click the target on the line of a data: Vease goes back to the 3D view and moves the camera to frame it.",
+        "keywords": "camera, target, zoom, find, locate, view"
+      },
+      "isolate": {
+        "name": "Isolate a data",
+        "summary": "Shows a data alone.",
+        "description": "Click the funnel on the line of a data: all the others are hidden. The eye at the top of the table brings them back.",
+        "keywords": "alone, only, hide others, funnel, solo"
+      }
     }
+  },
+  "topBar": {
+    "import": "Import",
+    "importTooltip": "Open the panel that loads files",
+    "create": "Create",
+    "createTooltip": "Open the tools that create objects",
+    "projectTooltip": "Import or export the project"
   },
   "featureSearch": {
     "placeholder": "Search a feature",
     "noResult": "No feature matches your search.",
     "askAI": "Ask the AI",
-    "details": "About {name}",
     "notReady": "Available once Vease has started.",
-    "noViewer": "Open a viewer to use this feature: {name}"
+    "noViewer": "Open a viewer to use this feature: {name}",
+    "onObject": "Right-click an object, in the view or in the object tree: the way to “{name}” stands out in its menu.",
+    "onScene": "Right-click the background of the view: the way to “{name}” stands out in its menu.",
+    "noObject": "Import an object to use this feature: {name}",
+    "singleViewer": "Show several viewers to use this feature: {name}"
   },
   "preferences": {
     "title": "Preferences",

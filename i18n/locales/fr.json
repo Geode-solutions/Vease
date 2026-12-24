@@ -1,43 +1,131 @@
 {
   "features": {
     "import": {
-      "name": "Importer",
-      "description": "Charge des fichiers dans le projet.",
-      "keywords": "ouvrir, charger, ajouter, fichier, données, maillage, lire, envoyer"
+      "files": {
+        "name": "Importer des fichiers",
+        "summary": "Charge des fichiers dans le projet.",
+        "description": "Choisissez vos fichiers ou déposez-les dans le panneau, confirmez le type de données qu'ils contiennent, puis ajoutez les fichiers dont ils dépendent s'il en manque. Une série temporelle s'applique à un modèle déjà présent dans le projet.",
+        "keywords": "ouvrir, charger, ajouter, fichier, données, maillage, lire, envoyer"
+      }
     },
     "create": {
-      "name": "Créer",
-      "description": "Ouvre les outils qui créent de nouveaux objets : points, courbes, surfaces et piles d'horizons.",
-      "keywords": "nouveau, dessiner, ajouter, objet, construire, faire"
+      "point": {
+        "name": "Points",
+        "summary": "Crée un ou plusieurs points à partir de leurs coordonnées.",
+        "description": "Saisissez les coordonnées de chaque point, ou activez la sélection pour les prendre dans la vue. Ajoutez autant de lignes que nécessaire : elles forment un seul ensemble de points.",
+        "keywords": "créer un point, nouveau point, coordonnées, xyz, puits, emplacement"
+      },
+      "curve": {
+        "name": "Courbe",
+        "summary": "Crée une courbe en choisissant des points dans la vue.",
+        "description": "Choisissez au moins deux points dans la vue, dans l'ordre : la courbe passe par eux. Vous pouvez corriger leurs coordonnées avant de la créer.",
+        "keywords": "créer une courbe, dessiner, ligne, polyligne, tracer, numériser"
+      },
+      "polygonalSurface": {
+        "name": "Surface",
+        "summary": "Crée une surface polygonale en choisissant des points dans la vue.",
+        "description": "Choisissez au moins trois points dans la vue, le long du contour de la surface. Vous pouvez corriger leurs coordonnées avant de la créer.",
+        "keywords": "créer une surface, dessiner, polygone, face, contour"
+      },
+      "horizonStack": {
+        "name": "Pile d'horizons",
+        "summary": "Crée une colonne stratigraphique à partir des noms d'horizons et d'unités.",
+        "description": "Nommez les horizons de haut en bas, et les unités qui les séparent si besoin. Le résultat est une colonne stratigraphique à laquelle vos modèles peuvent se référer.",
+        "keywords": "stratigraphie, colonne, couches, unités, horizons, géologie"
+      }
     },
-    "createPoint": {
-      "name": "Points",
-      "description": "Crée un ou plusieurs points aux coordonnées exactes depuis la vue.",
-      "keywords": "créer un point, nouveau point, coordonnées, xyz, puits, emplacement"
+    "topBar": {
+      "theme": {
+        "name": "Thème clair ou sombre",
+        "summary": "Passe du thème clair au thème sombre, et inversement.",
+        "description": "Passe toute l'interface du thème clair au thème sombre, et inversement. Vease garde votre choix pour le prochain lancement.",
+        "keywords": "mode sombre, mode nuit, clair, couleur, apparence, contraste"
+      }
     },
-    "createCurve": {
-      "name": "Courbe",
-      "description": "Crée une courbe en choisissant des points dans la vue.",
-      "keywords": "créer une courbe, dessiner, ligne, polyligne, tracer, numériser"
+    "project": {
+      "import": {
+        "name": "Importer un projet",
+        "summary": "Ouvre un projet enregistré.",
+        "description": "Choisissez un fichier .vease : ses objets, leurs styles et les vues reviennent comme ils ont été enregistrés. Vease propose d'abord d'enregistrer le projet en cours.",
+        "keywords": "ouvrir, charger, fichier vease, restaurer, reprendre"
+      },
+      "export": {
+        "name": "Exporter le projet",
+        "summary": "Enregistre le projet dans un fichier.",
+        "description": "Enregistre les objets, leurs styles et les vues dans un seul fichier .vease, pour continuer plus tard ou l'envoyer à quelqu'un.",
+        "keywords": "enregistrer, sauvegarder, télécharger, fichier vease, partager"
+      }
     },
-    "createPolygonalSurface": {
-      "name": "Surface",
-      "description": "Crée une surface polygonale en choisissant des points dans la vue.",
-      "keywords": "créer une surface, dessiner, polygone, face, contour"
+    "sideBar": {
+      "dataManager": {
+        "name": "Gestionnaire de données",
+        "summary": "Ouvre le tableau de toutes les données.",
+        "description": "Liste les objets du projet dans un tableau, avec leur type et leur système de coordonnées. Recherchez-les, renommez-les, masquez-les ou supprimez-les, un par un ou plusieurs à la fois.",
+        "keywords": "tableau, liste, données, objets, gérer, supprimer"
+      },
+      "extensions": {
+        "name": "Extensions",
+        "summary": "Ouvre la page des extensions.",
+        "description": "Les extensions ajoutent des outils à Vease. Ajoutez-en une depuis son fichier ou depuis le catalogue, puis activez-la ou désactivez-la dans cette page.",
+        "keywords": "plugins, catalogue, modules, installer, ajouter"
+      },
+      "chat": {
+        "name": "Chat",
+        "summary": "Ouvre le chat avec l'assistant.",
+        "description": "Posez une question sur Vease ou sur vos données, ou demandez une action, comme colorer un modèle. Le chat reste au-dessus de la vue pendant que vous travaillez.",
+        "keywords": "ia, assistant, question, aide, demander"
+      },
+      "activity": {
+        "name": "Activité",
+        "summary": "Ouvre le journal de ce que fait Vease.",
+        "description": "Liste les dernières opérations avec leur durée et leurs erreurs. Dépliez une ligne pour lire ses détails, utile pour signaler un problème.",
+        "keywords": "journal, erreurs, historique, requêtes, problème"
+      }
     },
-    "createHorizonStack": {
-      "name": "Pile d'horizons",
-      "description": "Crée une colonne stratigraphique à partir des noms d'horizons et d'unités.",
-      "keywords": "stratigraphie, colonne, couches, unités, horizons, géologie"
+    "dataManager": {
+      "visibility": {
+        "name": "Visibilité des données",
+        "summary": "Affiche ou masque plusieurs données d'un coup.",
+        "description": "L'œil en haut du tableau affiche ou masque toutes les données, ou seulement celles des lignes cochées s'il y en a.",
+        "keywords": "afficher, masquer, œil, sélection, plusieurs, toutes"
+      },
+      "pictureInPicture": {
+        "name": "Tableau par-dessus la vue",
+        "summary": "Garde le tableau par-dessus la vue 3D.",
+        "description": "Revient à la vue 3D avec le tableau dans une petite fenêtre, pour voir tout de suite ce que vous changez. Déplacez-la, redimensionnez-la ou remettez-la en plein écran.",
+        "keywords": "fenêtre flottante, petite fenêtre, incrustation, superposer"
+      },
+      "focus": {
+        "name": "Cibler une donnée",
+        "summary": "Montre une donnée dans la vue 3D.",
+        "description": "Cliquez sur la cible, sur la ligne d'une donnée : Vease revient à la vue 3D et déplace la caméra pour la cadrer.",
+        "keywords": "caméra, cible, zoom, trouver, localiser, vue"
+      },
+      "isolate": {
+        "name": "Isoler une donnée",
+        "summary": "Affiche une donnée seule.",
+        "description": "Cliquez sur l'entonnoir, sur la ligne d'une donnée : toutes les autres sont masquées. L'œil en haut du tableau les fait revenir.",
+        "keywords": "seule, uniquement, masquer les autres, entonnoir"
+      }
     }
+  },
+  "topBar": {
+    "import": "Importer",
+    "importTooltip": "Ouvrir le panneau qui charge des fichiers",
+    "create": "Créer",
+    "createTooltip": "Ouvrir les outils qui créent des objets",
+    "projectTooltip": "Importer ou exporter le projet"
   },
   "featureSearch": {
     "placeholder": "Rechercher une fonctionnalité",
     "noResult": "Aucune fonctionnalité ne correspond à votre recherche.",
     "askAI": "Demander à l'IA",
-    "details": "À propos de {name}",
     "notReady": "Disponible une fois Vease démarré.",
-    "noViewer": "Ouvrez une vue pour utiliser cette fonctionnalité : {name}"
+    "noViewer": "Ouvrez une vue pour utiliser cette fonctionnalité : {name}",
+    "onObject": "Faites un clic droit sur un objet, dans la vue ou dans l’arbre : le chemin vers « {name} » ressort dans son menu.",
+    "onScene": "Faites un clic droit sur le fond de la vue : le chemin vers « {name} » ressort dans son menu.",
+    "noObject": "Importez un objet pour utiliser cette fonctionnalité : {name}",
+    "singleViewer": "Affichez plusieurs vues pour utiliser cette fonctionnalité : {name}"
   },
   "preferences": {
     "title": "Préférences",

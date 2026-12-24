@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import FeatureHint from "@ogw_front/components/Feature/Hint.vue";
+import { toolFeature, toolFeatureId } from "@vease/utils/app_features";
+import FeatureInfoButton from "@ogw_front/components/Feature/InfoButton.vue";
+import FeatureMark from "@ogw_front/components/Feature/Mark.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
-import { toolFeature } from "@vease/utils/app_features";
 import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
+import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
+const featuresStore = useFeaturesStore();
 const userInterfaceStore = useUserInterfaceStore();
 const { featureText } = useFeatureTexts();
 // Each active tool with its feature and texts
@@ -58,6 +61,16 @@ watch(
   (openedObject) => {
     if (openedObject) {
       selectedTool.value = openedObject.toolId;
+    }
+  },
+  { immediate: true },
+);
+
+watch(
+  selectedTool,
+  (toolId) => {
+    if (toolId !== undefined) {
+      featuresStore.markViewed(toolFeatureId(toolId));
     }
   },
   { immediate: true },
@@ -130,11 +143,11 @@ function handleEscape(): void {
                   class="text-caption text-medium-emphasis text-wrap mt-0.5"
                   style="font-size: 0.72rem !important; line-height: 1.2"
                 >
-                  {{ tool.text.description }}
+                  {{ tool.text.summary }}
                 </div>
               </div>
             </div>
-            <FeatureHint :feature="tool.feature" />
+            <FeatureMark :target="tool.feature" />
           </GlassCard>
         </v-col>
       </v-row>
@@ -142,17 +155,20 @@ function handleEscape(): void {
   </v-card>
 
   <div v-else class="position-relative tool-component-wrapper pa-2 d-flex flex-column h-100">
-    <GlassCard
-      variant="panel"
-      padding="pa-0"
-      class="ma-0 position-sticky back-btn rounded-circle"
-      width="32"
-      height="32"
-    >
-      <v-btn icon variant="text" size="small" @click="handleBack" class="w-100 h-100">
-        <v-icon size="16">ph-arrow-left</v-icon>
-      </v-btn>
-    </GlassCard>
+    <div class="d-flex align-center justify-space-between position-sticky tool-actions">
+      <GlassCard
+        variant="panel"
+        padding="pa-0"
+        class="ma-0 back-btn rounded-circle"
+        width="32"
+        height="32"
+      >
+        <v-btn icon variant="text" size="small" @click="handleBack" class="w-100 h-100">
+          <v-icon size="16">ph-arrow-left</v-icon>
+        </v-btn>
+      </GlassCard>
+      <FeatureInfoButton :feature="toolFeatureId(selectedTool)" />
+    </div>
     <GlassCard
       variant="panel"
       padding="pa-3"
@@ -175,7 +191,7 @@ function handleEscape(): void {
 </template>
 
 <style scoped>
-.back-btn {
+.tool-actions {
   top: 0;
   z-index: 2;
 }

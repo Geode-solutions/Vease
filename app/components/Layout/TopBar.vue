@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import BrandMark from "@vease/components/Layout/BrandMark.vue";
 import ColorThemeToggle from "@vease/components/Layout/ColorThemeToggle.vue";
-import FeatureHint from "@ogw_front/components/Feature/Hint.vue";
 import FeatureSearch from "@vease/components/Layout/FeatureSearch.vue";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
+import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
 import PreferencesMenu from "@vease/components/Layout/PreferencesMenu.vue";
 import SaveBeforeOpenDialog from "@vease/components/Layout/SaveBeforeOpenDialog.vue";
 import { Status } from "@ogw_front/utils/status";
@@ -73,6 +74,12 @@ function onImportFileSelected(event): void {
           >
             Project
             <v-icon end size="18">ph-caret-down</v-icon>
+            <InfoTooltip
+              :text="translate('topBar.projectTooltip')"
+              opens="project"
+              location="bottom"
+              :disabled="showProjectMenu"
+            />
           </v-btn>
         </template>
         <GlassCard variant="panel" padding="pa-1" rounded="lg" class="mt-2">
@@ -83,14 +90,18 @@ function onImportFileSelected(event): void {
               class="rounded-md"
               data-testid="importProjectButton"
               @click="triggerImport()"
-            />
+            >
+              <FeatureTooltip feature="project.import" location="right" />
+            </v-list-item>
             <v-list-item
               prepend-icon="ph-upload-simple"
               title="Export Project"
               class="rounded-md"
               data-testid="exportProjectButton"
               @click="triggerExport()"
-            />
+            >
+              <FeatureTooltip feature="project.export" location="right" />
+            </v-list-item>
           </v-list>
         </GlassCard>
       </v-menu>
@@ -118,8 +129,8 @@ function onImportFileSelected(event): void {
         :disabled="!infraStore.microservices_connected"
         @click="userInterfaceStore.setShowStepper(!userInterfaceStore.showStepper)"
       >
-        {{ translate("features.import.name") }}
-        <FeatureHint feature="import" location="bottom" />
+        {{ translate("topBar.import") }}
+        <InfoTooltip :text="translate('topBar.importTooltip')" opens="import" location="bottom" />
       </v-btn>
       <v-btn
         color="primary"
@@ -132,8 +143,8 @@ function onImportFileSelected(event): void {
         :disabled="!infraStore.microservices_connected"
         @click="userInterfaceStore.setShowCreateTools(!userInterfaceStore.showCreateTools)"
       >
-        {{ translate("features.create.name") }}
-        <FeatureHint feature="create" location="bottom" />
+        {{ translate("topBar.create") }}
+        <InfoTooltip :text="translate('topBar.createTooltip')" opens="create" location="bottom" />
       </v-btn>
     </div>
 

@@ -13,6 +13,7 @@ import { mockInfraStore } from "@vease_tests/utils/top_bar_harness";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useExtensionsStore } from "@vease/stores/extensions";
 import { useFeaturesStore } from "@ogw_front/stores/features";
+import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -35,15 +36,18 @@ describe("the search of the features", () => {
   });
 
   test.each([
-    ["cut", "clippingPlanes"],
-    ["couper", "clippingPlanes"],
-    ["cliping", "clippingPlanes"],
-    ["comment couper le modèle ?", "clippingPlanes"],
-    ["how do I measure a distance", "ruler"],
-    ["règle", "ruler"],
-    ["regle", "ruler"],
-    ["courbe", "createCurve"],
-    ["open a file", "import"],
+    ["cut", "viewerTools.clippingPlanes"],
+    ["couper", "viewerTools.clippingPlanes"],
+    ["cliping", "viewerTools.clippingPlanes"],
+    ["comment couper le modèle ?", "viewerTools.clippingPlanes"],
+    ["how do I measure a distance", "viewerTools.ruler"],
+    ["règle", "viewerTools.ruler"],
+    ["regle", "viewerTools.ruler"],
+    ["courbe", "create.curve"],
+    ["mode sombre", "topBar.theme"],
+    ["open a file", "import.files"],
+    ["épaisseur", "dataStyle.width"],
+    ["make it transparent", "dataStyle.opacity"],
   ])("%s finds %s first", async (query, expected) => {
     const wrapper = await mountSearch();
 
@@ -59,10 +63,10 @@ describe("the search of the features", () => {
     const button = document.createElement("button");
     const onClick = vi.fn<() => void>();
     button.addEventListener("click", onClick);
-    useFeaturesStore().addButton("ruler", button);
+    useFeaturesStore().addButton("viewerTools.ruler", button);
 
     await searchFor(wrapper, "ruler");
-    await wrapper.find(`[data-testid='${RESULT_PREFIX}ruler']`).trigger("click");
+    await wrapper.find(`[data-testid='${RESULT_PREFIX}viewerTools.ruler']`).trigger("click");
 
     expect(onClick).toHaveBeenCalledWith(expect.any(Event));
 
@@ -85,13 +89,13 @@ describe("the search of the features", () => {
   test("highlights the button of the result under the mouse", async () => {
     const wrapper = await mountSearch();
     const featuresStore = useFeaturesStore();
-    featuresStore.addButton("ruler", document.createElement("button"));
+    featuresStore.addButton("viewerTools.ruler", document.createElement("button"));
     await searchFor(wrapper, "ruler");
-    const row = wrapper.find(`div:has(> [data-testid='${RESULT_PREFIX}ruler'])`);
+    const row = wrapper.find(`div:has(> [data-testid='${RESULT_PREFIX}viewerTools.ruler'])`);
 
     await row.trigger("mouseenter");
 
-    expect(featuresStore.highlighted).toBe("ruler");
+    expect(featuresStore.highlighted).toBe("viewerTools.ruler");
 
     await searchFor(wrapper, "zzzz");
 
@@ -100,13 +104,78 @@ describe("the search of the features", () => {
     wrapper.unmount();
   });
 
-  test("shows the card of a result", async () => {
+  test("shows the card of a result, and stays open while the card is used", async () => {
     const wrapper = await mountSearch();
-
     await searchFor(wrapper, "ruler");
-    await wrapper.find("[data-testid='featureSearchDetails-ruler']").trigger("click");
 
-    expect(useFeaturesStore().opened).toBe("ruler");
+    await wrapper.find("[data-testid='featureSearchDetails-viewerTools.ruler']").trigger("click");
+    const card = document.querySelector("[data-testid='featureCard']");
+
+    expect(card?.textContent).toContain("Click two points");
+
+    await wrapper.find("input").trigger("focusout", { relatedTarget: card });
+
+    expect(resultIds(wrapper)).toContain("viewerTools.ruler");
+
+    await wrapper.find("input").trigger("focusout", { relatedTarget: document.body });
+
+    expect(resultIds(wrapper)).toStrictEqual([]);
+
+    wrapper.unmount();
+  });
+
+  test("opens the menu of a feature that is in one", async () => {
+    const wrapper = await mountSearch();
+    const featuresStore = useFeaturesStore();
+    const onClick = vi.fn<() => void>();
+    const opener = document.createElement("button");
+    const choice = document.createElement("button");
+    choice.addEventListener("click", onClick);
+    opener.addEventListener("click", () => {
+      featuresStore.addButton("highlight.cells", choice);
+    });
+    featuresStore.addButton("highlight", opener);
+
+    await searchFor(wrapper, "highlight cells");
+    await wrapper.find(`[data-testid='${RESULT_PREFIX}highlight.cells']`).trigger("click");
+
+    await vi.waitFor(() => {
+      expect(onClick).toHaveBeenCalledWith(expect.any(Event));
+    });
+
+    wrapper.unmount();
+  });
+
+  test("shows the way to a setting of the menu of an object", async () => {
+    const wrapper = await mountSearch();
+    const featuresStore = useFeaturesStore();
+
+    await searchFor(wrapper, "edge width");
+    await wrapper.find(`[data-testid='${RESULT_PREFIX}dataStyle.width']`).trigger("click");
+    await vi.waitFor(() => {
+      expect(featuresStore.highlighted).toBe("dataStyle.width");
+    });
+
+    expect(useFeedbackStore().feedbacks[0]?.description).toContain("Edge width");
+
+    wrapper.unmount();
+  });
+
+  test("shows the button of a row without clicking it, for the user to choose the object", async () => {
+    const wrapper = await mountSearch();
+    const featuresStore = useFeaturesStore();
+    const onClick = vi.fn<() => void>();
+    const button = document.createElement("button");
+    button.addEventListener("click", onClick);
+    featuresStore.addButton("objectTree.focus", button);
+
+    await searchFor(wrapper, "focus on an object");
+    await wrapper.find(`[data-testid='${RESULT_PREFIX}objectTree.focus']`).trigger("click");
+    await vi.waitFor(() => {
+      expect(featuresStore.highlighted).toBe("objectTree.focus");
+    });
+
+    expect(onClick).not.toHaveBeenCalled();
 
     wrapper.unmount();
   });
@@ -117,7 +186,7 @@ describe("the search of the features", () => {
 
     await wrapper.find("input").trigger("keydown", { key: "ArrowDown" });
 
-    expect(focusedTestId()).toBe(`${RESULT_PREFIX}ruler`);
+    expect(focusedTestId()).toBe(`${RESULT_PREFIX}viewerTools.ruler`);
 
     await wrapper.find("input").trigger("keydown", { key: "Escape" });
 
@@ -131,7 +200,7 @@ describe("the search of the features", () => {
     const wrapper = await mountSearch();
 
     await searchFor(wrapper, "import");
-    await wrapper.find(`[data-testid='${RESULT_PREFIX}import']`).trigger("click");
+    await wrapper.find(`[data-testid='${RESULT_PREFIX}import.files']`).trigger("click");
 
     expect(useUserInterfaceStore().showStepper).toBe(false);
     expect(wrapper.text()).toContain("Available once Vease has started");
@@ -158,7 +227,7 @@ describe("the search of the features", () => {
 
     await searchFor(wrapper, "faille");
 
-    expect(resultIds(wrapper)[0]).toBe("createFault");
+    expect(resultIds(wrapper)[0]).toBe("create.fault");
 
     wrapper.unmount();
     enabled.mockReturnValue(false);
@@ -167,7 +236,7 @@ describe("the search of the features", () => {
     const nextWrapper = await mountSearch();
     await searchFor(nextWrapper, "faille");
 
-    expect(resultIds(nextWrapper)).not.toContain("createFault");
+    expect(resultIds(nextWrapper)).not.toContain("create.fault");
 
     nextWrapper.unmount();
   });

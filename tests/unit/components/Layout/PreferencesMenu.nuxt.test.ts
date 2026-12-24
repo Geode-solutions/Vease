@@ -45,7 +45,7 @@ describe("the preferences menu", () => {
     await choose("dotsPreference", "off");
 
     expect(useFeaturesStore().dotMode).toBe("off");
-    expect(localStorage.getItem("ogw-featureDots")).toBe('"off"');
+    expect(localStorage.getItem("ogw-features")).toBe('{"dots":"off","viewed":{}}');
 
     wrapper.unmount();
   });
