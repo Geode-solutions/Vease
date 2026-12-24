@@ -1,13 +1,15 @@
 // Turns a recorded page and its shots into the final video: the zooms are applied here, not in the app
 import { execFileSync } from "node:child_process";
 
+import {
+  FEATURE_VIDEO_HEIGHT,
+  FEATURE_VIDEO_WIDTH,
+} from "@geode/opengeodeweb-front/shared/feature_video.js";
 import { type Frame, type Shot, type Timelapse, WIDE } from "./camera";
 
-const WIDTH = 960;
-const HEIGHT = 540;
 const FPS = 25;
 // Zoompan rounds its position to a pixel of its input: a larger input hides the steps
-const SUPERSAMPLED_WIDTH = 3840;
+const SUPERSAMPLED_WIDTH = 2880;
 // Milliseconds, and less than a pixel of the supersampled frame
 const TIME_DIGITS = 3;
 const FRAME_DIGITS = 6;
@@ -58,7 +60,7 @@ function montage(input: string, output: string, { shots: recordedShots, timelaps
     `x='iw*(${track(shots, "x")})'`,
     `y='ih*(${track(shots, "y")})'`,
     "d=1",
-    `s=${WIDTH}x${HEIGHT}`,
+    `s=${FEATURE_VIDEO_WIDTH}x${FEATURE_VIDEO_HEIGHT}`,
     `fps=${FPS}`,
   ].join(":");
   const filters = [
@@ -67,7 +69,7 @@ function montage(input: string, output: string, { shots: recordedShots, timelaps
     `scale=${SUPERSAMPLED_WIDTH}:-2:flags=bicubic`,
     `zoompan=${zoompan}`,
   ].join(",");
-  const encoding = "-an -c:v libvpx-vp9 -b:v 0 -crf 32 -row-mt 1 -cpu-used 3".split(" ");
+  const encoding = "-an -c:v libvpx-vp9 -b:v 0 -crf 32 -row-mt 1 -cpu-used 5".split(" ");
   execFileSync(
     "ffmpeg",
     ["-loglevel", "error", "-y", "-i", input, "-vf", filters, ...encoding, output],

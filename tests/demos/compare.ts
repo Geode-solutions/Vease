@@ -1,6 +1,6 @@
-// Compares the videos just recorded with the ones of the previous release, and prepares the next set.
+// Compares the videos just recorded with the ones of the app, and prepares the next set.
 // `node tests/demos/compare.ts <previous videos> <recorded videos> <output> [threshold in %]` writes in the output:
-// - features/: a video for each demo, the previous one when its demo failed
+// - features/: a video for each demo, the previous one when its demo failed or did not change more than the threshold
 // - changes/: the images before and after of each video over the threshold
 // - report.txt: what to check, empty when there is nothing
 import fs from "node:fs";
@@ -27,20 +27,22 @@ for (const video of demoVideos()) {
   const before = path.join(previous, video);
   const after = path.join(recorded, video);
   const isKnown = fs.existsSync(before);
+  const next = path.join(features, video);
+  if (isKnown) {
+    fs.copyFileSync(before, next);
+  }
   if (!fs.existsSync(after)) {
     failed.push(video);
-    if (isKnown) {
-      fs.copyFileSync(before, path.join(features, video));
-    }
     continue;
   }
-  fs.copyFileSync(after, path.join(features, video));
   if (!isKnown) {
+    fs.copyFileSync(after, next);
     added.push(video);
     continue;
   }
   const change = compareVideos(before, after);
   if (change.percent > Number(threshold)) {
+    fs.copyFileSync(after, next);
     changed.push({ video, percent: change.percent });
     saveChange(before, after, change, path.join(changes, `${path.basename(video, ".webm")}.png`));
   }

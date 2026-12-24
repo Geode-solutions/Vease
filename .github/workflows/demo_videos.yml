@@ -1,44 +1,43 @@
 name: Demo videos
 
-# Records the demo videos of the feature cards at each release on master. It does not hold the release: a build takes the
-# last published set (node_scripts/download_demos.js). For a release to have its own videos, start it by hand before
+# Records the demo videos of the feature cards and commits the ones that changed in public/features. Called by Prepare
+# deploy before each release, which it never makes fail: a demo that fails keeps its previous video
 on:
-  workflow_run:
-    workflows: ["Prepare deploy"]
-    types: [completed]
-    branches: [master]
+  workflow_call:
+    inputs:
+      branch:
+        description: "Branch to record, which receives the videos"
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       branch:
-        description: "Branch to record"
+        description: "Branch to record, which receives the videos"
         type: string
         default: "next"
       threshold:
-        description: "Average percentage of changed pixels from which a video is reported on Slack"
+        description: "Average percentage of changed pixels from which a video is replaced"
         type: string
         default: "5"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: demo-videos
+  group: demo-videos-${{ inputs.branch }}
   cancel-in-progress: false
-
-env:
-  RELEASE: demo-videos
-  BRANCH: ${{ inputs.branch || 'master' }}
 
 jobs:
   record:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
-    runs-on: ubuntu-22.04
-    timeout-minutes: 120
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
+        language: [en, fr]
         theme: [light, dark]
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     steps:
       - name: Token
         uses: Geode-solutions/actions/install/token@master
@@ -51,39 +50,39 @@ jobs:
         uses: Geode-solutions/actions/install/checkout@master
         with:
           token: ${{ steps.token.outputs.token }}
-          branch: ${{ env.BRANCH }}
+          branch: ${{ inputs.branch }}
       - name: Install dependencies
         uses: Geode-solutions/actions/install/node-dependencies@master
         with:
           repos: ${{ vars.REPOS }}
-          branch: ${{ env.BRANCH }}
+          branch: ${{ inputs.branch }}
           token: ${{ steps.token.outputs.token }}
           use_registry: false
       - name: Install microservices
         uses: Geode-solutions/actions/install/microservices@master
         with:
           repos: ${{ vars.REPOS }}
-          branch: ${{ env.BRANCH }}
+          branch: ${{ inputs.branch }}
           token: ${{ steps.token.outputs.token }}
       - name: Install OSMesa
         uses: Geode-solutions/actions/install/osmesa@master
       - name: Install Playwright
         uses: Geode-solutions/actions/install/playwright@master
       - name: Install ffmpeg
-        run: sudo apt-get install -y ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Build
         run: npm run build:browser
       # A demo that fails is reported by the publish job, which keeps its previous video
       - name: Record
         continue-on-error: true
         run: |
-          xvfb-run -n 99 --server-args="-screen 0 1920x1080x24" npm run demos -- --project=${{ matrix.theme }} --shard=${{ matrix.shard }}/2
+          xvfb-run -n 99 --server-args="-screen 0 1920x1080x24" npm run demos -- --project=${{ matrix.language }}-${{ matrix.theme }} --shard=${{ matrix.shard }}/4
         env:
           GEODE_USER_EMAIL: ${{ secrets.GEODE_USER_EMAIL }}
           GEODE_USER_PASSWORD: ${{ secrets.GEODE_USER_PASSWORD }}
       - uses: actions/upload-artifact@v7
         with:
-          name: demos-${{ matrix.theme }}-${{ matrix.shard }}
+          name: demos-${{ matrix.language }}-${{ matrix.theme }}-${{ matrix.shard }}
           path: |
             demo-results/*.webm
             !demo-results/*.raw.webm
@@ -92,14 +91,17 @@ jobs:
 
   publish:
     needs: record
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
+    timeout-minutes: 20
+    continue-on-error: true
     steps:
-      - uses: actions/checkout@v6
+      # Only the personal token can commit to a protected branch
+      - name: Checkout
+        uses: Geode-solutions/actions/install/checkout@master
         with:
-          ref: ${{ env.BRANCH }}
+          token: ${{ secrets.TOKEN }}
+          branch: ${{ inputs.branch }}
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -110,16 +112,17 @@ jobs:
           pattern: demos-*
           path: recorded
           merge-multiple: true
-      - name: Previous videos
-        run: |
-          mkdir -p previous/features recorded
-          if gh release download "$RELEASE" --pattern features.tar.gz --dir previous; then
-            tar -xzf previous/features.tar.gz -C previous
-          fi
       - name: Compare
         run: |
-          node tests/demos/compare.ts previous/features recorded result "$THRESHOLD"
+          mkdir -p recorded public/features
+          if [ -z "$(ls recorded)" ]; then
+            echo "::error::No demo was recorded: the videos do not change"
+            exit 1
+          fi
+          node tests/demos/compare.ts public/features recorded result "$THRESHOLD"
           cat result/report.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -rf public/features
+          cp -r result/features public/features
         env:
           THRESHOLD: ${{ inputs.threshold || '5' }}
       - uses: actions/upload-artifact@v7
@@ -128,20 +131,10 @@ jobs:
           name: demo-changes
           path: result/changes/
           if-no-files-found: ignore
-      - name: Publish
-        run: |
-          if [ -z "$(ls recorded)" ]; then
-            echo "::error::No demo was recorded: the published videos do not change"
-            exit 1
-          fi
-          tar -czf result/features.tar.gz -C result features
-          gh release view "$RELEASE" > /dev/null || gh release create "$RELEASE" --prerelease --latest=false \
-            --title "Demo videos" --notes "The videos of the feature cards, updated by the Demo videos workflow."
-          if [ -f previous/features.tar.gz ]; then
-            mv previous/features.tar.gz features-previous.tar.gz
-            gh release upload "$RELEASE" features-previous.tar.gz --clobber
-          fi
-          gh release upload "$RELEASE" result/features.tar.gz --clobber
+      - uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: Update demo videos
+          file_pattern: public/features
       - name: Report on Slack
         if: ${{ !cancelled() }}
         run: |

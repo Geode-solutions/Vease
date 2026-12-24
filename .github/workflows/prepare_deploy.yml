@@ -7,3 +7,12 @@ jobs:
   prepare:
     uses: Geode-solutions/actions/.github/workflows/js-prepare-deploy.yml@master
     secrets: inherit
+
+  # Skipped without a new release: a job that runs is enough to start the deploy
+  demos:
+    needs: prepare
+    if: ${{ github.ref_name == 'master' && needs.prepare.outputs.new_release == 'true' }}
+    uses: ./.github/workflows/demo_videos.yml
+    with:
+      branch: master
+    secrets: inherit

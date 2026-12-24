@@ -12,7 +12,6 @@ interface Point {
 // The machine draws the page slower than a hand moves: the gestures get their duration in the video
 const MOVE_MS = 600;
 const MOVE_STEPS = 12;
-const MOVE_STEP_MS = 25;
 const WHEEL_PX = 40;
 const WHEEL_MS = 120;
 const MAX_WHEEL_TURNS = 40;
@@ -70,7 +69,6 @@ class Hand {
         await this.page.mouse.move(point.x, point.y, {
           steps: step === MOVE_STEPS ? MOVES_PER_STEP : 1,
         });
-        await this.page.waitForTimeout(MOVE_STEP_MS);
         // oxlint-enable no-await-in-loop
       }
     });
@@ -81,6 +79,12 @@ class Hand {
     await this.moveTo(target);
     await this.page.mouse.down();
     await this.page.mouse.up();
+  }
+
+  public async rightClick(target: Locator | Point): Promise<void> {
+    await this.moveTo(target);
+    await this.page.mouse.down({ button: "right" });
+    await this.page.mouse.up({ button: "right" });
   }
 
   // Turns the wheel over a list until one of its items is in view

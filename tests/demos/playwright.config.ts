@@ -1,23 +1,37 @@
 // Records the demo videos of the features: apart from the e2e tests, never run with them
+import os from "node:os";
+
 import { defineConfig, devices } from "@playwright/test";
 
-import type { DemoTheme } from "./demo";
+import { type DemoLanguage, type DemoTheme, LANGUAGES, THEMES } from "./demo_files";
 
 const DEMO_TIMEOUT_MS = 240_000;
+// The waits for the 3D view are cut from the videos: recording several demos at once does not show. Each app takes
+// About 2 cores and 1.5 GB
+const CORES_PER_DEMO = 2;
+const MAX_WORKERS = 6;
+const workers = Math.min(MAX_WORKERS, Math.ceil(os.availableParallelism() / CORES_PER_DEMO));
 
 // oxlint-disable-next-line import/no-default-export
-export default defineConfig<object, { mode: string; theme: DemoTheme }>({
+export default defineConfig<object, { mode: string; language: DemoLanguage; theme: DemoTheme }>({
   testDir: ".",
   testMatch: "**/*.demo.ts",
   globalSetup: "../e2e/global_setup.ts",
   outputDir: "../../demo-results/playwright",
-  // A video needs the whole machine: one app at a time
-  workers: 1,
+  workers: process.env.CI === undefined ? workers : 1,
   timeout: DEMO_TIMEOUT_MS,
+  // The first apps start all together on a cold machine: opening the project can take too long
+  retries: 1,
   reporter: "list",
   use: { ...devices["Desktop Chrome"], mode: "BROWSER", channel: "chromium" },
   projects: [
-    { name: "light", use: { theme: "light" } },
-    { name: "dark", use: { theme: "dark" } },
+    { name: "model", testMatch: "model.setup.ts" },
+    ...LANGUAGES.flatMap((language) =>
+      THEMES.map((theme) => ({
+        name: `${language}-${theme}`,
+        dependencies: ["model"],
+        use: { language, theme },
+      })),
+    ),
   ],
 });

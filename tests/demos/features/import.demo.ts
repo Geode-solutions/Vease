@@ -31,6 +31,10 @@ demo("import", {
     await camera.timelapse(LOADING_MS, async () => {
       await waitForImportDone(window, LOAD_TIMEOUT_MS);
     });
+    // The camera does not move by itself to the imported data
+    await clickToolbar(tools, "resetCameraButton");
+    await camera.settle();
+    await camera.wide();
     await camera.hold(RESULT_MS);
   },
 });

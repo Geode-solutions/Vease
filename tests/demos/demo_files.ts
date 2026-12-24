@@ -4,7 +4,11 @@ import path from "node:path";
 
 const FEATURES_DIRECTORY = path.resolve(import.meta.dirname, "features");
 const DEMO_EXTENSION = ".demo.ts";
+const LANGUAGES = ["en", "fr"] as const;
 const THEMES = ["light", "dark"] as const;
+
+type DemoLanguage = (typeof LANGUAGES)[number];
+type DemoTheme = (typeof THEMES)[number];
 
 type DemoName = string;
 type VideoFile = string;
@@ -22,8 +26,10 @@ function demoNames(): DemoName[] {
 }
 
 function demoVideos(): VideoFile[] {
-  return demoNames().flatMap((name) => THEMES.map((theme) => `${name}.${theme}.webm`));
+  return demoNames().flatMap((name) =>
+    LANGUAGES.flatMap((language) => THEMES.map((theme) => `${name}.${language}.${theme}.webm`)),
+  );
 }
 
-export { demoNames, demoVideos };
-export type { DemoName, VideoFile };
+export { LANGUAGES, THEMES, demoNames, demoVideos };
+export type { DemoLanguage, DemoName, DemoTheme, VideoFile };

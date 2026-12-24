@@ -1,21 +1,21 @@
-// A demo: prepare() runs before the recording, play() is filmed, then the zooms are applied. Each demo is filmed in the
-// Light and dark themes (one Playwright project each), for the app to show the video of its own theme
+// A demo: prepare() runs before the recording, play() is filmed, then the zooms are applied. Each demo is filmed in each
+// Language and theme (one Playwright project each), for the app to show the video of its own
 import fs from "node:fs";
 import path from "node:path";
 
-import type { Page } from "@playwright/test";
+import { type Page, expect } from "@playwright/test";
 
+import type { DemoLanguage, DemoTheme } from "./demo_files";
 import { DemoCamera } from "./camera";
 import { Hand } from "./hand";
 import { test as appTest } from "@vease_tests/utils/fixtures";
+import { clickAway } from "./menus";
 import { montage } from "./montage";
 import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";
 
 // Twice the size of the final video, see MAX_ZOOM in camera.ts
 const VIEWPORT = { width: 1920, height: 1080 };
 const OUTPUT = path.resolve(import.meta.dirname, "../../demo-results");
-
-type DemoTheme = "light" | "dark";
 
 interface DemoTools {
   window: Page;
@@ -28,7 +28,9 @@ interface DemoSteps {
   play: (tools: DemoTools) => Promise<void>;
 }
 
-const test = appTest.extend<object, { theme: DemoTheme }>({
+const test = appTest.extend<object, { language: DemoLanguage; theme: DemoTheme }>({
+  language: ["en", { option: true, scope: "worker" }],
+
   theme: ["light", { option: true, scope: "worker" }],
 
   // A demo is not compared with a reference screenshot
@@ -38,8 +40,8 @@ const test = appTest.extend<object, { theme: DemoTheme }>({
   },
 });
 
-// From the root element of the app
-const STORES_PATH = ["__vue_app__", "config", "globalProperties", "$pinia", "_s"];
+// Playwright pauses after each move of the mouse to show it, half a second by default: an image of the video is enough
+const ACTION_MS = 40;
 
 // Vease starts in its light theme
 async function applyTheme(window: Page, theme: DemoTheme): Promise<void> {
@@ -49,32 +51,33 @@ async function applyTheme(window: Page, theme: DemoTheme): Promise<void> {
   }
 }
 
+// Vease starts in English
+async function applyLanguage(window: Page, language: DemoLanguage): Promise<void> {
+  if (language !== "en") {
+    await window.getByTestId("preferencesButton").click();
+    await window.getByTestId("languagePreference").locator(`input[value="${language}"]`).click();
+    await expect(window.locator("html")).toHaveAttribute("lang", language);
+    await clickAway(window);
+    await expect(window.getByTestId("preferences")).toBeHidden();
+  }
+}
+
 // The machine films slower than a user goes: the mouse would stay long enough on a button to open its card
-async function keepCardsClosed(window: Page): Promise<void> {
-  await window.evaluate((keys) => {
-    let current: unknown = document.querySelector("#__nuxt");
-    for (const key of keys) {
-      if (typeof current === "object" && current !== null) {
-        current = Reflect.get(current, key);
-      }
-    }
-    if (!(current instanceof Map)) {
-      throw new TypeError("The stores of the app are not found on the page");
-    }
-    Reflect.set(current.get("features"), "open", () => undefined);
-  }, STORES_PATH);
+async function hideCards(window: Page): Promise<void> {
+  await window.addStyleTag({ content: "[data-feature-card] { display: none !important; }" });
 }
 
 function demo(featureId: string, { prepare, play }: DemoSteps): void {
   // Each demo starts from its own app
   test.use({ suiteId: featureId });
 
-  test(featureId, async ({ window, theme }) => {
+  test(featureId, async ({ window, language, theme }) => {
     fs.mkdirSync(OUTPUT, { recursive: true });
-    const name = `${featureId}.${theme}`;
+    const name = `${featureId}.${language}.${theme}`;
     const raw = path.join(OUTPUT, `${name}.raw.webm`);
     await window.setViewportSize(VIEWPORT);
-    await keepCardsClosed(window);
+    await hideCards(window);
+    await applyLanguage(window, language);
     await applyTheme(window, theme);
     await prepare?.(window);
 
@@ -83,6 +86,7 @@ function demo(featureId: string, { prepare, play }: DemoSteps): void {
     await hand.rest();
     await window.screencast.showActions({
       cursor: "pointer",
+      duration: ACTION_MS,
       style: { highlight: "display: none", title: "display: none" },
     });
     await window.screencast.start({ path: raw, size: VIEWPORT, fps: 25, quality: 100 });
@@ -98,5 +102,5 @@ function demo(featureId: string, { prepare, play }: DemoSteps): void {
   });
 }
 
-export { demo };
-export type { DemoTheme, DemoTools };
+export { VIEWPORT, demo, test };
+export type { DemoTools };
