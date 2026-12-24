@@ -104,12 +104,28 @@ async function portableExecPath(): Promise<string> {
   return (await fileExists(wrapper)) ? wrapper : process.execPath;
 }
 
+// The AppImage this process runs from. Child processes inherit APPIMAGE and APPDIR, so a portable
+// Vease started from another AppImage has them too, but its executable is not inside APPDIR
+async function runningAppImage(): Promise<string | undefined> {
+  const { APPIMAGE: appImage = "", APPDIR: mountDir = "" } = process.env;
+  if (appImage === "" || mountDir === "") {
+    return undefined;
+  }
+  try {
+    // The path of the executable has its symbolic links resolved, APPDIR may not
+    const realMountDir = await fs.realpath(mountDir);
+    return process.execPath.startsWith(realMountDir + path.sep) ? appImage : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 // What the launcher entry should start, or undefined to keep the existing entry
 async function launchTarget(
   existingEntry: string,
 ): Promise<{ execPath: string; isAppImage: boolean } | undefined> {
-  const appImage = process.env.APPIMAGE;
-  if (appImage !== undefined && appImage !== "") {
+  const appImage = await runningAppImage();
+  if (appImage !== undefined) {
     return { execPath: appImage, isAppImage: true };
   }
   // A portable Vease, such as the one the Python package starts, must not take over the

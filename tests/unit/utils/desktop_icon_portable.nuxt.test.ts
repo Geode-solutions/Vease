@@ -1,6 +1,5 @@
 // Node imports
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 
 // Third party imports
@@ -8,7 +7,14 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
 import { desktopEntryContent, registerLinuxDesktopEntry } from "~~/utils/desktop_icon";
-import { desktopFile, iconFile, setProcessValue } from "@vease_tests/utils/desktop_main_harness";
+import {
+  desktopFile,
+  fakeLinuxInstall,
+  iconFile,
+  runFromAppImage,
+  setAppImageEnv,
+  setProcessValue,
+} from "@vease_tests/utils/desktop_main_harness";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -29,33 +35,18 @@ vi.mock(import("node:child_process"), async (importOriginal) => {
   return mocked as unknown as typeof actual;
 });
 
-const originalPlatform = process.platform;
-const originalResourcesPath = process.resourcesPath;
-const originalExecPath = process.execPath;
-const originalEnv = { ...process.env };
-
 describe("launcher entry of a portable Linux install", () => {
+  let install: ReturnType<typeof fakeLinuxInstall> | undefined = undefined;
   let tmpDir = "";
   let dataHome = "";
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "vease-icon-"));
-    dataHome = path.join(tmpDir, "data");
-    const publicDir = path.join(tmpDir, "web", "public");
-    fs.mkdirSync(publicDir, { recursive: true });
-    fs.writeFileSync(path.join(publicDir, "256x256.png"), "logo");
-    setProcessValue("resourcesPath", tmpDir);
-    setProcessValue("platform", "linux");
-    process.env.XDG_DATA_HOME = dataHome;
-    delete process.env.APPIMAGE;
+    install = fakeLinuxInstall();
+    ({ tmpDir, dataHome } = install);
   });
 
   afterEach(() => {
-    setProcessValue("platform", originalPlatform);
-    setProcessValue("resourcesPath", originalResourcesPath);
-    setProcessValue("execPath", originalExecPath);
-    process.env = { ...originalEnv };
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    install?.restore();
   });
 
   test("launches the no-sandbox wrapper of a portable install, not its binary", async () => {
@@ -73,10 +64,11 @@ describe("launcher entry of a portable Linux install", () => {
     // Characters escaped in the entry must not hide the AppImage
     const appImage = path.join(tmpDir, "100% $v.AppImage");
     fs.writeFileSync(appImage, "");
-    process.env.APPIMAGE = appImage;
+    runFromAppImage(appImage, path.join(tmpDir, "mount"));
     await registerLinuxDesktopEntry();
     const appImageEntry = fs.readFileSync(desktopFile(dataHome), "utf8");
     delete process.env.APPIMAGE;
+    delete process.env.APPDIR;
     setProcessValue("execPath", "/opt/Vease/vease");
     await registerLinuxDesktopEntry();
 
@@ -84,12 +76,37 @@ describe("launcher entry of a portable Linux install", () => {
   });
 
   test("replaces the entry of a deleted AppImage when a portable install runs", async () => {
-    process.env.APPIMAGE = path.join(tmpDir, "deleted.AppImage");
+    runFromAppImage(path.join(tmpDir, "deleted.AppImage"), path.join(tmpDir, "mount"));
     await registerLinuxDesktopEntry();
     delete process.env.APPIMAGE;
+    delete process.env.APPDIR;
     setProcessValue("execPath", "/opt/Vease/vease");
     await registerLinuxDesktopEntry();
 
     expect(fs.readFileSync(desktopFile(dataHome), "utf8")).toContain('Exec="/opt/Vease/vease" %U');
+  });
+
+  test("ignores the AppImage of the program a portable install is started from", async () => {
+    // Such as the terminal of an editor that is an AppImage: child processes inherit its variables
+    const editor = path.join(tmpDir, "editor.AppImage");
+    fs.writeFileSync(editor, "");
+    setAppImageEnv(editor, path.join(tmpDir, "mount"));
+    setProcessValue("execPath", "/opt/Vease/vease");
+    await registerLinuxDesktopEntry();
+
+    expect(fs.readFileSync(desktopFile(dataHome), "utf8")).toContain('Exec="/opt/Vease/vease" %U');
+  });
+
+  test("recognizes an AppImage mounted through a symbolic link", async () => {
+    const realDir = path.join(tmpDir, "real");
+    fs.mkdirSync(realDir);
+    const link = path.join(tmpDir, "link");
+    fs.symlinkSync(realDir, link, "junction");
+    runFromAppImage("/apps/Vease.AppImage", path.join(link, "mount"));
+    await registerLinuxDesktopEntry();
+
+    expect(fs.readFileSync(desktopFile(dataHome), "utf8")).toContain(
+      'Exec="/apps/Vease.AppImage" --no-sandbox %U',
+    );
   });
 });
