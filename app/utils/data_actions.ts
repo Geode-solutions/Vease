@@ -49,6 +49,8 @@ async function setVisibilityInViewer(
       item.geode_id,
       item.viewer_object_type,
     );
+    // The row is added as loading, but the viewer never dropped the data
+    await treeviewStore.untilLoaded(dataId, Promise.resolve());
   }
 }
 

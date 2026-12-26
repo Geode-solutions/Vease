@@ -45,6 +45,7 @@ const treeviewStore = {
   addItem: vi.fn<(...args: string[]) => void>(),
   removeItem: vi.fn<(id: string) => void>(),
   renameItem: vi.fn<(id: string, name: string) => void>(),
+  untilLoaded: vi.fn<(id: string, importing: Promise<unknown>) => Promise<unknown>>(),
 };
 
 describe("data actions", () => {
