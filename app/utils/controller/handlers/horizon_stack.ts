@@ -76,4 +76,4 @@ function stratigraphicColumn({ horizons, units }: HorizonStackInfo): ColumnRow[]
 }
 
 export { createHorizonStack, horizonStackInfo, stratigraphicColumn };
-export type { ColumnRow, HorizonStackInfo, NamedComponent };
+export type { ColumnRow, CreateHorizonStackParams, HorizonStackInfo, NamedComponent };
