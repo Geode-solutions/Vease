@@ -7,6 +7,7 @@ import { z } from "zod";
 
 // Local imports
 import { LOOPBACK_HOST } from "@vease_server/utils/llm_model";
+import { appServerHeaders } from "@vease_server/utils/app_server_headers";
 import { microservicesAuthHeaders } from "@ogw_server/utils/microservices_token";
 
 const mcpClientsByUrl = new Map<string, Promise<MCPClient>>();
@@ -40,12 +41,19 @@ function forgetMcpServer(url: string): void {
   resourceCatalogsByUrl.delete(url);
 }
 
+// The extension servers are given the instance token in every mode
+function mcpHeaders(url: string): Record<string, string> {
+  if (url === getAppMcpUrl()) {
+    return appServerHeaders();
+  }
+  return microservicesAuthHeaders();
+}
+
 async function getMcpClient(url: string): Promise<MCPClient> {
   let clientPromise = mcpClientsByUrl.get(url);
   if (!clientPromise) {
-    // The app server of a cloud instance requires the instance token, which the extension servers are given too
     clientPromise = createMCPClient({
-      transport: { type: "http", url, headers: microservicesAuthHeaders() },
+      transport: { type: "http", url, headers: mcpHeaders(url) },
     });
     mcpClientsByUrl.set(url, clientPromise);
   }

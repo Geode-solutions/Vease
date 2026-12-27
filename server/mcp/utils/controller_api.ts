@@ -1,6 +1,6 @@
 // Local imports
+import { appServerHeaders } from "@vease_server/utils/app_server_headers";
 import { getAppBaseUrl } from "@ogw_server/utils/server_config";
-import { microservicesAuthHeaders } from "@ogw_server/utils/microservices_token";
 
 interface CallControllerApiOptions {
   method?: string;
@@ -75,9 +75,9 @@ function networkFailure(error: unknown, errorPrefix: string, afterLostConnection
   );
 }
 
-// The app server of a cloud instance requires the instance token. The headers of the caller win
-function withAuthHeaders(headers?: HeadersInit): Headers {
-  const requestHeaders = new Headers(microservicesAuthHeaders());
+// The headers of the caller win
+function withAppServerHeaders(headers?: HeadersInit): Headers {
+  const requestHeaders = new Headers(appServerHeaders());
   for (const [name, value] of new Headers(headers)) {
     requestHeaders.set(name, value);
   }
@@ -99,7 +99,7 @@ async function callControllerApi(
     // oxlint-disable-next-line unicorn/no-invalid-fetch-options
     const response = await fetch(`${appBaseUrl}${path}`, {
       method,
-      headers: withAuthHeaders(headers),
+      headers: withAppServerHeaders(headers),
       body,
     });
 

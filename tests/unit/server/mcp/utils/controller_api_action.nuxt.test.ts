@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { errResult, okResult } from "@vease_tests/utils/server_utils";
 import { MICROSERVICES_TOKEN_ENV } from "@ogw_server/utils/microservices_token";
+import { appMode } from "@ogw_shared/app_mode";
 import { callControllerAction } from "@vease_server/mcp/utils/controller_api";
 import { fakeFetchResponse } from "@vease_tests/utils/fetch_response";
 import { getAppBaseUrl } from "@ogw_server/utils/server_config";
+import { setServerMode } from "@vease_tests/utils/server_mode";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -26,6 +28,7 @@ describe("callControllerAction()", () => {
   };
 
   beforeEach(() => {
+    setServerMode(appMode.CLOUD_SERVER);
     vi.stubEnv(MICROSERVICES_TOKEN_ENV, "instance-token");
     fetchMock.mockReset();
     vi.mocked(getAppBaseUrl).mockReturnValue("http://localhost:3000");
