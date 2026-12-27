@@ -172,8 +172,10 @@ class Vease:
         when that Vease is not the release this package drives, unless
         check_version=False.
         """
-        if url is None and os.environ.get(URL_ENV):
-            url = os.environ[URL_ENV]
+        url_name = "url"
+        env_url = os.environ.get(URL_ENV, "").strip()
+        if url is None and env_url:
+            url, url_name = env_url, f"${URL_ENV}"
             if token is None:
                 token = os.environ.get(TOKEN_ENV)
         if url is None:
@@ -186,7 +188,7 @@ class Vease:
             url = session.url
         if not url.startswith(("http://", "https://")):
             raise ValueError(
-                f"url must start with http:// or https://, got {url!r}; "
+                f"{url_name} must start with http:// or https://, got {url!r}; "
                 "to start Vease from a folder, use Vease.launch(folder)"
             )
         client = VeaseClient(url, request_timeout, token)

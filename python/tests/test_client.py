@@ -130,7 +130,12 @@ def test_token_is_sent_as_a_bearer_header(cloud_vease: FakeRunningVease):
     client.get("/data/list")
 
     assert cloud_vease.authorizations == {"Bearer abc"}
-    assert "abc" not in repr(client)
+
+
+def test_repr_does_not_show_the_token():
+    client = VeaseClient("http://127.0.0.1:3000", token="wrong-secret")
+
+    assert "wrong-secret" not in repr(client)
 
 
 @pytest.mark.parametrize("token", [None, "", " \n"])
@@ -221,6 +226,41 @@ def test_connect_prefers_the_token_argument_to_the_environment(
     Vease.connect(token="abc").close()
 
     assert cloud_vease.authorizations == {"Bearer abc"}
+
+
+def test_connect_strips_the_url_of_the_environment(
+    monkeypatch: pytest.MonkeyPatch, cloud_vease: FakeRunningVease
+):
+    monkeypatch.setenv("VEASE_URL", f" {cloud_vease.url}\n")
+    monkeypatch.setenv("VEASE_TOKEN", "abc")
+
+    with Vease.connect() as vease:
+        assert vease.url == cloud_vease.url
+
+
+@pytest.mark.parametrize("blank", ["", " \n"])
+def test_connect_ignores_a_blank_url_in_the_environment(
+    monkeypatch: pytest.MonkeyPatch, local_vease: FakeRunningVease, blank: str
+):
+    write_session(Session(local_vease.url, 1, "vease.log"))
+    monkeypatch.setenv("VEASE_URL", blank)
+    monkeypatch.setenv("VEASE_TOKEN", "abc")
+
+    with Vease.connect() as vease:
+        assert vease.url == local_vease.url
+
+    assert local_vease.authorizations == {None}
+
+
+def test_connect_names_the_environment_when_its_url_is_malformed(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setenv("VEASE_URL", "vease.example.com/server")
+
+    with pytest.raises(ValueError, match=r"^\$VEASE_URL must start with http://"):
+        Vease.connect()
+    with pytest.raises(ValueError, match="^url must start with http://"):
+        Vease.connect("vease.example.com/server")
 
 
 def test_token_of_the_environment_only_goes_to_its_url(

@@ -87,16 +87,14 @@ class VeaseClient:
         self.app_url = app_url.rstrip("/")
         self.base_url = self.app_url + CONTROLLER_ROUTE
         self.request_timeout = request_timeout
-        self.session = requests.Session()
         token = (token or "").strip()
-        if token:
-            # requests would quote a malformed token in its error
-            if TOKEN_PATTERN.fullmatch(token) is None:
-                raise ValueError(
-                    "token must be the token alone, without spaces, line breaks or "
-                    "a Bearer prefix"
-                )
-            self.session = _TokenSession(token)
+        # requests would quote a malformed token in its error
+        if token and TOKEN_PATTERN.fullmatch(token) is None:
+            raise ValueError(
+                "token must be the token alone, without spaces, line breaks or "
+                "a Bearer prefix"
+            )
+        self.session = _TokenSession(token) if token else requests.Session()
 
     @property
     def mcp_url(self) -> str:
