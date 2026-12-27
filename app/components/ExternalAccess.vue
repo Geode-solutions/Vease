@@ -5,6 +5,8 @@ import { isCloudMode } from "@ogw_front/utils/stores";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
+// The documentation names the card by this title
+const TITLE = "Connect a script or an agent";
 const MASKED_TOKEN = "••••••••";
 
 const appStore = useAppStore();
@@ -31,8 +33,9 @@ const copiedText = computed(() => {
 <template>
   <v-card v-if="available" flat border rounded="xl" data-testid="externalAccess">
     <v-card-title class="d-flex align-center text-wrap">
-      <v-icon icon="ph-plugs-connected" size="20" class="mr-2 text-primary" />Connect a script or an
-      agent</v-card-title
+      <v-icon icon="ph-plugs-connected" size="20" class="mr-2 text-primary" />{{
+        TITLE
+      }}</v-card-title
     >
     <v-card-text>
       <p class="mb-2">

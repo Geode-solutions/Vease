@@ -36,14 +36,16 @@ const EXPECTED_SNIPPETS: AccessSnippet[] = [
 ];
 
 describe("the access of a script or an agent", () => {
-  test("is given as ready-to-paste snippets", () => {
-    expect(accessSnippets("https://abc.a.run.app:443/server", "tok")).toStrictEqual(
-      EXPECTED_SNIPPETS,
-    );
-  });
+  test.each(["https://abc.a.run.app:443/server", "https://abc.a.run.app/server/"])(
+    "is given as ready-to-paste snippets for %s",
+    (baseUrl) => {
+      expect(accessSnippets(baseUrl, "tok")).toStrictEqual(EXPECTED_SNIPPETS);
+    },
+  );
 
   test.each([
     { baseUrl: "https://abc.a.run.app:443/server", url: "https://abc.a.run.app/server" },
+    { baseUrl: "https://abc.a.run.app/server/", url: "https://abc.a.run.app/server" },
     { baseUrl: "https://abc.a.run.app:8443/server", url: "https://abc.a.run.app:8443/server" },
   ])("names $baseUrl as $url", ({ baseUrl, url }) => {
     expect(accessUrl(baseUrl)).toBe(url);

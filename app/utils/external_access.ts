@@ -14,9 +14,9 @@ interface AccessSnippet {
   hint?: DisplayText;
 }
 
-// The url without its port when it is the default one of its protocol
+// The url without the default port of its protocol nor trailing slashes: routes are appended to it
 function accessUrl(baseUrl: Url): Url {
-  return new URL(baseUrl).href;
+  return new URL(baseUrl).href.replace(/\/+$/u, "");
 }
 
 function accessSnippets(baseUrl: Url, token: AuthToken): AccessSnippet[] {

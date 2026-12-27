@@ -72,6 +72,7 @@ describe("the external access card", () => {
       maskedSnippet?.text,
     ]);
     expect(card.text().includes(HINT)).toBe(hint !== undefined);
+    expect(document.documentElement.outerHTML).not.toContain(TOKEN);
   });
 
   test("never renders the token, in a text or an attribute", async () => {
