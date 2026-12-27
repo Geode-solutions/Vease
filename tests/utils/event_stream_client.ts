@@ -14,6 +14,7 @@ interface EventStreamClient {
 }
 
 interface RouteServer {
+  url: string;
   connect: () => Promise<EventStreamClient>;
   close: () => void;
 }
@@ -31,14 +32,15 @@ async function serveRoute(handler: EventHandler): Promise<RouteServer> {
   });
   server.listen(0, LOOPBACK);
   await once(server, "listening");
+  const address = server.address();
+  if (address === null || typeof address === "string") {
+    throw new Error("The server has no port");
+  }
+  const { port } = address;
 
   async function connect(): Promise<EventStreamClient> {
-    const address = server.address();
-    if (address === null || typeof address === "string") {
-      throw new Error("The server has no port");
-    }
     const answered = Promise.withResolvers<IncomingMessage>();
-    const request = get({ host: LOOPBACK, port: address.port }, answered.resolve);
+    const request = get({ host: LOOPBACK, port }, answered.resolve);
     const response = await answered.promise;
     let text = "";
     response.setEncoding("utf8");
@@ -68,6 +70,7 @@ async function serveRoute(handler: EventHandler): Promise<RouteServer> {
   }
 
   return {
+    url: `http://${LOOPBACK}:${port}`,
     connect,
     close: (): void => {
       server.closeAllConnections();
