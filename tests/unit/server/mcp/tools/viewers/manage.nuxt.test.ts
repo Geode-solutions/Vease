@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
+  SENT_JSON_HEADERS,
   controllerUrl,
   jsonResponse,
   sentRequest,
   stubControllerFetch,
 } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { fakeMcpRequestExtra, identityMcpToolDefinition } from "@vease_tests/utils/server_utils";
 import tool from "@vease_server/mcp/tools/viewers/manage";
 
@@ -60,7 +61,7 @@ describe("manage-viewers MCP tool", () => {
       expect(sentRequest(fetchMock)).toStrictEqual({
         url: controllerUrl(`viewers/${action}`),
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: SENT_JSON_HEADERS,
         body: params,
       });
       expect(result).toBe(`Viewers managed (${action}): ${JSON.stringify(VIEWERS)}`);

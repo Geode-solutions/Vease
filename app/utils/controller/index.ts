@@ -3,10 +3,11 @@ import { consola } from "consola";
 
 // Local imports
 import type { ControllerCommand, ControllerReply } from "@vease_server/utils/command_bus_types";
+import { appServerHeaders, appServerUrl } from "@vease/utils/app_server_url";
 import { errorMessage, errorStatus } from "@vease/utils/controller/errors";
 import type { Timestamp } from "@ogw_front/types/time";
-import { appServerUrl } from "@vease/utils/app_server_url";
 import { commandHandlers } from "@vease/utils/controller/handlers/index";
+import { readEventStream } from "@vease/utils/events/sse_reader";
 
 interface CommandContext {
   // Epoch ms on the browser clock after which the server no longer waits for the reply
@@ -18,6 +19,7 @@ type QueuedCommand = ControllerCommand & CommandContext;
 type ControllerHandler = (params: unknown, context?: CommandContext) => Promise<unknown>;
 
 const COMMAND_STREAM_URL = "/api/controller/internal/commands/stream";
+const COMMAND_EVENT = "command";
 const COMMAND_REPLY_URL = "/api/controller/internal/commands/reply";
 const FIRST_RECONNECT_DELAY_MS = 1000;
 const SECOND_RECONNECT_DELAY_MS = 2000;
@@ -69,7 +71,11 @@ async function runCommand({
 async function processCommand(message: QueuedCommand): Promise<void> {
   const reply = await runCommand(message);
   try {
-    await $fetch(appServerUrl(COMMAND_REPLY_URL), { method: "POST", body: reply });
+    await $fetch(appServerUrl(COMMAND_REPLY_URL), {
+      method: "POST",
+      body: reply,
+      headers: appServerHeaders(),
+    });
   } catch (error) {
     consola.error("[CONTROLLER] failed to post reply", message.requestId, error);
   }
@@ -127,24 +133,20 @@ function handleCommandMessage(rawData: string): void {
   void drainQueue();
 }
 
-// The browser retries a dropped stream by itself, but gives up for good on an error response
-function connectControllerClient(failedAttempts = 0): void {
-  let attempts = failedAttempts;
-  const eventSource = new EventSource(appServerUrl(COMMAND_STREAM_URL));
-  eventSource.addEventListener("open", () => {
-    attempts = 0;
-  });
-  eventSource.addEventListener("command", (event: MessageEvent<string>) => {
-    handleCommandMessage(event.data);
-  });
-  eventSource.addEventListener("error", () => {
-    if (eventSource.readyState !== EventSource.CLOSED) {
-      return;
-    }
-    const delay = RECONNECT_DELAYS_MS[Math.min(attempts, RECONNECT_DELAYS_MS.length - 1)];
-    setTimeout(() => {
-      connectControllerClient(attempts + 1);
-    }, delay);
+// Listens to the commands as long as the page lives: it reconnects forever, reading the token again each time
+function connectControllerClient(): void {
+  void readEventStream({
+    connection: () => ({
+      url: appServerUrl(COMMAND_STREAM_URL),
+      headers: appServerHeaders({ Accept: "text/event-stream" }),
+    }),
+    onEvent(event, data) {
+      if (event === COMMAND_EVENT) {
+        handleCommandMessage(data);
+      }
+    },
+    delaysMs: RECONNECT_DELAYS_MS,
+    signal: new AbortController().signal,
   });
 }
 

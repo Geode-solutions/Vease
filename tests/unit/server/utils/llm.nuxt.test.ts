@@ -5,8 +5,9 @@ import {
   loadLlm,
   readResourceTool,
 } from "@vease_tests/utils/llm_harness";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { getAppBaseUrl, getExtensionServerPorts } from "@ogw_server/utils/server_config";
+import { MICROSERVICES_TOKEN_ENV } from "@ogw_server/utils/microservices_token";
 import type { ToolExecutionOptions } from "ai";
 import { createMCPClient } from "@ai-sdk/mcp";
 import { getChatTools } from "@vease_server/utils/llm";
@@ -37,6 +38,7 @@ vi.mock(import("@ogw_server/utils/server_config"), () => ({
 
 const DATA_URL = "http://localhost:3000/mcp";
 const MODELING_URL = `http://127.0.0.1:${MODELING_PORT}/mcp`;
+const INSTANCE_HEADERS = { Authorization: "Bearer instance-token" };
 const TOOL_OPTIONS: ToolExecutionOptions<undefined> = {
   toolCallId: "call",
   messages: [],
@@ -46,6 +48,11 @@ const TOOL_OPTIONS: ToolExecutionOptions<undefined> = {
 describe("the LLM server utilities", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv(MICROSERVICES_TOKEN_ENV, "instance-token");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   describe("the getChatTools helper", () => {
@@ -54,9 +61,20 @@ describe("the LLM server utilities", () => {
       await getChatTools();
 
       expect(createMCPClient).toHaveBeenCalledExactlyOnceWith({
-        transport: { type: "http", url: "http://localhost:3000/mcp" },
+        transport: { type: "http", url: "http://localhost:3000/mcp", headers: INSTANCE_HEADERS },
       });
       expect(tools).toStrictEqual({ search_tools: {} });
+    });
+  });
+
+  test("sends the instance token to the MCP server of an extension too", async () => {
+    const llm = await loadLlm({ [DATA_URL]: dataClient(), [MODELING_URL]: fakeClient() }, true);
+    const mcp = await import("@ai-sdk/mcp");
+
+    await llm.getChatTools();
+
+    expect(mcp.createMCPClient).toHaveBeenCalledWith({
+      transport: { type: "http", url: MODELING_URL, headers: INSTANCE_HEADERS },
     });
   });
 
@@ -168,7 +186,7 @@ describe("the LLM server utilities", () => {
       await llm.getChatTools();
 
       expect(mcp.createMCPClient).toHaveBeenCalledExactlyOnceWith({
-        transport: { type: "http", url: DATA_URL },
+        transport: { type: "http", url: DATA_URL, headers: INSTANCE_HEADERS },
       });
     });
 

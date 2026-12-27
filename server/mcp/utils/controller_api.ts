@@ -1,5 +1,6 @@
 // Local imports
 import { getAppBaseUrl } from "@ogw_server/utils/server_config";
+import { microservicesAuthHeaders } from "@ogw_server/utils/microservices_token";
 
 interface CallControllerApiOptions {
   method?: string;
@@ -74,6 +75,15 @@ function networkFailure(error: unknown, errorPrefix: string, afterLostConnection
   );
 }
 
+// The app server of a cloud instance requires the instance token. The headers of the caller win
+function withAuthHeaders(headers?: HeadersInit): Headers {
+  const requestHeaders = new Headers(microservicesAuthHeaders());
+  for (const [name, value] of new Headers(headers)) {
+    requestHeaders.set(name, value);
+  }
+  return requestHeaders;
+}
+
 async function callControllerApi(
   path: string,
   {
@@ -87,7 +97,11 @@ async function callControllerApi(
   try {
     const appBaseUrl = getAppBaseUrl();
     // oxlint-disable-next-line unicorn/no-invalid-fetch-options
-    const response = await fetch(`${appBaseUrl}${path}`, { method, headers, body });
+    const response = await fetch(`${appBaseUrl}${path}`, {
+      method,
+      headers: withAuthHeaders(headers),
+      body,
+    });
 
     if (!response.ok) {
       const errorPayload: unknown = await response.json().catch(() => ({}));

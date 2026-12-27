@@ -7,6 +7,8 @@ vi.setConfig({ testTimeout: 10_000 });
 
 const EVENTS_URL = "http://localhost:5000/events";
 const RETRIES = 3;
+const SHORT_MS = 10;
+const LONG_MS = 100;
 const HTTP_UNAUTHORIZED = 401;
 // "é" is two bytes in UTF-8: the network may deliver them in different chunks
 const E_ACUTE = new TextEncoder().encode("é");
@@ -15,7 +17,7 @@ function streamOptions(onEvent: (event: string, data: string) => void): {
   connection: () => { url: string; headers: Record<string, string> };
   onEvent: (event: string, data: string) => void;
   retries: number;
-  delayMs: number;
+  delaysMs: number[];
   onFailed: Mock<() => void>;
   signal: AbortSignal;
 } {
@@ -23,7 +25,7 @@ function streamOptions(onEvent: (event: string, data: string) => void): {
     connection: () => ({ url: EVENTS_URL, headers: { Authorization: "Bearer instance-token" } }),
     onEvent,
     retries: RETRIES,
-    delayMs: 0,
+    delaysMs: [0],
     onFailed: vi.fn<() => void>(),
     signal: new AbortController().signal,
   };
@@ -38,6 +40,7 @@ describe("readEventStream()", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -113,6 +116,24 @@ describe("readEventStream()", () => {
     expect(fetchMock).toHaveBeenCalledTimes(RETRIES);
     expect(options.onFailed).toHaveBeenCalledExactlyOnceWith();
     expect(warn).toHaveBeenCalledTimes(RETRIES);
+  });
+
+  test("without a limit, waits each delay in turn, then the last one forever", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn<typeof fetch>().mockRejectedValue(new TypeError("Failed to fetch"));
+    vi.stubGlobal("fetch", fetchMock);
+    const { connection, onEvent, signal } = streamOptions(
+      vi.fn<(event: string, data: string) => void>(),
+    );
+
+    void readEventStream({ connection, onEvent, signal, delaysMs: [SHORT_MS, LONG_MS] });
+    await vi.advanceTimersByTimeAsync(SHORT_MS);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    await vi.advanceTimersByTimeAsync(LONG_MS * RETRIES);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2 + RETRIES);
   });
 
   test("reconnects when the back ends the stream", async () => {

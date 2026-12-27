@@ -17,16 +17,18 @@ interface SseConnection {
 interface SseStreamOptions {
   connection: () => SseConnection;
   onEvent: (event: string, data: string) => void;
-  // Failed attempts in a row before giving up, the first connection included
-  retries: number;
-  delayMs: number;
-  onFailed: () => void;
+  // The wait before each reconnection in a row, the last one repeated. A connection that opened restarts the list
+  delaysMs: readonly number[];
+  // Failed attempts in a row before giving up, the first connection included. Never gives up by default
+  retries?: number;
+  onFailed?: () => void;
   signal: AbortSignal;
 }
 
 // The reconnection of EventSource as the app used it: 3 attempts in a row, 1 s apart
 const EVENT_STREAM_RETRIES = 3;
-const EVENT_STREAM_RETRY_DELAY_MS = 1000;
+const EVENT_STREAM_DELAY_MS = 1000;
+const EVENT_STREAM_DELAYS_MS = [EVENT_STREAM_DELAY_MS];
 const DEFAULT_EVENT_NAME = "message";
 const FIELD_SEPARATOR = ":";
 // Line ends are \n, \r\n or \r. A \r ending the buffer waits for the next chunk, which may start with \n
@@ -111,14 +113,14 @@ async function readStream(options: SseStreamOptions): Promise<boolean> {
   return opened;
 }
 
-// One step per connection attempt: every step but the first waits `delayMs`
-function connectionAttempts(delayMs: number): AsyncIterable<number> {
+// One step per connection attempt: every step but the first waits
+function connectionAttempts(nextDelayMs: () => number): AsyncIterable<number> {
   let attempt = 0;
   return {
     [Symbol.asyncIterator]: (): AsyncIterator<number> => ({
       async next(): Promise<IteratorResult<number>> {
         if (attempt > 0) {
-          await promiseTimeout(delayMs);
+          await promiseTimeout(nextDelayMs());
         }
         attempt += 1;
         return { done: false, value: attempt };
@@ -127,12 +129,16 @@ function connectionAttempts(delayMs: number): AsyncIterable<number> {
   };
 }
 
+function reconnectionDelay(delaysMs: readonly number[], failures: number): number {
+  return delaysMs[Math.min(failures, delaysMs.length) - 1] ?? 0;
+}
+
 // Unlike EventSource, fetch sends the headers the microservices require. Reconnects after a failure
 // Or the end of the stream, and gives up after `retries` failed attempts in a row
 async function readEventStream(options: SseStreamOptions): Promise<void> {
-  const { signal, retries, delayMs, onFailed } = options;
+  const { signal, delaysMs, retries = Number.POSITIVE_INFINITY, onFailed } = options;
   let failures = 0;
-  for await (const _ of connectionAttempts(delayMs)) {
+  for await (const _ of connectionAttempts(() => reconnectionDelay(delaysMs, failures))) {
     const opened = await readStream(options);
     if (signal.aborted) {
       return;
@@ -144,10 +150,10 @@ async function readEventStream(options: SseStreamOptions): Promise<void> {
       failures += 1;
     }
     if (failures >= retries) {
-      onFailed();
+      onFailed?.();
       return;
     }
   }
 }
 
-export { EVENT_STREAM_RETRIES, EVENT_STREAM_RETRY_DELAY_MS, readEventStream };
+export { EVENT_STREAM_DELAYS_MS, EVENT_STREAM_RETRIES, readEventStream };

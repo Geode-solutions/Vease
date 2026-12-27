@@ -37,7 +37,20 @@ const SECONDS_IN_MINUTE = 60;
 const MILLISECONDS_IN_MINUTE = SECONDS_IN_MINUTE * MILLISECONDS_IN_SECOND;
 const RUN_TIMEOUT_MINUTES = 5;
 const READY_TIMEOUT_MINUTES = 2;
+const HTTP_UNAUTHORIZED = 401;
 const READY_POLL_INTERVAL_MS = MILLISECONDS_IN_SECOND;
+
+class HttpError extends Error {
+  /**
+   * @param {string} message
+   * @param {number} status
+   */
+  constructor(message, status) {
+    super(message);
+    this.name = "HttpError";
+    this.status = status;
+  }
+}
 
 /**
  * @param {unknown} error
@@ -112,7 +125,7 @@ async function requestJson(step, url, init) {
   }
   const body = await response.text();
   if (!response.ok) {
-    throw new Error(`${step}: HTTP ${response.status} ${body}`);
+    throw new HttpError(`${step}: HTTP ${response.status} ${body}`, response.status);
   }
   return JSON.parse(body);
 }
@@ -197,15 +210,30 @@ function openBrowser(url) {
 }
 
 /**
+ * @param {string} token The instance's microservices token.
+ * @returns {Record<string, string>}
+ */
+function instanceHeaders(token) {
+  return { Authorization: `Bearer ${token}` };
+}
+
+/**
+ * A refused token fails at once: waiting would not make it right.
  * @param {string} appUrl
+ * @param {string} token
  * @returns {Promise<boolean>}
  */
-async function isAppReady(appUrl) {
+async function isAppReady(appUrl, token) {
   const step = "Wait for app ready";
   try {
-    const json = await requestJson(step, `${appUrl}/api/microservice/app/get_is_app_ready`);
+    const json = await requestJson(step, `${appUrl}/api/microservice/app/get_is_app_ready`, {
+      headers: instanceHeaders(token),
+    });
     return readField(step, json, "isReady") === true;
   } catch (error) {
+    if (error instanceof HttpError && error.status === HTTP_UNAUTHORIZED) {
+      throw error;
+    }
     consola.debug(errorMessage(error));
     return false;
   }
@@ -214,31 +242,34 @@ async function isAppReady(appUrl) {
 /**
  * The browser marks the app ready once its back and viewer are connected.
  * @param {string} appUrl
+ * @param {string} token
  * @param {number} deadline
  * @returns {Promise<void>}
  */
-async function waitForAppReady(appUrl, deadline) {
-  if (await isAppReady(appUrl)) {
+async function waitForAppReady(appUrl, token, deadline) {
+  if (await isAppReady(appUrl, token)) {
     return;
   }
   if (Date.now() > deadline) {
     throw new Error(`Wait for app ready: timed out after ${READY_TIMEOUT_MINUTES} min`);
   }
   await sleep(READY_POLL_INTERVAL_MS);
-  await waitForAppReady(appUrl, deadline);
+  await waitForAppReady(appUrl, token, deadline);
 }
 
 /**
  * @param {string} appUrl
+ * @param {string} token
  * @param {string} filePath
  * @returns {Promise<LoadedData[]>}
  */
-async function loadData(appUrl, filePath) {
+async function loadData(appUrl, token, filePath) {
   const step = "Load data";
   const form = new FormData();
   form.append("file", await openAsBlob(filePath), path.basename(filePath));
   const json = await requestJson(step, `${appUrl}/api/controller/data/load`, {
     method: "POST",
+    headers: instanceHeaders(token),
     body: form,
   });
   const loaded = readField(step, readField(step, json, "response"), "data");
@@ -269,10 +300,10 @@ async function main() {
 
   consola.start("Waiting for the browser to connect");
   const appUrl = `https://${host}/server`;
-  await waitForAppReady(appUrl, Date.now() + READY_TIMEOUT_MINUTES * MILLISECONDS_IN_MINUTE);
+  await waitForAppReady(appUrl, token, Date.now() + READY_TIMEOUT_MINUTES * MILLISECONDS_IN_MINUTE);
 
   consola.start(`Loading ${filePath}`);
-  const loaded = await loadData(appUrl, filePath);
+  const loaded = await loadData(appUrl, token, filePath);
   for (const data of loaded) {
     consola.success(`Loaded ${data.name} (id: ${data.id}, type: ${data.geodeObjectType})`);
   }

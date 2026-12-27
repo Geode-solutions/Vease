@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { errResult, okResult } from "@vease_tests/utils/server_utils";
+import { MICROSERVICES_TOKEN_ENV } from "@ogw_server/utils/microservices_token";
 import { callControllerAction } from "@vease_server/mcp/utils/controller_api";
 import { fakeFetchResponse } from "@vease_tests/utils/fetch_response";
 import { getAppBaseUrl } from "@ogw_server/utils/server_config";
@@ -25,6 +26,7 @@ describe("callControllerAction()", () => {
   };
 
   beforeEach(() => {
+    vi.stubEnv(MICROSERVICES_TOKEN_ENV, "instance-token");
     fetchMock.mockReset();
     vi.mocked(getAppBaseUrl).mockReturnValue("http://localhost:3000");
     vi.stubGlobal("fetch", fetchMock);
@@ -32,6 +34,7 @@ describe("callControllerAction()", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   test("posts the accepted params as a JSON body", async () => {
@@ -53,7 +56,10 @@ describe("callControllerAction()", () => {
 
     expect(fetchMock).toHaveBeenCalledWith("http://localhost:3000/api/controller/data/rename", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: new Headers({
+        Authorization: "Bearer instance-token",
+        "Content-Type": "application/json",
+      }),
       body: JSON.stringify({ id: "item-1", name: "renamed" }),
     });
     expect(result).toStrictEqual(okResult({ statusCode: 200, response: { id: "item-1" } }));

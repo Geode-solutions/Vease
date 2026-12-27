@@ -1,3 +1,4 @@
+import { HEADERS_BY_MODE, startInstance } from "@vease_tests/utils/instance_token_modes";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { connectToEventSource } from "@vease/utils/events/index";
 import { createTestingPinia } from "@pinia/testing";
@@ -42,10 +43,21 @@ describe("server_events plugin", () => {
     const backStore = useBackStore();
     backStore.connect();
 
-    expect(setBackBaseUrl).toHaveBeenCalledWith(useAppStore().base_url, backStore.base_url);
+    expect(setBackBaseUrl).toHaveBeenCalledWith(useAppStore().base_url, backStore.base_url, {});
 
     await vi.waitFor(() => {
       expect(connectToEventSource).toHaveBeenCalledWith();
     });
   });
+
+  test.each(HEADERS_BY_MODE)(
+    "sends the back URL with the headers $headers in $mode mode",
+    ({ mode, headers }) => {
+      startInstance(mode);
+
+      useBackStore().connect();
+
+      expect(vi.mocked(setBackBaseUrl).mock.lastCall?.[2]).toStrictEqual(headers);
+    },
+  );
 });

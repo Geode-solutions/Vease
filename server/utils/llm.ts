@@ -7,6 +7,7 @@ import { z } from "zod";
 
 // Local imports
 import { LOOPBACK_HOST } from "@vease_server/utils/llm_model";
+import { microservicesAuthHeaders } from "@ogw_server/utils/microservices_token";
 
 const mcpClientsByUrl = new Map<string, Promise<MCPClient>>();
 
@@ -42,7 +43,10 @@ function forgetMcpServer(url: string): void {
 async function getMcpClient(url: string): Promise<MCPClient> {
   let clientPromise = mcpClientsByUrl.get(url);
   if (!clientPromise) {
-    clientPromise = createMCPClient({ transport: { type: "http", url } });
+    // The app server of a cloud instance requires the instance token, which the extension servers are given too
+    clientPromise = createMCPClient({
+      transport: { type: "http", url, headers: microservicesAuthHeaders() },
+    });
     mcpClientsByUrl.set(url, clientPromise);
   }
   const client = await clientPromise;

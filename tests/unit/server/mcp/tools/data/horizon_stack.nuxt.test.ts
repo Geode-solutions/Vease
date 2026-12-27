@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
+  SENT_JSON_HEADERS,
   controllerUrl,
   jsonResponse,
   sentRequest,
   stubControllerFetch,
 } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { fakeMcpRequestExtra, identityMcpToolDefinition } from "@vease_tests/utils/server_utils";
 import tool from "@vease_server/mcp/tools/data/horizon_stack";
 
@@ -41,7 +42,7 @@ describe("create-horizon-stack MCP tool", () => {
     expect(sentRequest(fetchMock)).toStrictEqual({
       url: controllerUrl("horizon_stack/create"),
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: SENT_JSON_HEADERS,
       body: { name: "stack", horizons: ["Top", "Bottom"], unitNames: ["A", "B", "C"] },
     });
     expect(result).toBe(`Horizon stack created: {"id":"${STACK_ID}","name":"stack"}`);
