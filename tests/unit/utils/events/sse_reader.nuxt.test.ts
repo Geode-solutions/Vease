@@ -136,6 +136,62 @@ describe("readEventStream()", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2 + RETRIES);
   });
 
+  test("a stream that is no event stream counts as a failure", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => {
+      await Promise.resolve();
+      return new Response("event: done\ndata: {}\n\n", {
+        headers: { "Content-Type": "text/html" },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const options = streamOptions(vi.fn<(event: string, data: string) => void>());
+
+    await readEventStream(options);
+
+    expect(fetchMock).toHaveBeenCalledTimes(RETRIES);
+    expect(options.onEvent).not.toHaveBeenCalled();
+    expect(options.onFailed).toHaveBeenCalledExactlyOnceWith();
+    expect(warn).toHaveBeenCalledTimes(RETRIES);
+  });
+
+  test("accepts a content type with parameters, in any case", async () => {
+    const response = new Response("event: done\ndata: {}\n\n", {
+      headers: { "Content-Type": "Text/Event-Stream; charset=utf-8" },
+    });
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValueOnce(response));
+    const onEvent = vi.fn<(event: string, data: string) => void>();
+
+    void readEventStream({ ...streamOptions(onEvent), retries: 1 });
+
+    await vi.waitFor(() => {
+      expect(onEvent).toHaveBeenCalledExactlyOnceWith("done", "{}");
+    });
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  test("logs a drop after the opening at debug level only", async () => {
+    const debug = vi.spyOn(consola, "debug").mockReturnValue(undefined);
+    const dropped = new ReadableStream({
+      pull(controller): void {
+        controller.error(new TypeError("network error"));
+      },
+    });
+    const response = new Response(dropped, { headers: { "Content-Type": "text/event-stream" } });
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValueOnce(response));
+
+    await readEventStream({
+      ...streamOptions(vi.fn<(event: string, data: string) => void>()),
+      retries: 1,
+    });
+
+    expect(debug).toHaveBeenCalledExactlyOnceWith(
+      "[SSE] Event stream dropped:",
+      expect.any(TypeError),
+    );
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   test("reconnects when the back ends the stream", async () => {
     const first = sseStream("event: done\ndata: 1\n\n");
     first.close();
