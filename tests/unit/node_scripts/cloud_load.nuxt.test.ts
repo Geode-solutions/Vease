@@ -33,7 +33,7 @@ const LOADED_DATA = {
   data: [{ id: "data-1", name: "model", geodeObjectType: "BRep", viewerObjectType: "model" }],
 };
 
-// What Cloud-API and the instance answer; the test chooses the answers of get_is_app_ready
+// What the Cloud API and the instance answer; the test chooses the answers of get_is_app_ready
 function answerOf(url: string, readyAnswers: Response[], loaded: object): Response {
   if (url.endsWith("/cloud_api/auth/login")) {
     return Response.json({ idToken: "id-token" });

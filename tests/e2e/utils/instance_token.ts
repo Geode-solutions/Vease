@@ -16,12 +16,12 @@ function isCloudRunResponse(response: Response): boolean {
   );
 }
 
-// Keeps the token of the instance the Cloud-API started for the page
+// Keeps the token of the instance the Cloud API started for the page
 async function saveInstanceToken(page: Page, cloudRunResponse: Response): Promise<void> {
   const answer: unknown = await cloudRunResponse.json().catch(() => undefined);
   if (!isRecord(answer) || typeof answer.token !== "string") {
     throw new Error(
-      `The Cloud-API answered ${cloudRunResponse.status()} without an instance token`,
+      `The Cloud API answered ${cloudRunResponse.status()} without an instance token`,
     );
   }
   instanceTokens.set(page, answer.token);

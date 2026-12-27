@@ -135,7 +135,7 @@ describe("the useVeaseChat composable with a logged in user", () => {
     });
   });
 
-  test("sends the app server of a cloud instance its token, and Cloud-API the user's", async () => {
+  test("sends the app server of a cloud instance its token, and the Cloud API the user's", async () => {
     startInstance(appMode.CLOUD);
     const apiSpy = mockCloudApi(true);
     useVeaseChat();
