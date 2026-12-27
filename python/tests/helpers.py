@@ -20,7 +20,7 @@ import requests
 
 from vease import launcher
 from vease.__main__ import main
-from vease.client import VeaseClient, VeaseError
+from vease.client import READY_ROUTE, VeaseClient, VeaseError
 from vease.installer import apps_dir, asset_name
 from vease.launcher import VeaseProcess
 from vease.resources.style import StyleResource
@@ -325,6 +325,52 @@ class DetailsClient:
 
 def style_with(client: DetailsClient) -> StyleResource:
     return StyleResource(client)  # type: ignore[arg-type]
+
+
+# A running Vease, for Vease.connect()
+
+
+class FakeRunningVease:
+    """Answers the readiness, version and controller routes, only to requests with token.
+
+    Without a token, it answers everyone, as a desktop Vease does. requests records the path
+    and the Authorization header of each request.
+    """
+
+    def __init__(self, token: str | None = None):
+        self.requests: list[tuple[str, str | None]] = []
+        fake = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                authorization = self.headers["Authorization"]
+                fake.requests.append((self.path, authorization))
+                if token is not None and authorization != f"Bearer {token}":
+                    self._send(401, {"statusCode": 401, "message": "Unauthorized"})
+                elif self.path == READY_ROUTE:
+                    self._send(200, {"isReady": True})
+                else:
+                    response = {"version": "3.3.0"}
+                    self._send(200, {"statusCode": 200, "response": response})
+
+            def _send(self, status: int, payload: dict[str, Any]) -> None:
+                body = json.dumps(payload).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args: Any) -> None:
+                pass
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_port}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    @property
+    def authorizations(self) -> set[str | None]:
+        return {authorization for _, authorization in self.requests}
 
 
 # GitHub and the installed Vease versions

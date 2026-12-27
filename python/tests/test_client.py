@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import time
 from typing import Any
 
 import pytest
 import requests
-from helpers import FakeResponse, FakeSession, client_with
+from helpers import FakeResponse, FakeRunningVease, FakeSession, client_with
 
 from vease import Vease
-from vease.client import VeaseClient, VeaseError, error_message
+from vease.client import READY_ROUTE, VeaseClient, VeaseError, error_message
+from vease.session import Session, read_session, running_session, write_session
 
 
 def test_urls_derive_from_the_app_url():
@@ -120,3 +122,104 @@ def test_connect_does_not_own_vease(monkeypatch: pytest.MonkeyPatch):
         assert vease.url == "http://127.0.0.1:3000"
         assert vease.mcp_url == "http://127.0.0.1:3000/mcp"
         assert vease.horizon_stack.client is vease.client
+
+
+def test_token_is_sent_as_a_bearer_header():
+    client = VeaseClient("http://127.0.0.1:3000", token=" abc\n")
+
+    assert client.session.headers["Authorization"] == "Bearer abc"
+    assert "abc" not in repr(client)
+
+
+@pytest.mark.parametrize("token", [None, "", " \n"])
+def test_no_header_without_a_token(token: str | None):
+    client = VeaseClient("http://127.0.0.1:3000", token=token)
+
+    assert "Authorization" not in client.session.headers
+
+
+# requests would quote the first in its error, the others cannot be sent
+@pytest.mark.parametrize("token", ["abc\ndef", "Bearer abc", "abc\u2026"])
+def test_malformed_token_is_refused_without_quoting_it(token: str):
+    with pytest.raises(ValueError, match="token") as raised:
+        VeaseClient("http://127.0.0.1:3000", token=token)
+
+    assert "abc" not in str(raised.value)
+
+
+def test_connect_sends_the_token_on_every_request(
+    released: Any, cloud_vease: FakeRunningVease
+):
+    released("3.3.0")
+
+    with Vease.connect(cloud_vease.url, token="abc") as vease:
+        vease.client.get("/data/list")
+
+    assert cloud_vease.requests == [
+        (READY_ROUTE, "Bearer abc"),
+        ("/api/controller/version", "Bearer abc"),
+        ("/api/controller/data/list", "Bearer abc"),
+    ]
+
+
+def test_connect_uses_the_environment_before_the_started_vease(
+    monkeypatch: pytest.MonkeyPatch,
+    cloud_vease: FakeRunningVease,
+    local_vease: FakeRunningVease,
+):
+    write_session(Session(local_vease.url, 1, "vease.log"))
+    monkeypatch.setenv("VEASE_URL", cloud_vease.url)
+    monkeypatch.setenv("VEASE_TOKEN", "abc")
+
+    with Vease.connect() as vease:
+        assert vease.url == cloud_vease.url
+
+    assert cloud_vease.authorizations == {"Bearer abc"}
+    assert local_vease.requests == []
+
+
+def test_connect_prefers_the_token_argument_to_the_environment(
+    monkeypatch: pytest.MonkeyPatch, cloud_vease: FakeRunningVease
+):
+    monkeypatch.setenv("VEASE_URL", cloud_vease.url)
+    monkeypatch.setenv("VEASE_TOKEN", "other")
+
+    Vease.connect(token="abc").close()
+
+    assert cloud_vease.authorizations == {"Bearer abc"}
+
+
+def test_token_of_the_environment_only_goes_to_its_url(
+    monkeypatch: pytest.MonkeyPatch, local_vease: FakeRunningVease
+):
+    monkeypatch.setenv("VEASE_TOKEN", "abc")
+    write_session(Session(local_vease.url, 1, "vease.log"))
+    Vease.connect().close()
+
+    monkeypatch.setenv("VEASE_URL", "http://127.0.0.1:9")
+    Vease.connect(local_vease.url).close()
+
+    assert local_vease.authorizations == {None}
+
+
+@pytest.mark.parametrize("token", [None, "wrong-secret"])
+def test_connect_fails_at_once_without_the_right_token(
+    cloud_vease: FakeRunningVease, token: str | None
+):
+    start = time.monotonic()
+    with pytest.raises(VeaseError) as raised:
+        Vease.connect(cloud_vease.url, token=token)
+
+    assert time.monotonic() - start < 5
+    assert raised.value.status_code == 401
+    assert "token=" in raised.value.message
+    assert "$VEASE_TOKEN" in raised.value.message
+    assert "wrong-secret" not in str(raised.value)
+
+
+def test_a_refused_request_is_not_ready(cloud_vease: FakeRunningVease):
+    assert VeaseClient(cloud_vease.url).is_ready() is False
+
+    write_session(Session(cloud_vease.url, 1, "vease.log"))
+    assert running_session() is None
+    assert read_session() is None

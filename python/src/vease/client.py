@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections.abc import Callable
 from typing import Any
@@ -14,6 +15,11 @@ logger = logging.getLogger(__name__)
 READY_ROUTE = "/api/microservice/app/get_is_app_ready"
 CONTROLLER_ROUTE = "/api/controller"
 MCP_ROUTE = "/mcp"
+# The Vease that Vease.connect() connects to without a url, and its token
+URL_ENV = "VEASE_URL"
+TOKEN_ENV = "VEASE_TOKEN"
+# Visible ASCII characters: what a header can carry after "Bearer "
+TOKEN_PATTERN = re.compile(r"[!-~]+")
 # Loading a large file waits on the back: the server itself gives up after 2 minutes
 DEFAULT_REQUEST_TIMEOUT = 300.0
 DEFAULT_READY_TIMEOUT = 120.0
@@ -45,15 +51,30 @@ def error_message(payload: Any) -> str | None:
 
 
 class VeaseClient:
-    """HTTP client of a running Vease app; app_url is its root, e.g. http://localhost:3000."""
+    """HTTP client of a running Vease app; app_url is its root, e.g. http://localhost:3000.
+
+    token: the token of a cloud Vease, sent with every request; a desktop Vease needs none.
+    """
 
     def __init__(
-        self, app_url: str, request_timeout: float | None = DEFAULT_REQUEST_TIMEOUT
+        self,
+        app_url: str,
+        request_timeout: float | None = DEFAULT_REQUEST_TIMEOUT,
+        token: str | None = None,
     ):
         self.app_url = app_url.rstrip("/")
         self.base_url = self.app_url + CONTROLLER_ROUTE
         self.request_timeout = request_timeout
         self.session = requests.Session()
+        token = (token or "").strip()
+        if token:
+            # requests would quote a malformed token in its error
+            if TOKEN_PATTERN.fullmatch(token) is None:
+                raise ValueError(
+                    "token must be the token alone, without spaces, line breaks or "
+                    "a Bearer prefix"
+                )
+            self.session.headers["Authorization"] = f"Bearer {token}"
 
     @property
     def mcp_url(self) -> str:
@@ -63,9 +84,23 @@ class VeaseClient:
     def is_ready(self) -> bool:
         """Whether Vease is open and can run commands; False while it cannot be reached."""
         try:
+            return self._ready_or_refused()
+        except VeaseError:
+            return False
+
+    def _ready_or_refused(self) -> bool:
+        """is_ready(), but raises VeaseError on a 401: waiting would not change it."""
+        try:
             response = self.session.get(
                 self.app_url + READY_ROUTE, timeout=READY_POLL_INTERVAL * 5
             )
+            if response.status_code == 401:
+                raise VeaseError(
+                    401,
+                    f"Vease at {self.app_url} needs its token, and got none or a wrong "
+                    f"one: pass token= to Vease.connect(), or set ${URL_ENV} and "
+                    f"${TOKEN_ENV} and call it without a url",
+                )
             status = response.json() if response.ok else None
         except (requests.RequestException, ValueError):
             return False
@@ -78,11 +113,11 @@ class VeaseClient:
     ) -> None:
         """Block until Vease can run commands.
 
-        Raises TimeoutError after timeout seconds, or VeaseError as soon as is_alive (the
-        launched process check) returns False.
+        Raises TimeoutError after timeout seconds, or VeaseError as soon as Vease refuses
+        the token (status_code 401) or is_alive (the launched process check) returns False.
         """
         deadline = time.monotonic() + timeout
-        while not self.is_ready():
+        while not self._ready_or_refused():
             if is_alive is not None and not is_alive():
                 raise VeaseError(None, "Vease exited before it was ready")
             if time.monotonic() >= deadline:

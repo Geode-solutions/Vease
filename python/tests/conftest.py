@@ -5,10 +5,16 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from helpers import FakeGitHub, release_archive, write_fake_vease
+from helpers import (
+    FakeGitHub,
+    FakeRunningVease,
+    release_archive,
+    write_fake_vease,
+)
 
 from vease import client as client_module
 from vease import installer, launcher, version
+from vease.client import TOKEN_ENV, URL_ENV
 from vease.installer import HOME_ENV
 from vease.session import SESSION_ENV
 from vease.version import NO_UPDATE_CHECK_ENV
@@ -19,6 +25,8 @@ def session_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Every test records its Vease and installs it in its own folder, never in ~/.vease."""
     monkeypatch.setenv(HOME_ENV, str(tmp_path / "vease_home"))
     monkeypatch.setenv(NO_UPDATE_CHECK_ENV, "1")
+    monkeypatch.delenv(URL_ENV, raising=False)
+    monkeypatch.delenv(TOKEN_ENV, raising=False)
     path = tmp_path / "session.json"
     monkeypatch.setenv(SESSION_ENV, str(path))
     return path
@@ -38,6 +46,22 @@ def released(monkeypatch: pytest.MonkeyPatch):
 def github(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeGitHub]:
     fake = FakeGitHub(release_archive(tmp_path))
     monkeypatch.setattr(installer, "RELEASES_API", f"{fake.url}/releases")
+    yield fake
+    fake.server.shutdown()
+
+
+@pytest.fixture
+def cloud_vease() -> Iterator[FakeRunningVease]:
+    """A Vease that refuses requests without the token "abc"."""
+    fake = FakeRunningVease("abc")
+    yield fake
+    fake.server.shutdown()
+
+
+@pytest.fixture
+def local_vease() -> Iterator[FakeRunningVease]:
+    """A Vease that needs no token, like the desktop app."""
+    fake = FakeRunningVease()
     yield fake
     fake.server.shutdown()
 

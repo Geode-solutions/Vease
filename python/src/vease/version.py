@@ -26,6 +26,8 @@ logger = logging.getLogger(__name__)
 
 # Version of a package or a Vease built from a checkout, not released: never checked
 DEVELOPMENT_VERSION = "0.0.0"
+# Versions of the cloud images, which name no release: never checked
+CLOUD_VERSIONS = ("latest", "next")
 VERSION_ROUTE = "version"
 # Set to any value to never look for a newer release
 NO_UPDATE_CHECK_ENV = "VEASE_NO_UPDATE_CHECK"
@@ -113,13 +115,15 @@ def vease_version(client: VeaseClient) -> str | None:
 def check_version(client: VeaseClient) -> None:
     """Raise VersionMismatchError unless client talks to the Vease this package drives.
 
-    Development builds, of this package or of Vease, are never checked.
+    Development builds, of this package or of Vease, and cloud Veases are never checked.
     """
     expected = matching_vease_version()
     if is_development(expected):
         return
     actual = vease_version(client)
-    if actual is not None and (is_development(actual) or actual == expected):
+    if actual is not None and (
+        is_development(actual) or actual in CLOUD_VERSIONS or actual == expected
+    ):
         return
     raise VersionMismatchError(expected, actual, client.app_url)
 
