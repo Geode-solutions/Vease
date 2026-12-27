@@ -16,7 +16,6 @@ import { cloudLoadUrl, describeResponse } from "./cloud_link.js";
 
 /**
  * @typedef {{ filePath: string, email: string, password: string }} CliOptions
- * @typedef {{ id: string, name: string, geodeObjectType: string }} LoadedData
  * @typedef {{ host: string, token: string }} RunningInstance
  */
 
@@ -258,10 +257,31 @@ async function waitForAppReady(appUrl, token, deadline) {
 }
 
 /**
+ * What was loaded, one line per object: a file may hold several, and a .vease project replaces the session.
+ * @param {string} step
+ * @param {unknown} response
+ * @returns {string[]}
+ */
+function describeLoaded(step, response) {
+  if (typeof response === "object" && response !== null && "project" in response) {
+    return [`Loaded the project ${readString(step, response, "project")}`];
+  }
+  const loaded = readField(step, response, "data");
+  if (!Array.isArray(loaded)) {
+    throw new TypeError(`${step}: "data" is not a list in response ${describeResponse(response)}`);
+  }
+  return loaded.map((data) => {
+    const id = readString(step, data, "id");
+    const type = readString(step, data, "geodeObjectType");
+    return `Loaded ${readString(step, data, "name")} (id: ${id}, type: ${type})`;
+  });
+}
+
+/**
  * @param {string} appUrl
  * @param {string} token
  * @param {string} filePath
- * @returns {Promise<LoadedData[]>}
+ * @returns {Promise<string[]>} What was loaded, one line per object.
  */
 async function loadData(appUrl, token, filePath) {
   const step = "Load data";
@@ -272,16 +292,7 @@ async function loadData(appUrl, token, filePath) {
     headers: instanceHeaders(token),
     body: form,
   });
-  const loaded = readField(step, readField(step, json, "response"), "data");
-  if (!Array.isArray(loaded)) {
-    throw new TypeError(`${step}: "data" is not a list in response ${describeResponse(json)}`);
-  }
-  // One file may hold several objects: one entry per loaded data
-  return loaded.map((data) => ({
-    id: readString(step, data, "id"),
-    name: readString(step, data, "name"),
-    geodeObjectType: readString(step, data, "geode_object_type"),
-  }));
+  return describeLoaded(step, readField(step, json, "response"));
 }
 
 async function main() {
@@ -304,8 +315,8 @@ async function main() {
 
   consola.start(`Loading ${filePath}`);
   const loaded = await loadData(appUrl, token, filePath);
-  for (const data of loaded) {
-    consola.success(`Loaded ${data.name} (id: ${data.id}, type: ${data.geodeObjectType})`);
+  for (const line of loaded) {
+    consola.success(line);
   }
 
   consola.box(`Vease is running on ${host}\nClose the browser tab to let the instance shut down.`);

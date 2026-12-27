@@ -29,10 +29,12 @@ const INSTANCE_TOKEN = "instance_token-123";
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_UNAVAILABLE = 503;
 
-const loadedData = { id: "data-1", name: "model", geode_object_type: "BRep" };
+const LOADED_DATA = {
+  data: [{ id: "data-1", name: "model", geodeObjectType: "BRep", viewerObjectType: "model" }],
+};
 
 // What Cloud-API and the instance answer; the test chooses the answers of get_is_app_ready
-function answerOf(url: string, readyAnswers: Response[]): Response {
+function answerOf(url: string, readyAnswers: Response[], loaded: object): Response {
   if (url.endsWith("/cloud_api/auth/login")) {
     return Response.json({ idToken: "id-token" });
   }
@@ -43,7 +45,7 @@ function answerOf(url: string, readyAnswers: Response[]): Response {
     return readyAnswers.shift() ?? Response.json({ isReady: true });
   }
   if (url === LOAD_URL) {
-    return Response.json({ response: { data: [loadedData] } });
+    return Response.json({ statusCode: 200, response: loaded });
   }
   throw new Error(`Unexpected request to ${url}`);
 }
@@ -53,10 +55,13 @@ describe("cloud_load", () => {
   const { argv, exitCode } = process;
 
   // The script runs when it is imported
-  async function runCloudLoad(readyAnswers: Response[]): Promise<void> {
+  async function runCloudLoad(
+    readyAnswers: Response[] = [],
+    loaded: object = LOADED_DATA,
+  ): Promise<void> {
     fetchMock.mockImplementation(async (url) => {
       await Promise.resolve();
-      return answerOf(url, readyAnswers);
+      return answerOf(url, readyAnswers, loaded);
     });
     vi.resetModules();
     await import("~~/node_scripts/cloud_load.js");
@@ -96,6 +101,17 @@ describe("cloud_load", () => {
 
     expect(authorizationsTo(READY_URL)).toStrictEqual([authorization, authorization]);
     expect(authorizationsTo(LOAD_URL)).toStrictEqual([authorization]);
+    expect(process.exitCode).toBe(exitCode);
+  });
+
+  test.each([
+    { loaded: LOADED_DATA, message: "Loaded model (id: data-1, type: BRep)" },
+    { loaded: { project: "scene.vease" }, message: "Loaded the project scene.vease" },
+  ])("reports $message", async ({ loaded, message }) => {
+    await runCloudLoad([], loaded);
+
+    expect(consola.success).toHaveBeenLastCalledWith(message);
+    expect(consola.error).not.toHaveBeenCalled();
     expect(process.exitCode).toBe(exitCode);
   });
 
