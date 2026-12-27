@@ -11,6 +11,8 @@ import { consola } from "consola";
 import { RELEASES_DOWNLOAD_URL, listVersions, resolveTargetTag } from "./updater_releases";
 import type { UpdaterInitialState, UpdaterStatus } from "./updater_utils";
 import { readSettings, sanitizeSettings, writeSettings } from "./updater_settings";
+// oxlint-disable-next-line import/no-relative-parent-imports
+import { runningAppImage } from "../utils/app_image";
 
 // The NSIS installer drops "Uninstall <productName>.exe" next to the app executable
 const NSIS_UNINSTALLER_REGEX = /^Uninstall .+\.exe$/iu;
@@ -35,7 +37,7 @@ function unsupportedReason(): string | undefined {
   if (!app.isPackaged) {
     return "Updates are disabled in development builds";
   }
-  if (process.platform === "linux" && (process.env.APPIMAGE ?? "") === "") {
+  if (process.platform === "linux" && runningAppImage() === undefined) {
     return "Updates are only supported for the AppImage build";
   }
   if (process.platform === "win32" && !isNsisInstall()) {

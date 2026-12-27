@@ -10,6 +10,9 @@ import { spawn } from "node:child_process";
 import { app } from "electron";
 import { consola } from "consola";
 
+// Local imports
+import { runningAppImage } from "./app_image";
+
 // Local constants
 const APP_ID = "vease";
 const LINUX_ICON = "256x256.png";
@@ -104,27 +107,11 @@ async function portableExecPath(): Promise<string> {
   return (await fileExists(wrapper)) ? wrapper : process.execPath;
 }
 
-// The AppImage this process runs from. Child processes inherit APPIMAGE and APPDIR, so a portable
-// Vease started from another AppImage has them too, but its executable is not inside APPDIR
-async function runningAppImage(): Promise<string | undefined> {
-  const { APPIMAGE: appImage = "", APPDIR: mountDir = "" } = process.env;
-  if (appImage === "" || mountDir === "") {
-    return undefined;
-  }
-  try {
-    // The path of the executable has its symbolic links resolved, APPDIR may not
-    const realMountDir = await fs.realpath(mountDir);
-    return process.execPath.startsWith(realMountDir + path.sep) ? appImage : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 // What the launcher entry should start, or undefined to keep the existing entry
 async function launchTarget(
   existingEntry: string,
 ): Promise<{ execPath: string; isAppImage: boolean } | undefined> {
-  const appImage = await runningAppImage();
+  const appImage = runningAppImage();
   if (appImage !== undefined) {
     return { execPath: appImage, isAppImage: true };
   }
