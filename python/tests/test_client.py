@@ -124,18 +124,52 @@ def test_connect_does_not_own_vease(monkeypatch: pytest.MonkeyPatch):
         assert vease.horizon_stack.client is vease.client
 
 
-def test_token_is_sent_as_a_bearer_header():
-    client = VeaseClient("http://127.0.0.1:3000", token=" abc\n")
+def test_token_is_sent_as_a_bearer_header(cloud_vease: FakeRunningVease):
+    client = VeaseClient(cloud_vease.url, token=" abc\n")
 
-    assert client.session.headers["Authorization"] == "Bearer abc"
+    client.get("/data/list")
+
+    assert cloud_vease.authorizations == {"Bearer abc"}
     assert "abc" not in repr(client)
 
 
 @pytest.mark.parametrize("token", [None, "", " \n"])
-def test_no_header_without_a_token(token: str | None):
-    client = VeaseClient("http://127.0.0.1:3000", token=token)
+def test_no_header_without_a_token(local_vease: FakeRunningVease, token: str | None):
+    VeaseClient(local_vease.url, token=token).get("/data/list")
 
-    assert "Authorization" not in client.session.headers
+    assert local_vease.authorizations == {None}
+
+
+@pytest.mark.usefixtures("netrc_login")
+def test_netrc_never_replaces_the_token(cloud_vease: FakeRunningVease):
+    cloud_vease.redirects["/api/controller/old"] = "/api/controller/data/list"
+
+    VeaseClient(cloud_vease.url, token="abc").get("/old")
+
+    assert cloud_vease.requests == [
+        ("/api/controller/old", "Bearer abc"),
+        ("/api/controller/data/list", "Bearer abc"),
+    ]
+
+
+@pytest.mark.usefixtures("netrc_login")
+def test_netrc_applies_without_a_token(local_vease: FakeRunningVease):
+    VeaseClient(local_vease.url).get("/data/list")
+
+    (authorization,) = local_vease.authorizations
+    assert authorization is not None and authorization.startswith("Basic ")
+
+
+def test_redirect_to_another_host_does_not_carry_the_token(
+    cloud_vease: FakeRunningVease, local_vease: FakeRunningVease
+):
+    other_host = local_vease.url.replace("127.0.0.1", "localhost")
+    cloud_vease.redirects["/api/controller/data/list"] = f"{other_host}/elsewhere"
+
+    VeaseClient(cloud_vease.url, token="abc").get("/data/list")
+
+    assert cloud_vease.authorizations == {"Bearer abc"}
+    assert local_vease.requests == [("/elsewhere", None)]
 
 
 # requests would quote the first in its error, the others cannot be sent

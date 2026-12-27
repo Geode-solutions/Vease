@@ -59,6 +59,14 @@ def cloud_vease() -> Iterator[FakeRunningVease]:
 
 
 @pytest.fixture
+def netrc_login(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A netrc file with a login for any host, which requests sends by default."""
+    path = tmp_path / "netrc"
+    path.write_text("default login someone password something\n")
+    monkeypatch.setenv("NETRC", str(path))
+
+
+@pytest.fixture
 def local_vease() -> Iterator[FakeRunningVease]:
     """A Vease that needs no token, like the desktop app."""
     fake = FakeRunningVease()

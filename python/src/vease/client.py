@@ -50,6 +50,28 @@ def error_message(payload: Any) -> str | None:
     return error_message(payload.get("data"))
 
 
+class _TokenSession(requests.Session):
+    """A session that sends token, which a ~/.netrc login for the host never replaces."""
+
+    def __init__(self, token: str):
+        super().__init__()
+        self._token = token
+        # As a plain session header, the token would give way to ~/.netrc
+        self.auth = self._authorize
+
+    def _authorize(self, request: requests.PreparedRequest) -> requests.PreparedRequest:
+        request.headers["Authorization"] = f"Bearer {self._token}"
+        return request
+
+    def rebuild_auth(
+        self, prepared_request: requests.PreparedRequest, response: requests.Response
+    ) -> None:
+        """After a redirect: keep the token on the same host, drop it for another one."""
+        # requests would apply ~/.netrc on the same host too
+        if self.should_strip_auth(response.request.url, prepared_request.url):
+            super().rebuild_auth(prepared_request, response)
+
+
 class VeaseClient:
     """HTTP client of a running Vease app; app_url is its root, e.g. http://localhost:3000.
 
@@ -74,7 +96,7 @@ class VeaseClient:
                     "token must be the token alone, without spaces, line breaks or "
                     "a Bearer prefix"
                 )
-            self.session.headers["Authorization"] = f"Bearer {token}"
+            self.session = _TokenSession(token)
 
     @property
     def mcp_url(self) -> str:

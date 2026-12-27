@@ -334,11 +334,13 @@ class FakeRunningVease:
     """Answers the readiness, version and controller routes, only to requests with token.
 
     Without a token, it answers everyone, as a desktop Vease does. requests records the path
-    and the Authorization header of each request.
+    and the Authorization header of each request; redirects maps a path to the URL it
+    redirects to.
     """
 
     def __init__(self, token: str | None = None):
         self.requests: list[tuple[str, str | None]] = []
+        self.redirects: dict[str, str] = {}
         fake = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -347,6 +349,11 @@ class FakeRunningVease:
                 fake.requests.append((self.path, authorization))
                 if token is not None and authorization != f"Bearer {token}":
                     self._send(401, {"statusCode": 401, "message": "Unauthorized"})
+                elif self.path in fake.redirects:
+                    self.send_response(307)
+                    self.send_header("Location", fake.redirects[self.path])
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
                 elif self.path == READY_ROUTE:
                     self._send(200, {"isReady": True})
                 else:
