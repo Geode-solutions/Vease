@@ -103,6 +103,23 @@ describe("the command stream", () => {
       expect(ignored).not.toHaveBeenCalled();
     });
 
+    test("ignores the keep-alive events without a log", async () => {
+      const logs = (["debug", "info", "warn", "error"] as const).map((level) =>
+        vi.spyOn(consola, level).mockImplementation(noop),
+      );
+      const received = vi.fn<() => Promise<unknown>>().mockResolvedValue("a");
+      controllerHandlers.received = received;
+
+      connectControllerClient();
+      stream.push("event: keep-alive\ndata: \n\n");
+      stream.push(commandEvent("r1", "received"));
+      await vi.waitFor(() => {
+        expect(received).toHaveBeenCalledExactlyOnceWith({}, expect.anything());
+      });
+
+      expect(logs.flatMap((log) => log.mock.calls)).toStrictEqual([]);
+    });
+
     test.each(HEADERS_BY_MODE)(
       "sent the headers $headers in $mode mode",
       async ({ mode, headers }) => {
