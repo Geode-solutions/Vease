@@ -1,8 +1,8 @@
+import type { ComputedRef, Ref } from "vue";
 import { exportProject, loadProject } from "@ogw_front/composables/project_manager";
 import type { CheckedProject } from "@ogw_front/utils/project_file/types";
 import type { CloudProject } from "@vease/composables/cloud_projects";
 import { ProjectFileError } from "@ogw_front/utils/project_file/errors";
-import type { Ref } from "vue";
 import { readProjectFile } from "@ogw_front/composables/project_manager_helpers/read";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -13,6 +13,9 @@ type SaveChoice = "save" | "discard" | "cancel";
 
 // One question for the whole app: the dialog in the top bar answers it
 const pendingChoice = ref(false);
+// The files being opened, from their reading to the end of their load
+const runningOpens = ref(0);
+const isOpening = computed(() => runningOpens.value > 0);
 let answer: ((choice: SaveChoice) => void) | undefined = undefined;
 
 function choose(choice: SaveChoice): void {
@@ -70,9 +73,7 @@ async function readProject(file: File): Promise<CheckedProject | undefined> {
   }
 }
 
-// Opens a project in place of the open one, offering to save it first. True once loaded.
-// The cloud project is the one the file comes from: a local file has none
-async function openProject(file: File, cloudProject?: CloudProject): Promise<boolean> {
+async function openFile(file: File, cloudProject?: CloudProject): Promise<boolean> {
   const cloudProjectStore = useCloudProjectStore();
   // Taken before the save question: the account can change while it waits
   const isSameAccount = cloudProjectStore.accountCheck();
@@ -89,12 +90,25 @@ async function openProject(file: File, cloudProject?: CloudProject): Promise<boo
   return true;
 }
 
+// Opens a project in place of the open one, offering to save it first. True once loaded.
+// The cloud project is the one the file comes from: a local file has none
+async function openProject(file: File, cloudProject?: CloudProject): Promise<boolean> {
+  runningOpens.value += 1;
+  try {
+    return await openFile(file, cloudProject);
+  } finally {
+    runningOpens.value -= 1;
+  }
+}
+
 function useOpenProject(): {
   openProject: (file: File, cloudProject?: CloudProject) => Promise<boolean>;
   pendingChoice: Ref<boolean>;
+  // True while a file is read, asked about, or loaded
+  isOpening: ComputedRef<boolean>;
   choose: (choice: SaveChoice) => void;
 } {
-  return { openProject, pendingChoice, choose };
+  return { openProject, pendingChoice, isOpening, choose };
 }
 
 export type { SaveChoice };

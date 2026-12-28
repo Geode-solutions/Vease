@@ -43,7 +43,9 @@ vi.mock(import("@vease/utils/project_blob"), () => ({
 
 const FORBIDDEN = 403;
 const NOT_FOUND = 404;
+const BAD_REQUEST = 400;
 const SERVER_ERROR = 500;
+const GATEWAY_TIMEOUT = 504;
 const UNREACHABLE = "Could not reach the cloud projects service";
 const ONLY_OWNER = "Only the owner can share this project";
 const NEW_OWNER = "anna@client.example";
@@ -165,9 +167,21 @@ describe("a failed action of the share dialog", () => {
     expect(find("cloudShareOutdated")).toBeUndefined();
   });
 
-  test("reads nothing again after another failure", async () => {
+  // The API can have applied the change before the failure
+  test.each([SERVER_ERROR, GATEWAY_TIMEOUT])("a %s reads the list again", async (status) => {
     await openShareDialog(PAUL);
-    answerFailure(SERVER_ERROR, "Failed to share the project");
+    answerFailure(status, "Failed to share the project");
+    answerJson({ project: sharedWith() });
+    await press(REMOVE);
+
+    expect(sentRoutes()).toStrictEqual(["info", "unshare", "info"]);
+    expect(text("cloudShareError")).toBe("Failed to share the project");
+    expect(shownNames()).toStrictEqual([]);
+  });
+
+  test("reads nothing again after a failure whose outcome is known", async () => {
+    await openShareDialog(PAUL);
+    answerFailure(BAD_REQUEST, "Failed to share the project");
     await press(REMOVE);
 
     expect(sentRoutes()).toStrictEqual(["info", "unshare"]);

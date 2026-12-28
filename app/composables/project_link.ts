@@ -11,6 +11,7 @@ import { useAuth } from "@vease/composables/auth";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
 import { useCloudProjects } from "@vease/composables/cloud_projects";
 import { useOpenCloudFile } from "@vease/composables/open_cloud_file";
+import { useOpenProject } from "@vease/composables/open_project";
 
 // `<web app>/?project=<id>`, the link of useCloudProjects. Its value never goes in a log or a message
 const PROJECT_PARAM = "project";
@@ -78,13 +79,19 @@ function useProjectLink(): UseProjectLinkReturn {
   const cloudProjectStore = useCloudProjectStore();
   const { download } = useCloudProjects();
   const { openCloudFile, showOpenFailure } = useOpenCloudFile();
+  const { isOpening } = useOpenProject();
 
   const link = openedLink();
   let isSignInAsked = false;
 
-  // The project would replace the data that an open cloud dialog, or a running save, is about
+  /* The project would replace the data that an open cloud dialog, or a running save, is about. It would
+     mix with a project being loaded, and drop the save question of one being opened */
   const isIdle = computed(
-    () => cloudProjectStore.dialog === undefined && !cloudProjectStore.saving,
+    () =>
+      cloudProjectStore.dialog === undefined &&
+      !cloudProjectStore.saving &&
+      !cloudProjectStore.loading &&
+      !isOpening.value,
   );
 
   // The requests of the client are silent: the back store counts the download as one, which shows

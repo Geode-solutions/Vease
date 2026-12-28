@@ -125,4 +125,4 @@ function useSaveCloudProject(): UseSaveCloudProjectReturn {
   return { saveOpenProject, showSaveFailure, createProject, replaceVersion };
 }
 
-export { ACCESS_LOST, isAccessLost, useSaveCloudProject };
+export { ACCESS_LOST, HTTP_FORBIDDEN, HTTP_NOT_FOUND, isAccessLost, useSaveCloudProject };

@@ -8,8 +8,12 @@ import {
   type Member,
   useCloudProjects,
 } from "@vease/composables/cloud_projects";
+import {
+  HTTP_FORBIDDEN,
+  HTTP_NOT_FOUND,
+  isAccessLost,
+} from "@vease/composables/save_cloud_project";
 import type { CloudDialogData } from "@vease/composables/cloud_dialog";
-import { isAccessLost } from "@vease/composables/save_cloud_project";
 import { useCloudAction } from "@vease/composables/cloud_action";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
 
@@ -17,14 +21,21 @@ type MemberAction = "level" | "remove";
 // Known from reading the project again after a failure: the user lost access, or it could not be read
 type ListDoubt = "lost" | "outdated";
 
-const HTTP_FORBIDDEN = 403;
-const HTTP_NOT_FOUND = 404;
-// Without a status, the connection was lost: the API can have done the action
-const DOUBTFUL_STATUSES = new Set([undefined, HTTP_FORBIDDEN, HTTP_NOT_FOUND]);
+const HTTP_SERVER_ERROR = 500;
 
-// The project can be another one than the dialog shows: changed, transferred or deleted elsewhere
+/* The list shown can be wrong. After a lost connection (no status) or a server error, such as the
+   timeout of a gateway, the API can have done the action. After a 403 or a 404, the project was
+   transferred or deleted elsewhere */
 function isListDoubtful(error: unknown): boolean {
-  return error instanceof CloudProjectError && DOUBTFUL_STATUSES.has(error.status);
+  if (!(error instanceof CloudProjectError)) {
+    return false;
+  }
+  const { status } = error;
+  return (
+    status === undefined ||
+    status >= HTTP_SERVER_ERROR ||
+    [HTTP_FORBIDDEN, HTTP_NOT_FOUND].includes(status)
+  );
 }
 
 function memberName({ kind, id }: Pick<Member, "kind" | "id">): string {

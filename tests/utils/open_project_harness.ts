@@ -1,6 +1,6 @@
 // Third party imports
+import { computed, ref } from "vue";
 import { flushPromises } from "@vue/test-utils";
-import { ref } from "vue";
 import { vi } from "vitest";
 
 // Local imports
@@ -44,6 +44,7 @@ function mockOpenProject(): ReturnType<typeof vi.fn<OpenProject>> {
   vi.mocked(useOpenProject).mockReturnValue({
     openProject,
     pendingChoice: ref(false),
+    isOpening: computed(() => false),
     choose: vi.fn<ReturnType<typeof useOpenProject>["choose"]>(),
   });
   return openProject;

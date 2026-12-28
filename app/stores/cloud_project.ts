@@ -17,7 +17,9 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
   const saveNotice = ref<string>();
   // One save at a time, wherever it is started from
   const saving = ref(false);
-  let runningLoads = 0;
+  const runningLoads = ref(0);
+  // A project is being loaded, from the cloud or not
+  const loading = computed(() => runningLoads.value > 0);
   let dataChanges = 0;
   let links = 0;
   let accountChanges = 0;
@@ -63,7 +65,7 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
      started or the account changed */
   function dataCheck(): () => boolean {
     const startChanges = dataChanges;
-    const wasIdle = runningLoads === 0;
+    const wasIdle = !loading.value;
     return () => wasIdle && startChanges === dataChanges;
   }
 
@@ -84,11 +86,11 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
   async function trackLoad(load: () => Promise<unknown>, project?: CloudProject): Promise<void> {
     clear();
     const link = linkLater();
-    runningLoads += 1;
+    runningLoads.value += 1;
     try {
       await load();
     } finally {
-      runningLoads -= 1;
+      runningLoads.value -= 1;
     }
     if (project !== undefined) {
       link(project);
@@ -102,6 +104,7 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
     shared,
     saveNotice,
     saving,
+    loading,
     setCurrent,
     updateAccess,
     clear,
