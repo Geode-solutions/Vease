@@ -107,6 +107,17 @@ describe("the cloud project of an opened project", () => {
     expect(store.current).toBeUndefined();
   });
 
+  test("an account change while the file is read leaves no cloud project", async () => {
+    const { promise, resolve } = Promise.withResolvers<CheckedProject>();
+    vi.mocked(readProjectFile).mockReturnValueOnce(promise);
+    const opening = useOpenProject().openProject(projectFile(), cloudProject("reading"));
+    useCloudProjectStore().forgetAccount();
+    resolve(PROJECT);
+
+    await expect(opening).resolves.toBe(true);
+    expect(useCloudProjectStore().current).toBeUndefined();
+  });
+
   test("an account change at the save question leaves no cloud project", async () => {
     const { opening } = await openOverData(cloudProject("waiting"));
     useCloudProjectStore().forgetAccount();

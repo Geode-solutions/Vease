@@ -5,20 +5,25 @@ type CloudDialog = "open" | "save" | "share" | "conflict";
 
 /* The cloud project of the open data, kept in memory only: it goes in no project file. It is the one
    "Save to cloud" overwrites, so it is only set when the data is surely that project's */
+// oxlint-disable-next-line max-lines-per-function
 const useCloudProjectStore = defineStore("cloudProject", () => {
   const current = ref<CloudProject>();
   const dialog = ref<CloudDialog>();
   let runningLoads = 0;
-  let unlinks = 0;
+  let dataChanges = 0;
+  let links = 0;
   let accountChanges = 0;
 
+  /* At once, never after an await: the open data can be another one by then. Use linkLater there.
+     The links taken before are dropped */
   function setCurrent(project: CloudProject): void {
+    links += 1;
     current.value = project;
   }
 
   function clear(): void {
     current.value = undefined;
-    unlinks += 1;
+    dataChanges += 1;
   }
 
   // For a sign out, or another account signing in
@@ -34,13 +39,21 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
     return () => startChanges === accountChanges;
   }
 
-  /* To take before an action that ends by linking a project, such as a save: the result links it,
-     unless a load was running, or since then one started or the account changed */
-  function linkLater(): (project: CloudProject) => void {
-    const startUnlinks = unlinks;
+  /* To take when an action on the open data starts: false when a load was running, or since then one
+     started or the account changed */
+  function dataCheck(): () => boolean {
+    const startChanges = dataChanges;
     const wasIdle = runningLoads === 0;
+    return () => wasIdle && startChanges === dataChanges;
+  }
+
+  /* To take before an action that ends by linking a project, such as a save: the result links it,
+     unless the open data changed or another project was linked since */
+  function linkLater(): (project: CloudProject) => void {
+    const isDataUnchanged = dataCheck();
+    const startLinks = links;
     return (project) => {
-      if (wasIdle && startUnlinks === unlinks) {
+      if (isDataUnchanged() && startLinks === links) {
         setCurrent(project);
       }
     };
@@ -62,7 +75,17 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
     }
   }
 
-  return { current, dialog, setCurrent, clear, forgetAccount, accountCheck, linkLater, trackLoad };
+  return {
+    current,
+    dialog,
+    setCurrent,
+    clear,
+    forgetAccount,
+    accountCheck,
+    dataCheck,
+    linkLater,
+    trackLoad,
+  };
 });
 
 export type { CloudDialog };

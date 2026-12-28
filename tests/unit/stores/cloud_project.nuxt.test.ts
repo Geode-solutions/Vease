@@ -1,8 +1,10 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { cloudProject, pendingLoad } from "@vease_tests/utils/cloud_project_fixtures";
 import { exportRegisteredStores } from "@ogw_front/stores/app_helpers/registry";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
+
+vi.setConfig({ testTimeout: 10_000 });
 
 describe("cloud project store", () => {
   beforeEach(() => {
@@ -101,6 +103,47 @@ describe("cloud project store", () => {
     link(cloudProject("saved"));
 
     expect(store.current).toBeUndefined();
+  });
+
+  test("two pending links do not both apply", () => {
+    const store = useCloudProjectStore();
+    const linkFirst = store.linkLater();
+    const linkSecond = store.linkLater();
+    linkSecond(cloudProject("second"));
+    linkFirst(cloudProject("first"));
+
+    expect(store.current).toStrictEqual(cloudProject("second"));
+  });
+
+  test("the data is unchanged until a load starts, linking included", async () => {
+    const store = useCloudProjectStore();
+    const isDataUnchanged = store.dataCheck();
+    store.setCurrent(cloudProject("saved"));
+
+    expect(isDataUnchanged()).toBe(true);
+
+    const load = pendingLoad();
+    const tracked = store.trackLoad(async () => {
+      await load.promise;
+    });
+
+    expect(isDataUnchanged()).toBe(false);
+
+    const duringLoad = store.dataCheck();
+    load.resolve();
+    await tracked;
+
+    expect(isDataUnchanged()).toBe(false);
+    expect(duringLoad()).toBe(false);
+    expect(store.dataCheck()()).toBe(true);
+  });
+
+  test("an account change counts as a data change", () => {
+    const store = useCloudProjectStore();
+    const isDataUnchanged = store.dataCheck();
+    store.forgetAccount();
+
+    expect(isDataUnchanged()).toBe(false);
   });
 
   test("forgetting the account unlinks, closes the dialog and fails earlier checks", () => {

@@ -26,8 +26,14 @@ vi.mock(import("@vease/utils/project_blob"), () => ({
 }));
 
 const MEMBER = { kind: "person", id: "reader@example.com", level: "reader" } as const;
+// As a dialog holds it: the routes refuse any field they do not know
+const HELD_MEMBER = { ...MEMBER, name: "Reader" };
 const NOT_FOUND = 404;
 const CONFLICT = 409;
+
+function unchanged(): boolean {
+  return true;
+}
 
 describe("the cloud projects requests", () => {
   beforeEach(() => {
@@ -51,7 +57,7 @@ describe("the cloud projects requests", () => {
     {
       name: "share",
       run: async (): Promise<unknown> => {
-        const result = await useCloudProjects().share(PROJECT_ID, MEMBER);
+        const result = await useCloudProjects().share(PROJECT_ID, HELD_MEMBER);
         return result;
       },
       route: "share",
@@ -60,14 +66,11 @@ describe("the cloud projects requests", () => {
     {
       name: "unshare",
       run: async (): Promise<unknown> => {
-        const result = await useCloudProjects().unshare(PROJECT_ID, {
-          kind: "company",
-          id: "example.com",
-        });
+        const result = await useCloudProjects().unshare(PROJECT_ID, HELD_MEMBER);
         return result;
       },
       route: "unshare",
-      body: { projectId: PROJECT_ID, kind: "company", id: "example.com" },
+      body: { projectId: PROJECT_ID, kind: MEMBER.kind, id: MEMBER.id },
     },
     {
       name: "transfer",
@@ -120,7 +123,7 @@ describe("the cloud projects requests", () => {
   test("rejects when signed out, without any request", async () => {
     mockAuthComposable(false);
 
-    await expect(useCloudProjects().list()).rejects.toThrow("User not authenticated");
+    await expect(useCloudProjects().list()).rejects.toThrow("Sign in to use your cloud projects");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -161,7 +164,7 @@ describe("the cloud projects failures", () => {
     answer(new Response(""));
     answerJson({ code: CONFLICT, name: "Conflict", description }, CONFLICT);
 
-    const failure = useCloudProjects().save(PROJECT_ID, 1);
+    const failure = useCloudProjects().save(PROJECT_ID, 1, unchanged);
 
     await expect(failure).rejects.toThrow(ProjectConflictError);
     await expect(failure).rejects.toMatchObject({ message: description, status: CONFLICT });
