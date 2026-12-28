@@ -9,7 +9,7 @@ const MAX_NAME_LENGTH = 100;
 
 const cloudProjectStore = useCloudProjectStore();
 const { isOpen, close } = useCloudDialog("save");
-const { createProject } = useSaveCloudProject();
+const { createProject, showSaveFailure } = useSaveCloudProject();
 
 const name = ref("");
 const notice = ref<string>();
@@ -48,7 +48,11 @@ async function submit(): Promise<void> {
       close();
     }
   } catch (error) {
-    failure.value = error;
+    if (isOpen.value) {
+      failure.value = error;
+    } else {
+      showSaveFailure(error);
+    }
   }
 }
 </script>

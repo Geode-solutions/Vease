@@ -206,5 +206,5 @@ function useCloudProjects(): UseCloudProjectsReturn {
   return { list, info, create, save, download, share, unshare, transfer, remove, link };
 }
 
-export { CloudProjectError, DATA_CHANGED, ProjectConflictError, useCloudProjects };
+export { CloudProjectError, ProjectConflictError, useCloudProjects };
 export type { CloudProject, DataCheck, Member };

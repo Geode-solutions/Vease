@@ -17,16 +17,19 @@ const HTTP_FORBIDDEN = 403;
 const HTTP_NOT_FOUND = 404;
 const ACCESS_LOST = "You can no longer save to this cloud project. Save it as a new one.";
 
-// The user cannot save to the project any more: it was deleted, or their level changed
+function hasStatus(error: unknown, status: number): boolean {
+  return error instanceof CloudProjectError && error.status === status;
+}
+
+// The project was deleted, or is no longer shared with the user. A 403 is not always about the
+// Project (terms of use, account without email), and only its message tells: it is shown as is
 function isAccessLost(error: unknown): boolean {
-  return (
-    error instanceof CloudProjectError &&
-    (error.status === HTTP_FORBIDDEN || error.status === HTTP_NOT_FOUND)
-  );
+  return hasStatus(error, HTTP_NOT_FOUND);
 }
 
 interface UseSaveCloudProjectReturn {
   saveOpenProject: () => Promise<void>;
+  showSaveFailure: (error: unknown) => void;
   createProject: (name: string) => Promise<boolean>;
   replaceVersion: (
     project: Pick<CloudProject, "id" | "version">,
@@ -81,15 +84,21 @@ function useSaveCloudProject(): UseSaveCloudProjectReturn {
     return isSaved;
   }
 
-  // The dialogs are about the open project: once it changed, only the error is left to show
-  function onDirectSaveFailure(error: unknown, isDataUnchanged: boolean): void {
-    if (isDataUnchanged && error instanceof ProjectConflictError) {
+  // For a failure no dialog can show: a direct save's, or the one of a dialog closed meanwhile
+  function showSaveFailure(error: unknown): void {
+    feedbackStore.add_error(0, "", "Save to cloud", errorMessage(error));
+  }
+
+  function onDirectSaveFailure(error: unknown, project: CloudProject): void {
+    if (error instanceof ProjectConflictError) {
+      cloudProjectStore.conflict = project;
       cloudProjectStore.dialog = "conflict";
-    } else if (isDataUnchanged && isAccessLost(error)) {
-      cloudProjectStore.saveNotice = ACCESS_LOST;
+    } else if (isAccessLost(error) || hasStatus(error, HTTP_FORBIDDEN)) {
+      const apiMessage = errorMessage(error);
+      cloudProjectStore.saveNotice = isAccessLost(error) ? ACCESS_LOST : apiMessage;
       cloudProjectStore.dialog = "save";
     } else {
-      feedbackStore.add_error(0, "", "Save to cloud", errorMessage(error));
+      showSaveFailure(error);
     }
   }
 
@@ -104,11 +113,16 @@ function useSaveCloudProject(): UseSaveCloudProjectReturn {
     try {
       await replaceVersion(current, isDataUnchanged);
     } catch (error) {
-      onDirectSaveFailure(error, isDataUnchanged());
+      // The dialogs are about the open project, and must not take the place of one in use
+      if (isDataUnchanged() && cloudProjectStore.dialog === undefined) {
+        onDirectSaveFailure(error, current);
+      } else {
+        showSaveFailure(error);
+      }
     }
   }
 
-  return { saveOpenProject, createProject, replaceVersion };
+  return { saveOpenProject, showSaveFailure, createProject, replaceVersion };
 }
 
 export { ACCESS_LOST, isAccessLost, useSaveCloudProject };

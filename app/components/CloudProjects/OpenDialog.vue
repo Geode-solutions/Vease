@@ -46,19 +46,33 @@ const shownProjects = computed(() =>
 );
 const emptyMessage = computed(() => TABS.find((tab) => tab.via === via.value)?.empty);
 
-// True once opened. A failed request to the microservices is already shown when the load rejects
-async function openDownloaded(file: File, project: CloudProject): Promise<boolean> {
+const OPEN_FAILED = "The project could not be opened";
+
+/* A failed request to the microservices is already shown when the load rejects. After an account
+   change, the dialog is no longer the one of this import: only the feedback can show its failure */
+async function openDownloaded(
+  file: File,
+  project: CloudProject,
+  isSameAccount: () => boolean,
+): Promise<void> {
   let isErrorShown = false;
   const stopListening = feedbackStore.$onAction(({ name }) => {
     isErrorShown ||= name === "add_error";
   });
   try {
-    return await openProject(file, project);
-  } catch {
-    if (!isErrorShown) {
-      failure.value = "The project could not be opened";
+    const isOpened = await openProject(file, project);
+    if (isOpened && isSameAccount()) {
+      close();
     }
-    return false;
+  } catch {
+    if (isErrorShown) {
+      return;
+    }
+    if (isSameAccount()) {
+      failure.value = OPEN_FAILED;
+    } else {
+      feedbackStore.add_error(0, "", "Open from cloud", OPEN_FAILED);
+    }
   } finally {
     stopListening();
   }
@@ -69,8 +83,8 @@ async function downloadAndOpen(id: string): Promise<void> {
   const isSameAccount = cloudProjectStore.accountCheck();
   try {
     const { file, project } = await download(id);
-    if (isSameAccount() && (await openDownloaded(file, project))) {
-      close();
+    if (isSameAccount()) {
+      await openDownloaded(file, project, isSameAccount);
     }
   } catch (error) {
     if (isSameAccount()) {

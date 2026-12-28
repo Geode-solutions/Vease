@@ -70,15 +70,16 @@ describe("the cloud entries of the project menu", () => {
     expect(isEntryDisabled(wrapper, OPEN)).toBe(false);
   });
 
-  test("cannot save while a save runs", async () => {
+  test.each([OPEN, SAVE, SHARE])("%s is disabled while a save runs", async (entry) => {
+    useCloudProjectStore().setCurrent(savedVersion(2));
     const wrapper = mountWithPlugins(MenuItems);
 
-    expect(isEntryDisabled(wrapper, SAVE)).toBe(false);
+    expect(isEntryDisabled(wrapper, entry)).toBe(false);
 
     useCloudProjectStore().saving = true;
     await flushPromises();
 
-    expect(isEntryDisabled(wrapper, SAVE)).toBe(true);
+    expect(isEntryDisabled(wrapper, entry)).toBe(true);
   });
 
   // The project is only read: saving it asks for a name

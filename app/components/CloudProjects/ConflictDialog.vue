@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { ACCESS_LOST, isAccessLost, useSaveCloudProject } from "@vease/composables/save_cloud_project";
 import {
-  DATA_CHANGED,
+  ACCESS_LOST,
+  isAccessLost,
+  useSaveCloudProject,
+} from "@vease/composables/save_cloud_project";
+import {
   type DataCheck,
   ProjectConflictError,
   useCloudProjects,
@@ -14,12 +17,13 @@ import { useCloudProjectStore } from "@vease/stores/cloud_project";
 
 const cloudProjectStore = useCloudProjectStore();
 const { info } = useCloudProjects();
-const { replaceVersion } = useSaveCloudProject();
+const { replaceVersion, showSaveFailure } = useSaveCloudProject();
 
-// Taken again with each version to show: a project opened behind the dialog must not replace it
+// Taken again with each version to show: data opened since must not replace it
 let isDataUnchanged: DataCheck = cloudProjectStore.dataCheck();
 
 const {
+  isOpen,
   close,
   data: newerVersion,
   failure,
@@ -27,32 +31,44 @@ const {
   reload,
 } = useCloudDialogData("conflict", async () => {
   isDataUnchanged = cloudProjectStore.dataCheck();
-  const { current } = cloudProjectStore;
-  if (current === undefined) {
-    throw new Error(DATA_CHANGED);
+  const { conflict } = cloudProjectStore;
+  if (conflict === undefined) {
+    return undefined;
   }
-  const project = await info(current.id);
+  const project = await info(conflict.id);
   return project;
 });
 
+const isStillOpen = computed(
+  () => cloudProjectStore.current?.id === cloudProjectStore.conflict?.id,
+);
 const isRefused = computed(
   () => isAccessLost(failure.value) || newerVersion.value?.level === "reader",
 );
-const isStillOpen = computed(
-  () => newerVersion.value === undefined || newerVersion.value.id === cloudProjectStore.current?.id,
-);
-const canReplace = computed(
-  () => newerVersion.value !== undefined && isStillOpen.value && !cloudProjectStore.saving,
-);
 const error = computed(() => {
   if (!isStillOpen.value) {
-    return DATA_CHANGED;
+    return `“${cloudProjectStore.conflict?.name}” is no longer the open project, so it cannot be replaced.`;
   }
   if (failure.value !== undefined) {
     return errorMessage(failure.value);
   }
   return undefined;
 });
+
+async function onReplaceFailure(replaceError: unknown): Promise<void> {
+  if (!isOpen.value) {
+    showSaveFailure(replaceError);
+    return;
+  }
+  const isConflict = replaceError instanceof ProjectConflictError;
+  if (isConflict || !isDataUnchanged()) {
+    await reload();
+  }
+  // The newer version explains a conflict, and the reload may have its own failure
+  if (!isConflict) {
+    failure.value ??= replaceError;
+  }
+}
 
 async function replace(): Promise<void> {
   if (!newerVersion.value) {
@@ -64,11 +80,7 @@ async function replace(): Promise<void> {
       close();
     }
   } catch (replaceError) {
-    if (replaceError instanceof ProjectConflictError) {
-      await reload();
-    } else {
-      failure.value = replaceError;
-    }
+    await onReplaceFailure(replaceError);
   }
 }
 
@@ -88,12 +100,14 @@ function saveAsNew(): void {
     <div v-if="loading" class="d-flex justify-center pa-4">
       <v-progress-circular indeterminate color="primary" aria-label="Loading the newer version" />
     </div>
-    <p v-else-if="isRefused" class="mb-0" data-testid="cloudConflictMessage">{{ ACCESS_LOST }}</p>
+    <p v-else-if="isRefused && isStillOpen" class="mb-0" data-testid="cloudConflictMessage">
+      {{ ACCESS_LOST }}
+    </p>
     <template v-else>
-      <p v-if="newerVersion" class="mb-0" data-testid="cloudConflictMessage">
-        {{ newerVersion.updatedByEmail }} saved a newer version
-        {{ formatTimeAgo(new Date(newerVersion.updatedAt)) }}. If you replace it, that version cannot
-        be recovered.
+      <p v-if="newerVersion && isStillOpen" class="mb-0" data-testid="cloudConflictMessage">
+        {{ newerVersion.updatedByEmail }} saved a newer version of “{{ newerVersion.name }}”
+        {{ formatTimeAgo(new Date(newerVersion.updatedAt)) }}. If you replace it, that version
+        cannot be recovered.
       </p>
       <v-alert
         v-if="error"
@@ -132,14 +146,14 @@ function saveAsNew(): void {
         Save as a new project
       </v-btn>
       <v-btn
-        v-if="!isRefused"
+        v-if="isStillOpen && !isRefused"
         color="accent"
         size="large"
         variant="flat"
         class="text-none rounded-pill font-weight-bold"
         data-testid="cloudConflictReplace"
         :loading="cloudProjectStore.saving"
-        :disabled="!canReplace"
+        :disabled="!newerVersion || cloudProjectStore.saving"
         @click="replace()"
       >
         Replace it

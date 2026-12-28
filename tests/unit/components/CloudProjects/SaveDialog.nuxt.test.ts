@@ -163,6 +163,18 @@ describe("save to cloud dialog", () => {
     expect(text("cloudSaveError")).toBe(CHANGED_MESSAGE);
   });
 
+  test("a failure after the dialog was closed shows in the feedback", async () => {
+    await openDialog();
+    await typeName("Basin");
+    answerUpload();
+    const answerCreate = answerLater();
+    await click("cloudSaveSubmit");
+    useCloudProjectStore().forgetAccount();
+    await answerCreate({ description: LIMIT_REACHED }, FORBIDDEN);
+
+    expect(feedback()).toStrictEqual([{ type: "error", description: LIMIT_REACHED }]);
+  });
+
   test("explains a lost access once", async () => {
     useCloudProjectStore().saveNotice = ACCESS_LOST_MESSAGE;
     await openDialog();

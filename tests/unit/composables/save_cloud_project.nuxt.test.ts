@@ -39,6 +39,7 @@ const FORBIDDEN = 403;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
 const SERVER_ERROR = 500;
+const TERMS = "Please accept the terms of use";
 const SAVED = { type: "success", description: "Project saved to the cloud" };
 
 async function loadOther(): Promise<void> {
@@ -173,6 +174,7 @@ describe("saving the open project to the cloud", () => {
     await useSaveCloudProject().saveOpenProject();
 
     expect(store.dialog).toBe("conflict");
+    expect(store.conflict).toStrictEqual(savedVersion(2));
     expect(store.current).toStrictEqual(savedVersion(2));
     expect(feedback()).toStrictEqual([]);
   });
@@ -192,17 +194,21 @@ describe("saving the open project to the cloud", () => {
     expect(feedback()).toStrictEqual([{ type: "error", description: CONFLICT_MESSAGE }]);
   });
 
-  test.each([FORBIDDEN, NOT_FOUND])(
-    "a refused access (%s) offers to save as a new project",
-    async (status) => {
+  // Every 403 has the same shape: only the message of the API says which one it is
+  test.each([
+    { status: FORBIDDEN, description: TERMS, notice: TERMS },
+    { status: NOT_FOUND, description: "Project not found", notice: ACCESS_LOST_MESSAGE },
+  ])(
+    "a refused save ($status) offers to save as a new project",
+    async ({ status, description, notice }) => {
       const store = useCloudProjectStore();
       store.setCurrent(savedVersion(2));
       answerUpload();
-      answerFailure(status, "Project not found");
+      answerFailure(status, description);
       await useSaveCloudProject().saveOpenProject();
 
       expect(store.dialog).toBe("save");
-      expect(store.saveNotice).toBe(ACCESS_LOST_MESSAGE);
+      expect(store.saveNotice).toBe(notice);
       expect(feedback()).toStrictEqual([]);
     },
   );

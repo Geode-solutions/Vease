@@ -9,6 +9,8 @@ type CloudDialog = "open" | "save" | "share" | "conflict";
 const useCloudProjectStore = defineStore("cloudProject", () => {
   const current = ref<CloudProject>();
   const dialog = ref<CloudDialog>();
+  // The project the conflict dialog is about: another one can be open by then
+  const conflict = ref<CloudProject>();
   // What the save dialog explains the next time it opens
   const saveNotice = ref<string>();
   // One save at a time, wherever it is started from
@@ -35,6 +37,7 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
     accountChanges += 1;
     clear();
     dialog.value = undefined;
+    conflict.value = undefined;
     saveNotice.value = undefined;
   }
 
@@ -83,6 +86,7 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
   return {
     current,
     dialog,
+    conflict,
     saveNotice,
     saving,
     setCurrent,

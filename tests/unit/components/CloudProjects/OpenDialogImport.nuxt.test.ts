@@ -15,12 +15,14 @@ import {
 import {
   answerFailure,
   answerLater,
+  answerUpload,
   click,
   feedback,
   find,
   findAll,
   isDisabled,
   pressEscape,
+  savedVersion,
   sentRoutes,
   startCloudDialogs,
   text,
@@ -31,6 +33,7 @@ import type { projectBlob } from "@vease/utils/project_blob";
 import type { useAuth } from "@vease/composables/auth";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
 import type { useOpenProject } from "@vease/composables/open_project";
+import { useSaveCloudProject } from "@vease/composables/save_cloud_project";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -46,11 +49,21 @@ vi.mock(import("@vease/composables/open_project"), () => ({
   useOpenProject: vi.fn<typeof useOpenProject>(),
 }));
 
+const NOT_FOUND = 404;
+const CONFLICT = 409;
 const SERVER_ERROR = 500;
 
 function answerDownload(): void {
   answerJson({ url: SIGNED_UPLOAD_URL, project: MINE });
   answerFile("content");
+}
+
+async function reopenAsNextAccount(): Promise<void> {
+  useCloudProjectStore().forgetAccount();
+  await flushPromises();
+  answerJson({ projects: [] });
+  useCloudProjectStore().dialog = "open";
+  await flushPromises();
 }
 
 describe("importing from the cloud", () => {
@@ -166,5 +179,61 @@ describe("importing from the cloud", () => {
 
     expect(openProject).not.toHaveBeenCalled();
     expect(feedback()).toStrictEqual([]);
+  });
+
+  test.each([
+    { status: CONFLICT, description: "This project was changed since you opened it" },
+    { status: NOT_FOUND, description: "Project not found" },
+  ])(
+    "a direct save failing ($status) meanwhile leaves the dialog in place",
+    async ({ status, description }) => {
+      const store = useCloudProjectStore();
+      store.setCurrent(savedVersion(2));
+      answerUpload();
+      const answerSave = answerLater();
+      const saving = useSaveCloudProject().saveOpenProject();
+      await flushPromises();
+      await openDialogWith([MINE]);
+      const answerUrl = answerLater();
+      await click("cloudProjectImport");
+      await answerSave({ description }, status);
+      await saving;
+
+      expect(store.dialog).toBe("open");
+      expect(feedback()).toStrictEqual([{ type: "error", description }]);
+
+      await answerUrl({ description: "Failed to download the project" }, SERVER_ERROR);
+
+      expect(text("cloudOpenError")).toBe("Failed to download the project");
+    },
+  );
+
+  test("an import ending after an account change leaves the next dialog as is", async () => {
+    const opening = Promise.withResolvers<boolean>();
+    openProject.mockReturnValue(opening.promise);
+    await openDialogWith([MINE]);
+    answerDownload();
+    await click("cloudProjectImport");
+    await reopenAsNextAccount();
+    opening.resolve(true);
+    await flushPromises();
+
+    expect(useCloudProjectStore().dialog).toBe("open");
+  });
+
+  test("an import failing after an account change shows in the feedback", async () => {
+    const opening = Promise.withResolvers<boolean>();
+    openProject.mockReturnValue(opening.promise);
+    await openDialogWith([MINE]);
+    answerDownload();
+    await click("cloudProjectImport");
+    await reopenAsNextAccount();
+    opening.reject(new Error("load failed"));
+    await flushPromises();
+
+    expect(find("cloudOpenError")).toBeUndefined();
+    expect(feedback()).toStrictEqual([
+      { type: "error", description: "The project could not be opened" },
+    ]);
   });
 });

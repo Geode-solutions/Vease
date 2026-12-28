@@ -1,31 +1,32 @@
 // Third party imports
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { flushPromises } from "@vue/test-utils";
 
 // Local imports
 import {
   ACCESS_LOST_MESSAGE,
-  CHANGED_MESSAGE,
   answerConflict,
   answerFailure,
   answerLater,
   answerUpload,
   click,
-  exportLater,
   feedback,
   find,
   isDisabled,
   lastBody,
-  mountDialog,
   savedVersion,
   sentRoutes,
   startCloudDialogs,
   text,
   unmountDialogs,
 } from "@vease_tests/utils/cloud_dialogs_harness";
+import {
+  NEWER,
+  NEXT,
+  SHOWN,
+  newerVersion,
+  openDialog,
+} from "@vease_tests/utils/conflict_dialog_harness";
 import { PROJECT_ID, answerJson } from "@vease_tests/utils/cloud_projects_harness";
-import type { CloudProject } from "@vease/composables/cloud_projects";
-import ConflictDialog from "@vease/components/CloudProjects/ConflictDialog.vue";
 import type { projectBlob } from "@vease/utils/project_blob";
 import type { useAuth } from "@vease/composables/auth";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
@@ -41,25 +42,10 @@ vi.mock(import("@vease/utils/project_blob"), () => ({
 }));
 
 const NOW = new Date("2026-12-28T10:05:00.000Z");
-const SHOWN = 5;
-const NEXT = 6;
+const TERMS = "Please accept the terms of use";
 const NOT_FOUND = 404;
 const FORBIDDEN = 403;
 const SERVER_ERROR = 500;
-
-function newerVersion(version: number, updatedByEmail: string): CloudProject {
-  return { ...savedVersion(version), updatedByEmail };
-}
-
-const NEWER = newerVersion(SHOWN, "paul@client.example");
-
-// The open project is version 2, a newer one is in the cloud
-async function openDialog(): Promise<void> {
-  const store = useCloudProjectStore();
-  store.setCurrent(savedVersion(2));
-  store.dialog = "conflict";
-  await mountDialog(ConflictDialog);
-}
 
 describe("cloud conflict dialog", () => {
   beforeEach(() => {
@@ -82,7 +68,7 @@ describe("cloud conflict dialog", () => {
     await answerInfo({ project: NEWER });
 
     expect(text("cloudConflictMessage")).toBe(
-      "paul@client.example saved a newer version 5 minutes ago. If you replace it, that version cannot be recovered.",
+      "paul@client.example saved a newer version of “Model” 5 minutes ago. If you replace it, that version cannot be recovered.",
     );
     expect(isDisabled("cloudConflictReplace")).toBe(false);
   });
@@ -147,22 +133,36 @@ describe("cloud conflict dialog", () => {
     expect(isDisabled("cloudConflictSaveAsNew")).toBe(false);
   });
 
-  test("offers a new project only when the replacement is refused", async () => {
+  test("offers a new project only when the project is gone at the replacement", async () => {
     answerJson({ project: NEWER });
     await openDialog();
     answerUpload();
-    answerFailure(FORBIDDEN, "You cannot save this project");
+    answerFailure(NOT_FOUND, "Project not found");
     await click("cloudConflictReplace");
 
     expect(text("cloudConflictMessage")).toBe(ACCESS_LOST_MESSAGE);
     expect(find("cloudConflictReplace")).toBeUndefined();
   });
 
-  test("cannot replace a version it failed to show", async () => {
-    answerFailure(SERVER_ERROR, "Failed to read the project");
+  test("a refused replacement shows the message of the API", async () => {
+    answerJson({ project: NEWER });
+    await openDialog();
+    answerUpload();
+    answerFailure(FORBIDDEN, TERMS);
+    await click("cloudConflictReplace");
+
+    expect(text("cloudConflictError")).toBe(TERMS);
+    expect(isDisabled("cloudConflictSaveAsNew")).toBe(false);
+  });
+
+  test.each([
+    { status: SERVER_ERROR, description: "Failed to read the project" },
+    { status: FORBIDDEN, description: TERMS },
+  ])("cannot replace a version it failed to show ($status)", async ({ status, description }) => {
+    answerFailure(status, description);
     await openDialog();
 
-    expect(text("cloudConflictError")).toBe("Failed to read the project");
+    expect(text("cloudConflictError")).toBe(description);
     expect(isDisabled("cloudConflictReplace")).toBe(true);
   });
 
@@ -196,47 +196,5 @@ describe("cloud conflict dialog", () => {
     expect(useCloudProjectStore().current).toStrictEqual(savedVersion(2));
     expect(sentRoutes()).toStrictEqual(["info"]);
     expect(feedback()).toStrictEqual([]);
-  });
-
-  test("another project opened behind the dialog cannot replace the version shown", async () => {
-    answerJson({ project: NEWER });
-    await openDialog();
-    await useCloudProjectStore().trackLoad(
-      async () => {
-        await Promise.resolve();
-      },
-      { ...savedVersion(1), id: "other" },
-    );
-    await flushPromises();
-
-    expect(text("cloudConflictError")).toBe(CHANGED_MESSAGE);
-    expect(isDisabled("cloudConflictReplace")).toBe(true);
-  });
-
-  test("the same project opened again behind the dialog sends nothing", async () => {
-    answerJson({ project: NEWER });
-    await openDialog();
-    await useCloudProjectStore().trackLoad(async () => {
-      await Promise.resolve();
-    }, savedVersion(3));
-    await flushPromises();
-    await click("cloudConflictReplace");
-
-    expect(sentRoutes()).toStrictEqual(["info"]);
-    expect(text("cloudConflictError")).toBe(CHANGED_MESSAGE);
-  });
-
-  test("a load started during the export sends nothing", async () => {
-    answerJson({ project: NEWER });
-    await openDialog();
-    const endExport = exportLater();
-    await click("cloudConflictReplace");
-    await useCloudProjectStore().trackLoad(async () => {
-      await Promise.resolve();
-    });
-    await endExport();
-
-    expect(sentRoutes()).toStrictEqual(["info"]);
-    expect(text("cloudConflictError")).toBe(CHANGED_MESSAGE);
   });
 });

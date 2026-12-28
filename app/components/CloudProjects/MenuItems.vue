@@ -35,6 +35,7 @@ function saveToCloud(): void {
       title="Open from cloud"
       class="rounded-md"
       data-testid="openCloudProjectButton"
+      :disabled="cloudProjectStore.saving"
       @click="openDialog('open')"
     />
     <v-list-item
@@ -51,6 +52,7 @@ function saveToCloud(): void {
       title="Share"
       class="rounded-md"
       data-testid="shareCloudProjectButton"
+      :disabled="cloudProjectStore.saving"
       @click="openDialog('share')"
     />
   </template>
