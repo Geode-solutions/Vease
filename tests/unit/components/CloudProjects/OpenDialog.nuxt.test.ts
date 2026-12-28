@@ -77,6 +77,30 @@ describe("open from cloud dialog", () => {
     expect(get("cloudProjectImport").getAttribute("aria-label")).toBe("Import Model");
   });
 
+  // Two parts, so that a narrow row only shortens the email
+  test("keeps the date and the size apart from a long email", async () => {
+    const ownerEmail = "a.very.long.address.that.does.not.fit@a.very.long.domain.example";
+    await openDialogWith([{ ...MINE, ownerEmail }]);
+
+    expect(text("cloudProjectOwner")).toBe(ownerEmail);
+    expect(get("cloudProjectOwner").classList).toContain("text-truncate");
+    expect(text("cloudProjectDetails")).toBe("· 2 days ago · 2.1 MB");
+  });
+
+  test.each([
+    { testId: "cloudProjectName", whole: "Model" },
+    { testId: "cloudProjectOwner", whole: "owner@example.com" },
+  ])("shows the whole text of $testId on hover", async ({ testId, whole }) => {
+    await openDialogWith([MINE]);
+    get(testId).dispatchEvent(new MouseEvent("mouseenter"));
+
+    await vi.waitFor(() => {
+      const tooltips = [...document.body.querySelectorAll(".v-tooltip .v-overlay__content")];
+
+      expect(tooltips.map(({ textContent }) => textContent)).toContain(whole);
+    });
+  });
+
   test.each([
     { tab: "cloudOpenTabOwner", name: "Model" },
     { tab: "cloudOpenTabPerson", name: "Shared model" },

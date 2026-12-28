@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import LevelSelect from "@vease/components/CloudProjects/LevelSelect.vue";
 import type { Member } from "@vease/composables/cloud_projects";
+import type { VTextField } from "vuetify/components";
 
 interface Props {
   loading: boolean;
@@ -16,6 +17,14 @@ interface Emits {
   submit: [];
 }
 const emit = defineEmits<Emits>();
+
+const emailField = useTemplateRef<VTextField>("emailField");
+
+defineExpose({
+  focus: (): void => {
+    emailField.value?.focus();
+  },
+});
 
 const canSubmit = computed(() => email.value.trim() !== "" && !disabled);
 
@@ -33,6 +42,7 @@ function submit(): void {
     @submit.prevent="submit()"
   >
     <v-text-field
+      ref="emailField"
       v-model="email"
       label="Add someone by email"
       inputmode="email"

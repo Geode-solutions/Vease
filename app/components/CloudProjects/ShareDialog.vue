@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { type Member, useCloudProjects } from "@vease/composables/cloud_projects";
+import { focusedControl, restoreFocus } from "@vease/utils/restore_focus";
 import AddMemberForm from "@vease/components/CloudProjects/AddMemberForm.vue";
 import ConfirmDialog from "@vease/components/CloudProjects/ConfirmDialog.vue";
 import DialogFrame from "@vease/components/CloudProjects/DialogFrame.vue";
-import MemberRow from "@vease/components/CloudProjects/MemberRow.vue";
+import MemberList from "@vease/components/CloudProjects/MemberList.vue";
 import ShareLink from "@vease/components/CloudProjects/ShareLink.vue";
 import { errorMessage } from "@ogw_shared/utils/error_message";
 import { isAccessLost } from "@vease/composables/save_cloud_project";
@@ -35,6 +36,8 @@ const {
   makeOwner,
 } = useShareCloudProject(cloudDialog);
 
+const memberList = useTemplateRef<InstanceType<typeof MemberList>>("memberList");
+const memberForm = useTemplateRef<InstanceType<typeof AddMemberForm>>("memberForm");
 const newEmail = ref("");
 const newLevel = ref<Member["level"]>("reader");
 // Who is to become the owner, once confirmed
@@ -78,6 +81,14 @@ async function addPerson(): Promise<void> {
   }
 }
 
+async function removeEntry(member: Member, index: number): Promise<void> {
+  const removeButton = focusedControl();
+  const isRemoved = await removeMember(member);
+  await nextTick();
+  const nextMember = { focus: (): void => memberList.value?.focusMember(index) };
+  restoreFocus(isRemoved ? undefined : removeButton, nextMember, memberForm.value);
+}
+
 async function transferProject(email: string): Promise<void> {
   const isTransferred = await makeOwner(email);
   // The next account can be confirming another one
@@ -104,23 +115,18 @@ async function transferProject(email: string): Promise<void> {
     <p v-else-if="refusal" class="mb-0 text-break" data-testid="cloudShareRefused">{{ refusal }}</p>
     <template v-else-if="project">
       <ShareLink :link="link(project.id)" />
-      <ul class="members my-4 pa-0" aria-label="Who has access">
-        <li class="d-flex align-center ga-2 py-1" data-testid="cloudShareOwner">
-          <span class="flex-1-1 text-break">{{ project.ownerEmail }}</span>
-          <span class="text-medium-emphasis">Owner</span>
-        </li>
-        <MemberRow
-          v-for="member in project.members"
-          :key="`${member.kind} ${member.id}`"
-          :member="member"
-          :running="memberAction(member)"
-          :disabled="isLocked"
-          @level="setLevel(member, $event)"
-          @make-owner="nextOwner = member.id"
-          @remove="removeMember(member)"
-        />
-      </ul>
+      <MemberList
+        ref="memberList"
+        :owner-email="project.ownerEmail"
+        :members="project.members"
+        :member-action="memberAction"
+        :disabled="isLocked"
+        @level="setLevel"
+        @make-owner="nextOwner = $event.id"
+        @remove="removeEntry"
+      />
       <AddMemberForm
+        ref="memberForm"
         v-model:email="newEmail"
         v-model:level="newLevel"
         :loading="running === 'add'"
@@ -160,7 +166,9 @@ async function transferProject(email: string): Promise<void> {
       class="mt-4"
       data-testid="cloudShareOutdated"
     >
-      This list may be out of date. Close this dialog and open it again to see who has access.
+      <span class="text-high-emphasis">
+        This list may be out of date. Close this dialog and open it again to see who has access.
+      </span>
     </v-alert>
 
     <p v-if="project && !refusal" class="text-medium-emphasis mt-4 mb-0">
@@ -195,10 +203,3 @@ async function transferProject(email: string): Promise<void> {
     </ConfirmDialog>
   </DialogFrame>
 </template>
-
-<style scoped>
-.members {
-  max-height: 40vh;
-  overflow-y: auto;
-}
-</style>

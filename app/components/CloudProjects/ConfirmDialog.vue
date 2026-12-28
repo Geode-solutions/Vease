@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CssColor, IconName, Label } from "@ogw_front/types/ui";
+import { focusedControl, restoreFocus } from "@vease/utils/restore_focus";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 
 // Asks above another dialog: to mount while there is something to confirm
@@ -21,6 +22,14 @@ const emit = defineEmits<Emits>();
 
 const titleId = useId();
 const messageId = useId();
+
+const opener = focusedControl();
+onUnmounted(() => {
+  // It can be gone with what the confirmed action removed
+  if (opener?.isConnected === true) {
+    restoreFocus(opener);
+  }
+});
 </script>
 
 <template>
@@ -57,7 +66,7 @@ const messageId = useId();
           :color="color"
           size="large"
           variant="flat"
-          class="text-none rounded-pill font-weight-bold"
+          class="submit text-none rounded-pill font-weight-bold"
           data-testid="cloudConfirmSubmit"
           :loading="loading"
           :disabled="loading"
@@ -69,3 +78,10 @@ const messageId = useId();
     </GlassCard>
   </v-dialog>
 </template>
+
+<style scoped>
+/* The error color of the dark theme is light, and Vuetify writes in white on it */
+.submit {
+  --v-theme-on-error: var(--v-theme-surface);
+}
+</style>

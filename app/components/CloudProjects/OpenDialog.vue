@@ -5,6 +5,7 @@ import DialogFrame from "@vease/components/CloudProjects/DialogFrame.vue";
 import ProjectRow from "@vease/components/CloudProjects/ProjectRow.vue";
 import { errorMessage } from "@ogw_shared/utils/error_message";
 import { getInfraStore } from "@vease/utils/external_stores";
+import { restoreFocus } from "@vease/utils/restore_focus";
 import { useCloudDialogData } from "@vease/composables/cloud_dialog";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
 import { useDeleteCloudProject } from "@vease/composables/delete_cloud_project";
@@ -39,6 +40,7 @@ const cloudDialog = useCloudDialogData("open", list);
 const { close, data: projects, failure, loading } = cloudDialog;
 const { projectToDelete, isDeleting, isLocked, deleteProject } = useDeleteCloudProject(cloudDialog);
 
+const tabButtons = useTemplateRef<{ $el: HTMLElement }[]>("tabButtons");
 const via = ref<CloudProject["via"]>("owner");
 const importingId = ref<string>();
 
@@ -98,6 +100,14 @@ async function importProject(id: string): Promise<void> {
   }
 }
 
+// The button that asked for it is gone with the project
+watch(projectToDelete, async (project) => {
+  if (project === undefined) {
+    await nextTick();
+    restoreFocus(tabButtons.value?.[TABS.findIndex((tab) => tab.via === via.value)]?.$el);
+  }
+});
+
 function shareProject(project: CloudProject): void {
   cloudProjectStore.shared = project;
   cloudProjectStore.dialog = "share";
@@ -115,6 +125,7 @@ function shareProject(project: CloudProject): void {
     <v-tabs v-model="via" color="primary" aria-label="Cloud projects">
       <v-tab
         v-for="tab in TABS"
+        ref="tabButtons"
         :key="tab.via"
         :value="tab.via"
         class="text-none"

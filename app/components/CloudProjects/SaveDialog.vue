@@ -83,6 +83,7 @@ async function submit(): Promise<void> {
         color="primary"
         autofocus
         hide-details="auto"
+        class="name"
         data-testid="cloudSaveName"
         :error-messages="isTooLong ? `Use at most ${MAX_NAME_LENGTH} characters` : undefined"
         :readonly="cloudProjectStore.saving"
@@ -128,3 +129,10 @@ async function submit(): Promise<void> {
     </v-form>
   </DialogFrame>
 </template>
+
+<style scoped>
+/* A global rule of OpenGeodeWeb-Front hides the messages of all the fields */
+.name :deep(.v-input__details) {
+  display: flex;
+}
+</style>

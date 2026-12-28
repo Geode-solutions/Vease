@@ -20,15 +20,28 @@ interface Emits {
 }
 const emit = defineEmits<Emits>();
 
-const details = computed(() =>
-  [project.ownerEmail, formatTimeAgo(new Date(project.updatedAt)), fileSize(project.size)].join(
-    " · ",
-  ),
+const details = computed(
+  () => `\u00A0· ${formatTimeAgo(new Date(project.updatedAt))} · ${fileSize(project.size)}`,
 );
 </script>
 
 <template>
-  <v-list-item :title="project.name" :subtitle="details" data-testid="cloudProjectRow">
+  <v-list-item data-testid="cloudProjectRow">
+    <template #title>
+      <span data-testid="cloudProjectName">
+        {{ project.name }}
+        <v-tooltip activator="parent" location="top" :text="project.name" />
+      </span>
+    </template>
+    <template #subtitle>
+      <span class="subtitle d-flex">
+        <span class="text-truncate" data-testid="cloudProjectOwner">
+          {{ project.ownerEmail }}
+          <v-tooltip activator="parent" location="top" :text="project.ownerEmail" />
+        </span>
+        <span class="flex-shrink-0" data-testid="cloudProjectDetails">{{ details }}</span>
+      </span>
+    </template>
     <template #append>
       <v-btn
         variant="tonal"
@@ -72,3 +85,10 @@ const details = computed(() =>
     </template>
   </v-list-item>
 </template>
+
+<style scoped>
+/* The line height of Vuetify cuts the bottom of some letters */
+.subtitle {
+  line-height: 1.25rem;
+}
+</style>
