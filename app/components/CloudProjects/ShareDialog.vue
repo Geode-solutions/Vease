@@ -23,17 +23,30 @@ const cloudDialog = useCloudDialogData("share", async () => {
   return project;
 });
 const { isOpen, close, data: project, failure, loading } = cloudDialog;
-const { running, isLocked, memberAction, add, addCompany, setLevel, removeMember, makeOwner } =
-  useShareCloudProject(cloudDialog);
+const {
+  running,
+  isLocked,
+  doubt,
+  memberAction,
+  add,
+  addCompany,
+  setLevel,
+  removeMember,
+  makeOwner,
+} = useShareCloudProject(cloudDialog);
 
 const newEmail = ref("");
 const newLevel = ref<Member["level"]>("reader");
 // Who is to become the owner, once confirmed
 const nextOwner = ref<string>();
 
+// The dialog opened on a project that is no longer there: the refusal says it all
+const isGoneOnOpen = computed(
+  () => project.value === undefined && doubt.value !== "lost" && isAccessLost(failure.value),
+);
 const refusal = computed(() => {
   if (project.value === undefined) {
-    return isAccessLost(failure.value)
+    return isGoneOnOpen.value || doubt.value === "lost"
       ? "This project was deleted, or is no longer shared with you."
       : undefined;
   }
@@ -130,7 +143,7 @@ async function transferProject(email: string): Promise<void> {
     </template>
 
     <v-alert
-      v-if="failure && !refusal"
+      v-if="failure && !isGoneOnOpen"
       type="error"
       variant="tonal"
       density="compact"
@@ -138,6 +151,16 @@ async function transferProject(email: string): Promise<void> {
       data-testid="cloudShareError"
     >
       {{ errorMessage(failure) }}
+    </v-alert>
+    <v-alert
+      v-if="doubt === 'outdated'"
+      type="warning"
+      variant="tonal"
+      density="compact"
+      class="mt-4"
+      data-testid="cloudShareOutdated"
+    >
+      This list may be out of date. Close this dialog and open it again to see who has access.
     </v-alert>
 
     <p v-if="project && !refusal" class="text-medium-emphasis mt-4 mb-0">

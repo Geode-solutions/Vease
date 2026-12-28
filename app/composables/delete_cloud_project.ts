@@ -4,6 +4,7 @@ import type { ComputedRef, ShallowRef } from "vue";
 // Local imports
 import { type CloudProject, useCloudProjects } from "@vease/composables/cloud_projects";
 import type { CloudDialogData } from "@vease/composables/cloud_dialog";
+import { isAccessLost } from "@vease/composables/save_cloud_project";
 import { useCloudAction } from "@vease/composables/cloud_action";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
 
@@ -36,6 +37,17 @@ function useDeleteCloudProject(
     }
   }
 
+  // One the API no longer has, or no longer shows to the user, is as good as deleted
+  async function removeIfPresent(id: string): Promise<void> {
+    try {
+      await remove(id);
+    } catch (error) {
+      if (!isAccessLost(error)) {
+        throw error;
+      }
+    }
+  }
+
   async function deleteProject(): Promise<void> {
     const project = projectToDelete.value;
     if (project === undefined) {
@@ -44,11 +56,12 @@ function useDeleteCloudProject(
     const isDeleted = await run(
       "delete",
       async () => {
-        await remove(project.id);
+        await removeIfPresent(project.id);
       },
       () => {
         unlink(project.id);
       },
+      "The project was deleted from the cloud",
     );
     // The next account can be confirming another one
     if (projectToDelete.value === project) {

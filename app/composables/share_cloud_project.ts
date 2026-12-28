@@ -1,18 +1,31 @@
 // Third party imports
 import type { ComputedRef, Ref } from "vue";
-import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
 // Local imports
 import {
   type CloudProject,
+  CloudProjectError,
   type Member,
   useCloudProjects,
 } from "@vease/composables/cloud_projects";
 import type { CloudDialogData } from "@vease/composables/cloud_dialog";
+import { isAccessLost } from "@vease/composables/save_cloud_project";
 import { useCloudAction } from "@vease/composables/cloud_action";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
 
 type MemberAction = "level" | "remove";
+// Known from reading the project again after a failure: the user lost access, or it could not be read
+type ListDoubt = "lost" | "outdated";
+
+const HTTP_FORBIDDEN = 403;
+const HTTP_NOT_FOUND = 404;
+// Without a status, the connection was lost: the API can have done the action
+const DOUBTFUL_STATUSES = new Set([undefined, HTTP_FORBIDDEN, HTTP_NOT_FOUND]);
+
+// The project can be another one than the dialog shows: changed, transferred or deleted elsewhere
+function isListDoubtful(error: unknown): boolean {
+  return error instanceof CloudProjectError && DOUBTFUL_STATUSES.has(error.status);
+}
 
 function memberName({ kind, id }: Pick<Member, "kind" | "id">): string {
   return kind === "company" ? `Everyone at ${id}` : id;
@@ -25,6 +38,7 @@ function memberActionName(action: MemberAction, { kind, id }: Member): string {
 interface UseShareCloudProjectReturn {
   running: Ref<string | undefined>;
   isLocked: ComputedRef<boolean>;
+  doubt: Ref<ListDoubt | undefined>;
   // The action that runs on a member of the list
   memberAction: (member: Member) => MemberAction | undefined;
   add: (email: string, level: Member["level"]) => Promise<boolean>;
@@ -41,15 +55,49 @@ function useShareCloudProject(
 ): UseShareCloudProjectReturn {
   const { data: project } = dialog;
   const cloudProjectStore = useCloudProjectStore();
-  const feedbackStore = useFeedbackStore();
-  const { share, unshare, transfer } = useCloudProjects();
-  const { running, isLocked, run } = useCloudAction("Share", dialog);
+  const { info, share, unshare, transfer } = useCloudProjects();
+  const doubt = ref<ListDoubt>();
+
+  watch(dialog.isOpen, () => {
+    doubt.value = undefined;
+  });
 
   // The dialog shows the list of the answer
   function applyChange(changed: CloudProject): void {
     project.value = changed;
+    doubt.value = undefined;
     cloudProjectStore.updateAccess(changed);
   }
+
+  function onReadFailure(error: unknown): void {
+    if (isAccessLost(error)) {
+      project.value = undefined;
+      doubt.value = "lost";
+    } else {
+      doubt.value = "outdated";
+    }
+  }
+
+  // The failure of the action stays shown: this one only tells what the list is worth
+  async function readAgain(actionError: unknown): Promise<void> {
+    const id = project.value?.id;
+    if (id === undefined || !isListDoubtful(actionError)) {
+      return;
+    }
+    const isSameAccount = cloudProjectStore.accountCheck();
+    try {
+      const latest = await info(id);
+      if (isSameAccount()) {
+        applyChange(latest);
+      }
+    } catch (error) {
+      if (isSameAccount()) {
+        onReadFailure(error);
+      }
+    }
+  }
+
+  const { running, isLocked, run } = useCloudAction("Share", dialog, { onFailure: readAgain });
 
   async function shareWith(name: string, member: Member): Promise<boolean> {
     const id = project.value?.id;
@@ -109,10 +157,10 @@ function useShareCloudProject(
       "transfer",
       async () => {
         const transferred = await transfer(id, email);
-        feedbackStore.add_success("The project has a new owner");
         return transferred;
       },
       cloudProjectStore.updateAccess,
+      "The project has a new owner",
     );
     return isTransferred;
   }
@@ -125,6 +173,7 @@ function useShareCloudProject(
   return {
     running,
     isLocked,
+    doubt,
     memberAction,
     add,
     addCompany,
