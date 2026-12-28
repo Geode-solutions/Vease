@@ -8,7 +8,7 @@ import {
   markRaw,
   ref,
 } from "vue";
-import { vi } from "vitest";
+import { type Mock, vi } from "vitest";
 
 // Local imports
 import type { MicroserviceStatus } from "@ogw_front/utils/status";
@@ -56,7 +56,31 @@ interface LauncherAuth {
   isUserAuthenticated: ComputedRef<boolean>;
   isAutoLoginPending: Ref<boolean>;
   // Null once signed out, as the current user of vuefire
-  user: Ref<{ getIdToken: () => Promise<string> } | null | undefined>;
+  user: Ref<LauncherUser | null | undefined>;
+}
+
+interface LauncherUser {
+  emailVerified?: boolean;
+  getIdToken: Mock<(forceRefresh?: boolean) => Promise<string>>;
+  getIdTokenResult: Mock<() => Promise<{ token: string; claims: { email_verified: boolean } }>>;
+}
+
+const ID_TOKEN = "id-token";
+const REFRESHED_ID_TOKEN = "refreshed-id-token";
+
+// A user whose current ID token was issued before or after the verification of the email
+function launcherUser(isTokenVerified = true): LauncherUser {
+  return {
+    getIdToken: vi
+      .fn<(forceRefresh?: boolean) => Promise<string>>()
+      .mockImplementation(async (forceRefresh) => {
+        await Promise.resolve();
+        return forceRefresh === true ? REFRESHED_ID_TOKEN : ID_TOKEN;
+      }),
+    getIdTokenResult: vi
+      .fn<() => Promise<{ token: string; claims: { email_verified: boolean } }>>()
+      .mockResolvedValue({ token: ID_TOKEN, claims: { email_verified: isTokenVerified } }),
+  };
 }
 
 // Requires the test file to vi.mock the auth module
@@ -88,9 +112,13 @@ function mockAppLauncherDependencies(status: MicroserviceStatus, isAutoLoginPend
 }
 
 export {
+  ID_TOKEN,
   LAUNCHER_STUB,
   NUXT_PAGE_STUB,
+  REFRESHED_ID_TOKEN,
   VIEWERS_LAYOUT_STUB,
+  launcherUser,
   mockAppLauncherDependencies,
   mockLauncherAuth,
 };
+export type { LauncherUser };

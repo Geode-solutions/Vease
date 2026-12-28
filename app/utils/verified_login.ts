@@ -28,6 +28,19 @@ async function ensureVerifiedUser(auth: Auth, user: User): Promise<User> {
   return user;
 }
 
+/* The ID token of a user whose email is verified. A token keeps the state of its issue time: one
+   issued before the verification is refused by the APIs for up to an hour, so it is refreshed. The
+   next getIdToken calls then return the refreshed token too */
+async function verifiedIdToken(
+  user: Pick<User, "getIdToken" | "getIdTokenResult">,
+): Promise<string> {
+  const { token, claims } = await user.getIdTokenResult();
+  if (claims.email_verified === true) {
+    return token;
+  }
+  return user.getIdToken(true);
+}
+
 // Callable outside a component (the controller handlers): the caller passes the auth
 async function loginWithCustomToken(auth: Auth, customToken: string): Promise<User> {
   const { user } = await signInWithCustomToken(auth, customToken);
@@ -93,5 +106,6 @@ export {
   ensureVerifiedUser,
   loginTabWithCustomToken,
   loginWithCustomToken,
+  verifiedIdToken,
 };
 export type { VerifiedLogin };
