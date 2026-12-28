@@ -70,3 +70,4 @@ function useCloudDialogData<Data>(
 }
 
 export { useCloudDialog, useCloudDialogData };
+export type { CloudDialogData };

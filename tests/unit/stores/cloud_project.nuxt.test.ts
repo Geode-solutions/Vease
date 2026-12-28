@@ -1,10 +1,25 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { cloudProject, pendingLoad } from "@vease_tests/utils/cloud_project_fixtures";
+import type { CloudProject } from "@vease/composables/cloud_projects";
 import { exportRegisteredStores } from "@ogw_front/stores/app_helpers/registry";
+import { savedVersion } from "@vease_tests/utils/cloud_dialogs_harness";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
 
 vi.setConfig({ testTimeout: 10_000 });
+
+// The answer of a transfer, with a version someone else saved meanwhile
+const TRANSFERRED: CloudProject = {
+  ...savedVersion(3),
+  size: 5,
+  updatedAt: "2026-12-29T10:00:00.000Z",
+  updatedByEmail: "paul@client.example",
+  ownerEmail: "paul@client.example",
+  level: "editor",
+  via: "person",
+  // The API only sends the list to the owner
+  members: undefined,
+};
 
 describe("cloud project store", () => {
   beforeEach(() => {
@@ -160,6 +175,46 @@ describe("cloud project store", () => {
     expect(store.dialog).toBeUndefined();
     expect(isSameAccount()).toBe(false);
     expect(store.accountCheck()()).toBe(true);
+  });
+
+  test("forgetting the account forgets the project to share", () => {
+    const store = useCloudProjectStore();
+    store.shared = cloudProject("first");
+    store.forgetAccount();
+
+    expect(store.shared).toBeUndefined();
+  });
+
+  test("an access change keeps the version that was opened", () => {
+    const store = useCloudProjectStore();
+    store.setCurrent(savedVersion(2));
+    store.updateAccess(TRANSFERRED);
+
+    const { level, via, members, ownerEmail } = TRANSFERRED;
+
+    expect(store.current).toStrictEqual({ ...savedVersion(2), level, via, members, ownerEmail });
+  });
+
+  test("an access change of another project changes nothing", () => {
+    const store = useCloudProjectStore();
+    store.updateAccess(TRANSFERRED);
+
+    expect(store.current).toBeUndefined();
+
+    store.setCurrent({ ...savedVersion(2), id: "other" });
+    store.updateAccess(TRANSFERRED);
+
+    expect(store.current).toStrictEqual({ ...savedVersion(2), id: "other" });
+  });
+
+  test("an access change does not drop the link of a save", () => {
+    const store = useCloudProjectStore();
+    store.setCurrent(savedVersion(2));
+    const link = store.linkLater();
+    store.updateAccess(TRANSFERRED);
+    link(savedVersion(3));
+
+    expect(store.current).toStrictEqual(savedVersion(3));
   });
 
   test("is never saved in a project file", async () => {

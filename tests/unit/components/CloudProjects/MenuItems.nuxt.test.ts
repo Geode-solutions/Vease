@@ -96,4 +96,14 @@ describe("the cloud entries of the project menu", () => {
     expect(store.dialog).toBe(dialog);
     expect(wrapper.emitted("select")).toHaveLength(1);
   });
+
+  test("shares the open project", async () => {
+    const store = useCloudProjectStore();
+    store.setCurrent(savedVersion(2));
+    store.shared = { ...savedVersion(1), id: "other" };
+    const wrapper = mountWithPlugins(MenuItems);
+    await wrapper.get(`[data-testid='${SHARE}']`).trigger("click");
+
+    expect(store.shared).toStrictEqual(savedVersion(2));
+  });
 });

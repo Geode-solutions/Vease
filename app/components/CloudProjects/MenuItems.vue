@@ -17,9 +17,15 @@ const { saveOpenProject } = useSaveCloudProject();
 
 const canSave = computed(() => infraStore.microservices_connected && !cloudProjectStore.saving);
 
-function openDialog(dialog: "open" | "share"): void {
+function openFromCloud(): void {
   emit("select");
-  cloudProjectStore.dialog = dialog;
+  cloudProjectStore.dialog = "open";
+}
+
+function shareOpenProject(): void {
+  emit("select");
+  cloudProjectStore.shared = cloudProjectStore.current;
+  cloudProjectStore.dialog = "share";
 }
 
 function saveToCloud(): void {
@@ -36,7 +42,7 @@ function saveToCloud(): void {
       class="rounded-md"
       data-testid="openCloudProjectButton"
       :disabled="cloudProjectStore.saving"
-      @click="openDialog('open')"
+      @click="openFromCloud()"
     />
     <v-list-item
       prepend-icon="ph-cloud-arrow-up"
@@ -53,7 +59,7 @@ function saveToCloud(): void {
       class="rounded-md"
       data-testid="shareCloudProjectButton"
       :disabled="cloudProjectStore.saving"
-      @click="openDialog('share')"
+      @click="shareOpenProject()"
     />
   </template>
 </template>

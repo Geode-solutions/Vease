@@ -11,6 +11,8 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
   const dialog = ref<CloudDialog>();
   // The project the conflict dialog is about: another one can be open by then
   const conflict = ref<CloudProject>();
+  // The project the share dialog is about: any owned one, open or not
+  const shared = ref<CloudProject>();
   // What the save dialog explains the next time it opens
   const saveNotice = ref<string>();
   // One save at a time, wherever it is started from
@@ -27,6 +29,15 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
     current.value = project;
   }
 
+  /* For the answer of a change of access: it can carry a version someone else saved since this one was
+     opened. That version is not the one of the open data: with it, the next save would overwrite
+     their work without a conflict. The links are kept: a save can be running */
+  function updateAccess({ id, level, via, members, ownerEmail }: CloudProject): void {
+    if (current.value?.id === id) {
+      current.value = { ...current.value, level, via, members, ownerEmail };
+    }
+  }
+
   function clear(): void {
     current.value = undefined;
     dataChanges += 1;
@@ -38,6 +49,7 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
     clear();
     dialog.value = undefined;
     conflict.value = undefined;
+    shared.value = undefined;
     saveNotice.value = undefined;
   }
 
@@ -87,9 +99,11 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
     current,
     dialog,
     conflict,
+    shared,
     saveNotice,
     saving,
     setCurrent,
+    updateAccess,
     clear,
     forgetAccount,
     accountCheck,

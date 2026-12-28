@@ -10,6 +10,7 @@ import GlobalComponents from "@vease/components/Extensions/GlobalComponents.vue"
 import HorizonStackDialog from "@vease/components/HorizonStackDialog.vue";
 import OpenDialog from "@vease/components/CloudProjects/OpenDialog.vue";
 import SaveDialog from "@vease/components/CloudProjects/SaveDialog.vue";
+import ShareDialog from "@vease/components/CloudProjects/ShareDialog.vue";
 import UpdateSnackbar from "@vease/components/Updater/UpdateSnackbar.vue";
 import { isUpdaterAvailable } from "@vease/stores/updater";
 
@@ -41,4 +42,5 @@ useEventListener(globalThis, OPEN_OBJECT_EVENT, onOpenObject);
   <OpenDialog />
   <SaveDialog />
   <ConflictDialog />
+  <ShareDialog />
 </template>

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { type CloudProject, useCloudProjects } from "@vease/composables/cloud_projects";
+import ConfirmDialog from "@vease/components/CloudProjects/ConfirmDialog.vue";
 import DialogFrame from "@vease/components/CloudProjects/DialogFrame.vue";
 import ProjectRow from "@vease/components/CloudProjects/ProjectRow.vue";
 import { errorMessage } from "@ogw_shared/utils/error_message";
 import { getInfraStore } from "@vease/utils/external_stores";
 import { useCloudDialogData } from "@vease/composables/cloud_dialog";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
+import { useDeleteCloudProject } from "@vease/composables/delete_cloud_project";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useOpenProject } from "@vease/composables/open_project";
 
@@ -35,12 +37,15 @@ const cloudProjectStore = useCloudProjectStore();
 const feedbackStore = useFeedbackStore();
 const { list, download } = useCloudProjects();
 const { openProject } = useOpenProject();
-const { close, data: projects, failure, loading } = useCloudDialogData("open", list);
+const cloudDialog = useCloudDialogData("open", list);
+const { close, data: projects, failure, loading } = cloudDialog;
+const { projectToDelete, isDeleting, isLocked, deleteProject } = useDeleteCloudProject(cloudDialog);
 
 const via = ref<CloudProject["via"]>("owner");
 const importingId = ref<string>();
 
 const isImporting = computed(() => importingId.value !== undefined);
+const isBusy = computed(() => isImporting.value || isDeleting.value);
 const shownProjects = computed(() =>
   projects.value?.filter((project) => project.via === via.value),
 );
@@ -105,6 +110,11 @@ async function importProject(id: string): Promise<void> {
     importingId.value = undefined;
   }
 }
+
+function shareProject(project: CloudProject): void {
+  cloudProjectStore.shared = project;
+  cloudProjectStore.dialog = "share";
+}
 </script>
 
 <template>
@@ -112,7 +122,7 @@ async function importProject(id: string): Promise<void> {
     dialog="open"
     title="Open from cloud"
     icon="ph-cloud-arrow-down"
-    :busy="isImporting"
+    :busy="isBusy"
     :width="680"
   >
     <v-tabs v-model="via" color="primary" aria-label="Cloud projects">
@@ -155,11 +165,27 @@ async function importProject(id: string): Promise<void> {
           :key="project.id"
           :project="project"
           :loading="project.id === importingId"
-          :disabled="isImporting || !infraStore.microservices_connected"
+          :disabled="isBusy || !infraStore.microservices_connected"
+          :locked="isImporting || isLocked"
           @import="importProject(project.id)"
+          @share="shareProject(project)"
+          @delete="projectToDelete = project"
         />
       </v-list>
     </template>
+
+    <ConfirmDialog
+      v-if="projectToDelete"
+      :title="`Delete “${projectToDelete.name}”?`"
+      icon="ph-trash"
+      confirm-label="Delete"
+      color="error"
+      :loading="isDeleting"
+      @cancel="projectToDelete = undefined"
+      @confirm="deleteProject()"
+    >
+      Everyone loses access and the project cannot be recovered. Copies already imported stay.
+    </ConfirmDialog>
   </DialogFrame>
 </template>
 

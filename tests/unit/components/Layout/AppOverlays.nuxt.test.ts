@@ -6,6 +6,7 @@ import { flushPromises } from "@vue/test-utils";
 import { type CloudDialog, useCloudProjectStore } from "@vease/stores/cloud_project";
 import {
   mountDialog,
+  savedVersion,
   startCloudDialogs,
   unmountDialogs,
 } from "@vease_tests/utils/cloud_dialogs_harness";
@@ -37,13 +38,15 @@ describe("the overlays of the app", () => {
   test.each<{ dialog: CloudDialog; title: string }>([
     { dialog: "open", title: "Open from cloud" },
     { dialog: "save", title: "Save to cloud" },
+    { dialog: "share", title: "Share “Model”" },
     { dialog: "conflict", title: "This project was changed since you opened it" },
   ])("show the $dialog dialog of the cloud projects, named by its title", async (command) => {
     await mountDialog(AppOverlays);
 
     expect(document.body.querySelectorAll("[role='dialog']")).toHaveLength(0);
 
-    answerJson({ projects: [] });
+    answerJson({ projects: [], project: savedVersion(2) });
+    useCloudProjectStore().shared = savedVersion(2);
     useCloudProjectStore().dialog = command.dialog;
     await flushPromises();
     const [dialog] = document.body.querySelectorAll("[role='dialog']");

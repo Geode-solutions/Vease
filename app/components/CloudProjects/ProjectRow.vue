@@ -6,12 +6,17 @@ import { formatTimeAgo } from "@vueuse/core";
 interface Props {
   project: CloudProject;
   loading: boolean;
+  // Whether it can be imported
   disabled: boolean;
+  // Another action runs: the project cannot be shared or deleted
+  locked: boolean;
 }
-const { project, loading, disabled } = defineProps<Props>();
+const { project, loading, disabled, locked } = defineProps<Props>();
 
 interface Emits {
   import: [];
+  share: [];
+  delete: [];
 }
 const emit = defineEmits<Emits>();
 
@@ -37,6 +42,33 @@ const details = computed(() =>
       >
         Import
       </v-btn>
+      <template v-if="project.level === 'owner'">
+        <v-btn
+          icon
+          variant="text"
+          size="small"
+          class="ml-2"
+          data-testid="cloudProjectShare"
+          :aria-label="`Share ${project.name}`"
+          :disabled="locked"
+          @click="emit('share')"
+        >
+          <v-icon icon="ph-share-network" />
+          <v-tooltip activator="parent" location="top" text="Share" />
+        </v-btn>
+        <v-btn
+          icon
+          variant="text"
+          size="small"
+          data-testid="cloudProjectDelete"
+          :aria-label="`Delete ${project.name}`"
+          :disabled="locked"
+          @click="emit('delete')"
+        >
+          <v-icon icon="ph-trash" />
+          <v-tooltip activator="parent" location="top" text="Delete" />
+        </v-btn>
+      </template>
     </template>
   </v-list-item>
 </template>
