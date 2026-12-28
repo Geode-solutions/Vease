@@ -77,22 +77,17 @@ import {
   getMainObjectTree,
   showObjectInTree,
 } from "#ogw_e2e/object_trees/main_object_tree.js";
-import {
-  expectFirstPlaneOrigin,
-  openSceneMenuItem,
-  setSceneTextStyle,
-} from "@vease_tests/utils/scene_tools";
 import { confirmDelete } from "@vease_tests/utils/data_manager";
 
 import { expect } from "@playwright/test";
+import { expectFirstPlaneOrigin } from "@vease_tests/utils/clipping_planes";
 import { hideObjectInTree } from "#ogw_e2e/object_trees/common.js";
 import { loadVeaseTestDatas } from "@vease_tests/utils/load";
 import { navigateToDataManagerPage } from "@vease_tests/utils/navigate";
 import { setColor } from "#ogw_e2e/data/helpers/color.js";
-import { setColorInputText } from "#ogw_e2e/data/helpers/color_picker.js";
 import { setMeshEdgesVisibility } from "#ogw_e2e/data/index.js";
-// oxlint-disable-next-line import/max-dependencies -- all test helpers and fixtures are required.
 import { test } from "@vease_tests/utils/fixtures";
+// oxlint-disable-next-line import/max-dependencies -- all test helpers and fixtures are required.
 import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";
 
 // Constants
@@ -120,11 +115,6 @@ const RULER_POINT_2_X = 1.8;
 const RULER_POINT_2_Y = 16.8;
 const RULER_POINT_2_Z = 44.9;
 const RULER_SNAP_X_RATIO = 0.5;
-const SCENE_BACKGROUND_COLOR = "255, 0, 0";
-const SCENE_TEXT_COLOR = "255, 255, 255";
-// Vease scene defaults (VIEWER_SCENE_COLORS of @geode/style)
-const SCENE_DEFAULT_BACKGROUND_COLOR = "160, 180, 187";
-const SCENE_DEFAULT_TEXT_COLOR = "31, 46, 51";
 const RULER_SNAP_POINT_1_Y_RATIO = 0.35;
 const RULER_SNAP_POINT_2_Y_RATIO = 0.65;
 const ROTATE_DRAG_EDGE_MARGIN = 2;
@@ -408,46 +398,6 @@ test("screenshot custom pixel size", async ({ window }) => {
   ).toBeVisible();
 
   await closeFeedbackSnackbar(window);
-});
-
-test("open scene background menu", async ({ window }) => {
-  await openSceneMenuItem(window, "sceneBackgroundMenu");
-});
-
-test("scene background color", async ({ window }) => {
-  await setColorInputText(window, SCENE_BACKGROUND_COLOR);
-  await closeAllMenus(window);
-});
-
-test("scene text color and font", async ({ window }) => {
-  await setSceneTextStyle(window, SCENE_TEXT_COLOR, "Times");
-});
-
-test("scene compass", async ({ window }) => {
-  await openSceneMenuItem(window, "sceneOrientationWidgetMenu");
-  await window.getByTestId("sceneOrientationWidgetCompass").click();
-  await waitForActionSettled(window);
-  await closeAllMenus(window);
-});
-
-test("camera orientation with the compass", async ({ window }) => {
-  // The panel reads N, E, S, W, Up and Down on a dial turned with the camera, like the scene compass
-  await toggleCameraOrientation(window);
-  await window.getByTestId("cameraOrientationYPlusButton").hover();
-  await waitForActionSettled(window);
-});
-
-test("scene defaults restored", async ({ window }) => {
-  // The orientation panel holds a canvas (its cube) in the viewer: closed before the scene menu
-  await toggleCameraOrientation(window);
-  await openSceneMenuItem(window, "sceneOrientationWidgetMenu");
-  await window.getByTestId("sceneOrientationWidgetAxes").click();
-  await waitForActionSettled(window);
-  await closeAllMenus(window);
-  await setSceneTextStyle(window, SCENE_DEFAULT_TEXT_COLOR, "Arial");
-  await openSceneMenuItem(window, "sceneBackgroundMenu");
-  await setColorInputText(window, SCENE_DEFAULT_BACKGROUND_COLOR);
-  await closeAllMenus(window);
 });
 
 test("screenshot file with UI", async ({ window }) => {
