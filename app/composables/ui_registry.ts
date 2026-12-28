@@ -132,9 +132,10 @@ function useOpenedObjects(
 
   // False when no active tool opens the data type
   function openObject(item: OpenObjectDetail): boolean {
-    const tool = activeTools.value.find((activeTool) =>
-      (activeTool.opens ?? []).some((openedType) => openedType === item.geode_object_type),
-    );
+    const tool = activeTools.value.find((activeTool) => {
+      const openedTypes: unknown[] = activeTool.opens ?? [];
+      return openedTypes.includes(item.geode_object_type);
+    });
     if (tool === undefined || typeof item.id !== "string") {
       return false;
     }
