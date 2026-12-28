@@ -27,14 +27,12 @@ function styleRoutesOnDisk(
   viewerObjectType: "image" | "mesh" | "model",
   { attribute }: { attribute: boolean },
 ): string[] {
-  return (
-    fs
-      .globSync(`${viewerObjectType}/**/*.post.ts`, { cwd: STYLE_ROUTES_DIR })
-      // Windows globs with backslashes, while routes are written with slashes
-      .map((file) => file.replaceAll(path.sep, path.posix.sep).replace(POST_SUFFIX, ""))
-      .filter((route) => route.endsWith("/attribute") === attribute)
-      .toSorted()
-  );
+  return fs
+    .globSync(`${viewerObjectType}/**/*.post.ts`, { cwd: STYLE_ROUTES_DIR })
+    // Windows globs with backslashes, while routes are written with slashes
+    .map((file) => file.replaceAll(path.sep, path.posix.sep).replace(POST_SUFFIX, ""))
+    .filter((route) => route.endsWith("/attribute") === attribute)
+    .toSorted();
 }
 
 function isRouteHandler(value: unknown): value is RouteHandler {
