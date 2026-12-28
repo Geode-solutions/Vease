@@ -60,6 +60,7 @@ interface LauncherAuth {
 }
 
 interface LauncherUser {
+  uid?: string;
   emailVerified?: boolean;
   getIdToken: Mock<(forceRefresh?: boolean) => Promise<string>>;
   getIdTokenResult: Mock<() => Promise<{ token: string; claims: { email_verified: boolean } }>>;

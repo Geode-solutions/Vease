@@ -28,7 +28,7 @@ function projectFile(): File {
 
 // Opens a project while data is open: resolves once the save choice is asked.
 // The opening is wrapped, as an async function would wait for a returned promise
-async function openOverData(): Promise<{ opening: Promise<void> }> {
+async function openOverData(): Promise<{ opening: Promise<boolean> }> {
   mockOpenData([OPEN_ITEM]);
   const opening = useOpenProject().openProject(projectFile());
   await flushPromises();

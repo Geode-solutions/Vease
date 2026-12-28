@@ -1,8 +1,10 @@
 import { exportProject, loadProject } from "@ogw_front/composables/project_manager";
 import type { CheckedProject } from "@ogw_front/utils/project_file/types";
+import type { CloudProject } from "@vease/composables/cloud_projects";
 import { ProjectFileError } from "@ogw_front/utils/project_file/errors";
 import type { Ref } from "vue";
 import { readProjectFile } from "@ogw_front/composables/project_manager_helpers/read";
+import { useCloudProjectStore } from "@vease/stores/cloud_project";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
@@ -68,18 +70,23 @@ async function readProject(file: File): Promise<CheckedProject | undefined> {
   }
 }
 
-// Opens a project in place of the open one, offering to save it first
-async function openProject(file: File): Promise<void> {
+// Opens a project in place of the open one, offering to save it first. True once loaded.
+// The cloud project is the one the file comes from: a local file has none
+async function openProject(file: File, cloudProject?: CloudProject): Promise<boolean> {
   const project = await readProject(file);
-  if (project !== undefined && (await shouldLoad())) {
-    // The open panels act on the data being replaced
-    useUserInterfaceStore().closeAllDrawers();
-    await loadProject(file, project);
+  if (project === undefined || !(await shouldLoad())) {
+    return false;
   }
+  // The open panels act on the data being replaced
+  useUserInterfaceStore().closeAllDrawers();
+  const linkCloudProject = useCloudProjectStore().startLoad();
+  await loadProject(file, project);
+  linkCloudProject(cloudProject);
+  return true;
 }
 
 function useOpenProject(): {
-  openProject: (file: File) => Promise<void>;
+  openProject: (file: File, cloudProject?: CloudProject) => Promise<boolean>;
   pendingChoice: Ref<boolean>;
   choose: (choice: SaveChoice) => void;
 } {
