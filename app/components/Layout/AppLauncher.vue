@@ -11,6 +11,7 @@ import { getInfraStore } from "@vease/utils/external_stores";
 import { useAuth } from "@vease/composables/auth";
 import { useColorTheme } from "@vease/composables/color_theme";
 import { useExtensions } from "@vease/composables/extensions";
+import { verifiedIdToken } from "@vease/utils/verified_login";
 
 const infraStore = getInfraStore();
 const { requireLogin } = useAppConfig().vease;
@@ -34,10 +35,12 @@ watch(
   [user, isUserAuthenticated],
   async ([newUser, isVerified]) => {
     const verifiedUser = isVerified ? newUser : undefined;
-    authToken.value = await verifiedUser?.getIdToken();
-    if (verifiedUser) {
-      runFunctionWhenMicroservicesConnected(updateExtensions);
+    if (!verifiedUser) {
+      authToken.value = undefined;
+      return;
     }
+    authToken.value = await verifiedIdToken(verifiedUser);
+    runFunctionWhenMicroservicesConnected(updateExtensions);
   },
   { immediate: true },
 );
