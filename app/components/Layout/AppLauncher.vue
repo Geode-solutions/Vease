@@ -11,7 +11,6 @@ import { getInfraStore } from "@vease/utils/external_stores";
 import { useAuth } from "@vease/composables/auth";
 import { useColorTheme } from "@vease/composables/color_theme";
 import { useExtensions } from "@vease/composables/extensions";
-import { useUsage } from "@vease/composables/usage";
 
 const infraStore = getInfraStore();
 const { requireLogin } = useAppConfig().vease;
@@ -42,9 +41,6 @@ watch(
   },
   { immediate: true },
 );
-
-// The launcher is where the app gets created: report the session from here, once per launch
-useUsage();
 </script>
 <template>
   <!-- NuxtPage is always rendered (Nuxt warns otherwise): the page itself only mounts once

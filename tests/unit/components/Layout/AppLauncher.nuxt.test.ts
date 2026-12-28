@@ -19,7 +19,6 @@ import { parseNull } from "@vease_tests/utils/null_value";
 import type { useAuth } from "@vease/composables/auth";
 import type { useColorTheme } from "@vease/composables/color_theme";
 import type { useExtensions } from "@vease/composables/extensions";
-import { useUsage } from "@vease/composables/usage";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -38,9 +37,6 @@ vi.mock(import("@vease/composables/color_theme"), () => ({
 }));
 vi.mock(import("@vease/composables/extensions"), () => ({
   useExtensions: vi.fn<typeof useExtensions>(),
-}));
-vi.mock(import("@vease/composables/usage"), () => ({
-  useUsage: vi.fn<typeof useUsage>(),
 }));
 
 const stubs = { NuxtPage: NUXT_PAGE_STUB, Launcher: LAUNCHER_STUB, AuthWrapper: true };
@@ -147,14 +143,6 @@ describe("app launcher", () => {
     const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
 
     expect(wrapper.findComponent(LAUNCHER_STUB).props("requireAuth")).toBe(false);
-  });
-
-  test("reports the usage session of the launch", () => {
-    mockAppLauncherDependencies(Status.NOT_CREATED);
-    mountWithPlugins(AppLauncher, { global: { stubs } });
-
-    // oxlint-disable-next-line vitest/prefer-called-times -- shared config also enables the contradictory prefer-called-once
-    expect(useUsage).toHaveBeenCalledOnce();
   });
 
   test("gives no auth token to the launcher for a user whose email is not verified", async () => {
