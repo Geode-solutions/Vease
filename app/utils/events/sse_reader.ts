@@ -22,7 +22,8 @@ interface SseStreamOptions {
   // Failed attempts in a row before giving up, the first connection included. Never gives up by default
   retries?: number;
   onFailed?: () => void;
-  signal: AbortSignal;
+  // Never stops by default
+  signal?: AbortSignal;
 }
 
 // The reconnection of EventSource as the app used it: 3 attempts in a row, 1 s apart
@@ -125,7 +126,7 @@ async function readStream(options: SseStreamOptions): Promise<boolean> {
       }),
     );
   } catch (error) {
-    if (!options.signal.aborted) {
+    if (options.signal?.aborted !== true) {
       logStreamError(opened, error);
     }
   }
@@ -159,7 +160,7 @@ async function readEventStream(options: SseStreamOptions): Promise<void> {
   let failures = 0;
   for await (const _ of connectionAttempts(() => reconnectionDelay(delaysMs, failures))) {
     const opened = await readStream(options);
-    if (signal.aborted) {
+    if (signal?.aborted === true) {
       return;
     }
     // A connection that opened restarts the count

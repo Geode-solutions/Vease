@@ -146,7 +146,6 @@ function connectControllerClient(): void {
       }
     },
     delaysMs: RECONNECT_DELAYS_MS,
-    signal: new AbortController().signal,
   });
 }
 
