@@ -105,8 +105,9 @@ function saveAsNew(): void {
     </p>
     <template v-else>
       <p v-if="newerVersion && isStillOpen" class="mb-0" data-testid="cloudConflictMessage">
-        {{ newerVersion.updatedByEmail }} saved a newer version of “{{ newerVersion.name }}”
-        {{ formatTimeAgo(new Date(newerVersion.updatedAt)) }}. If you replace it, that version
+        {{ newerVersion.updatedByEmail || "Someone" }} saved a newer version of “{{
+          newerVersion.name
+        }}” {{ formatTimeAgo(new Date(newerVersion.updatedAt)) }}. If you replace it, that version
         cannot be recovered.
       </p>
       <v-alert

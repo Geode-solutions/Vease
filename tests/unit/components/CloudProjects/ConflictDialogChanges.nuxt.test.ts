@@ -60,6 +60,14 @@ describe("cloud conflict dialog while the open project changes", () => {
     vi.unstubAllGlobals();
   });
 
+  // The API forgets the address of a closed account
+  test("shows a newer version saved by a closed account", async () => {
+    answerJson({ project: { ...NEWER, updatedByEmail: "" } });
+    await openDialog();
+
+    expect(text("cloudConflictMessage")).toMatch(/^Someone saved a newer version of “Model”/u);
+  });
+
   test("another project opened behind the dialog cannot replace this one", async () => {
     answerJson({ project: NEWER });
     await openDialog();
