@@ -4,9 +4,10 @@ import { useChat } from "@ai-sdk/vue";
 
 // Local imports
 import { type GuideEntry, useFeatureGuide } from "@vease/composables/feature_guide";
-import { appServerUrl } from "@vease/utils/app_server_url";
+import { appServerHeaders, appServerUrl } from "@vease/utils/app_server_url";
 import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
 import cloud_api_schemas from "@geode/cloud-api/cloud_api_typed_schemas.js";
+import { isCloudMode } from "@ogw_front/utils/stores";
 import { useAPIStore } from "@ogw_front/stores/api";
 import { useAuth } from "@vease/composables/auth";
 
@@ -97,8 +98,13 @@ export function useVeaseChat(): VeaseChatReturn {
           messageId: request.messageId,
         },
       }),
-      headers: async (): Promise<Record<string, string>> =>
-        authorizationHeaders(await user.value?.getIdToken()),
+      // The app server of a cloud instance takes the instance token, never the one of the user
+      headers: async (): Promise<Record<string, string>> => {
+        if (isCloudMode()) {
+          return appServerHeaders();
+        }
+        return authorizationHeaders(await user.value?.getIdToken());
+      },
       // The key is fetched when the chat opens, and again here if that first attempt failed
       body: async (): Promise<{ gatewayApiKey: string | undefined; features: GuideEntry[] }> => {
         await ensureGatewayKey();

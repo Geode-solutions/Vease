@@ -1732,7 +1732,7 @@
             "additionalProperties": false,
             "response": {
               "format": "binary",
-              "description": "A text/event-stream of `command` events, kept open. The data of each event is a JSON command: its requestId, its command name, its params and its timeout in milliseconds."
+              "description": "A text/event-stream of `command` events, kept open by `keep-alive` events to ignore. The data of each `command` event is a JSON command: its requestId, its command name, its params and its timeout in milliseconds."
             }
           },
           "reply": {

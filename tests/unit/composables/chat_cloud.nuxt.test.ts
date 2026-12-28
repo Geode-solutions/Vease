@@ -9,7 +9,9 @@ import {
   requestedSchemaIds,
   resetChatMocks,
 } from "@vease_tests/utils/chat_harness";
+import { INSTANCE_HEADERS, startInstance } from "@vease_tests/utils/instance_token_modes";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { appMode } from "@ogw_shared/app_mode";
 import { flushPromises } from "@vue/test-utils";
 import { setupActivePinia } from "@vease_tests/utils";
 import { transportOptions } from "@vease_tests/utils/chat_transport_harness";
@@ -134,6 +136,34 @@ describe("the useVeaseChat composable with a logged in user", () => {
       Authorization: "Bearer token-123",
     });
   });
+
+  test("sends the app server of a cloud instance its token, and the Cloud API the user's", async () => {
+    startInstance(appMode.CLOUD);
+    const apiSpy = mockCloudApi(true);
+    useVeaseChat();
+    await flushPromises();
+
+    await expect(lastTransportOptions(transportOptions).headers()).resolves.toStrictEqual(
+      INSTANCE_HEADERS,
+    );
+    expect(apiSpy.mock.calls.map(([{ headers }]) => headers)).toStrictEqual([
+      { Authorization: "Bearer token-123" },
+      { Authorization: "Bearer token-123" },
+    ]);
+  });
+
+  test.each([appMode.BROWSER, appMode.DESKTOP])(
+    "keeps the user's token in the chat requests in %s mode",
+    async (mode) => {
+      startInstance(mode);
+      mockCloudApi(true);
+      useVeaseChat();
+
+      await expect(lastTransportOptions(transportOptions).headers()).resolves.toStrictEqual({
+        Authorization: "Bearer token-123",
+      });
+    },
+  );
 
   test("forgets the entitlement and the gateway key on logout", async () => {
     mockCloudApi(true);

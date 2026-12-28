@@ -1,25 +1,5 @@
 const COMMAND_TIMEOUT_MS = 60_000;
 
-class FakeEventSource extends EventTarget {
-  public static readonly CONNECTING = 0;
-  public static readonly OPEN = 1;
-  public static readonly CLOSED = 2;
-  public static readonly instances: FakeEventSource[] = [];
-  public readyState: number = FakeEventSource.CONNECTING;
-  public readonly url: string;
-
-  public constructor(url: string) {
-    super();
-    this.url = url;
-    FakeEventSource.instances.push(this);
-  }
-
-  public fail(readyState: number): void {
-    this.readyState = readyState;
-    this.dispatchEvent(new Event("error"));
-  }
-}
-
 // A handler held open until the test releases it
 interface HeldHandler {
   hold: () => Promise<unknown>;
@@ -32,14 +12,6 @@ function commandMessage(requestId: string, command: string, timeout = COMMAND_TI
 
 function noop(): void {
   // Intentionally empty
-}
-
-function latest(): FakeEventSource {
-  const instance = FakeEventSource.instances.at(-1);
-  if (instance === undefined) {
-    throw new Error("no EventSource was opened");
-  }
-  return instance;
 }
 
 function createHeldHandler(): HeldHandler {
@@ -57,4 +29,4 @@ function createHeldHandler(): HeldHandler {
   return heldHandler;
 }
 
-export { COMMAND_TIMEOUT_MS, FakeEventSource, commandMessage, createHeldHandler, latest, noop };
+export { COMMAND_TIMEOUT_MS, commandMessage, createHeldHandler, noop };

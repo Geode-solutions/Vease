@@ -1,8 +1,10 @@
+import { HEADERS_BY_MODE, startInstance } from "@vease_tests/utils/instance_token_modes";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { importProject } from "@ogw_front/composables/project_manager";
 import { importedFile } from "@vease_tests/utils/project_import_harness";
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
+import { setupActivePinia } from "@vease_tests/utils";
 import { useAppStore } from "@ogw_front/stores/app";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -28,6 +30,7 @@ const APP_BASE_URL = "https://session.a.run.app:443/server";
 
 describe("the import-project controller handler", () => {
   beforeEach(() => {
+    setupActivePinia();
     fetchMock.mockResolvedValue(new Blob([PROJECT_CONTENT]));
     vi.mocked(useAppStore).mockReturnValue(
       // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking partial stores
@@ -45,10 +48,28 @@ describe("the import-project controller handler", () => {
 
     expect(fetchMock).toHaveBeenCalledWith(`${APP_BASE_URL}${DOWNLOAD_URL}`, {
       responseType: "blob",
+      headers: {},
     });
     expect(importedFile().name).toBe("scene.vease");
     await expect(importedFile().text()).resolves.toBe(PROJECT_CONTENT);
   });
+
+  test.each(HEADERS_BY_MODE)(
+    "downloads the project with the headers $headers in $mode mode",
+    async ({ mode, headers }) => {
+      startInstance(mode);
+
+      await runControllerCommand("import-project", {
+        downloadUrl: DOWNLOAD_URL,
+        filename: "scene.vease",
+      });
+
+      expect(fetchMock).toHaveBeenLastCalledWith(`${APP_BASE_URL}${DOWNLOAD_URL}`, {
+        responseType: "blob",
+        headers,
+      });
+    },
+  );
 
   test("propagates an import failure", async () => {
     vi.mocked(importProject).mockRejectedValue(new Error("Uploaded file must be a .vease"));
