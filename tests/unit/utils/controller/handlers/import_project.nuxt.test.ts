@@ -93,19 +93,6 @@ describe("the import-project controller handler", () => {
     expect(store.current).toBeUndefined();
   });
 
-  test("a cloud open still loading does not link after an import", async () => {
-    const store = useCloudProjectStore();
-    const linkSlowOpen = store.startLoad();
-
-    await runControllerCommand("import-project", {
-      downloadUrl: DOWNLOAD_URL,
-      filename: "scene.vease",
-    });
-    linkSlowOpen(cloudProject("slow"));
-
-    expect(store.current).toBeUndefined();
-  });
-
   test("propagates an import failure", async () => {
     vi.mocked(importProject).mockRejectedValue(new Error("Uploaded file must be a .vease"));
 

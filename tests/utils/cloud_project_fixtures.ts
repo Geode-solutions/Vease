@@ -7,4 +7,22 @@ function cloudProject(id: string): CloudProject {
   return { id, name: `Project ${id}` } as unknown as CloudProject;
 }
 
-export { cloudProject };
+// A load that stays pending until the test ends it
+function pendingLoad(): {
+  promise: Promise<undefined>;
+  resolve: () => void;
+  reject: () => void;
+} {
+  const { promise, resolve, reject } = Promise.withResolvers<undefined>();
+  return {
+    promise,
+    resolve: (): void => {
+      resolve(undefined);
+    },
+    reject: (): void => {
+      reject(new Error("load failed"));
+    },
+  };
+}
+
+export { cloudProject, pendingLoad };

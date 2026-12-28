@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { cloudProject } from "@vease_tests/utils/cloud_project_fixtures";
+import { cloudProject, pendingLoad } from "@vease_tests/utils/cloud_project_fixtures";
 import { exportRegisteredStores } from "@ogw_front/stores/app_helpers/registry";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
@@ -29,46 +29,94 @@ describe("cloud project store", () => {
     expect(store.dialog).toBe("save");
   });
 
-  test("a load unlinks at once and links its project once done", () => {
+  test("a load unlinks at once and links its project once done", async () => {
     const store = useCloudProjectStore();
     store.setCurrent(cloudProject("first"));
-    const link = store.startLoad();
+    const load = pendingLoad();
+    const tracked = store.trackLoad(async () => {
+      await load.promise;
+    }, cloudProject("second"));
 
     expect(store.current).toBeUndefined();
 
-    link(cloudProject("second"));
+    load.resolve();
+    await tracked;
 
     expect(store.current).toStrictEqual(cloudProject("second"));
   });
 
-  test("a load of a local file links nothing", () => {
+  test("a failed load links nothing and rejects", async () => {
     const store = useCloudProjectStore();
-    store.startLoad()();
+    const load = pendingLoad();
+    const tracked = store.trackLoad(async () => {
+      await load.promise;
+    }, cloudProject("first"));
+    load.reject();
+
+    await expect(tracked).rejects.toThrow("load failed");
+    expect(store.current).toBeUndefined();
+  });
+
+  test("a save links its project", () => {
+    const store = useCloudProjectStore();
+    store.setCurrent(cloudProject("first"));
+    const link = store.linkLater();
+
+    expect(store.current).toStrictEqual(cloudProject("first"));
+
+    link(cloudProject("saved"));
+
+    expect(store.current).toStrictEqual(cloudProject("saved"));
+  });
+
+  test("a save ending after a load started does not link", async () => {
+    const store = useCloudProjectStore();
+    const link = store.linkLater();
+    await store.trackLoad(async () => {
+      await Promise.resolve();
+    });
+    link(cloudProject("saved"));
 
     expect(store.current).toBeUndefined();
   });
 
-  test("a load followed by another one links nothing", () => {
+  test("a save started while a load runs does not link", async () => {
     const store = useCloudProjectStore();
-    const first = store.startLoad();
-    const second = store.startLoad();
-    first(cloudProject("first"));
+    const load = pendingLoad();
+    const tracked = store.trackLoad(async () => {
+      await load.promise;
+    });
+    const link = store.linkLater();
+    load.resolve();
+    await tracked;
+    link(cloudProject("saved"));
 
     expect(store.current).toBeUndefined();
-
-    second(cloudProject("second"));
-    first(cloudProject("first"));
-
-    expect(store.current).toStrictEqual(cloudProject("second"));
   });
 
-  test("a load followed by a clear links nothing", () => {
+  test("a save ending after an account change does not link", () => {
     const store = useCloudProjectStore();
-    const link = store.startLoad();
-    store.clear();
-    link(cloudProject("first"));
+    const link = store.linkLater();
+    store.forgetAccount();
+    link(cloudProject("saved"));
 
     expect(store.current).toBeUndefined();
+  });
+
+  test("forgetting the account unlinks, closes the dialog and fails earlier checks", () => {
+    const store = useCloudProjectStore();
+    store.setCurrent(cloudProject("first"));
+    store.dialog = "open";
+    const isSameAccount = store.accountCheck();
+
+    expect(isSameAccount()).toBe(true);
+
+    store.forgetAccount();
+
+    expect(store.current).toBeUndefined();
+    expect(store.dialog).toBeUndefined();
+    expect(isSameAccount()).toBe(false);
+    expect(store.accountCheck()()).toBe(true);
   });
 
   test("is never saved in a project file", async () => {

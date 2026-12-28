@@ -18,9 +18,10 @@ async function importProjectFile(params: unknown): Promise<Record<string, never>
     responseType: "blob",
     headers: appServerHeaders(),
   });
-  // The imported data is not the cloud project's, even if the import fails halfway
-  useCloudProjectStore().clear();
-  await importProject(new File([blob], filename));
+  // The imported data is not a cloud project's: the open one is unlinked, even if the import fails
+  await useCloudProjectStore().trackLoad(async () => {
+    await importProject(new File([blob], filename));
+  });
   return {};
 }
 

@@ -73,15 +73,19 @@ async function readProject(file: File): Promise<CheckedProject | undefined> {
 // Opens a project in place of the open one, offering to save it first. True once loaded.
 // The cloud project is the one the file comes from: a local file has none
 async function openProject(file: File, cloudProject?: CloudProject): Promise<boolean> {
+  const cloudProjectStore = useCloudProjectStore();
+  // Taken before the save question: the account can change while it waits
+  const isSameAccount = cloudProjectStore.accountCheck();
   const project = await readProject(file);
   if (project === undefined || !(await shouldLoad())) {
     return false;
   }
   // The open panels act on the data being replaced
   useUserInterfaceStore().closeAllDrawers();
-  const linkCloudProject = useCloudProjectStore().startLoad();
-  await loadProject(file, project);
-  linkCloudProject(cloudProject);
+  const linked = isSameAccount() ? cloudProject : undefined;
+  await cloudProjectStore.trackLoad(async () => {
+    await loadProject(file, project);
+  }, linked);
   return true;
 }
 

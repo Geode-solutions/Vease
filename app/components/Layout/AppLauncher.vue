@@ -39,8 +39,7 @@ watch(
     /* The cloud project belongs to an account: unlinked on a sign out, or when another one signs in
        without it. Before any await, so nothing runs with the project of the previous account */
     if (!newUser || (oldUser && oldUser.uid !== newUser.uid)) {
-      cloudProjectStore.clear();
-      cloudProjectStore.dialog = undefined;
+      cloudProjectStore.forgetAccount();
     }
     const verifiedUser = isVerified ? newUser : undefined;
     if (!verifiedUser) {

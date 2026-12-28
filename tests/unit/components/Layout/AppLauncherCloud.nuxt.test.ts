@@ -13,10 +13,10 @@ import {
   mockAppLauncherDependencies,
   mockLauncherAuth,
 } from "@vease_tests/utils/app_shell_harness";
+import { cloudProject, pendingLoad } from "@vease_tests/utils/cloud_project_fixtures";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import AppLauncher from "@vease/components/Layout/AppLauncher.vue";
 import { Status } from "@ogw_front/utils/status";
-import { cloudProject } from "@vease_tests/utils/cloud_project_fixtures";
 import type { getInfraStore } from "@vease/utils/external_stores";
 import { parseNull } from "@vease_tests/utils/null_value";
 import type { useAuth } from "@vease/composables/auth";
@@ -113,5 +113,31 @@ describe("the cloud project in the app launcher", () => {
 
     expect(useCloudProjectStore().current).toStrictEqual(cloudProject("opened"));
     expect(useCloudProjectStore().dialog).toBe("share");
+  });
+
+  test.each([
+    { change: "signing out", nextUser: parseNull, linked: undefined },
+    {
+      change: "another account signing in",
+      nextUser: (): LauncherUser => accountUser("second"),
+      linked: undefined,
+    },
+    {
+      change: "a token refresh",
+      nextUser: (): LauncherUser => accountUser("first"),
+      linked: cloudProject("loading"),
+    },
+  ])("$change during a load", async ({ nextUser, linked }) => {
+    const user = await launchWithCloudProject();
+    const load = pendingLoad();
+    const loading = useCloudProjectStore().trackLoad(async () => {
+      await load.promise;
+    }, cloudProject("loading"));
+    user.value = nextUser();
+    await flushPromises();
+    load.resolve();
+    await loading;
+
+    expect(useCloudProjectStore().current).toStrictEqual(linked);
   });
 });

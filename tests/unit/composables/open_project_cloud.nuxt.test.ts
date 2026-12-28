@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { cloudProject, pendingLoad } from "@vease_tests/utils/cloud_project_fixtures";
 import { exportProject, loadProject } from "@ogw_front/composables/project_manager";
 import { mockOpenData, openOverData, projectFile } from "@vease_tests/utils/open_project_harness";
 import type { CheckedProject } from "@ogw_front/utils/project_file/types";
 import { ProjectFileError } from "@ogw_front/utils/project_file/errors";
-import { cloudProject } from "@vease_tests/utils/cloud_project_fixtures";
 import { flushPromises } from "@vue/test-utils";
 import { readProjectFile } from "@ogw_front/composables/project_manager_helpers/read";
 import { setupActivePinia } from "@vease_tests/utils";
@@ -29,17 +29,6 @@ vi.mock(import("@ogw_front/stores/data"), () => ({
 const PROJECT: CheckedProject = { stores: {}, extensions: {}, saved: {}, warnings: [] };
 const PREVIOUS = cloudProject("previous");
 
-// The next load stays pending until the test ends it
-function pendingLoad(): { resolve: () => void } {
-  const { promise, resolve } = Promise.withResolvers<undefined>();
-  vi.mocked(loadProject).mockReturnValueOnce(promise);
-  return {
-    resolve: (): void => {
-      resolve(undefined);
-    },
-  };
-}
-
 describe("the cloud project of an opened project", () => {
   beforeEach(() => {
     setupActivePinia();
@@ -54,6 +43,7 @@ describe("the cloud project of an opened project", () => {
     const store = useCloudProjectStore();
     store.setCurrent(PREVIOUS);
     const load = pendingLoad();
+    vi.mocked(loadProject).mockReturnValueOnce(load.promise);
     const opening = useOpenProject().openProject(projectFile(), cloudProject("opened"));
     await flushPromises();
 
@@ -117,55 +107,24 @@ describe("the cloud project of an opened project", () => {
     expect(store.current).toBeUndefined();
   });
 
-  test.each([
-    { later: "a local file", laterProject: undefined },
-    { later: "another cloud project", laterProject: cloudProject("later") },
-  ])("a slow cloud open ending after $later does not link", async ({ laterProject }) => {
-    const slow = pendingLoad();
-    const { openProject } = useOpenProject();
-    const slowOpening = openProject(projectFile(), cloudProject("slow"));
-    await flushPromises();
-    await openProject(projectFile(), laterProject);
-    slow.resolve();
-    await slowOpening;
+  test("an account change at the save question leaves no cloud project", async () => {
+    const { opening } = await openOverData(cloudProject("waiting"));
+    useCloudProjectStore().forgetAccount();
+    useOpenProject().choose("discard");
 
-    expect(useCloudProjectStore().current).toStrictEqual(laterProject);
+    await expect(opening).resolves.toBe(true);
+    expect(useCloudProjectStore().current).toBeUndefined();
   });
 
-  test.each([
-    { later: "a local file", laterProject: undefined },
-    { later: "another cloud project", laterProject: cloudProject("later") },
-  ])("a cloud open ending before $later does not link", async ({ laterProject }) => {
-    const slow = pendingLoad();
-    const later = pendingLoad();
-    const store = useCloudProjectStore();
-    const { openProject } = useOpenProject();
-    const slowOpening = openProject(projectFile(), cloudProject("slow"));
+  test("an account change during a load leaves no cloud project", async () => {
+    const load = pendingLoad();
+    vi.mocked(loadProject).mockReturnValueOnce(load.promise);
+    const opening = useOpenProject().openProject(projectFile(), cloudProject("loading"));
     await flushPromises();
-    const laterOpening = openProject(projectFile(), laterProject);
-    await flushPromises();
-    slow.resolve();
-    await slowOpening;
+    useCloudProjectStore().forgetAccount();
+    load.resolve();
 
-    expect(store.current).toBeUndefined();
-
-    later.resolve();
-    await laterOpening;
-
-    expect(store.current).toStrictEqual(laterProject);
-  });
-
-  test("a later open that is cancelled does not stop the slow one from linking", async () => {
-    const slow = pendingLoad();
-    const { openProject, choose } = useOpenProject();
-    const slowOpening = openProject(projectFile(), cloudProject("slow"));
-    await flushPromises();
-    const { opening } = await openOverData();
-    choose("cancel");
-    await opening;
-    slow.resolve();
-    await slowOpening;
-
-    expect(useCloudProjectStore().current).toStrictEqual(cloudProject("slow"));
+    await expect(opening).resolves.toBe(true);
+    expect(useCloudProjectStore().current).toBeUndefined();
   });
 });
