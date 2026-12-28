@@ -1,5 +1,5 @@
 import type { Description, Title } from "@ogw_front/types/ui";
-import type { FeatureId } from "@ogw_front/types/features";
+import type { Feature, FeatureId } from "@ogw_front/types/features";
 import { placeOf } from "@vease/utils/feature_places";
 import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
 import { useFeaturesStore } from "@ogw_front/stores/features";
@@ -17,7 +17,13 @@ interface GuideEntry {
 function useFeatureGuide(): () => GuideEntry[] {
   const featuresStore = useFeaturesStore();
   const { featureText } = useFeatureTexts();
-  const { t: translate } = useNuxtApp().$i18n;
+  const { t: translate, locale } = useNuxtApp().$i18n;
+
+  // In the language of the interface: only the card needs its theme
+  function hasVideo({ videos }: Feature): boolean {
+    const { light, dark } = videos?.[locale.value] ?? {};
+    return light !== undefined || dark !== undefined;
+  }
 
   function placeText(id: FeatureId): Description {
     const { place = "", opener } = placeOf(id) ?? {};
@@ -32,7 +38,7 @@ function useFeatureGuide(): () => GuideEntry[] {
         name,
         description,
         place: placeText(feature.id),
-        hasVideo: feature.videos !== undefined,
+        hasVideo: hasVideo(feature),
       };
     });
 }

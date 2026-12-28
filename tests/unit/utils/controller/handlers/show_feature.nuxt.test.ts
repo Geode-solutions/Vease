@@ -15,6 +15,9 @@ mockNuxtImport("navigateTo", () => navigateToMock);
 
 const RULER = "viewerTools.ruler";
 const WIDTH = "dataStyle.width";
+const FAULT = "create.fault";
+const ENGLISH = "en";
+const FRENCH = "fr";
 
 async function showFeature(featureId: string, mode: string): Promise<unknown> {
   const shown = await controllerHandlers["show-feature"]?.({ featureId, mode });
@@ -51,16 +54,22 @@ describe("the show-feature controller handler", () => {
   });
 
   test("plays the video of the feature over the app", async () => {
-    const shown = await showFeature(RULER, "video");
+    useFeaturesStore().register([
+      { id: FAULT, text: { name: "Fault" }, videos: { [ENGLISH]: { light: "/fault.webm" } } },
+    ]);
 
-    expect(shown).toMatchObject({ name: "Ruler" });
-    expect(useFeaturesStore().enlargedVideo).toStrictEqual({ feature: RULER, start: 0 });
+    const shown = await showFeature(FAULT, "video");
+
+    expect(shown).toMatchObject({ name: "Fault" });
+    expect(useFeaturesStore().enlargedVideo).toStrictEqual({ feature: FAULT, start: 0 });
   });
 
-  test("refuses the video of a feature that has none", async () => {
-    useFeaturesStore().register([{ id: "create.fault", text: { name: "Fault" } }]);
+  test("refuses the video of a feature whose demo is not recorded in this language", async () => {
+    useFeaturesStore().register([
+      { id: FAULT, text: { name: "Fault" }, videos: { [FRENCH]: { light: "/fault.webm" } } },
+    ]);
 
-    await expect(showFeature("create.fault", "video")).rejects.toThrow("no video");
+    await expect(showFeature(FAULT, "video")).rejects.toThrow("no video");
   });
 
   test("lists the features for an unknown one", async () => {
