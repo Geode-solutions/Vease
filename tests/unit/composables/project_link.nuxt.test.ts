@@ -1,6 +1,7 @@
 // Third party imports
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Status } from "@ogw_front/utils/status";
+import { createWebHistory } from "vue-router";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 // Local imports
@@ -40,6 +41,7 @@ describe("opening a project from its link", () => {
   afterEach(() => {
     visit("/");
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   test("asks nothing without a link", async () => {
@@ -136,5 +138,32 @@ describe("opening a project from its link", () => {
 
     expect(address()).toBe("/?cloud_url=host.run.app#cloud_token=secret");
     expect(history.state).toStrictEqual({ position: 3 });
+  });
+
+  // The router writes the address of its state again when it leaves the page
+  test("takes the link out of the address the router goes back to", async () => {
+    startProjectLink(`/?cloud_url=host.run.app&project=${PROJECT_ID}#part`, true);
+    // No state yet, as when the app starts
+    history.replaceState(undefined, "");
+    const routerHistory = createWebHistory();
+    answerDownload();
+    await useProjectLink().openLinkedProject();
+
+    expect(history.state).toMatchObject({
+      current: "/?cloud_url=host.run.app#part",
+      position: history.length - 1,
+    });
+
+    const replaceState = vi.spyOn(history, "replaceState");
+    routerHistory.push("/account");
+
+    expect(replaceState).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ current: "/?cloud_url=host.run.app#part", forward: "/account" }),
+      "",
+      expect.stringMatching(/\/\?cloud_url=host\.run\.app#part$/u),
+    );
+    expect(address()).toBe("/account");
+
+    routerHistory.destroy();
   });
 });

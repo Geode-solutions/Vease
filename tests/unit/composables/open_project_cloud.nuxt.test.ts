@@ -174,6 +174,27 @@ describe("the cloud project of an opened project", () => {
     expect(shownWarnings()).toStrictEqual([{ type: "warning", description: INCOMPLETE_WARNING }]);
   });
 
+  // The overlap already prevents the link: the skipped data is not what does
+  test("overlapping cloud loads with skipped data leave no link and do not warn", async () => {
+    vi.mocked(readProjectFile).mockResolvedValue(INCOMPLETE);
+    const loads = [pendingLoad(), pendingLoad()];
+    const openings = loads.map(async ({ promise }, index) => {
+      vi.mocked(loadProject).mockReturnValueOnce(promise);
+      await useOpenProject().openProject(projectFile(), cloudProject(`incomplete ${index}`));
+    });
+    await flushPromises();
+
+    expect(loadProject).toHaveBeenCalledTimes(loads.length);
+
+    for (const load of loads) {
+      load.resolve();
+    }
+    await Promise.all(openings);
+
+    expect(useCloudProjectStore().current).toBeUndefined();
+    expect(shownWarnings()).toStrictEqual([]);
+  });
+
   test("a warning about an extension keeps the link", async () => {
     vi.mocked(readProjectFile).mockResolvedValue({
       ...PROJECT,

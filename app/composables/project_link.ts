@@ -22,12 +22,32 @@ function projectParam(): string | undefined {
   return new URLSearchParams(globalThis.location.search).get(PROJECT_PARAM) ?? undefined;
 }
 
-// Keeps the other parameters, the fragment and the router's history state
+function withoutProjectParam(address: string): URL {
+  const url = new URL(address, globalThis.location.origin);
+  url.searchParams.delete(PROJECT_PARAM);
+  return url;
+}
+
+/* The router keeps the address of the page in its state, as a path, and writes it in the history
+   again when it leaves the page: the parameter would be back with the browser's Back */
+function cleanedState(state: unknown): unknown {
+  if (
+    typeof state !== "object" ||
+    state === null ||
+    !("current" in state) ||
+    typeof state.current !== "string"
+  ) {
+    return state;
+  }
+  const { pathname, search, hash } = withoutProjectParam(state.current);
+  return { ...state, current: `${pathname}${search}${hash}` };
+}
+
+// Keeps the other parameters, the fragment and the rest of the router's history state
 function dropProjectParam(): void {
-  const url = new URL(globalThis.location.href);
-  if (url.searchParams.has(PROJECT_PARAM)) {
-    url.searchParams.delete(PROJECT_PARAM);
-    globalThis.history.replaceState(globalThis.history.state, "", url);
+  if (projectParam() !== undefined) {
+    const { history, location } = globalThis;
+    history.replaceState(cleanedState(history.state), "", withoutProjectParam(location.href));
   }
 }
 
