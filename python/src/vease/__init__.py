@@ -26,6 +26,12 @@ To keep one Vease open across scripts, start it once from a terminal:
 Vease.connect() then connects to it, and leaves it open on close(); so does
 Vease.connect("http://127.0.0.1:3000") for any running Vease.
 
+A cloud Vease needs its token too, which its Infos page shows with its URL:
+
+    Vease.connect("https://<host>/server", token="...")
+
+or Vease.connect() with $VEASE_URL and $VEASE_TOKEN set.
+
 To leave several Vease open, one per dataset, launch them with keep_open=True:
 
     for path in datasets:
@@ -65,6 +71,8 @@ from typing import Self
 from .client import (
     DEFAULT_READY_TIMEOUT,
     DEFAULT_REQUEST_TIMEOUT,
+    TOKEN_ENV,
+    URL_ENV,
     VeaseClient,
     VeaseError,
 )
@@ -147,31 +155,43 @@ class Vease:
         cls,
         url: str | None = None,
         *,
+        token: str | None = None,
         ready_timeout: float = DEFAULT_READY_TIMEOUT,
         request_timeout: float | None = DEFAULT_REQUEST_TIMEOUT,
         check_version: bool = True,
     ) -> Self:
         """Connect to a running Vease, which close() leaves open.
 
-        url: e.g. "http://127.0.0.1:3000"; without it, the Vease `python -m vease start`
-        started. Raises ConnectionError when no url is given and none was started, and
-        VersionMismatchError when that Vease is not the release this package drives, unless
+        url: e.g. "http://127.0.0.1:3000", or "https://<host>/server" for a cloud Vease;
+        without it, $VEASE_URL, else the Vease `python -m vease start` started.
+        token: the token of a cloud Vease; a desktop Vease needs none. Without it,
+        $VEASE_TOKEN is sent to $VEASE_URL, never to a url given here.
+
+        Raises ConnectionError when no url is given and none was started, VeaseError
+        (status_code 401) when the token is missing or wrong, and VersionMismatchError
+        when that Vease is not the release this package drives, unless
         check_version=False.
         """
+        url_name = "url"
+        env_url = os.environ.get(URL_ENV, "").strip()
+        if url is None and env_url:
+            url, url_name = env_url, f"${URL_ENV}"
+            if token is None:
+                token = os.environ.get(TOKEN_ENV)
         if url is None:
             session = running_session()
             if session is None:
                 raise ConnectionError(
                     "No running Vease was started with `python -m vease start`: "
-                    "start one so, pass its url, or use Vease.launch()"
+                    f"start one so, pass its url, set ${URL_ENV}, or use Vease.launch()"
                 )
             url = session.url
         if not url.startswith(("http://", "https://")):
             raise ValueError(
-                f"url must start with http:// or https://, got {url!r}; "
+                f"{url_name} must start with http:// or https://, got {url!r}; "
                 "to start Vease from a folder, use Vease.launch(folder)"
             )
-        client = VeaseClient(url, request_timeout)
+        client = VeaseClient(url, request_timeout, token)
         try:
             client.wait_until_ready(ready_timeout)
             _check(client, check_version)

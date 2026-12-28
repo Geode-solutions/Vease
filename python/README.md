@@ -35,7 +35,8 @@ python -m vease install
 `VersionMismatchError` for another version, saying which side to update
 (`check_version=False` skips the check). They also log a warning when a newer release is out,
 asking GitHub at most once a day; `$VEASE_NO_UPDATE_CHECK` turns that off. A package or a
-Vease built from a checkout (version 0.0.0) is never checked.
+Vease built from a checkout (version 0.0.0) is never checked, nor is a cloud Vease of version
+`latest` or `next`.
 
 ## Launch Vease or connect to a running one
 
@@ -62,6 +63,42 @@ vease = Vease.connect("http://127.0.0.1:3000")
 `PATH`, else the newest installed one. A started Vease logs to a temporary file:
 `vease.process.log_path`. `vease.mcp_url` is its MCP endpoint, for agents that drive Vease
 through tools.
+
+## Connect to a cloud Vease
+
+A cloud Vease refuses any request without its token. Connecting takes two values, which its
+Infos page shows under "Connect a script or an agent":
+
+- its URL, `https://<host>/server`;
+- its token.
+
+If you start the instance yourself, they are the `url` and `token` its start returns, the URL
+being `https://<url>/server`.
+
+```python
+vease = Vease.connect("https://<host>/server", token="...")
+```
+
+To keep them out of the script, set both in the environment, and call `Vease.connect()` without
+arguments:
+
+```bash
+export VEASE_URL="https://<host>/server"
+export VEASE_TOKEN="..."
+```
+
+`$VEASE_URL` goes before the Vease `python -m vease start` started, and `$VEASE_TOKEN` is only
+sent to `$VEASE_URL`, never to a URL passed to `Vease.connect()`. A missing or wrong token raises
+a `VeaseError` with `status_code` 401 at once.
+
+An agent connects to the MCP endpoint, `https://<host>/server/mcp` (`vease.mcp_url`), with the
+header `Authorization: Bearer <token>`. A script in any other language sends the same header to
+`https://<host>/server/api/controller/...`.
+
+Treat the token as a password: whoever has it controls this Vease.
+
+`vease.export` writes on the machine that runs Vease: with a cloud Vease, the file is not saved
+on yours.
 
 ## Log in
 

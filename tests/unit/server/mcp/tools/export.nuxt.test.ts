@@ -4,13 +4,14 @@ import os from "node:os";
 import path from "node:path";
 
 // Third party imports
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
+  SENT_JSON_HEADERS,
   controllerUrl,
   jsonResponse,
   sentRequest,
   stubControllerFetch,
 } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { exportedPath, writesTheExport } from "@vease_tests/utils/mcp_controller_requests";
 import { fakeMcpRequestExtra, identityMcpToolDefinition } from "@vease_tests/utils/server_utils";
 import tool from "@vease_server/mcp/tools/export";
@@ -53,7 +54,7 @@ describe("export MCP tool", () => {
     expect(sentRequest(fetchMock)).toStrictEqual({
       url: controllerUrl("export/screenshot"),
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: SENT_JSON_HEADERS,
       body: { filePath, includeBackground: false },
     });
     expect(result).toStrictEqual({
@@ -199,7 +200,7 @@ describe("export MCP tool", () => {
     expect(sentRequest(fetchMock)).toStrictEqual({
       url: controllerUrl("export/project"),
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: SENT_JSON_HEADERS,
       body: { filePath: "/tmp/scene.vease", overwrite: true },
     });
     expect(result).toBe("Exported the project to /tmp/scene.vease");

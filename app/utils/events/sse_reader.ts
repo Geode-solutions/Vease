@@ -17,16 +17,20 @@ interface SseConnection {
 interface SseStreamOptions {
   connection: () => SseConnection;
   onEvent: (event: string, data: string) => void;
-  // Failed attempts in a row before giving up, the first connection included
-  retries: number;
-  delayMs: number;
-  onFailed: () => void;
-  signal: AbortSignal;
+  // The wait before each reconnection in a row, the last one repeated. A connection that opened restarts the list
+  delaysMs: readonly number[];
+  // Failed attempts in a row before giving up, the first connection included. Never gives up by default
+  retries?: number;
+  onFailed?: () => void;
+  // Never stops by default
+  signal?: AbortSignal;
 }
 
 // The reconnection of EventSource as the app used it: 3 attempts in a row, 1 s apart
 const EVENT_STREAM_RETRIES = 3;
-const EVENT_STREAM_RETRY_DELAY_MS = 1000;
+const EVENT_STREAM_DELAY_MS = 1000;
+const EVENT_STREAM_DELAYS_MS = [EVENT_STREAM_DELAY_MS];
+const EVENT_STREAM_TYPE = "text/event-stream";
 const DEFAULT_EVENT_NAME = "message";
 const FIELD_SEPARATOR = ":";
 // Line ends are \n, \r\n or \r. A \r ending the buffer waits for the next chunk, which may start with \n
@@ -83,6 +87,20 @@ function createEventParser(
   };
 }
 
+function isEventStream(response: Response): boolean {
+  const [type = ""] = (response.headers.get("Content-Type") ?? "").split(";");
+  return type.trim().toLowerCase() === EVENT_STREAM_TYPE;
+}
+
+// Proxies cut idle streams: a drop after the opening is normal, a failed opening is not
+function logStreamError(opened: boolean, error: unknown): void {
+  if (opened) {
+    consola.debug("[SSE] Event stream dropped:", error);
+  } else {
+    consola.warn("[SSE] Event stream connection failed:", error);
+  }
+}
+
 // Whether the connection opened, before the back ended it or it broke. A failure is logged, unless aborted
 async function readStream(options: SseStreamOptions): Promise<boolean> {
   let opened = false;
@@ -92,6 +110,10 @@ async function readStream(options: SseStreamOptions): Promise<boolean> {
     if (!response.ok || response.body === null) {
       await response.body?.cancel();
       throw new Error(`HTTP ${response.status} ${response.statusText}`);
+    }
+    if (!isEventStream(response)) {
+      await response.body.cancel();
+      throw new Error("The response is not an event stream");
     }
     opened = true;
     const parse = createEventParser(options.onEvent);
@@ -104,21 +126,21 @@ async function readStream(options: SseStreamOptions): Promise<boolean> {
       }),
     );
   } catch (error) {
-    if (!options.signal.aborted) {
-      consola.warn("[SSE] Event stream connection failed:", error);
+    if (options.signal?.aborted !== true) {
+      logStreamError(opened, error);
     }
   }
   return opened;
 }
 
-// One step per connection attempt: every step but the first waits `delayMs`
-function connectionAttempts(delayMs: number): AsyncIterable<number> {
+// One step per connection attempt: every step but the first waits
+function connectionAttempts(nextDelayMs: () => number): AsyncIterable<number> {
   let attempt = 0;
   return {
     [Symbol.asyncIterator]: (): AsyncIterator<number> => ({
       async next(): Promise<IteratorResult<number>> {
         if (attempt > 0) {
-          await promiseTimeout(delayMs);
+          await promiseTimeout(nextDelayMs());
         }
         attempt += 1;
         return { done: false, value: attempt };
@@ -127,14 +149,18 @@ function connectionAttempts(delayMs: number): AsyncIterable<number> {
   };
 }
 
+function reconnectionDelay(delaysMs: readonly number[], failures: number): number {
+  return delaysMs[Math.min(failures, delaysMs.length) - 1] ?? 0;
+}
+
 // Unlike EventSource, fetch sends the headers the microservices require. Reconnects after a failure
 // Or the end of the stream, and gives up after `retries` failed attempts in a row
 async function readEventStream(options: SseStreamOptions): Promise<void> {
-  const { signal, retries, delayMs, onFailed } = options;
+  const { signal, delaysMs, retries = Number.POSITIVE_INFINITY, onFailed } = options;
   let failures = 0;
-  for await (const _ of connectionAttempts(delayMs)) {
+  for await (const _ of connectionAttempts(() => reconnectionDelay(delaysMs, failures))) {
     const opened = await readStream(options);
-    if (signal.aborted) {
+    if (signal?.aborted === true) {
       return;
     }
     // A connection that opened restarts the count
@@ -144,10 +170,10 @@ async function readEventStream(options: SseStreamOptions): Promise<void> {
       failures += 1;
     }
     if (failures >= retries) {
-      onFailed();
+      onFailed?.();
       return;
     }
   }
 }
 
-export { EVENT_STREAM_RETRIES, EVENT_STREAM_RETRY_DELAY_MS, readEventStream };
+export { EVENT_STREAM_DELAYS_MS, EVENT_STREAM_RETRIES, readEventStream };

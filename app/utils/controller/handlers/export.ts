@@ -9,9 +9,9 @@ import { withInstanceToken } from "@ogw_internal/utils/instance_token";
 
 // Local imports
 import { ControllerError, FAILED } from "@vease/utils/controller/errors";
+import { appServerHeaders, appServerUrl } from "@vease/utils/app_server_url";
 import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
 import type { Url } from "@ogw_front/types/files";
-import { appServerUrl } from "@vease/utils/app_server_url";
 import { getBackStore } from "@vease/utils/external_stores";
 
 type ScreenshotFormat = "png" | "jpg";
@@ -86,7 +86,11 @@ async function exportScreenshot(params: unknown): Promise<Record<string, never>>
   const { viewerId, params: request } = splitViewer<ExportScreenshotParams>(params);
   const { format, includeBackground, uploadUrl } = request;
   const blob = await screenshotBlob(targetViewer(viewerId), format, includeBackground);
-  await $fetch(appServerUrl(uploadUrl), { method: "POST", body: blob });
+  await $fetch(appServerUrl(uploadUrl), {
+    method: "POST",
+    body: blob,
+    headers: appServerHeaders(),
+  });
   return {};
 }
 
@@ -94,7 +98,11 @@ async function exportProject(params: unknown): Promise<Record<string, never>> {
   // oxlint-disable-next-line no-unsafe-type-assertion -- params are validated by the route schema
   const { uploadUrl } = params as ExportProjectParams;
   const blob = await projectBlob();
-  await $fetch(appServerUrl(uploadUrl), { method: "POST", body: blob });
+  await $fetch(appServerUrl(uploadUrl), {
+    method: "POST",
+    body: blob,
+    headers: appServerHeaders(),
+  });
   return {};
 }
 

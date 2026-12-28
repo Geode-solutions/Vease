@@ -1,4 +1,5 @@
 // Local imports
+import { appServerHeaders } from "@vease_server/utils/app_server_headers";
 import { getAppBaseUrl } from "@ogw_server/utils/server_config";
 
 interface CallControllerApiOptions {
@@ -74,6 +75,15 @@ function networkFailure(error: unknown, errorPrefix: string, afterLostConnection
   );
 }
 
+// The headers of the caller win
+function withAppServerHeaders(headers?: HeadersInit): Headers {
+  const requestHeaders = new Headers(appServerHeaders());
+  for (const [name, value] of new Headers(headers)) {
+    requestHeaders.set(name, value);
+  }
+  return requestHeaders;
+}
+
 async function callControllerApi(
   path: string,
   {
@@ -87,7 +97,11 @@ async function callControllerApi(
   try {
     const appBaseUrl = getAppBaseUrl();
     // oxlint-disable-next-line unicorn/no-invalid-fetch-options
-    const response = await fetch(`${appBaseUrl}${path}`, { method, headers, body });
+    const response = await fetch(`${appBaseUrl}${path}`, {
+      method,
+      headers: withAppServerHeaders(headers),
+      body,
+    });
 
     if (!response.ok) {
       const errorPayload: unknown = await response.json().catch(() => ({}));

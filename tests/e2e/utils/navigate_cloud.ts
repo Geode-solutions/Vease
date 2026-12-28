@@ -8,6 +8,7 @@ import { consola } from "consola";
 
 // Local imports
 import { MILLISECONDS, WAIT_TIMES } from "./navigate_config";
+import { isCloudRunResponse, saveInstanceToken } from "./instance_token";
 import { newBrowserPage } from "./navigate_page";
 import { savedSessionPath } from "./navigate_session";
 
@@ -62,7 +63,11 @@ async function loadCloudApp(page: Page): Promise<void> {
     loadAppButton,
     "Not signed in: the session saved by the sign-in-cloud setup project was not restored",
   ).toBeVisible({ timeout: WAIT_TIMES.cloud });
-  await loadAppButton.click();
+  const [cloudRunResponse] = await Promise.all([
+    page.waitForResponse(isCloudRunResponse, { timeout: WAIT_TIMES.cloud }),
+    loadAppButton.click(),
+  ]);
+  await saveInstanceToken(page, cloudRunResponse);
   consola.info(`Waiting up to ${WAIT_TIMES.cloud / MILLISECONDS} seconds for the app to load...`);
   await expect(page.getByTestId("layoutImportButton")).toBeEnabled({ timeout: WAIT_TIMES.cloud });
   await page.waitForFunction(() => document.readyState === "complete");

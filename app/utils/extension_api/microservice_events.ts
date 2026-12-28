@@ -1,6 +1,6 @@
 import {
+  EVENT_STREAM_DELAYS_MS,
   EVENT_STREAM_RETRIES,
-  EVENT_STREAM_RETRY_DELAY_MS,
   readEventStream,
 } from "@vease/utils/events/sse_reader";
 import type { ExtensionAPI, ExtensionMicroservice } from "./contract";
@@ -48,7 +48,7 @@ function openEventStream(
     }),
     onEvent: deliver,
     retries: EVENT_STREAM_RETRIES,
-    delayMs: EVENT_STREAM_RETRY_DELAY_MS,
+    delaysMs: EVENT_STREAM_DELAYS_MS,
     onFailed() {
       consola.error(
         `[ExtensionAPI] The event stream of "${store.$id}" failed after ${EVENT_STREAM_RETRIES} retries.`,

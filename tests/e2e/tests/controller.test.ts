@@ -1,5 +1,5 @@
 // Node imports
-import fs from "node:fs";
+import { openAsBlob } from "node:fs";
 import path from "node:path";
 
 // Third party imports
@@ -9,6 +9,8 @@ import { expect } from "@playwright/test";
 import {
   type AttributeSummary,
   type DataSummary,
+  controllerGet,
+  controllerPost,
   controllerUrl,
   expectOk,
   findPolygonAttribute,
@@ -42,22 +44,22 @@ test("controller drives the app", async ({ window }) => {
   await expect
     .poll(
       async () => {
-        const response = await window.request.get(controllerUrl(baseUrl, "data/list"));
-        return response.status();
+        const response = await controllerGet(window, controllerUrl(baseUrl, "data/list"));
+        return response.status;
       },
       { timeout: SUBSCRIBE_TIMEOUT, intervals: SUBSCRIBE_POLL_INTERVALS },
     )
     .toBe(HTTP_OK);
 
-  const load = await window.request.post(controllerUrl(baseUrl, "data/load"), {
-    multipart: {
-      file: {
-        name: inputFilename,
-        mimeType: "application/octet-stream",
-        buffer: fs.readFileSync(path.join(__dirname, "data", inputFilename)),
-      },
-    },
-  });
+  const form = new FormData();
+  form.append(
+    "file",
+    await openAsBlob(path.join(__dirname, "data", inputFilename), {
+      type: "application/octet-stream",
+    }),
+    inputFilename,
+  );
+  const load = await controllerPost(window, controllerUrl(baseUrl, "data/load"), form);
   // One entry per object of the file: this one holds a single surface
   const loaded = await expectOk<{ data: DataSummary[] }>(load);
 
@@ -66,40 +68,44 @@ test("controller drives the app", async ({ window }) => {
   const [{ id: dataId }] = loaded.response.data;
 
   const list = await expectOk<{ data: DataSummary[] }>(
-    await window.request.get(controllerUrl(baseUrl, "data/list")),
+    await controllerGet(window, controllerUrl(baseUrl, "data/list")),
   );
 
   expect(list.response.data).toHaveLength(1);
   expect(list.response.data[0]?.id).toBe(dataId);
 
   const details = await expectOk<{ attributes: AttributeSummary[] }>(
-    await window.request.get(controllerUrl(baseUrl, "data/details"), { params: { id: dataId } }),
+    await controllerGet(
+      window,
+      `${controllerUrl(baseUrl, "data/details")}?${new URLSearchParams({ id: dataId }).toString()}`,
+    ),
   );
   const attribute = findPolygonAttribute(details.response.attributes, polygonAttributeName);
 
   await expectOk(
-    await window.request.post(controllerUrl(baseUrl, "style/mesh/polygons/color"), {
-      data: { ids: [dataId], color: polygonsColor },
+    await controllerPost(window, controllerUrl(baseUrl, "style/mesh/polygons/color"), {
+      ids: [dataId],
+      color: polygonsColor,
     }),
   );
   await expectOk(
-    await window.request.post(
+    await controllerPost(
+      window,
       controllerUrl(baseUrl, `style/mesh/polygons/${attribute.location}/attribute`),
-      { data: { ids: [dataId], name: attribute.name } },
+      { ids: [dataId], name: attribute.name },
     ),
   );
   const lookAt = await expectOk<{ camera: { focalPoint: number[] } }>(
-    await window.request.post(controllerUrl(baseUrl, "view/look_at"), {
-      data: { id: dataId, direction: [0, 0, 1] },
+    await controllerPost(window, controllerUrl(baseUrl, "view/look_at"), {
+      id: dataId,
+      direction: [0, 0, 1],
     }),
   );
 
   expect(lookAt.response.camera.focalPoint).toHaveLength(3);
 
   await expectOk(
-    await window.request.post(controllerUrl(baseUrl, "view/orient"), {
-      data: { orientation: "zplus" },
-    }),
+    await controllerPost(window, controllerUrl(baseUrl, "view/orient"), { orientation: "zplus" }),
   );
 
   await waitForActionSettled(window, SETTLE_TIMEOUT);
