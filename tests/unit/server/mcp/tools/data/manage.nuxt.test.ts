@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
+  SENT_JSON_HEADERS,
   controllerUrl,
   jsonResponse,
   sentRequest,
   stubControllerFetch,
 } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { fakeMcpRequestExtra, identityMcpToolDefinition } from "@vease_tests/utils/server_utils";
 import { dataManageToolInput } from "@vease_tests/utils/mcp_tool_inputs";
 import tool from "@vease_server/mcp/tools/data/manage";
@@ -53,7 +54,7 @@ describe("manage-data MCP tool", () => {
     expect(sentRequest(fetchMock)).toStrictEqual({
       url: controllerUrl("data/create"),
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: SENT_JSON_HEADERS,
       body: { kind: "curve", name: "path", points: POINTS, closed: true },
     });
     expect(result).toBe(`Data managed (create): {"id":"${DATA_ID}","name":"path"}`);

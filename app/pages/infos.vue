@@ -2,6 +2,7 @@
 import type { PackageName, PackageVersion } from "@ogw_front/types/server";
 import { getBackStore, getInfraStore } from "@vease/utils/external_stores";
 import CopyButton from "@ogw_front/components/CopyButton.vue";
+import ExternalAccess from "@vease/components/ExternalAccess.vue";
 import PageHeader from "@vease/components/Layout/PageHeader.vue";
 import { Status } from "@ogw_front/utils/status";
 import UpdateSettings from "@vease/components/Updater/UpdateSettings.vue";
@@ -105,6 +106,8 @@ runFunctionWhenMicroservicesConnected(() => {
               </div>
             </v-card-text>
           </v-card>
+
+          <ExternalAccess />
 
           <UpdateSettings v-if="updaterAvailable" />
 

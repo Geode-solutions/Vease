@@ -120,8 +120,8 @@ function meshSearchSources(
       "componentIds only applies to model corners, lines, surfaces, blocks",
     );
   }
-  const available = meshTargetsOf(item.data_id, viewerId);
-  if (target !== undefined && !available.some((element) => element === target)) {
+  const available: TargetName[] = meshTargetsOf(item.data_id, viewerId);
+  if (target !== undefined && !available.includes(target)) {
     throw new ControllerError(
       `"${target}" is not available on "${item.name}"; available: ${available.join(", ")}`,
     );

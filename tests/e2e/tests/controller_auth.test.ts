@@ -10,7 +10,12 @@ import {
   backToViewerWhenLoginRequired,
   logOutWhenLoginRequired,
 } from "@vease_tests/utils/login_gate";
-import { controllerUrl, expectOk } from "@vease_tests/utils/controller_api";
+import {
+  controllerGet,
+  controllerPost,
+  controllerUrl,
+  expectOk,
+} from "@vease_tests/utils/controller_api";
 import { fetchCustomToken } from "@vease_tests/utils/cloud_api";
 import { getUserCredentials } from "@vease_tests/utils/navigate_sign_in";
 import { test } from "@vease_tests/utils/fixtures";
@@ -48,8 +53,8 @@ test("controller signs the tab in with a custom token", async ({ window }) => {
   await expect
     .poll(
       async () => {
-        const response = await window.request.get(controllerUrl(baseUrl, "data/list"));
-        return response.status();
+        const response = await controllerGet(window, controllerUrl(baseUrl, "data/list"));
+        return response.status;
       },
       { timeout: SUBSCRIBE_TIMEOUT, intervals: SUBSCRIBE_POLL_INTERVALS },
     )
@@ -59,11 +64,8 @@ test("controller signs the tab in with a custom token", async ({ window }) => {
 
   const customToken = await fetchCustomToken(window, email, password);
 
-  // The custom token goes in the body, which Playwright leaves out of its errors
   const login = await expectOk<{ email: string }>(
-    await window.request.post(controllerUrl(baseUrl, "auth/login"), {
-      data: { customToken },
-    }),
+    await controllerPost(window, controllerUrl(baseUrl, "auth/login"), { customToken }),
   );
 
   // Firebase may store the email in another case than the environment gives it

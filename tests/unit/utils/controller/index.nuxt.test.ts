@@ -1,16 +1,19 @@
 import { COMMAND_TIMEOUT_MS, commandMessage } from "@vease_tests/utils/controller_client_harness";
+import { HEADERS_BY_MODE, startInstance } from "@vease_tests/utils/instance_token_modes";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { controllerHandlers, handleCommandMessage } from "@vease/utils/controller/index";
-import { createError, readBody } from "h3";
+import { createError, getRequestHeader, readBody } from "h3";
 import { ControllerError } from "@vease/utils/controller/errors";
 import { appServerUrl } from "@vease/utils/app_server_url";
 import { fetchErrorOf } from "@vease_tests/utils/fetch_error";
 import { registerEndpoint } from "@nuxt/test-utils/runtime";
+import { setupActivePinia } from "@vease_tests/utils";
 
 vi.setConfig({ testTimeout: 10_000 });
 
 // RegisterEndpoint only serves relative URLs: the reply keeps its route, the stream gets the cloud app server
-vi.mock(import("@vease/utils/app_server_url"), () => ({
+vi.mock(import("@vease/utils/app_server_url"), async (importOriginal) => ({
+  ...(await importOriginal()),
   appServerUrl: vi.fn<(route: string) => string>(),
 }));
 
@@ -21,6 +24,7 @@ const NOT_FOUND = 404;
 describe("controller client", () => {
   let failNextReply = false;
   const replyMock = vi.fn<(body: unknown) => void>();
+  const replyAuthorization = vi.fn<(header: string | undefined) => void>();
 
   registerEndpoint("/api/controller/internal/commands/reply", {
     method: "POST",
@@ -29,6 +33,7 @@ describe("controller client", () => {
         failNextReply = false;
         throw createError({ statusCode: 500 });
       }
+      replyAuthorization(getRequestHeader(event, "authorization"));
       replyMock(await readBody(event));
       return {};
     },
@@ -36,6 +41,8 @@ describe("controller client", () => {
 
   beforeEach(() => {
     replyMock.mockReset();
+    replyAuthorization.mockReset();
+    setupActivePinia();
     failNextReply = false;
     vi.mocked(appServerUrl).mockImplementation((route) => route);
   });
@@ -62,6 +69,20 @@ describe("controller client", () => {
     });
     expect(appServerUrl).toHaveBeenCalledWith("/api/controller/internal/commands/reply");
   });
+
+  test.each(HEADERS_BY_MODE)(
+    "replies with the headers $headers in $mode mode",
+    async ({ mode, headers }) => {
+      startInstance(mode);
+      controllerHandlers.fake = vi.fn<() => Promise<unknown>>().mockResolvedValue("a");
+      handleCommandMessage(commandMessage("r1", "fake"));
+      await vi.waitFor(() => {
+        expect(replyMock).toHaveBeenCalledWith(expect.anything());
+      });
+
+      expect(replyAuthorization.mock.calls).toStrictEqual([[headers.Authorization]]);
+    },
+  );
 
   test("replies with the error message when the handler throws", async () => {
     controllerHandlers.fake = vi.fn<() => Promise<unknown>>().mockRejectedValue(new Error("boom"));
