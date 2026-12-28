@@ -76,7 +76,12 @@ function isDisabled(testId: string): boolean {
   return get(testId).hasAttribute("disabled");
 }
 
+/* With a frozen clock, Vue takes the click for one older than the button: it skips the listener once
+   a parent has handled the event, as the tab bar of Vuetify does */
 async function click(testId: string): Promise<void> {
+  if (vi.isFakeTimers()) {
+    vi.advanceTimersByTime(1);
+  }
   get(testId).click();
   await flushPromises();
 }
