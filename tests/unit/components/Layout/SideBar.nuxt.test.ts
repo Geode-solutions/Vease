@@ -6,6 +6,7 @@ import { navigateTo } from "#app/composables/router";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import type { useAuth } from "@vease/composables/auth";
+import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -141,5 +142,24 @@ describe("sidebar component", () => {
     const dropEvent = new Event("drop", { bubbles: true });
     secondBtn?.element.dispatchEvent(dropEvent);
     await wrapper.vm.$nextTick();
+    const [first] = wrapper.findAll(".icon-style");
+
+    expect(first?.attributes("data-testid")).toBe("dataManagerNavButton");
+    // The search clicks the button of its feature
+    expect(useFeaturesStore().buttonOf("sideBar.dataManager")).toBe(first?.element);
+  });
+
+  test("the button of an open panel is pressed", async () => {
+    const wrapper = mountSideBar();
+    const chatButton = wrapper.get("[data-testid='chatNavButton']");
+
+    expect(chatButton.attributes("aria-pressed")).toBe("false");
+
+    await chatButton.trigger("click");
+
+    expect(chatButton.attributes("aria-pressed")).toBe("true");
+    expect(
+      wrapper.get("[data-testid='infosNavButton']").attributes("aria-pressed"),
+    ).toBeUndefined();
   });
 });

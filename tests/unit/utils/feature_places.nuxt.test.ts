@@ -15,6 +15,14 @@ describe("the places of the features", () => {
     expect(isInContextMenu(id)).toBe(expected);
   });
 
+  test.each([
+    ["viewers.two", "featureSearch.currentLayout"],
+    ["viewers.sync", "featureSearch.singleViewer"],
+    ["viewers.link", "featureSearch.singleViewer"],
+  ])("says why the button of %s is missing", (id, message) => {
+    expect(missingButtonMessage(id)).toBe(message);
+  });
+
   test.each(LOCALES)("says in %s what to do when a button is missing", async (locale) => {
     const { $i18n } = useNuxtApp();
     await $i18n.loadLocaleMessages(locale);

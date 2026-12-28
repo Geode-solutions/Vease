@@ -125,7 +125,8 @@
     "onObject": "Right-click an object, in the view or in the object tree: the way to “{name}” stands out in its menu.",
     "onScene": "Right-click the background of the view: the way to “{name}” stands out in its menu.",
     "noObject": "Import an object to use this feature: {name}",
-    "singleViewer": "Show several viewers to use this feature: {name}"
+    "singleViewer": "Show several viewers to use this feature: {name}",
+    "currentLayout": "The viewers are already laid out this way: {name}"
   },
   "preferences": {
     "title": "Preferences",

@@ -92,7 +92,8 @@ function useOpenFeature(): (feature: Feature) => Promise<void> {
     userInterfaceStore.closeAllDrawers();
     const button = await featureButton(feature.id);
     const { name } = featureText(feature);
-    if (button && feature.repeated !== true) {
+    // The button of what is already open would close it
+    if (button && feature.repeated !== true && button.getAttribute("aria-pressed") !== "true") {
       button.click();
       return;
     }

@@ -125,7 +125,8 @@
     "onObject": "Faites un clic droit sur un objet, dans la vue ou dans l’arbre : le chemin vers « {name} » ressort dans son menu.",
     "onScene": "Faites un clic droit sur le fond de la vue : le chemin vers « {name} » ressort dans son menu.",
     "noObject": "Importez un objet pour utiliser cette fonctionnalité : {name}",
-    "singleViewer": "Affichez plusieurs vues pour utiliser cette fonctionnalité : {name}"
+    "singleViewer": "Affichez plusieurs vues pour utiliser cette fonctionnalité : {name}",
+    "currentLayout": "Les vues sont déjà affichées ainsi : {name}"
   },
   "preferences": {
     "title": "Préférences",

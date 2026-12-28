@@ -99,9 +99,12 @@ function onFocusOut({ relatedTarget }: FocusEvent): void {
   }
 }
 
-// The result under the mouse may be gone, without any mouseleave
+// The result under the mouse may be gone, without any mouseleave. Once closed, the highlight is not the one of the search:
+// It shows the way to the chosen feature
 watch(results, () => {
-  highlight();
+  if (open.value) {
+    highlight();
+  }
 });
 onBeforeUnmount(close);
 </script>

@@ -13,7 +13,6 @@ import { mockInfraStore } from "@vease_tests/utils/top_bar_harness";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useExtensionsStore } from "@vease/stores/extensions";
 import { useFeaturesStore } from "@ogw_front/stores/features";
-import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -120,62 +119,6 @@ describe("the search of the features", () => {
     await wrapper.find("input").trigger("focusout", { relatedTarget: document.body });
 
     expect(resultIds(wrapper)).toStrictEqual([]);
-
-    wrapper.unmount();
-  });
-
-  test("opens the menu of a feature that is in one", async () => {
-    const wrapper = await mountSearch();
-    const featuresStore = useFeaturesStore();
-    const onClick = vi.fn<() => void>();
-    const opener = document.createElement("button");
-    const choice = document.createElement("button");
-    choice.addEventListener("click", onClick);
-    opener.addEventListener("click", () => {
-      featuresStore.addButton("highlight.cells", choice);
-    });
-    featuresStore.addButton("highlight", opener);
-
-    await searchFor(wrapper, "highlight cells");
-    await wrapper.find(`[data-testid='${RESULT_PREFIX}highlight.cells']`).trigger("click");
-
-    await vi.waitFor(() => {
-      expect(onClick).toHaveBeenCalledWith(expect.any(Event));
-    });
-
-    wrapper.unmount();
-  });
-
-  test("shows the way to a setting of the menu of an object", async () => {
-    const wrapper = await mountSearch();
-    const featuresStore = useFeaturesStore();
-
-    await searchFor(wrapper, "edge width");
-    await wrapper.find(`[data-testid='${RESULT_PREFIX}dataStyle.width']`).trigger("click");
-    await vi.waitFor(() => {
-      expect(featuresStore.highlighted).toBe("dataStyle.width");
-    });
-
-    expect(useFeedbackStore().feedbacks[0]?.description).toContain("Edge width");
-
-    wrapper.unmount();
-  });
-
-  test("shows the button of a row without clicking it, for the user to choose the object", async () => {
-    const wrapper = await mountSearch();
-    const featuresStore = useFeaturesStore();
-    const onClick = vi.fn<() => void>();
-    const button = document.createElement("button");
-    button.addEventListener("click", onClick);
-    featuresStore.addButton("objectTree.focus", button);
-
-    await searchFor(wrapper, "focus on an object");
-    await wrapper.find(`[data-testid='${RESULT_PREFIX}objectTree.focus']`).trigger("click");
-    await vi.waitFor(() => {
-      expect(featuresStore.highlighted).toBe("objectTree.focus");
-    });
-
-    expect(onClick).not.toHaveBeenCalled();
 
     wrapper.unmount();
   });

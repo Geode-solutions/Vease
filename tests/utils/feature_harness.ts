@@ -1,4 +1,5 @@
 import { APP_FEATURES, toolFeature } from "@vease/utils/app_features";
+import { getActivePinia, setActivePinia } from "pinia";
 import { markRaw, nextTick } from "vue";
 import FeatureSearch from "@vease/components/Layout/FeatureSearch.vue";
 import { flushPromises } from "@vue/test-utils";
@@ -30,17 +31,22 @@ function registerAppFeatures(): void {
   featuresStore.register(() => userInterfaceStore.activeTools.map((tool) => toolFeature(tool)));
 }
 
+// The languages load with the stores of the Nuxt app: the test goes back to its own ones
 async function mountSearch(): Promise<Wrapper> {
+  const pinia = getActivePinia();
   const wrapper = mountWithPlugins(FeatureSearch, { attachTo: document.body });
   await flushPromises();
+  setActivePinia(pinia);
   return wrapper;
 }
 
 async function searchFor(wrapper: Wrapper, query: string): Promise<void> {
   const field = wrapper.find("input");
   field.element.focus();
+  const pinia = getActivePinia();
   await field.setValue(query);
   await nextTick();
+  setActivePinia(pinia);
 }
 
 function resultIds(wrapper: Wrapper): string[] {

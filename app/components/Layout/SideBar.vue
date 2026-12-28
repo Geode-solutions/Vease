@@ -11,10 +11,12 @@ import { useUserInterfaceStore } from "@vease/stores/user_interface";
 interface SidebarPage {
   title: Title;
   icon: IconName;
-  testId?: TestId;
+  testId: TestId;
   feature?: FeatureId;
   badge?: () => Count;
   isActive?: () => boolean;
+  // Its button opens a panel, and closes it
+  isToggle?: boolean;
   click: () => unknown;
 }
 
@@ -68,6 +70,7 @@ const bottomPages = computed(() => {
       testId: "chatNavButton",
       feature: "sideBar.chat",
       isActive: (): boolean => userInterfaceStore.showChatPiP,
+      isToggle: true,
       click: (): unknown => userInterfaceStore.setShowChatPiP(!userInterfaceStore.showChatPiP),
     },
     {
@@ -77,6 +80,7 @@ const bottomPages = computed(() => {
       feature: "sideBar.activity",
       badge: (): number => activityStore.unseen_errors,
       isActive: (): boolean => userInterfaceStore.showActivityPiP,
+      isToggle: true,
       click: (): unknown =>
         userInterfaceStore.setShowActivityPiP(!userInterfaceStore.showActivityPiP),
     },
@@ -138,7 +142,7 @@ function onDrop(event: DragEvent, dropIndex: Index): void {
       style="width: 100%"
       @mousedown.stop
     >
-      <div v-for="(item, index) in topPages" :key="index" class="mb-2 rail-item">
+      <div v-for="(item, index) in topPages" :key="item.testId" class="mb-2 rail-item">
         <span v-if="item.isActive?.()" class="rail-item__bar" aria-hidden="true" />
         <v-btn
           icon
@@ -162,7 +166,7 @@ function onDrop(event: DragEvent, dropIndex: Index): void {
 
       <v-spacer />
 
-      <div v-for="(item, index) in bottomPages" :key="index" class="mb-2 rail-item">
+      <div v-for="item in bottomPages" :key="item.testId" class="mb-2 rail-item">
         <span v-if="item.isActive?.()" class="rail-item__bar" aria-hidden="true" />
         <!-- On the button, not the icon: the count sits on the edge of the circle -->
         <v-badge
@@ -178,6 +182,7 @@ function onDrop(event: DragEvent, dropIndex: Index): void {
             :color="item.isActive?.() ? 'primary' : undefined"
             :variant="item.isActive?.() ? 'tonal' : 'text'"
             :data-testid="item.testId"
+            :aria-pressed="item.isToggle ? item.isActive?.() : undefined"
             @click="item.click"
             class="icon-style"
             :width="BUTTON_SIZE"
