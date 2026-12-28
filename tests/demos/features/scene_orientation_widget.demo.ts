@@ -1,7 +1,7 @@
 import { BACKGROUND, READING_MS, RESULT_MS, openSettings, prepareModel } from "@vease_demos/scene";
 import { demo } from "@vease_demos/demo";
 
-demo("sceneOrientationWidget", {
+demo("scene.orientationWidget", {
   prepare: prepareModel,
   play: async (tools) => {
     const { window, camera, hand } = tools;

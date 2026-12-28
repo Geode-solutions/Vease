@@ -2,7 +2,7 @@ import { BACKGROUND, RESULT_MS, SCALE_AREA, openSettings, prepareScale } from "@
 import { chooseIn } from "@vease_demos/coloring";
 import { demo } from "@vease_demos/demo";
 
-demo("sceneFont", {
+demo("scene.font", {
   prepare: prepareScale,
   play: async (tools) => {
     const settings = await openSettings(tools, BACKGROUND, "sceneTextMenu");

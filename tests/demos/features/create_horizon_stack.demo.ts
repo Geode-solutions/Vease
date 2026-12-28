@@ -3,7 +3,7 @@ import { demo } from "@vease_demos/demo";
 
 const HORIZONS = ["Top Jurassic", "Top Triassic"];
 
-demo("createHorizonStack", {
+demo("create.horizonStack", {
   prepare: prepareModel,
   play: async (tools) => {
     const { window, camera, hand } = tools;

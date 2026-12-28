@@ -1,20 +1,24 @@
-import { APP_FEATURES, DEMOS, toolFeature } from "@vease/utils/app_features";
+import { APP_FEATURES, toolFeature } from "@vease/utils/app_features";
+import { demoFeatures, demoFile, demoFiles } from "@vease_tests/demos/demo_files";
 import { describe, expect, test, vi } from "vitest";
-import type { FeatureId } from "@ogw_front/types/features";
+import { featuresWithTexts, readMessages } from "@ogw_tests/unit/helpers/feature_messages";
 import { TOOLS } from "@vease/utils/create_tools";
-import { demoNames } from "@vease_tests/demos/demo_files";
+import { createRequire } from "node:module";
 import { featureGroup } from "@ogw_front/utils/feature_ids";
 import fs from "node:fs";
+import { missingFeatureTexts } from "@geode/opengeodeweb-front/modules/features/missing_texts.ts";
 import path from "node:path";
 import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-// The features that have no demo on purpose, each with its reason
-const WITHOUT_DEMO: FeatureId[] = [];
-
 const LOCALES = ["en", "fr"] as const;
-const APP_DIRECTORY = path.resolve(import.meta.dirname, "../../../app");
+const PACKAGE = path.resolve(import.meta.dirname, "../../..");
+const APP_DIRECTORY = path.join(PACKAGE, "app");
+const FRONT_PACKAGE = path.dirname(
+  createRequire(import.meta.url).resolve("@geode/opengeodeweb-front/package.json"),
+);
+const PACKAGES = [PACKAGE, FRONT_PACKAGE];
 const features = [...APP_FEATURES, ...TOOLS.map((tool) => toolFeature(tool))];
 const ids = features.map(({ id }) => id);
 
@@ -32,26 +36,35 @@ function openedGroups(): string[] {
 }
 
 describe("the features of Vease", () => {
-  test("every feature has a demo, unless it is excluded here", () => {
-    const withoutDemo = features.filter(({ videos }) => videos === undefined).map(({ id }) => id);
-
-    expect(withoutDemo).toStrictEqual(WITHOUT_DEMO);
-    expect(ids).toStrictEqual(expect.arrayContaining(Object.keys(DEMOS)));
+  test("every feature has a demo, and every demo a feature", () => {
+    expect(demoFeatures().toSorted()).toStrictEqual(ids.toSorted());
   });
 
-  test("the videos of the cards are the ones the demos record", () => {
-    expect(new Set(Object.values(DEMOS))).toStrictEqual(new Set(demoNames()));
+  test("the file of a demo is named after its feature", () => {
+    expect(demoFiles().toSorted()).toStrictEqual(ids.map((id) => demoFile(id)).toSorted());
   });
 
   test.each(LOCALES)("every feature has its texts in %s", (locale) => {
     const { featureText } = useFeatureTexts();
+    const [missing = [], missingInFront = []] = PACKAGES.map((directory) =>
+      missingFeatureTexts(features, readMessages(directory, locale)),
+    );
+    const sameTexts = features.filter((feature) => {
+      const { summary, description } = featureText(feature, locale);
+      return description === summary;
+    });
 
-    for (const feature of features) {
-      const { name, summary, description, keywords } = featureText(feature, locale);
+    expect(missing.filter((key) => missingInFront.includes(key))).toStrictEqual([]);
+    expect(sameTexts).toStrictEqual([]);
+  });
 
-      expect([name, summary, description, ...keywords].join(" ")).not.toContain("features.");
-      expect(description).not.toBe(summary);
-    }
+  // Otherwise the build does not see its button
+  test("every text is the one of a feature", () => {
+    const withTexts = PACKAGES.flatMap((directory) =>
+      featuresWithTexts(readMessages(directory, "en")),
+    );
+
+    expect(withTexts.toSorted()).toStrictEqual(ids.toSorted());
   });
 
   test("the buttons that open a menu name a group that has features", () => {

@@ -53,7 +53,7 @@ jobs:
         run: npm run build:browser
       - name: Record
         run: |
-          xvfb-run -n 99 --server-args="-screen 0 1920x1080x24" npm run demos -- chat extensions --project=${{ matrix.language }}-light
+          xvfb-run -n 99 --server-args="-screen 0 1920x1080x24" npm run demos -- side_bar_chat side_bar_extensions --project=${{ matrix.language }}-light
         env:
           GEODE_USER_EMAIL: ${{ secrets.GEODE_USER_EMAIL }}
           GEODE_USER_PASSWORD: ${{ secrets.GEODE_USER_PASSWORD }}

@@ -3,7 +3,7 @@ import { demo } from "@vease_demos/demo";
 
 const SAVING_MS = 600;
 
-demo("projectExport", {
+demo("project.export", {
   prepare: prepareModel,
   play: async (tools) => {
     const { window, camera, hand } = tools;

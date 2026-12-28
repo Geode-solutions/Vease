@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { toolFeature, toolFeatureId } from "@vease/utils/app_features";
 import FeatureInfoButton from "@ogw_front/components/Feature/InfoButton.vue";
 import FeatureMark from "@ogw_front/components/Feature/Mark.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
+import { toolFeature } from "@vease/utils/app_features";
 import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
 import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
@@ -18,6 +18,7 @@ const tools = computed(() =>
   }),
 );
 const selectedTool = ref<string | undefined>(undefined);
+const openedTool = computed(() => tools.value.find(({ id }) => id === selectedTool.value));
 
 function getToolComponent(toolId): unknown {
   return userInterfaceStore.toolsDefinitions.find((tool) => tool.id === toolId)?.component;
@@ -67,10 +68,10 @@ watch(
 );
 
 watch(
-  selectedTool,
-  (toolId) => {
-    if (toolId !== undefined) {
-      featuresStore.markViewed(toolFeatureId(toolId));
+  () => openedTool.value?.feature,
+  (feature) => {
+    if (feature !== undefined) {
+      featuresStore.markViewed(feature);
     }
   },
   { immediate: true },
@@ -167,7 +168,7 @@ function handleEscape(): void {
           <v-icon size="16">ph-arrow-left</v-icon>
         </v-btn>
       </GlassCard>
-      <FeatureInfoButton :feature="toolFeatureId(selectedTool)" />
+      <FeatureInfoButton v-if="openedTool" :feature="openedTool.feature" />
     </div>
     <GlassCard
       variant="panel"

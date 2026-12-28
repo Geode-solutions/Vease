@@ -8,7 +8,7 @@ const POINTS = [
   { x: 1080, y: 720 },
 ];
 
-demo("createPolygonalSurface", {
+demo("create.polygonalSurface", {
   prepare: prepareModel,
   play: async (tools) => {
     const { window, camera, hand } = tools;

@@ -7,7 +7,7 @@ const POINTS = [
   { x: 1130, y: 590 },
 ];
 
-demo("createPoint", {
+demo("create.point", {
   prepare: prepareModel,
   play: async (tools) => {
     await createByPicking(tools, "Point", POINTS);

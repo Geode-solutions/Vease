@@ -2,7 +2,7 @@ import { prepareViewers, turnViewer } from "@vease_demos/viewers";
 import { clickToolbar } from "@vease_demos/scene";
 import { demo } from "@vease_demos/demo";
 
-demo("viewersSync", {
+demo("viewers.sync", {
   prepare: async (window) => {
     await prepareViewers(window, 3);
   },

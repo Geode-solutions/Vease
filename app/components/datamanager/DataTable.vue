@@ -177,7 +177,7 @@ function formatFullDate(dateStr: CreationDate | undefined): string {
             @click.stop="emit('toggle-visibility-selected')"
           >
             <v-icon size="16">{{ isAllVisible ? "ph-fill ph-eye" : "ph-eye-slash" }}</v-icon>
-            <FeatureTooltip feature="dataManager.visibility" location="top" />
+            <FeatureTooltip feature="dataManager.visibility" icon="ph-fill ph-eye" location="top" />
           </v-btn>
         </div>
       </template>
@@ -293,7 +293,7 @@ function formatFullDate(dateStr: CreationDate | undefined): string {
             @click.stop="emit('focus-camera', item)"
           >
             <v-icon size="18">ph-target</v-icon>
-            <FeatureTooltip feature="dataManager.focus" location="top" />
+            <FeatureTooltip feature="dataManager.focus" icon="ph-target" repeated location="top" />
           </v-btn>
 
           <v-btn
@@ -305,7 +305,12 @@ function formatFullDate(dateStr: CreationDate | undefined): string {
             @click.stop="emit('isolate', item)"
           >
             <v-icon size="18">ph-funnel-simple</v-icon>
-            <FeatureTooltip feature="dataManager.isolate" location="top" />
+            <FeatureTooltip
+              feature="dataManager.isolate"
+              icon="ph-funnel-simple"
+              repeated
+              location="top"
+            />
           </v-btn>
 
           <v-btn

@@ -5,7 +5,7 @@ import { pickShade } from "@vease_demos/coloring";
 // Along the hues
 const BLUE_RATIO = 0.6;
 
-demo("sceneBackground", {
+demo("scene.background", {
   prepare: prepareModel,
   play: async (tools) => {
     const settings = await openSettings(tools, BACKGROUND, "sceneBackgroundMenu");

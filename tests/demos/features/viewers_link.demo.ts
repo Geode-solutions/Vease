@@ -3,7 +3,7 @@ import { READING_MS } from "@vease_demos/scene";
 import { demo } from "@vease_demos/demo";
 import { getSyncBridges } from "#ogw_e2e/viewers.js";
 
-demo("viewersLink", {
+demo("viewers.link", {
   prepare: async (window) => {
     await prepareViewers(window, 3);
   },

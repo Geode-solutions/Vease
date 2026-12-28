@@ -1,16 +1,16 @@
 # Demo videos
 
 The videos of the feature cards. Each file of `features/` plays one feature the way a user would, in English and
-French, in the light and dark themes, and is linked to the feature catalogue (`app/utils/app_features.ts`) by its name: `clipping_planes.demo.ts`
-records `clippingPlanes`.
+French, in the light and dark themes. It has the id of the feature: `project_export.demo.ts` calls
+`demo("project.export", ...)` and records `project.export.en.light.webm`.
 
 `ffmpeg` is needed. The demos run the built app, like the e2e tests:
 
 ```bash
 npm run build:browser
-npm run demos                                         # every video
-npm run demos -- clipping_planes                      # one feature, every language and theme
-npm run demos -- clipping_planes --project=fr-dark    # one video
+npm run demos                                                      # every video
+npm run demos -- viewer_tools_clipping_planes                      # one feature, every language and theme
+npm run demos -- viewer_tools_clipping_planes --project=fr-dark    # one video
 ```
 
 The chat and the extensions are only shown to a signed in user: their demos fail without a session. As in the e2e tests,
@@ -32,4 +32,14 @@ The videos are written in `demo-results/`. To see them in the app, copy the `*.w
 Before each release, `Prepare deploy` runs the `Demo videos` workflow on `master`: it records them all, commits the new
 ones and the ones that changed by more than 5%, and reports them on Slack. It can also be started by hand, on any branch.
 
-A feature without a demo fails `tests/unit/utils/app_features.nuxt.test.ts`, unless it is excluded there.
+## A new feature
+
+1. Its button: `<FeatureTooltip feature="project.export" icon="ph-upload-simple" />`. The build lists every
+   `FeatureTooltip` of OpenGeodeWeb-Front and Vease, for the search, the chat and the cards. Write the id in full: the
+   build fails when it is computed.
+2. Its texts in the `en.json` and `fr.json` of the repository of the button, under `features.project.export`: `name`,
+   `summary`, `description` and `keywords`.
+3. Its demo, here.
+
+A feature without its texts or its demo is reported when the dev server starts, and fails
+`tests/unit/utils/app_features.nuxt.test.ts`.

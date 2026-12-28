@@ -82,7 +82,11 @@ defineExpose({
         @click="enterPiP"
       >
         <v-icon size="30">ph-picture-in-picture</v-icon>
-        <FeatureTooltip feature="dataManager.pictureInPicture" location="top" />
+        <FeatureTooltip
+          feature="dataManager.pictureInPicture"
+          icon="ph-picture-in-picture"
+          location="top"
+        />
       </v-btn>
     </v-tabs>
 

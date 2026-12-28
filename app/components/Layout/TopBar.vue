@@ -91,7 +91,7 @@ function onImportFileSelected(event): void {
               data-testid="importProjectButton"
               @click="triggerImport()"
             >
-              <FeatureTooltip feature="project.import" location="right" />
+              <FeatureTooltip feature="project.import" icon="ph-download-simple" location="right" />
             </v-list-item>
             <v-list-item
               prepend-icon="ph-upload-simple"
@@ -100,7 +100,7 @@ function onImportFileSelected(event): void {
               data-testid="exportProjectButton"
               @click="triggerExport()"
             >
-              <FeatureTooltip feature="project.export" location="right" />
+              <FeatureTooltip feature="project.export" icon="ph-upload-simple" location="right" />
             </v-list-item>
           </v-list>
         </GlassCard>

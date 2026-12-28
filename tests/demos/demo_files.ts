@@ -10,26 +10,38 @@ const THEMES = ["light", "dark"] as const;
 type DemoLanguage = (typeof LANGUAGES)[number];
 type DemoTheme = (typeof THEMES)[number];
 
-type DemoName = string;
+// The id of a feature
+type DemoFeature = string;
 type VideoFile = string;
 
-// Clipping_planes.demo.ts records the feature "clippingPlanes"
-function demoNames(): DemoName[] {
-  return fs
-    .readdirSync(FEATURES_DIRECTORY)
-    .filter((file) => file.endsWith(DEMO_EXTENSION))
-    .map((file) =>
-      path
-        .basename(file, DEMO_EXTENSION)
-        .replaceAll(/_(?<letter>\w)/gu, (_, letter: string) => letter.toUpperCase()),
-    );
+// Project_export.demo.ts has the demo of the feature "project.export"
+function demoFile(feature: DemoFeature): string {
+  const name = feature
+    .replaceAll(".", "_")
+    .replaceAll(/[A-Z]/gu, (letter) => `_${letter.toLowerCase()}`);
+  return `${name}${DEMO_EXTENSION}`;
 }
 
-function demoVideos(): VideoFile[] {
-  return demoNames().flatMap((name) =>
-    LANGUAGES.flatMap((language) => THEMES.map((theme) => `${name}.${language}.${theme}.webm`)),
+function demoFiles(): string[] {
+  return fs.readdirSync(FEATURES_DIRECTORY).filter((file) => file.endsWith(DEMO_EXTENSION));
+}
+
+// The features that have a demo: demo("project.export", ...)
+function demoFeatures(): DemoFeature[] {
+  return demoFiles().flatMap((file) =>
+    [
+      ...fs
+        .readFileSync(path.join(FEATURES_DIRECTORY, file), "utf8")
+        .matchAll(/^demo\("(?<feature>[^"]+)"/gmu),
+    ].map((match) => match.groups?.feature ?? ""),
   );
 }
 
-export { LANGUAGES, THEMES, demoNames, demoVideos };
-export type { DemoLanguage, DemoName, DemoTheme, VideoFile };
+function demoVideos(): VideoFile[] {
+  return demoFeatures().flatMap((feature) =>
+    LANGUAGES.flatMap((language) => THEMES.map((theme) => `${feature}.${language}.${theme}.webm`)),
+  );
+}
+
+export { LANGUAGES, THEMES, demoFeatures, demoFile, demoFiles, demoVideos };
+export type { DemoFeature, DemoLanguage, DemoTheme, VideoFile };

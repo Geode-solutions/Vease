@@ -122,4 +122,4 @@ function demo(featureId: string, { signedIn = false, prepare, play }: DemoSteps)
 }
 
 export { VIEWPORT, demo, test };
-export type { DemoTools };
+export type { DemoSteps, DemoTools };

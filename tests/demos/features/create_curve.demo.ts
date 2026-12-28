@@ -9,7 +9,7 @@ const POINTS = [
   { x: 1250, y: 640 },
 ];
 
-demo("createCurve", {
+demo("create.curve", {
   prepare: prepareModel,
   play: async (tools) => {
     await createByPicking(tools, "Curve", POINTS);

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
-import { THEME_FEATURE } from "@vease/utils/app_features";
 import { useColorTheme } from "@vease/composables/color_theme";
 
 const { isDark, toggleColorTheme } = useColorTheme();
@@ -15,6 +14,6 @@ const { isDark, toggleColorTheme } = useColorTheme();
     @click="toggleColorTheme()"
   >
     <v-icon :icon="isDark ? 'ph-sun' : 'ph-moon'" size="20" />
-    <FeatureTooltip :feature="THEME_FEATURE" location="bottom" />
+    <FeatureTooltip feature="topBar.theme" icon="ph-moon" location="bottom" />
   </v-btn>
 </template>

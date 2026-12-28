@@ -1,7 +1,6 @@
-import { DATA_MANAGER_GROUP, DATA_MANAGER_PAGE } from "@vease/utils/shell_features";
 import type { Feature, FeatureId } from "@ogw_front/types/features";
 import { IMPORT_FEATURE, toolFeatureId } from "@vease/utils/app_features";
-import { isInContextMenu, missingButtonMessage } from "@vease/utils/feature_places";
+import { isInContextMenu, missingButtonMessage, pageOf } from "@vease/utils/feature_places";
 import { featureGroup } from "@ogw_front/utils/feature_ids";
 import { until } from "@vueuse/core";
 import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
@@ -12,11 +11,6 @@ import { useUserInterfaceStore } from "@vease/stores/user_interface";
 // The time for the viewers to show their toolbar, coming from another page
 const VIEWER_TIMEOUT_MS = 3000;
 const MENU_TIMEOUT_MS = 500;
-const VIEWERS_PAGE = "/";
-
-function pageOf(id: FeatureId): string {
-  return featureGroup(id) === DATA_MANAGER_GROUP ? DATA_MANAGER_PAGE : VIEWERS_PAGE;
-}
 
 // Shows the page of a feature: whether its button is there, or the one that opens its menu
 function useReachFeature(): (id: FeatureId) => Promise<boolean> {

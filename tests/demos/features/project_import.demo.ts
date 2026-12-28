@@ -3,7 +3,7 @@ import { demo } from "@vease_demos/demo";
 
 const LOADING_MS = 1200;
 
-demo("projectImport", {
+demo("project.import", {
   play: async (tools) => {
     const { window, camera, hand } = tools;
     await clickToolbar(tools, "projectMenuButton");

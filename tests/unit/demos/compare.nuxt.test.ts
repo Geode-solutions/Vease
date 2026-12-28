@@ -38,8 +38,8 @@ describe("the comparison of the demo videos", () => {
   });
 
   test("each demo has a video per language and theme", () => {
-    expect(demoVideos()).toContain("clippingPlanes.en.light.webm");
-    expect(demoVideos()).toContain("clippingPlanes.fr.dark.webm");
+    expect(demoVideos()).toContain("viewerTools.clippingPlanes.en.light.webm");
+    expect(demoVideos()).toContain("viewerTools.clippingPlanes.fr.dark.webm");
   });
 
   test("reports the changes, the new videos and the failures apart", () => {
