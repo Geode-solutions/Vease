@@ -10,7 +10,6 @@ import { DemoCamera } from "./camera";
 import { Hand } from "./hand";
 import { test as appTest } from "@vease_tests/utils/fixtures";
 import { browserNeedsSession } from "@vease_tests/utils/navigate_session";
-import { clickAway } from "./menus";
 import { montage } from "./montage";
 import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";
 
@@ -55,14 +54,18 @@ async function applyTheme(window: Page, theme: DemoTheme): Promise<void> {
   }
 }
 
+// In the view, under the menu of the preferences, wider in French
+const BELOW_MENU = { x: 1550, y: 400 };
+
 // Vease starts in English
 async function applyLanguage(window: Page, language: DemoLanguage): Promise<void> {
   if (language !== "en") {
     await window.getByTestId("preferencesButton").click();
     await window.getByTestId("languagePreference").locator(`input[value="${language}"]`).click();
     await expect(window.locator("html")).toHaveAttribute("lang", language);
-    await clickAway(window);
+    await window.mouse.click(BELOW_MENU.x, BELOW_MENU.y);
     await expect(window.getByTestId("preferences")).toBeHidden();
+    await waitForActionSettled(window);
   }
 }
 
