@@ -11,6 +11,9 @@ import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 type SaveChoice = "save" | "discard" | "cancel";
 
+const SKIPPED_DATA_WARNING =
+  "This project contains data this version of Vease doesn't know. Saving it to the cloud will create a new project, so the original stays complete.";
+
 // One question for the whole app: the dialog in the top bar answers it
 const pendingChoice = ref(false);
 // The files being opened, from their reading to the end of their load
@@ -73,6 +76,19 @@ async function readProject(file: File): Promise<CheckedProject | undefined> {
   }
 }
 
+function warnSkippedData(): void {
+  useFeedbackStore().add_warning(SKIPPED_DATA_WARNING);
+}
+
+/* Saving over a cloud project whose data was partly skipped would erase that part for good: such a
+   project is not linked, and the user is told why */
+function linkRefusal({ skipped }: CheckedProject): (() => void) | undefined {
+  if (skipped.length === 0) {
+    return undefined;
+  }
+  return warnSkippedData;
+}
+
 async function openFile(file: File, cloudProject?: CloudProject): Promise<boolean> {
   const cloudProjectStore = useCloudProjectStore();
   // Taken before the save question: the account can change while it waits
@@ -84,9 +100,13 @@ async function openFile(file: File, cloudProject?: CloudProject): Promise<boolea
   // The open panels act on the data being replaced
   useUserInterfaceStore().closeAllDrawers();
   const linked = isSameAccount() ? cloudProject : undefined;
-  await cloudProjectStore.trackLoad(async () => {
-    await loadProject(file, project);
-  }, linked);
+  await cloudProjectStore.trackLoad(
+    async () => {
+      await loadProject(file, project);
+    },
+    linked,
+    linkRefusal(project),
+  );
   return true;
 }
 

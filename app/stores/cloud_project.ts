@@ -70,20 +70,24 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
   }
 
   /* To take before an action that ends by linking a project, such as a save: the result links it,
-     unless the open data changed or another project was linked since */
-  function linkLater(): (project: CloudProject) => void {
+     unless the open data changed or another project was linked since. `apply` replaces the linking */
+  function linkLater(): (project: CloudProject, apply?: (linkable: CloudProject) => void) => void {
     const isDataUnchanged = dataCheck();
     const startLinks = links;
-    return (project) => {
+    return (project, apply = setCurrent) => {
       if (isDataUnchanged() && startLinks === links) {
-        setCurrent(project);
+        apply(project);
       }
     };
   }
 
   /* Every load of a project goes through here. Overlapping loads can leave the data of either one, or
-     a mix: none of them links */
-  async function trackLoad(load: () => Promise<unknown>, project?: CloudProject): Promise<void> {
+     a mix: none of them links. `refuseLink` is called in place of linking a project that would be */
+  async function trackLoad(
+    load: () => Promise<unknown>,
+    project?: CloudProject,
+    refuseLink?: () => void,
+  ): Promise<void> {
     clear();
     const link = linkLater();
     runningLoads.value += 1;
@@ -93,7 +97,7 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
       runningLoads.value -= 1;
     }
     if (project !== undefined) {
-      link(project);
+      link(project, refuseLink);
     }
   }
 

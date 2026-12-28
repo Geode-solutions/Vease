@@ -26,7 +26,7 @@ vi.mock(import("@ogw_front/composables/project_manager"), () => ({
 vi.mock(import("@ogw_front/composables/project_manager_helpers/read"), () => ({
   readProjectFile: vi
     .fn<typeof readProjectFile>()
-    .mockResolvedValue({ stores: {}, extensions: {}, saved: {}, warnings: [] }),
+    .mockResolvedValue({ stores: {}, extensions: {}, saved: {}, skipped: [], warnings: [] }),
 }));
 
 vi.mock(import("@ogw_front/stores/data"), () => ({

@@ -9,6 +9,7 @@ import { readProjectFile } from "@ogw_front/composables/project_manager_helpers/
 import { setupActivePinia } from "@vease_tests/utils";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
 import type { useDataStore } from "@ogw_front/stores/data";
+import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useOpenProject } from "@vease/composables/open_project";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -26,8 +27,23 @@ vi.mock(import("@ogw_front/stores/data"), () => ({
   useDataStore: vi.fn<typeof useDataStore>(),
 }));
 
-const PROJECT: CheckedProject = { stores: {}, extensions: {}, saved: {}, warnings: [] };
+const PROJECT: CheckedProject = {
+  stores: {},
+  extensions: {},
+  saved: {},
+  skipped: [],
+  warnings: [],
+};
+// As read by an app that does not know a part of the data: the load leaves it out
+const INCOMPLETE: CheckedProject = { ...PROJECT, skipped: ["unknown"], warnings: ["Skipped"] };
+const INCOMPLETE_WARNING =
+  "This project contains data this version of Vease doesn't know. Saving it to the cloud will create a new project, so the original stays complete.";
 const PREVIOUS = cloudProject("previous");
+
+// The load is mocked: the warnings of the file itself are not shown
+function shownWarnings(): unknown[] {
+  return useFeedbackStore().feedbacks.map(({ type, description }) => ({ type, description }));
+}
 
 describe("the cloud project of an opened project", () => {
   beforeEach(() => {
@@ -137,5 +153,55 @@ describe("the cloud project of an opened project", () => {
 
     await expect(opening).resolves.toBe(true);
     expect(useCloudProjectStore().current).toBeUndefined();
+  });
+
+  test("a cloud project with skipped data loads unlinked and says why after the load", async () => {
+    vi.mocked(readProjectFile).mockResolvedValue(INCOMPLETE);
+    const store = useCloudProjectStore();
+    store.setCurrent(PREVIOUS);
+    const load = pendingLoad();
+    vi.mocked(loadProject).mockReturnValueOnce(load.promise);
+    const opening = useOpenProject().openProject(projectFile(), cloudProject("incomplete"));
+    await flushPromises();
+
+    expect(shownWarnings()).toStrictEqual([]);
+
+    load.resolve();
+
+    await expect(opening).resolves.toBe(true);
+    expect(loadProject).toHaveBeenCalledExactlyOnceWith(expect.any(File), INCOMPLETE);
+    expect(store.current).toBeUndefined();
+    expect(shownWarnings()).toStrictEqual([{ type: "warning", description: INCOMPLETE_WARNING }]);
+  });
+
+  test("a warning about an extension keeps the link", async () => {
+    vi.mocked(readProjectFile).mockResolvedValue({
+      ...PROJECT,
+      warnings: ["The extension is not installed"],
+    });
+    await useOpenProject().openProject(projectFile(), cloudProject("opened"));
+
+    expect(useCloudProjectStore().current).toStrictEqual(cloudProject("opened"));
+    expect(shownWarnings()).toStrictEqual([]);
+  });
+
+  test("a local file with skipped data adds no warning", async () => {
+    vi.mocked(readProjectFile).mockResolvedValue(INCOMPLETE);
+    await useOpenProject().openProject(projectFile());
+
+    expect(shownWarnings()).toStrictEqual([]);
+  });
+
+  test("no warning when the account change already prevents the link", async () => {
+    vi.mocked(readProjectFile).mockResolvedValue(INCOMPLETE);
+    const load = pendingLoad();
+    vi.mocked(loadProject).mockReturnValueOnce(load.promise);
+    const opening = useOpenProject().openProject(projectFile(), cloudProject("incomplete"));
+    await flushPromises();
+    useCloudProjectStore().forgetAccount();
+    load.resolve();
+    await opening;
+
+    expect(shownWarnings()).toStrictEqual([]);
   });
 });
