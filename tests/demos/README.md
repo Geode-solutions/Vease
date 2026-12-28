@@ -29,8 +29,9 @@ at the same time: add `-- --workers=2` on a machine with little memory.
 The videos are written in `demo-results/`. To see them in the app, copy the `*.webm` without `.raw` in
 `public/features/`, which is committed.
 
-Before each release, `Prepare deploy` runs the `Demo videos` workflow on `master`: it records them all, commits the new
-ones and the ones that changed by more than 5%, and reports them on Slack. It can also be started by hand, on any branch.
+Every night, once the tests of `next` are green, `Schedule` runs the `Demo videos` workflow: it records them all, commits
+on `next` the new ones and the ones that changed by more than 5%, and reports them on Slack. It can also be started by
+hand, on any branch.
 
 ## A new feature
 

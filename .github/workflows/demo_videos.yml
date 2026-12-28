@@ -1,7 +1,7 @@
 name: Demo videos
 
-# Records the demo videos of the feature cards and commits the ones that changed in public/features. Called by Prepare
-# deploy before each release, which it never makes fail: a demo that fails keeps its previous video
+# Records the demo videos of the feature cards and commits the ones that changed in public/features. Called every night
+# on next by Schedule, which it never makes fail: a demo that fails keeps its previous video
 on:
   workflow_call:
     inputs:
