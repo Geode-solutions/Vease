@@ -1,8 +1,6 @@
 <script setup lang="ts">
+import { toMegabytes } from "@vease/utils/megabytes";
 import { useUpdaterStore } from "@vease/stores/updater";
-
-const BYTES_IN_KILOBYTE = 1024;
-const BYTES_IN_MEGABYTE = BYTES_IN_KILOBYTE * BYTES_IN_KILOBYTE;
 
 const updaterStore = useUpdaterStore();
 const dismissed = ref(false);
@@ -16,10 +14,6 @@ const visible = computed(
       (state.value === "error" && updaterStore.notifyErrors)),
 );
 const percent = computed(() => Math.round(updaterStore.status.percent ?? 0));
-
-function toMegabytes(bytes: number | undefined): string {
-  return ((bytes ?? 0) / BYTES_IN_MEGABYTE).toFixed(1);
-}
 
 watch(state, () => {
   dismissed.value = false;

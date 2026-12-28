@@ -5,8 +5,11 @@ import { useEventListener } from "@vueuse/core";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
+import ConflictDialog from "@vease/components/CloudProjects/ConflictDialog.vue";
 import GlobalComponents from "@vease/components/Extensions/GlobalComponents.vue";
 import HorizonStackDialog from "@vease/components/HorizonStackDialog.vue";
+import OpenDialog from "@vease/components/CloudProjects/OpenDialog.vue";
+import SaveDialog from "@vease/components/CloudProjects/SaveDialog.vue";
 import UpdateSnackbar from "@vease/components/Updater/UpdateSnackbar.vue";
 import { isUpdaterAvailable } from "@vease/stores/updater";
 
@@ -35,4 +38,7 @@ useEventListener(globalThis, OPEN_OBJECT_EVENT, onOpenObject);
 
   <GlobalComponents />
   <HorizonStackDialog />
+  <OpenDialog />
+  <SaveDialog />
+  <ConflictDialog />
 </template>

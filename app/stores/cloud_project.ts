@@ -9,6 +9,10 @@ type CloudDialog = "open" | "save" | "share" | "conflict";
 const useCloudProjectStore = defineStore("cloudProject", () => {
   const current = ref<CloudProject>();
   const dialog = ref<CloudDialog>();
+  // What the save dialog explains the next time it opens
+  const saveNotice = ref<string>();
+  // One save at a time, wherever it is started from
+  const saving = ref(false);
   let runningLoads = 0;
   let dataChanges = 0;
   let links = 0;
@@ -31,6 +35,7 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
     accountChanges += 1;
     clear();
     dialog.value = undefined;
+    saveNotice.value = undefined;
   }
 
   // To take when an action starts: false once the account changed since
@@ -78,6 +83,8 @@ const useCloudProjectStore = defineStore("cloudProject", () => {
   return {
     current,
     dialog,
+    saveNotice,
+    saving,
     setCurrent,
     clear,
     forgetAccount,

@@ -1,0 +1,157 @@
+<script setup lang="ts">
+import { type CloudProject, useCloudProjects } from "@vease/composables/cloud_projects";
+import DialogFrame from "@vease/components/CloudProjects/DialogFrame.vue";
+import ProjectRow from "@vease/components/CloudProjects/ProjectRow.vue";
+import { errorMessage } from "@ogw_shared/utils/error_message";
+import { getInfraStore } from "@vease/utils/external_stores";
+import { useCloudDialogData } from "@vease/composables/cloud_dialog";
+import { useCloudProjectStore } from "@vease/stores/cloud_project";
+import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useOpenProject } from "@vease/composables/open_project";
+
+const TABS = [
+  {
+    via: "owner",
+    label: "My projects",
+    empty: "You have no cloud projects yet",
+    testId: "cloudOpenTabOwner",
+  },
+  {
+    via: "person",
+    label: "Shared with me",
+    empty: "No project is shared with you",
+    testId: "cloudOpenTabPerson",
+  },
+  {
+    via: "company",
+    label: "My company",
+    empty: "No project is shared with your company",
+    testId: "cloudOpenTabCompany",
+  },
+] as const satisfies { via: CloudProject["via"]; [text: string]: string }[];
+
+const infraStore = getInfraStore();
+const cloudProjectStore = useCloudProjectStore();
+const feedbackStore = useFeedbackStore();
+const { list, download } = useCloudProjects();
+const { openProject } = useOpenProject();
+const { close, data: projects, failure, loading } = useCloudDialogData("open", list);
+
+const via = ref<CloudProject["via"]>("owner");
+const importingId = ref<string>();
+
+const isImporting = computed(() => importingId.value !== undefined);
+const shownProjects = computed(() =>
+  projects.value?.filter((project) => project.via === via.value),
+);
+const emptyMessage = computed(() => TABS.find((tab) => tab.via === via.value)?.empty);
+
+// True once opened. A failed request to the microservices is already shown when the load rejects
+async function openDownloaded(file: File, project: CloudProject): Promise<boolean> {
+  let isErrorShown = false;
+  const stopListening = feedbackStore.$onAction(({ name }) => {
+    isErrorShown ||= name === "add_error";
+  });
+  try {
+    return await openProject(file, project);
+  } catch {
+    if (!isErrorShown) {
+      failure.value = "The project could not be opened";
+    }
+    return false;
+  } finally {
+    stopListening();
+  }
+}
+
+async function downloadAndOpen(id: string): Promise<void> {
+  // Taken before the download: the project belongs to the account that asked for it
+  const isSameAccount = cloudProjectStore.accountCheck();
+  try {
+    const { file, project } = await download(id);
+    if (isSameAccount() && (await openDownloaded(file, project))) {
+      close();
+    }
+  } catch (error) {
+    if (isSameAccount()) {
+      failure.value = error;
+    }
+  }
+}
+
+async function importProject(id: string): Promise<void> {
+  if (isImporting.value) {
+    return;
+  }
+  importingId.value = id;
+  failure.value = undefined;
+  try {
+    await downloadAndOpen(id);
+  } finally {
+    importingId.value = undefined;
+  }
+}
+</script>
+
+<template>
+  <DialogFrame
+    dialog="open"
+    title="Open from cloud"
+    icon="ph-cloud-arrow-down"
+    :busy="isImporting"
+    :width="680"
+  >
+    <v-tabs v-model="via" color="primary" aria-label="Cloud projects">
+      <v-tab
+        v-for="tab in TABS"
+        :key="tab.via"
+        :value="tab.via"
+        class="text-none"
+        :data-testid="tab.testId"
+      >
+        {{ tab.label }}
+      </v-tab>
+    </v-tabs>
+
+    <v-alert
+      v-if="failure"
+      type="error"
+      variant="tonal"
+      density="compact"
+      class="mt-4"
+      data-testid="cloudOpenError"
+    >
+      {{ errorMessage(failure) }}
+    </v-alert>
+
+    <div v-if="loading" class="d-flex justify-center pa-6">
+      <v-progress-circular indeterminate color="primary" aria-label="Loading the projects" />
+    </div>
+    <template v-else-if="shownProjects">
+      <p
+        v-if="shownProjects.length === 0"
+        class="text-medium-emphasis text-center pa-6 mb-0"
+        data-testid="cloudOpenEmpty"
+      >
+        {{ emptyMessage }}
+      </p>
+      <v-list v-else bg-color="transparent" class="project-list mt-2" aria-label="Projects">
+        <ProjectRow
+          v-for="project in shownProjects"
+          :key="project.id"
+          :project="project"
+          :loading="project.id === importingId"
+          :disabled="isImporting || !infraStore.microservices_connected"
+          @import="importProject(project.id)"
+        />
+      </v-list>
+    </template>
+  </DialogFrame>
+</template>
+
+<style scoped>
+.project-list {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+</style>

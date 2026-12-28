@@ -4,7 +4,9 @@ import { mockInfraStore, mountTopBar } from "@vease_tests/utils/top_bar_harness"
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
 import { exportProject } from "@ogw_front/composables/project_manager";
 import type { getInfraStore } from "@vease/utils/external_stores";
+import { mockAuthComposable } from "@vease_tests/utils/auth_composable_mock";
 import { mockOpenProject } from "@vease_tests/utils/open_project_harness";
+import type { useAuth } from "@vease/composables/auth";
 import type { useOpenProject } from "@vease/composables/open_project";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
@@ -16,6 +18,10 @@ vi.mock(import("@ogw_front/composables/project_manager"), () => ({
 
 vi.mock(import("@vease/composables/open_project"), () => ({
   useOpenProject: vi.fn<typeof useOpenProject>(),
+}));
+
+vi.mock(import("@vease/composables/auth"), () => ({
+  useAuth: vi.fn<typeof useAuth>(),
 }));
 
 vi.mock(import("@vease/utils/external_stores"), () => ({
@@ -33,6 +39,7 @@ describe("topbar component", () => {
   beforeEach(() => {
     setupActivePinia();
     mockInfraStore(true);
+    mockAuthComposable(true);
     openProject = mockOpenProject();
   });
 
@@ -92,20 +99,22 @@ describe("topbar component", () => {
     expect(userInterfaceStore.showCreateTools).toBe(false);
   });
 
-  test.each(["importProjectButton", "exportProjectButton"])(
-    "%s closes the project menu",
-    async (testId) => {
-      const wrapper = mountTopBar();
-      const menu = wrapper.findComponent({ name: "VMenu" });
-      await menu.setValue(true);
+  test.each([
+    "importProjectButton",
+    "exportProjectButton",
+    "openCloudProjectButton",
+    "saveCloudProjectButton",
+  ])("%s closes the project menu", async (testId) => {
+    const wrapper = mountTopBar();
+    const menu = wrapper.findComponent({ name: "VMenu" });
+    await menu.setValue(true);
 
-      expect(menu.props("modelValue")).toBe(true);
+    expect(menu.props("modelValue")).toBe(true);
 
-      await wrapper.find(`[data-testid='${testId}']`).trigger("click");
+    await wrapper.find(`[data-testid='${testId}']`).trigger("click");
 
-      expect(menu.props("modelValue")).toBe(false);
-    },
-  );
+    expect(menu.props("modelValue")).toBe(false);
+  });
 
   test("opens a selected vease project", async () => {
     const wrapper = mountTopBar();

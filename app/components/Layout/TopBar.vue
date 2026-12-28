@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BrandMark from "@vease/components/Layout/BrandMark.vue";
+import CloudMenuItems from "@vease/components/CloudProjects/MenuItems.vue";
 import ColorThemeToggle from "@vease/components/Layout/ColorThemeToggle.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import SaveBeforeOpenDialog from "@vease/components/Layout/SaveBeforeOpenDialog.vue";
@@ -87,6 +88,7 @@ function onImportFileSelected(event): void {
               data-testid="exportProjectButton"
               @click="triggerExport()"
             />
+            <CloudMenuItems @select="showProjectMenu = false" />
           </v-list>
         </GlassCard>
       </v-menu>
