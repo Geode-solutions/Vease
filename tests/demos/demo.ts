@@ -9,6 +9,7 @@ import type { DemoLanguage, DemoTheme } from "./demo_files";
 import { DemoCamera } from "./camera";
 import { Hand } from "./hand";
 import { test as appTest } from "@vease_tests/utils/fixtures";
+import { browserNeedsSession } from "@vease_tests/utils/navigate_session";
 import { clickAway } from "./menus";
 import { montage } from "./montage";
 import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";
@@ -19,11 +20,14 @@ const OUTPUT = path.resolve(import.meta.dirname, "../../demo-results");
 
 interface DemoTools {
   window: Page;
+  language: DemoLanguage;
   camera: DemoCamera;
   hand: Hand;
 }
 
 interface DemoSteps {
+  // The feature is only shown to a signed in user
+  signedIn?: boolean;
   prepare?: (window: Page) => Promise<void>;
   play: (tools: DemoTools) => Promise<void>;
 }
@@ -67,11 +71,23 @@ async function hideCards(window: Page): Promise<void> {
   await window.addStyleTag({ content: "[data-feature-card] { display: none !important; }" });
 }
 
-function demo(featureId: string, { prepare, play }: DemoSteps): void {
+// Without a session, the video would show the sign-in message instead of the feature
+function expectSession(featureId: string): void {
+  if (!browserNeedsSession()) {
+    throw new Error(
+      `${featureId} needs a signed in user: build and record with CI=1, see README.md`,
+    );
+  }
+}
+
+function demo(featureId: string, { signedIn = false, prepare, play }: DemoSteps): void {
   // Each demo starts from its own app
   test.use({ suiteId: featureId });
 
   test(featureId, async ({ window, language, theme }) => {
+    if (signedIn) {
+      expectSession(featureId);
+    }
     fs.mkdirSync(OUTPUT, { recursive: true });
     const name = `${featureId}.${language}.${theme}`;
     const raw = path.join(OUTPUT, `${name}.raw.webm`);
@@ -91,7 +107,7 @@ function demo(featureId: string, { prepare, play }: DemoSteps): void {
     });
     await window.screencast.start({ path: raw, size: VIEWPORT, fps: 25, quality: 100 });
     camera.start();
-    await play({ window, camera, hand });
+    await play({ window, language, camera, hand });
     await window.screencast.stop();
 
     fs.writeFileSync(

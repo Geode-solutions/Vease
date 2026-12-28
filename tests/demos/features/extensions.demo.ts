@@ -3,12 +3,14 @@ import { openFromSideBar } from "@vease_demos/objects";
 import { prepareModel } from "@vease_demos/scene";
 
 demo("extensions", {
+  signedIn: true,
   prepare: prepareModel,
   play: async (tools) => {
     await openFromSideBar(
       tools,
       "extensionsNavButton",
-      tools.window.getByRole("tab", { name: "Marketplace" }),
+      // The list of the marketplace, once loaded
+      tools.window.locator(".ext-item").first(),
     );
   },
 });
