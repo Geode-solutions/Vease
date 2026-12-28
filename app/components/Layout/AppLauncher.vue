@@ -12,6 +12,7 @@ import { useAuth } from "@vease/composables/auth";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
 import { useColorTheme } from "@vease/composables/color_theme";
 import { useExtensions } from "@vease/composables/extensions";
+import { useProjectLink } from "@vease/composables/project_link";
 import { verifiedIdToken } from "@vease/utils/verified_login";
 
 const infraStore = getInfraStore();
@@ -20,6 +21,7 @@ const { updateExtensions } = useExtensions();
 const { isUserAuthenticated, isAutoLoginPending, user } = useAuth();
 const { isDark } = useColorTheme();
 const cloudProjectStore = useCloudProjectStore();
+const { openLinkedProject, askToSignIn } = useProjectLink();
 const logo = computed(() => (isDark.value ? markDarkUrl : markLightUrl));
 
 /* The app needs the infra, and a signed in user when the login is required. A `?cloud_url=` link
@@ -48,9 +50,24 @@ watch(
     }
     authToken.value = await verifiedIdToken(verifiedUser);
     runFunctionWhenMicroservicesConnected(updateExtensions);
+    runFunctionWhenMicroservicesConnected(openLinkedProject);
   },
   { immediate: true },
 );
+
+// Without the login form, a project link would wait for a sign in nobody asks for. The restored session
+// Can still sign the user in
+if (!requireLogin) {
+  watch(
+    isAutoLoginPending,
+    (isPending) => {
+      if (!isPending) {
+        runFunctionWhenMicroservicesConnected(askToSignIn);
+      }
+    },
+    { immediate: true },
+  );
+}
 </script>
 <template>
   <!-- NuxtPage is always rendered (Nuxt warns otherwise): the page itself only mounts once

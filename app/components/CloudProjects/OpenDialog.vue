@@ -8,8 +8,7 @@ import { getInfraStore } from "@vease/utils/external_stores";
 import { useCloudDialogData } from "@vease/composables/cloud_dialog";
 import { useCloudProjectStore } from "@vease/stores/cloud_project";
 import { useDeleteCloudProject } from "@vease/composables/delete_cloud_project";
-import { useFeedbackStore } from "@ogw_front/stores/feedback";
-import { useOpenProject } from "@vease/composables/open_project";
+import { useOpenCloudFile } from "@vease/composables/open_cloud_file";
 
 const TABS = [
   {
@@ -34,9 +33,8 @@ const TABS = [
 
 const infraStore = getInfraStore();
 const cloudProjectStore = useCloudProjectStore();
-const feedbackStore = useFeedbackStore();
 const { list, download } = useCloudProjects();
-const { openProject } = useOpenProject();
+const { openCloudFile, showOpenFailure } = useOpenCloudFile();
 const cloudDialog = useCloudDialogData("open", list);
 const { close, data: projects, failure, loading } = cloudDialog;
 const { projectToDelete, isDeleting, isLocked, deleteProject } = useDeleteCloudProject(cloudDialog);
@@ -51,35 +49,24 @@ const shownProjects = computed(() =>
 );
 const emptyMessage = computed(() => TABS.find((tab) => tab.via === via.value)?.empty);
 
-const OPEN_FAILED = "The project could not be opened";
-
-/* A failed request to the microservices is already shown when the load rejects. After an account
-   change, the dialog is no longer the one of this import: only the feedback can show its failure */
+/* After an account change, the dialog is no longer the one of this import: only the feedback can show
+   its failure */
 async function openDownloaded(
   file: File,
   project: CloudProject,
   isSameAccount: () => boolean,
 ): Promise<void> {
-  let isErrorShown = false;
-  const stopListening = feedbackStore.$onAction(({ name }) => {
-    isErrorShown ||= name === "add_error";
-  });
   try {
-    const isOpened = await openProject(file, project);
+    const isOpened = await openCloudFile(file, project);
     if (isOpened && isSameAccount()) {
       close();
     }
-  } catch {
-    if (isErrorShown) {
-      return;
-    }
+  } catch (error) {
     if (isSameAccount()) {
-      failure.value = OPEN_FAILED;
+      failure.value = error;
     } else {
-      feedbackStore.add_error(0, "", "Open from cloud", OPEN_FAILED);
+      showOpenFailure(error);
     }
-  } finally {
-    stopListening();
   }
 }
 
