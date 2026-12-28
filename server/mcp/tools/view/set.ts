@@ -109,7 +109,11 @@ export default defineMcpTool({
       .optional()
       .describe("Zoom factor: >1 closer, <1 farther; for camera"),
     zScaling: z.number().positive().optional().describe("Vertical exaggeration; for scene"),
-    backgroundColor: hexColor.optional().describe("Hex background color, #rrggbb; for scene"),
+    backgroundColor: hexColor
+      .optional()
+      .describe(
+        "Hex background color, #rrggbb. The scene text adapts to stay readable, unless its color was chosen; for scene",
+      ),
     axes: z.boolean().optional().describe("Show (true) or hide (false) the axes; for scene"),
     grid: z.boolean().optional().describe("Show (true) or hide (false) the grid scale; for scene"),
   },
