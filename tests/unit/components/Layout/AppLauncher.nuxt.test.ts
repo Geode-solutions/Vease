@@ -6,8 +6,12 @@ import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 
 // Local imports
 import {
+  ID_TOKEN,
   LAUNCHER_STUB,
+  type LauncherUser,
   NUXT_PAGE_STUB,
+  REFRESHED_ID_TOKEN,
+  launcherUser,
   mockAppLauncherDependencies,
   mockLauncherAuth,
 } from "@vease_tests/utils/app_shell_harness";
@@ -46,7 +50,7 @@ function mockSignedInUser(isVerified: Ref<boolean>): void {
   mockLauncherAuth({
     isUserAuthenticated: computed(() => isVerified.value),
     isAutoLoginPending: ref(false),
-    user: ref({ getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue("id-token") }),
+    user: ref(launcherUser()),
   });
 }
 
@@ -97,9 +101,7 @@ describe("app launcher", () => {
   test("shows the page on login and the launcher again on logout", async () => {
     mockAppLauncherDependencies(Status.CREATED);
     // As vuefire's current user: null when nobody is signed in, a verified user once logged in
-    const user = ref<{ emailVerified: boolean; getIdToken: () => Promise<string> } | null>(
-      parseNull(),
-    );
+    const user = ref<LauncherUser | null>(parseNull());
     mockLauncherAuth({
       isUserAuthenticated: computed(() => user.value?.emailVerified === true),
       isAutoLoginPending: ref(false),
@@ -110,10 +112,7 @@ describe("app launcher", () => {
 
     expect(wrapper.find("[data-testid='pageStub']").exists()).toBe(false);
 
-    user.value = {
-      emailVerified: true,
-      getIdToken: vi.fn<() => Promise<string>>().mockResolvedValue("id-token"),
-    };
+    user.value = { ...launcherUser(), emailVerified: true };
     await flushPromises();
 
     expect(wrapper.find("[data-testid='pageStub']").exists()).toBe(true);
@@ -147,17 +146,18 @@ describe("app launcher", () => {
 
   test("gives no auth token to the launcher for a user whose email is not verified", async () => {
     mockAppLauncherDependencies(Status.NOT_CREATED);
-    const getIdToken = vi.fn<() => Promise<string>>().mockResolvedValue("id-token");
+    const unverifiedUser = { ...launcherUser(false), emailVerified: false };
     const auth = {
       isUserAuthenticated: computed(() => false),
       isAutoLoginPending: ref(false),
-      user: ref({ emailVerified: false, getIdToken }),
+      user: ref(unverifiedUser),
     };
     mockLauncherAuth(auth);
     const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
     await flushPromises();
 
-    expect(getIdToken).not.toHaveBeenCalled();
+    expect(unverifiedUser.getIdToken).not.toHaveBeenCalled();
+    expect(unverifiedUser.getIdTokenResult).not.toHaveBeenCalled();
     expect(wrapper.findComponent(LAUNCHER_STUB).props()).toMatchObject({
       isUserAuthenticated: false,
       authToken: undefined,
@@ -166,12 +166,11 @@ describe("app launcher", () => {
 
   test("gives the auth token once the signed in user gets verified", async () => {
     mockAppLauncherDependencies(Status.NOT_CREATED);
-    const getIdToken = vi.fn<() => Promise<string>>().mockResolvedValue("id-token");
     const isVerified = ref(false);
     const auth = {
       isUserAuthenticated: computed(() => isVerified.value),
       isAutoLoginPending: ref(false),
-      user: ref({ getIdToken }),
+      user: ref(launcherUser()),
     };
     mockLauncherAuth(auth);
     const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
@@ -180,6 +179,20 @@ describe("app launcher", () => {
     isVerified.value = true;
     await flushPromises();
 
-    expect(wrapper.findComponent(LAUNCHER_STUB).props("authToken")).toBe("id-token");
+    expect(wrapper.findComponent(LAUNCHER_STUB).props("authToken")).toBe(ID_TOKEN);
+  });
+
+  // The APIs read the verification in the token, which keeps the state of its issue time
+  test("refreshes a token issued before the verification of the email", async () => {
+    mockAppLauncherDependencies(Status.NOT_CREATED);
+    mockLauncherAuth({
+      isUserAuthenticated: computed(() => true),
+      isAutoLoginPending: ref(false),
+      user: ref(launcherUser(false)),
+    });
+    const wrapper = mountWithPlugins(AppLauncher, { global: { stubs } });
+    await flushPromises();
+
+    expect(wrapper.findComponent(LAUNCHER_STUB).props("authToken")).toBe(REFRESHED_ID_TOKEN);
   });
 });

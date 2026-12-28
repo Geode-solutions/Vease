@@ -8,18 +8,25 @@ import { consola } from "consola";
 
 vi.setConfig({ testTimeout: 10_000 });
 
+// The default export is mocked too: without it, the script can get the real spawn and open the browser
 vi.mock(import("node:child_process"), async (importOriginal) => {
   const actual = await importOriginal();
-  const mocked = { ...actual, spawn: vi.fn<typeof spawn>() };
+  const spawnMock = vi.fn<typeof spawn>();
+  const mocked = { ...actual, spawn: spawnMock, default: { ...actual, spawn: spawnMock } };
   // oxlint-disable-next-line no-unsafe-type-assertion -- mock only replaces spawn, not its overload set
   return mocked as unknown as typeof actual;
 });
 
 // The FormData of the test environment refuses the Blob of Node
-vi.mock(import("node:fs"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  openAsBlob: vi.fn<typeof openAsBlob>(),
-}));
+vi.mock(import("node:fs"), async (importOriginal) => {
+  const actual = await importOriginal();
+  const openAsBlobMock = vi.fn<typeof openAsBlob>();
+  return {
+    ...actual,
+    openAsBlob: openAsBlobMock,
+    default: { ...actual, openAsBlob: openAsBlobMock },
+  };
+});
 
 const HOST = "vease-abc-ew.a.run.app";
 const APP_URL = `https://${HOST}/server`;
@@ -87,11 +94,22 @@ describe("cloud_load", () => {
 
   afterEach(() => {
     fetchMock.mockReset();
+    vi.mocked(spawn).mockReset();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     consola.restoreAll();
     process.argv = argv;
     process.exitCode = exitCode;
+  });
+
+  test("opens the instance in the browser through the mocked spawn", async () => {
+    await runCloudLoad();
+
+    expect(spawn).toHaveBeenCalledExactlyOnceWith(
+      expect.any(String),
+      [`https://vease.geode-solutions.com/?cloud_url=${HOST}#cloud_token=${INSTANCE_TOKEN}`],
+      expect.anything(),
+    );
   });
 
   test("sends the instance token to the app server, while waiting and to load", async () => {
