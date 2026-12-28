@@ -39,7 +39,13 @@ vi.mock(import("@ogw_front/stores/data"), () => ({
   useDataStore: vi.fn<typeof useDataStore>(),
 }));
 
-const CHECKED: CheckedProject = { stores: {}, extensions: {}, saved: {}, skipped: [], warnings: [] };
+const CHECKED: CheckedProject = {
+  stores: {},
+  extensions: {},
+  saved: {},
+  skipped: [],
+  warnings: [],
+};
 
 // The names of the files loaded, in order
 function loadedFiles(): string[] {
