@@ -1,0 +1,17 @@
+name: Demo videos now
+
+# Temporary, to remove before the merge: records the videos of the branch, "Run workflow" only exists once on master
+on:
+  push:
+    branches: [feat/feature_discovery]
+    paths: [.github/workflows/demo_videos_now.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  demo-videos:
+    uses: ./.github/workflows/demo_videos.yml
+    with:
+      branch: feat/feature_discovery
+    secrets: inherit
