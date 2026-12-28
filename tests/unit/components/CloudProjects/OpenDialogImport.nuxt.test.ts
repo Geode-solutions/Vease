@@ -86,8 +86,10 @@ describe("importing from the cloud", () => {
     await click("cloudProjectImport");
 
     expect(sentRoutes()).toStrictEqual(["list", "download", "upload"]);
+
     // oxlint-disable-next-line no-unsafe-assignment -- expect.objectContaining() is typed as any by vitest
     const file: File = expect.objectContaining({ name: "Model.vease" });
+
     expect(openProject).toHaveBeenCalledExactlyOnceWith(file, MINE);
     expect(useCloudProjectStore().dialog).toBeUndefined();
   });

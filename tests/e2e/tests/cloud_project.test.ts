@@ -48,6 +48,7 @@ async function expectMeshLoaded(window: Page): Promise<void> {
 
 test("save, open and delete a cloud project", async ({ window, restartApp }, testInfo) => {
   test.setTimeout(TEST_TIMEOUT_MS);
+
   window.setDefaultTimeout(ACTION_TIMEOUT_MS);
   // The browser projects run at the same time, with the same account
   const name = `e2e cloud project ${Date.now()} ${testInfo.project.name}`;

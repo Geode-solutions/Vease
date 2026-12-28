@@ -92,7 +92,9 @@ describe("saving a project to the cloud", () => {
         body,
       },
     ]);
+
     const put = fetchMock.mock.calls[1]?.[1];
+
     expect([...new Headers(put?.headers)]).toStrictEqual([
       ["x-goog-content-length-range", UPLOAD.contentLengthRange],
     ]);
