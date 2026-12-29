@@ -13,7 +13,13 @@ import {
   registerLinuxDesktopEntry,
   windowIconPath,
 } from "~~/utils/desktop_icon";
-import { desktopFile, iconFile, setProcessValue } from "@vease_tests/utils/desktop_main_harness";
+import {
+  desktopFile,
+  fakeLinuxInstall,
+  iconFile,
+  runFromAppImage,
+  setProcessValue,
+} from "@vease_tests/utils/desktop_main_harness";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -48,29 +54,15 @@ vi.mock(import("node:child_process"), async (importOriginal) => {
   return mocked as unknown as typeof actual;
 });
 
-const originalPlatform = process.platform;
-const originalResourcesPath = process.resourcesPath;
-const originalExecPath = process.execPath;
-const originalEnv = { ...process.env };
-
 describe("desktop icon (electron main process) utils", () => {
+  let install: ReturnType<typeof fakeLinuxInstall> | undefined = undefined;
   let tmpDir = "";
   let dataHome = "";
   let resourcesPath = "";
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "vease-icon-"));
-    dataHome = path.join(tmpDir, "data");
-    resourcesPath = path.join(tmpDir, "resources");
-    const publicDir = path.join(resourcesPath, "web", "public");
-    fs.mkdirSync(publicDir, { recursive: true });
-    for (const icon of ["256x256.png", "favicon.ico"]) {
-      fs.copyFileSync(path.join(PROJECT_ROOT, "public", icon), path.join(publicDir, icon));
-    }
-    setProcessValue("resourcesPath", resourcesPath);
-    setProcessValue("platform", "linux");
-    process.env.XDG_DATA_HOME = dataHome;
-    delete process.env.APPIMAGE;
+    install = fakeLinuxInstall();
+    ({ tmpDir, dataHome, resourcesPath } = install);
     electronMocks.isPackaged = true;
     electronMocks.appPath = PROJECT_ROOT;
     // A child process that never exits: the refresh is fire-and-forget
@@ -78,11 +70,7 @@ describe("desktop icon (electron main process) utils", () => {
   });
 
   afterEach(() => {
-    setProcessValue("platform", originalPlatform);
-    setProcessValue("resourcesPath", originalResourcesPath);
-    setProcessValue("execPath", originalExecPath);
-    process.env = { ...originalEnv };
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    install?.restore();
   });
 
   describe("windowIconPath()", () => {
@@ -144,7 +132,7 @@ describe("desktop icon (electron main process) utils", () => {
 
   describe("registerLinuxDesktopEntry()", () => {
     test("writes a launcher entry and icon pointing at the running AppImage", async () => {
-      process.env.APPIMAGE = APPIMAGE;
+      runFromAppImage(APPIMAGE, path.join(tmpDir, "mount"));
       await registerLinuxDesktopEntry();
 
       const content = fs.readFileSync(desktopFile(dataHome), "utf8");
@@ -171,9 +159,9 @@ describe("desktop icon (electron main process) utils", () => {
     });
 
     test("updates an entry pointing at an older package location", async () => {
-      process.env.APPIMAGE = "/old/Vease.AppImage";
+      runFromAppImage("/old/Vease.AppImage", path.join(tmpDir, "mount"));
       await registerLinuxDesktopEntry();
-      process.env.APPIMAGE = "/new/Vease.AppImage";
+      runFromAppImage("/new/Vease.AppImage", path.join(tmpDir, "mount"));
       await registerLinuxDesktopEntry();
 
       const content = fs.readFileSync(desktopFile(dataHome), "utf8");

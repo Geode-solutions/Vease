@@ -3,14 +3,13 @@ import GlassCard from "@ogw_front/components/GlassCard.vue";
 import MicroservicesBusyIndicator from "@ogw_front/components/MicroservicesBusyIndicator.vue";
 import { consola } from "consola";
 import { runFunctionWhenMicroservicesConnected } from "@ogw_front/composables/run_function_when_microservices_connected";
-import { setIsAppReady } from "@ogw_shared/scripts";
-import { useAppStore } from "@ogw_front/stores/app";
 
 import AppDrawers from "@vease/components/Layout/AppDrawers.vue";
 import AppLauncher from "@vease/components/Layout/AppLauncher.vue";
 import AppOverlays from "@vease/components/Layout/AppOverlays.vue";
 import MainNavigation from "@vease/components/Layout/MainNavigation.vue";
 import { getInfraStore } from "@vease/utils/external_stores";
+import { sendAppReady } from "@vease/utils/app_ready";
 import { useAuth } from "@vease/composables/auth";
 import { useColorTheme } from "@vease/composables/color_theme";
 import { useExclusiveDrawers } from "@vease/composables/exclusive_drawers";
@@ -22,14 +21,13 @@ console.log("Nuxt server url", globalThis.location.host);
 
 const userInterfaceStore = useUserInterfaceStore();
 const infraStore = getInfraStore();
-const appStore = useAppStore();
 
 const { autoLogin } = useAuth();
 autoLogin();
 
 runFunctionWhenMicroservicesConnected(() => {
   consola.info("[APP] App is ready");
-  setIsAppReady(appStore.base_url, true);
+  sendAppReady();
 });
 
 useExclusiveDrawers();

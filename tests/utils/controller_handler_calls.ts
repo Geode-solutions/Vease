@@ -21,7 +21,12 @@ function sentCameras(request: Mock<(args: ViewerRequest) => Promise<unknown>>): 
 
 // The first file uploaded through $fetch
 async function upload(
-  fetchMock: Mock<(url: string, options: { method: string; body: Blob }) => Promise<unknown>>,
+  fetchMock: Mock<
+    (
+      url: string,
+      options: { method: string; body: Blob; headers: Record<string, string> },
+    ) => Promise<unknown>
+  >,
 ): Promise<Upload> {
   const [url = "", options] = fetchMock.mock.calls[0] ?? [];
   return {

@@ -1,3 +1,4 @@
+import { HEADERS_BY_MODE, startInstance } from "@vease_tests/utils/instance_token_modes";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { screenshotRequest, upload } from "@vease_tests/utils/controller_handler_calls";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
@@ -16,7 +17,13 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 vi.setConfig({ testTimeout: 10_000 });
 
 const { fetchMock } = vi.hoisted(() => ({
-  fetchMock: vi.fn<(url: string, options: { method: string; body: Blob }) => Promise<unknown>>(),
+  fetchMock:
+    vi.fn<
+      (
+        url: string,
+        options: { method: string; body: Blob; headers: Record<string, string> },
+      ) => Promise<unknown>
+    >(),
 }));
 
 mockNuxtImport("$fetch", () => fetchMock);
@@ -148,6 +155,21 @@ describe("the export controller handlers", () => {
       expect.objectContaining({ headers: { Authorization: "Bearer instance-token" } }),
     );
   });
+
+  test.each(HEADERS_BY_MODE)(
+    "uploads the files with the headers $headers in $mode mode",
+    async ({ mode, headers }) => {
+      startInstance(mode);
+
+      await runControllerCommand("export-screenshot", { format: "png", uploadUrl: UPLOAD_URL });
+      await runControllerCommand("export-project", { uploadUrl: UPLOAD_URL });
+
+      expect(fetchMock.mock.calls.map(([, options]) => options.headers)).toStrictEqual([
+        headers,
+        headers,
+      ]);
+    },
+  );
 
   test("rejects an unexpected project archive", async () => {
     vi.mocked(fetchRaw).mockResolvedValue({ unexpected: true });
