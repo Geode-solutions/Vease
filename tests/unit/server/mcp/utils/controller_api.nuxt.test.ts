@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { errResult, okResult } from "@vease_tests/utils/server_utils";
+import { MICROSERVICES_TOKEN_ENV } from "@ogw_server/utils/microservices_token";
+import { appMode } from "@ogw_shared/app_mode";
 import { callControllerApi } from "@vease_server/mcp/utils/controller_api";
 import { fakeFetchResponse } from "@vease_tests/utils/fetch_response";
 import { getAppBaseUrl } from "@ogw_server/utils/server_config";
+import { setServerMode } from "@vease_tests/utils/server_mode";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -20,12 +23,15 @@ describe("callControllerApi()", () => {
   const fetchMock = vi.fn<typeof fetch>();
 
   beforeEach(() => {
+    setServerMode(appMode.CLOUD_SERVER);
+    vi.stubEnv(MICROSERVICES_TOKEN_ENV, "instance-token");
     vi.mocked(getAppBaseUrl).mockReturnValue("http://localhost:3000");
     vi.stubGlobal("fetch", fetchMock);
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   test("returns the parsed JSON payload on a successful response", async () => {
@@ -45,13 +51,13 @@ describe("callControllerApi()", () => {
 
     expect(fetchMock).toHaveBeenCalledWith("http://localhost:3000/api/controller/data/load", {
       method: "POST",
-      headers: undefined,
+      headers: new Headers({ Authorization: "Bearer instance-token" }),
       body: undefined,
     });
     expect(result).toStrictEqual(okResult({ id: "item-1" }));
   });
 
-  test("passes through a custom method, headers and body", async () => {
+  test("passes through a custom method, headers and body, with the instance token", async () => {
     fetchMock.mockResolvedValue(
       fakeFetchResponse({
         ok: true,
@@ -71,10 +77,30 @@ describe("callControllerApi()", () => {
 
     expect(fetchMock).toHaveBeenCalledWith("http://localhost:3000/api/controller/viewer/state", {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: new Headers({
+        Authorization: "Bearer instance-token",
+        "Content-Type": "application/json",
+      }),
       body: "raw-body",
     });
   });
+
+  test.each([appMode.BROWSER, appMode.DESKTOP])(
+    "sends only the headers of the caller in %s mode",
+    async (mode) => {
+      setServerMode(mode);
+      fetchMock.mockResolvedValue(Response.json({}));
+
+      await callControllerApi("/api/controller/view/reset", {
+        headers: { "Content-Type": "application/json" },
+        errorPrefix: "Error",
+      });
+
+      expect(fetchMock.mock.lastCall?.[1]?.headers).toStrictEqual(
+        new Headers({ "Content-Type": "application/json" }),
+      );
+    },
+  );
 
   test("extracts a statusMessage from a failed response's error payload", async () => {
     fetchMock.mockResolvedValue(

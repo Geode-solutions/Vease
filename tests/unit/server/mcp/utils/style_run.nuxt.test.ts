@@ -17,6 +17,7 @@ import {
   surfaceDetails,
 } from "@vease_tests/unit/server/mcp/utils/style_fixtures";
 import {
+  SENT_JSON_HEADERS,
   jsonResponse,
   stubControllerFetch,
 } from "@vease_tests/unit/server/mcp/tools/controller_fetch";
@@ -99,7 +100,7 @@ describe("the style run", () => {
     expect(detailsReads(fetchMock)).toStrictEqual([SURFACE_ID]);
     expect(fetchMock.mock.calls.at(-1)?.[1]).toStrictEqual({
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: new Headers(SENT_JSON_HEADERS),
       body: JSON.stringify({ ids: [SURFACE_ID], color: "#ff8800" }),
     });
     expect(routeRequests(fetchMock)).toStrictEqual([

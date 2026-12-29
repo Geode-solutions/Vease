@@ -13,7 +13,8 @@ import { registerEndpoint } from "@nuxt/test-utils/runtime";
 vi.setConfig({ testTimeout: 10_000 });
 
 // RegisterEndpoint only serves relative URLs: the reply keeps its route, the stream gets the cloud app server
-vi.mock(import("@vease/utils/app_server_url"), () => ({
+vi.mock(import("@vease/utils/app_server_url"), async (importOriginal) => ({
+  ...(await importOriginal()),
   appServerUrl: vi.fn<(route: string) => string>(),
 }));
 

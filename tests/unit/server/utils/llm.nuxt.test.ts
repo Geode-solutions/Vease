@@ -5,11 +5,14 @@ import {
   loadLlm,
   readResourceTool,
 } from "@vease_tests/utils/llm_harness";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { getAppBaseUrl, getExtensionServerPorts } from "@ogw_server/utils/server_config";
+import { MICROSERVICES_TOKEN_ENV } from "@ogw_server/utils/microservices_token";
 import type { ToolExecutionOptions } from "ai";
+import { appMode } from "@ogw_shared/app_mode";
 import { createMCPClient } from "@ai-sdk/mcp";
 import { getChatTools } from "@vease_server/utils/llm";
+import { setServerMode } from "@vease_tests/utils/server_mode";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -37,6 +40,7 @@ vi.mock(import("@ogw_server/utils/server_config"), () => ({
 
 const DATA_URL = "http://localhost:3000/mcp";
 const MODELING_URL = `http://127.0.0.1:${MODELING_PORT}/mcp`;
+const INSTANCE_HEADERS = { Authorization: "Bearer instance-token" };
 const TOOL_OPTIONS: ToolExecutionOptions<undefined> = {
   toolCallId: "call",
   messages: [],
@@ -46,6 +50,12 @@ const TOOL_OPTIONS: ToolExecutionOptions<undefined> = {
 describe("the LLM server utilities", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    setServerMode(appMode.CLOUD_SERVER);
+    vi.stubEnv(MICROSERVICES_TOKEN_ENV, "instance-token");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   describe("the getChatTools helper", () => {
@@ -54,11 +64,33 @@ describe("the LLM server utilities", () => {
       await getChatTools();
 
       expect(createMCPClient).toHaveBeenCalledExactlyOnceWith({
-        transport: { type: "http", url: "http://localhost:3000/mcp" },
+        transport: { type: "http", url: "http://localhost:3000/mcp", headers: INSTANCE_HEADERS },
       });
       expect(tools).toStrictEqual({ search_tools: {} });
     });
   });
+
+  test.each([
+    { mode: appMode.CLOUD_SERVER, appHeaders: INSTANCE_HEADERS },
+    { mode: appMode.BROWSER, appHeaders: {} },
+    { mode: appMode.DESKTOP, appHeaders: {} },
+  ])(
+    "sends $appHeaders to its own MCP server in $mode mode, and the instance token to the one of an extension",
+    async ({ mode, appHeaders }) => {
+      setServerMode(mode);
+      const llm = await loadLlm({ [DATA_URL]: dataClient(), [MODELING_URL]: fakeClient() }, true);
+      const mcp = await import("@ai-sdk/mcp");
+
+      await llm.getChatTools();
+
+      expect(mcp.createMCPClient).toHaveBeenCalledWith({
+        transport: { type: "http", url: DATA_URL, headers: appHeaders },
+      });
+      expect(mcp.createMCPClient).toHaveBeenCalledWith({
+        transport: { type: "http", url: MODELING_URL, headers: INSTANCE_HEADERS },
+      });
+    },
+  );
 
   describe("the resources exposed to the chat", () => {
     test("adds a read-resource tool listing every resource and template", async () => {
@@ -168,7 +200,7 @@ describe("the LLM server utilities", () => {
       await llm.getChatTools();
 
       expect(mcp.createMCPClient).toHaveBeenCalledExactlyOnceWith({
-        transport: { type: "http", url: DATA_URL },
+        transport: { type: "http", url: DATA_URL, headers: INSTANCE_HEADERS },
       });
     });
 

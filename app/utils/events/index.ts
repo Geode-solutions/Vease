@@ -7,7 +7,7 @@ import { getBackStore } from "@vease/utils/external_stores";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import { withInstanceToken } from "@ogw_internal/utils/instance_token";
 
-import { EVENT_STREAM_RETRIES, EVENT_STREAM_RETRY_DELAY_MS, readEventStream } from "./sse_reader";
+import { EVENT_STREAM_DELAYS_MS, EVENT_STREAM_RETRIES, readEventStream } from "./sse_reader";
 import type { MicroserviceId } from "@ogw_front/types/identifiers";
 import { backEventHandlers } from "./back";
 
@@ -101,7 +101,7 @@ function connectToEventSource(): void {
     }),
     onEvent: onBackEvent,
     retries: EVENT_STREAM_RETRIES,
-    delayMs: EVENT_STREAM_RETRY_DELAY_MS,
+    delaysMs: EVENT_STREAM_DELAYS_MS,
     onFailed() {
       consola.error(
         `[PLUGIN] EventSource connection failed after ${EVENT_STREAM_RETRIES} retries.`,

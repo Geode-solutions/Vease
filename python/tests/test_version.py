@@ -50,6 +50,12 @@ def test_check_version_accepts_the_matching_vease_and_development_builds(
     check_version(VersionClient(None))  # type: ignore[arg-type]
 
 
+@pytest.mark.parametrize("cloud_version", ["latest", "next"])
+def test_check_version_accepts_the_cloud_images(released: Any, cloud_version: str):
+    released("3.3.0")
+    check_version(VersionClient(cloud_version))  # type: ignore[arg-type]
+
+
 @pytest.mark.parametrize(
     ("found", "fix"),
     [

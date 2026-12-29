@@ -1,5 +1,6 @@
 // Node imports
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 // Third party imports
@@ -7,6 +8,8 @@ import type { ForkOptions } from "electron";
 
 // Local imports
 import { LOCAL_STATE_FILE } from "~~/utils/desktop_local_state";
+
+const PROJECT_ROOT = path.resolve(import.meta.dirname, "..", "..");
 
 // Chromium merges headers whose names only differ by case into one comma-joined value
 function mergedHeader(headers: Record<string, string[]>, name: string): string {
@@ -52,6 +55,55 @@ function setProcessValue(key: "execPath" | "platform" | "resourcesPath", value: 
   Object.defineProperty(process, key, { value, configurable: true });
 }
 
+// A packaged Linux install in a temporary folder, with its own XDG data folder
+function fakeLinuxInstall(): {
+  tmpDir: string;
+  dataHome: string;
+  resourcesPath: string;
+  restore: () => void;
+} {
+  const { platform, resourcesPath: originalResourcesPath, execPath } = process;
+  const originalEnv = { ...process.env };
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "vease-icon-"));
+  const dataHome = path.join(tmpDir, "data");
+  const resourcesPath = path.join(tmpDir, "resources");
+  const publicDir = path.join(resourcesPath, "web", "public");
+  fs.mkdirSync(publicDir, { recursive: true });
+  for (const icon of ["256x256.png", "favicon.ico"]) {
+    fs.copyFileSync(path.join(PROJECT_ROOT, "public", icon), path.join(publicDir, icon));
+  }
+  setProcessValue("resourcesPath", resourcesPath);
+  setProcessValue("platform", "linux");
+  process.env.XDG_DATA_HOME = dataHome;
+  delete process.env.APPIMAGE;
+  delete process.env.APPDIR;
+  return {
+    tmpDir,
+    dataHome,
+    resourcesPath,
+    restore: (): void => {
+      setProcessValue("platform", platform);
+      setProcessValue("resourcesPath", originalResourcesPath);
+      setProcessValue("execPath", execPath);
+      process.env = originalEnv;
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    },
+  };
+}
+
+// What the AppImage runtime sets: the AppImage file and the folder it is mounted on
+function setAppImageEnv(appImage: string, mountDir: string): void {
+  fs.mkdirSync(mountDir, { recursive: true });
+  process.env.APPIMAGE = appImage;
+  process.env.APPDIR = mountDir;
+}
+
+function runFromAppImage(appImage: string, mountDir: string): void {
+  setAppImageEnv(appImage, mountDir);
+  // The executable path of a process has its symbolic links resolved
+  setProcessValue("execPath", path.join(fs.realpathSync.native(mountDir), "vease"));
+}
+
 function desktopFile(dataHome: string): string {
   return path.join(dataHome, "applications", "vease.desktop");
 }
@@ -86,6 +138,7 @@ function projectResponse(filename = "scene.vease"): Response {
 
 export {
   desktopFile,
+  fakeLinuxInstall,
   fakeTokenWindow,
   forkedEnv,
   iconFile,
@@ -94,5 +147,7 @@ export {
   localStateFile,
   mergedHeader,
   projectResponse,
+  runFromAppImage,
+  setAppImageEnv,
   setProcessValue,
 };
