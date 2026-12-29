@@ -48,7 +48,7 @@ describe("the CreateHorizonStack component", () => {
     expect(createHorizonStack).toHaveBeenCalledWith({
       name: "stack",
       horizons: ["Top"],
-      unit_names: ["Above", "Unit 2"],
+      unitNames: ["Above", "Unit 2"],
     });
     expect(wrapper.emitted("created")).toHaveLength(1);
   });
