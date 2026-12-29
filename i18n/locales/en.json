@@ -173,11 +173,13 @@
     },
     "objectTree": {
       "place": "in the objects tree on the left of the 3D view: its toolbar, or the row of an object",
-      "missing": "@:{'featureSearch.noObject'}"
+      "missing": "Import an object, or show one in the view, to use this feature: {name}"
     },
     "view": {
       "place": "in the bottom right corner of the 3D view",
-      "missing": "@:{'featureSearch.noObject'}"
+      "compass": {
+        "missing": "Right-click the background of the view and choose the compass to use this feature: {name}"
+      }
     },
     "dataManager": {
       "place": "in the page of the data manager, opened from the bar on the left of the window",

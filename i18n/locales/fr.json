@@ -173,11 +173,13 @@
     },
     "objectTree": {
       "place": "dans l'arbre des objets à gauche de la vue 3D : sa barre d'outils, ou la ligne d'un objet",
-      "missing": "@:{'featureSearch.noObject'}"
+      "missing": "Importez un objet, ou affichez-en un dans la vue, pour utiliser cette fonctionnalité : {name}"
     },
     "view": {
       "place": "dans le coin en bas à droite de la vue 3D",
-      "missing": "@:{'featureSearch.noObject'}"
+      "compass": {
+        "missing": "Faites un clic droit sur le fond de la vue et choisissez la boussole pour utiliser cette fonctionnalité : {name}"
+      }
     },
     "dataManager": {
       "place": "dans la page du gestionnaire de données, ouverte depuis la barre à gauche de la fenêtre",

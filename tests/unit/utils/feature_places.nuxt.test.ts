@@ -70,6 +70,8 @@ describe("the places of the features", () => {
     ["viewers.two", "already laid out this way: Ruler"],
     ["viewers.link", "Show several viewers to use this feature: Ruler"],
     ["dataManager.focus", "Import an object to use this feature: Ruler"],
+    ["objectTree.sort", "Import an object, or show one in the view, to use this feature: Ruler"],
+    ["view.compass", "Right-click the background of the view and choose the compass"],
     ["viewerTools.ruler", "Open a viewer to use this feature: Ruler"],
   ])("says why the button of %s is missing", (id, message) => {
     expect(useFeaturePlaceTexts().missingButtonText(id, NAME)).toContain(message);
