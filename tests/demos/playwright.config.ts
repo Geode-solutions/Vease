@@ -3,7 +3,8 @@ import os from "node:os";
 
 import { defineConfig, devices } from "@playwright/test";
 
-import { type DemoLanguage, type DemoTheme, LANGUAGES, THEMES } from "./demo_files";
+import { type DemoLanguage, type DemoTheme, THEMES } from "./demo_files";
+import { LANGUAGE_CODES } from "@geode/opengeodeweb-front/shared/languages.js";
 import { browserNeedsSession } from "@vease_tests/utils/navigate_session";
 
 const DEMO_TIMEOUT_MS = 240_000;
@@ -43,7 +44,7 @@ export default defineConfig<object, { mode: string; language: DemoLanguage; them
       testMatch: "model.setup.ts",
       dependencies: signInProjects.map(({ name }) => name),
     },
-    ...LANGUAGES.flatMap((language) =>
+    ...LANGUAGE_CODES.flatMap((language) =>
       THEMES.map((theme) => ({
         name: `${language}-${theme}`,
         dependencies: ["model"],

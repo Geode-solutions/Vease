@@ -4,12 +4,6 @@ import GlassCard from "@ogw_front/components/GlassCard.vue";
 import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useLanguage } from "@ogw_front/composables/language";
 
-const DOT_LABELS = {
-  viewed: "preferences.dotsViewed",
-  nextLaunch: "preferences.dotsNextLaunch",
-  off: "preferences.dotsOff",
-} as const;
-
 const featuresStore = useFeaturesStore();
 const { setDotMode } = featuresStore;
 const { t: translate } = useNuxtApp().$i18n;
@@ -51,7 +45,7 @@ const { language, languages, setLanguage } = useLanguage();
         <v-radio
           v-for="mode in DOT_MODES"
           :key="mode"
-          :label="translate(DOT_LABELS[mode])"
+          :label="translate(`preferences.dotModes.${mode}`)"
           :value="mode"
         />
       </v-radio-group>

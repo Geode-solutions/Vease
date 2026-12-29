@@ -2,12 +2,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { LANGUAGE_CODES, type LocaleCode } from "@geode/opengeodeweb-front/shared/languages.js";
+
 const FEATURES_DIRECTORY = path.resolve(import.meta.dirname, "features");
 const DEMO_EXTENSION = ".demo.ts";
-const LANGUAGES = ["en", "fr"] as const;
 const THEMES = ["light", "dark"] as const;
 
-type DemoLanguage = (typeof LANGUAGES)[number];
+type DemoLanguage = LocaleCode;
 type DemoTheme = (typeof THEMES)[number];
 
 // The id of a feature
@@ -39,9 +40,11 @@ function demoFeatures(): DemoFeature[] {
 
 function demoVideos(): VideoFile[] {
   return demoFeatures().flatMap((feature) =>
-    LANGUAGES.flatMap((language) => THEMES.map((theme) => `${feature}.${language}.${theme}.webm`)),
+    LANGUAGE_CODES.flatMap((language) =>
+      THEMES.map((theme) => `${feature}.${language}.${theme}.webm`),
+    ),
   );
 }
 
-export { LANGUAGES, THEMES, demoFeatures, demoFile, demoFiles, demoVideos };
+export { THEMES, demoFeatures, demoFile, demoFiles, demoVideos };
 export type { DemoFeature, DemoLanguage, DemoTheme, VideoFile };

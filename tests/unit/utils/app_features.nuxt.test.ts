@@ -6,6 +6,7 @@ import {
   missingFeatureTexts,
   readMessages,
 } from "@geode/opengeodeweb-front/modules/features/feature_texts.ts";
+import { LANGUAGE_CODES } from "@ogw_shared/languages";
 import { TOOLS } from "@vease/utils/create_tools";
 import { createRequire } from "node:module";
 import { featureGroup } from "@ogw_front/utils/feature_ids";
@@ -15,7 +16,6 @@ import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-const LOCALES = ["en", "fr"] as const;
 const PACKAGE = path.resolve(import.meta.dirname, "../../..");
 const APP_DIRECTORY = path.join(PACKAGE, "app");
 const FRONT_PACKAGE = path.dirname(
@@ -47,7 +47,7 @@ describe("the features of Vease", () => {
     expect(demoFiles().toSorted()).toStrictEqual(ids.map((id) => demoFile(id)).toSorted());
   });
 
-  test.each(LOCALES)("every feature has its texts in %s", (locale) => {
+  test.each(LANGUAGE_CODES)("every feature has its texts in %s", (locale) => {
     const { featureText } = useFeatureTexts();
     const [missing = [], missingInFront = []] = PACKAGES.map((directory) =>
       missingFeatureTexts(features, readMessages(directory, locale)),

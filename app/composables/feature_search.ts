@@ -1,21 +1,15 @@
 import type { Feature, FeatureId } from "@ogw_front/types/features";
+import { LANGUAGE_CODES } from "@ogw_shared/languages";
 import MiniSearch from "minisearch";
 import type { SearchQuery } from "@ogw_front/types/ui";
 import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
 import { useFeaturesStore } from "@ogw_front/stores/features";
 
-const LANGUAGES = ["en", "fr"] as const;
 // A share of the letters of a word: one typo in a word of 4 to 7 letters
 const TYPOS = 0.2;
 const MIN_LENGTH_WITH_TYPO = 4;
 // A name says more about a feature than one of its keywords
 const NAME_WEIGHT = 2;
-// The words of a question that say nothing about a feature: "how do I cut the model", "comment couper le modèle"
-const IGNORED_WORDS = new Set(
-  `a an the of to in on my i me do does how can what where is are it for with and or model
-   un une le la les l de des du d en dans sur mon ma mes je j on me comment ou est ce que qu quoi quel quelle
-   faire peut puis et avec pour par au aux modele`.split(/\s+/u),
-);
 
 type Word = string;
 
@@ -27,15 +21,8 @@ function plainWord(word: Word): Word {
   return withoutAccents(word.toLowerCase());
 }
 
-function searchedWord(word: Word): Word | undefined {
-  const searched = plainWord(word);
-  return IGNORED_WORDS.has(searched) ? undefined : searched;
-}
-
-// "model" says little in a question, but it may be all the user looks for
-function hasOnlyIgnoredWords(query: SearchQuery): boolean {
-  const words = query.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
-  return words.every((word) => IGNORED_WORDS.has(plainWord(word)));
+function wordsOf(text: SearchQuery): Word[] {
+  return text.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
 }
 
 function typosAllowed(word: Word): number | boolean {
@@ -51,10 +38,11 @@ interface FeatureSearch {
 function useFeatureSearch(): FeatureSearch {
   const featuresStore = useFeaturesStore();
   const { featureText, loadEveryLanguage } = useFeatureTexts();
-  const languages = ref<readonly (typeof LANGUAGES)[number][]>([]);
+  const { t: translate } = useNuxtApp().$i18n;
+  const languages = shallowRef<typeof LANGUAGE_CODES>([]);
   async function loadLanguages(): Promise<void> {
     await loadEveryLanguage();
-    languages.value = LANGUAGES;
+    languages.value = LANGUAGE_CODES;
   }
   void loadLanguages();
 
@@ -80,6 +68,28 @@ function useFeatureSearch(): FeatureSearch {
     );
     return miniSearch;
   });
+
+  // The words of a question that say nothing about a feature: "how do I cut the model", "comment couper le modèle"
+  const ignoredWords = computed(
+    () =>
+      new Set(
+        languages.value.flatMap((locale) =>
+          wordsOf(translate("featureSearch.ignoredWords", {}, { locale })).map((word) =>
+            plainWord(word),
+          ),
+        ),
+      ),
+  );
+
+  function searchedWord(word: Word): Word | undefined {
+    const searched = plainWord(word);
+    return ignoredWords.value.has(searched) ? undefined : searched;
+  }
+
+  // "model" says little in a question, but it may be all the user looks for
+  function hasOnlyIgnoredWords(query: SearchQuery): boolean {
+    return wordsOf(query).every((word) => ignoredWords.value.has(plainWord(word)));
+  }
 
   function search(query: SearchQuery): Feature[] {
     const processTerm = hasOnlyIgnoredWords(query) ? plainWord : searchedWord;

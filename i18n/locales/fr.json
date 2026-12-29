@@ -126,7 +126,8 @@
     "notReady": "Disponible une fois Vease démarré.",
     "noViewer": "Ouvrez une vue pour utiliser cette fonctionnalité : {name}",
     "noObject": "Importez un objet pour utiliser cette fonctionnalité : {name}",
-    "singleViewer": "Affichez plusieurs vues pour utiliser cette fonctionnalité : {name}"
+    "singleViewer": "Affichez plusieurs vues pour utiliser cette fonctionnalité : {name}",
+    "ignoredWords": "un une le la les l de des du d en dans sur mon ma mes je j on me comment ou est ce que qu quoi quel quelle faire peut puis et avec pour par au aux modele"
   },
   "featurePlaces": {
     "topBar": {
@@ -187,8 +188,10 @@
     "title": "Préférences",
     "language": "Langue",
     "dots": "Nouveautés",
-    "dotsViewed": "Afficher une pastille jusqu'à ce que je les aie vues",
-    "dotsNextLaunch": "Afficher une pastille jusqu'au prochain lancement",
-    "dotsOff": "Aucune pastille"
+    "dotModes": {
+      "viewed": "Afficher une pastille jusqu'à ce que je les aie vues",
+      "nextLaunch": "Afficher une pastille jusqu'au prochain lancement",
+      "off": "Aucune pastille"
+    }
   }
 }

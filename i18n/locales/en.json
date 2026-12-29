@@ -126,7 +126,8 @@
     "notReady": "Available once Vease has started.",
     "noViewer": "Open a viewer to use this feature: {name}",
     "noObject": "Import an object to use this feature: {name}",
-    "singleViewer": "Show several viewers to use this feature: {name}"
+    "singleViewer": "Show several viewers to use this feature: {name}",
+    "ignoredWords": "a an the of to in on my i me do does how can what where is are it for with and or model"
   },
   "featurePlaces": {
     "topBar": {
@@ -187,8 +188,10 @@
     "title": "Preferences",
     "language": "Language",
     "dots": "New features",
-    "dotsViewed": "Show a dot until I have seen them",
-    "dotsNextLaunch": "Show a dot until the next launch",
-    "dotsOff": "No dots"
+    "dotModes": {
+      "viewed": "Show a dot until I have seen them",
+      "nextLaunch": "Show a dot until the next launch",
+      "off": "No dots"
+    }
   }
 }
