@@ -174,6 +174,7 @@ onBeforeUnmount(close);
         </button>
         <FeatureInfoButton
           :feature="feature.id"
+          listed
           location="end"
           :data-testid="`featureSearchDetails-${feature.id}`"
         />

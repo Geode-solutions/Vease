@@ -4,10 +4,8 @@ import FeatureMark from "@ogw_front/components/Feature/Mark.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import { toolFeature } from "@vease/utils/app_features";
 import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
-import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
-const featuresStore = useFeaturesStore();
 const userInterfaceStore = useUserInterfaceStore();
 const { featureText } = useFeatureTexts();
 // Each active tool with its feature and texts
@@ -62,16 +60,6 @@ watch(
   (openedObject) => {
     if (openedObject) {
       selectedTool.value = openedObject.toolId;
-    }
-  },
-  { immediate: true },
-);
-
-watch(
-  () => openedTool.value?.feature,
-  (feature) => {
-    if (feature !== undefined) {
-      featuresStore.markViewed(feature);
     }
   },
   { immediate: true },

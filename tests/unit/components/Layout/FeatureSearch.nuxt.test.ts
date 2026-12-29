@@ -154,6 +154,17 @@ describe("the search of the features", () => {
     wrapper.unmount();
   });
 
+  test("a feature found in the search stays new", async () => {
+    const wrapper = await mountSearch();
+
+    await searchFor(wrapper, "ruler");
+
+    expect(resultIds(wrapper)).toContain("viewerTools.ruler");
+    expect(useFeaturesStore().hasDot("viewerTools.ruler")).toBe(true);
+
+    wrapper.unmount();
+  });
+
   test("the words that say nothing are ignored next to the others", async () => {
     const wrapper = await mountSearch();
 
