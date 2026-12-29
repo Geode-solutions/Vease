@@ -1,6 +1,11 @@
 import type { Feature, FeatureId } from "@ogw_front/types/features";
 import { IMPORT_FEATURE, toolFeatureId } from "@vease/utils/app_features";
-import { isInContextMenu, missingButtonMessage, pageOf } from "@vease/utils/feature_places";
+import {
+  isInContextMenu,
+  isLayoutOf,
+  missingButtonMessage,
+  pageOf,
+} from "@vease/utils/feature_places";
 import { featureGroup } from "@ogw_front/utils/feature_ids";
 import { until } from "@vueuse/core";
 import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
@@ -12,13 +17,6 @@ import { useViewersStore } from "@ogw_front/stores/viewers";
 // The time for the viewers to show their toolbar, coming from another page
 const VIEWER_TIMEOUT_MS = 3000;
 const MENU_TIMEOUT_MS = 500;
-// By number of viewers, from one
-const LAYOUT_FEATURES: FeatureId[] = [
-  "viewers.one",
-  "viewers.two",
-  "viewers.three",
-  "viewers.four",
-];
 
 // Shows the page of a feature: whether its button is there, or the one that opens its menu
 function useReachFeature(): (id: FeatureId) => Promise<boolean> {
@@ -51,11 +49,6 @@ function useFeatureButton(): (id: FeatureId) => Promise<HTMLElement | undefined>
   const viewersStore = useViewersStore();
   const reachFeature = useReachFeature();
 
-  // The menu of the layouts only has the other ones: no need to open it
-  function isCurrentLayout(id: FeatureId): boolean {
-    return LAYOUT_FEATURES[viewersStore.viewers.length - 1] === id;
-  }
-
   function openerOf(id: FeatureId): HTMLElement | undefined {
     return featuresStore.buttonOf(featureGroup(id));
   }
@@ -69,7 +62,7 @@ function useFeatureButton(): (id: FeatureId) => Promise<HTMLElement | undefined>
   }
 
   return async (id) => {
-    if (!(await reachFeature(id)) || isCurrentLayout(id)) {
+    if (!(await reachFeature(id)) || isLayoutOf(id, viewersStore.viewers.length)) {
       return undefined;
     }
     // The first click only stops the highlight that is on: the second one opens its menu

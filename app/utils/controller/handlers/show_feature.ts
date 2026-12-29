@@ -1,11 +1,12 @@
 // Local imports
 import type { Description, Title } from "@ogw_front/types/ui";
+import { isInContextMenu, isLayoutOf } from "@vease/utils/feature_places";
 import { ControllerError } from "@vease/utils/controller/errors";
 import type { FeatureId } from "@ogw_front/types/features";
-import { isInContextMenu } from "@vease/utils/feature_places";
 import { useFeatureGuide } from "@vease/composables/feature_guide";
 import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useReachFeature } from "@vease/composables/open_feature";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 interface ShowFeatureParams {
   featureId: FeatureId;
@@ -25,6 +26,9 @@ async function highlightFeature(id: FeatureId, name: Title): Promise<boolean> {
     throw new ControllerError(
       `"${name}" has no button on the page: it needs an open viewer, and some data or several viewers for some features`,
     );
+  }
+  if (isLayoutOf(id, useViewersStore().viewers.length)) {
+    throw new ControllerError(`"${name}" is already the layout of the viewers: nothing to click`);
   }
   useFeaturesStore().guideTo(id);
   return isOnPage;

@@ -1,6 +1,6 @@
 // Where the features are in the interface, by group, or by feature when it is not with its group
+import type { Count, Description } from "@ogw_front/types/ui";
 import type { FeatureId, FeatureTarget } from "@ogw_front/types/features";
-import type { Description } from "@ogw_front/types/ui";
 import { featureGroup } from "@ogw_front/utils/feature_ids";
 
 // A key of the locale files
@@ -64,6 +64,14 @@ const PLACES: Record<FeatureTarget, FeaturePlace> = {
   },
 };
 
+// By number of viewers, from one
+const LAYOUT_FEATURES: FeatureId[] = [
+  "viewers.one",
+  "viewers.two",
+  "viewers.three",
+  "viewers.four",
+];
+
 function placeOf(id: FeatureId): FeaturePlace | undefined {
   return PLACES[id] ?? PLACES[featureGroup(id)];
 }
@@ -80,4 +88,9 @@ function missingButtonMessage(id: FeatureId): MessageKey {
   return placeOf(id)?.missing ?? NO_VIEWER;
 }
 
-export { isInContextMenu, missingButtonMessage, pageOf, placeOf };
+// The menu of the layouts only has the other ones
+function isLayoutOf(id: FeatureId, viewerCount: Count): boolean {
+  return LAYOUT_FEATURES[viewerCount - 1] === id;
+}
+
+export { isInContextMenu, isLayoutOf, missingButtonMessage, pageOf, placeOf };

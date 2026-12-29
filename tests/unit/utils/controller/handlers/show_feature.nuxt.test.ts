@@ -5,6 +5,7 @@ import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { registerAppFeatures } from "@vease_tests/utils/feature_harness";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useFeaturesStore } from "@ogw_front/stores/features";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -16,6 +17,7 @@ mockNuxtImport("navigateTo", () => navigateToMock);
 const RULER = "viewerTools.ruler";
 const WIDTH = "dataStyle.width";
 const FAULT = "create.fault";
+const TWO_VIEWERS = "viewers.two";
 const ENGLISH = "en";
 const FRENCH = "fr";
 
@@ -51,6 +53,27 @@ describe("the show-feature controller handler", () => {
       isOnPage: false,
     });
     expect(useFeaturesStore().highlighted).toBe(WIDTH);
+  });
+
+  test("refuses to point at the layout of the viewers already shown", async () => {
+    const featuresStore = useFeaturesStore();
+    featuresStore.addButton("viewers", document.createElement("button"));
+    useViewersStore().viewers = [
+      { id: "viewer_1", name: "Viewer 1", view_id: "1" },
+      { id: "viewer_2", name: "Viewer 2", view_id: "2" },
+    ];
+
+    await expect(showFeature(TWO_VIEWERS, "highlight")).rejects.toThrow("already the layout");
+    expect(featuresStore.highlighted).toBeUndefined();
+  });
+
+  test("points at another layout of the viewers", async () => {
+    const featuresStore = useFeaturesStore();
+    featuresStore.addButton("viewers", document.createElement("button"));
+    useViewersStore().viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "1" }];
+
+    await expect(showFeature(TWO_VIEWERS, "highlight")).resolves.toMatchObject({ isOnPage: true });
+    expect(featuresStore.highlighted).toBe(TWO_VIEWERS);
   });
 
   test("plays the video of the feature over the app", async () => {
