@@ -13,6 +13,7 @@ import {
   controllerPost,
   controllerUrl,
   expectOk,
+  expectTokenRequired,
   findPolygonAttribute,
 } from "@vease_tests/utils/controller_api";
 import { appStoreBaseUrl, hostStoreIds } from "@vease_tests/utils/pinia";
@@ -34,7 +35,7 @@ const SETTLE_TIMEOUT = 15_000;
 
 test.use({ suiteId: import.meta.url });
 
-test("controller drives the app", async ({ window }) => {
+test("controller drives the app", async ({ mode, window }) => {
   // The app server is the page origin on desktop and browser, but the session's Cloud Run instance on cloud
   const baseUrl = await appStoreBaseUrl(window);
 
@@ -50,6 +51,9 @@ test("controller drives the app", async ({ window }) => {
       { timeout: SUBSCRIBE_TIMEOUT, intervals: SUBSCRIBE_POLL_INTERVALS },
     )
     .toBe(HTTP_OK);
+
+  // The same route just answered with the token
+  await expectTokenRequired(mode, controllerUrl(baseUrl, "data/list"));
 
   const form = new FormData();
   form.append(

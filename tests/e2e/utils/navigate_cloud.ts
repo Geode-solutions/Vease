@@ -23,13 +23,14 @@ function errorMessage(error: unknown): string {
   return String(error);
 }
 
+// Only master is released on the production site: a branch is tested on the next one, which it will be merged into
 function cloudAppUrl(): string {
   let prefix = "";
   const branch = execSync("git branch --show-current", {
     encoding: "utf8",
   }).trim();
   consola.info("Current branch:", branch);
-  if (branch === "next") {
+  if (branch !== "" && branch !== "master") {
     prefix = "next.";
   }
   return `https://${prefix}vease.geode-solutions.com`;
