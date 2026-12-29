@@ -116,6 +116,9 @@
     "createTooltip": "Open the tools that create objects",
     "projectTooltip": "Import or export the project"
   },
+  "dataManager": {
+    "selectedCount": "1 selected item | {count} selected items"
+  },
   "featureSearch": {
     "placeholder": "Search a feature",
     "noResult": "No feature matches your search.",

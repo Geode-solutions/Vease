@@ -38,6 +38,16 @@ interface Emits {
   "toggle-visibility-selected": [];
 }
 const emit = defineEmits<Emits>();
+const { t: translate } = useNuxtApp().$i18n;
+
+// What the visibility button of the header is about
+const selectionDetail = computed(() => {
+  const count = selectedIds.value.length;
+  if (count === 0) {
+    return undefined;
+  }
+  return translate("dataManager.selectedCount", count);
+});
 
 const DATE_COLUMN = [
   {
@@ -177,7 +187,12 @@ function formatFullDate(dateStr: CreationDate | undefined): string {
             @click.stop="emit('toggle-visibility-selected')"
           >
             <v-icon size="16">{{ isAllVisible ? "ph-fill ph-eye" : "ph-eye-slash" }}</v-icon>
-            <FeatureTooltip feature="dataManager.visibility" icon="ph-fill ph-eye" location="top" />
+            <FeatureTooltip
+              feature="dataManager.visibility"
+              icon="ph-fill ph-eye"
+              :detail="selectionDetail"
+              location="top"
+            />
           </v-btn>
         </div>
       </template>
