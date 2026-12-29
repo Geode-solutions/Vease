@@ -4082,7 +4082,7 @@ export interface ControllerStyleFailedItem37 {
  */
 export interface ControllerViewSceneParams {
   axes?: boolean; // Whether the orientation axes marker shows.
-  backgroundColor?: string; // Background color, as #rrggbb. An alpha suffix (#rrggbbaa) is accepted and ignored.
+  backgroundColor?: string; // Background color, as #rrggbb. An alpha suffix (#rrggbbaa) is accepted and ignored. The text of the scene (grid scale, scalar bars, orientation marker) adapts its color to stay readable, unless the user or the project chose one.
   grid?: boolean; // Whether the grid scale, the graduated axes around the shown data, shows.
   /**
    * Id of the viewer to act in, as GET /api/controller/viewers/list returns it (viewer_1,
