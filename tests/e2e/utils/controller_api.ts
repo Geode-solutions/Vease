@@ -5,6 +5,7 @@ import { type Page, expect } from "@playwright/test";
 import { instanceHeaders } from "./instance_token";
 
 const HTTP_OK = 200;
+const UNAUTHORIZED = 401;
 
 interface ControllerResponse<Body> {
   statusCode: number;
@@ -60,6 +61,21 @@ async function controllerPost(
   return response;
 }
 
+// A cloud instance is open to the internet: it refuses the requests without its token.
+// The app servers of the other modes require none
+async function expectTokenRequired(mode: string, url: string): Promise<void> {
+  if (mode !== "CLOUD") {
+    return;
+  }
+  const withoutToken = await fetch(url);
+
+  expect(withoutToken.status, "A request without the instance token").toBe(UNAUTHORIZED);
+
+  const withWrongToken = await fetch(url, { headers: { Authorization: "Bearer wrong-token" } });
+
+  expect(withWrongToken.status, "A request with a wrong instance token").toBe(UNAUTHORIZED);
+}
+
 async function expectOk<Body>(response: Response): Promise<ControllerResponse<Body>> {
   expect(response.status).toBe(HTTP_OK);
 
@@ -86,5 +102,12 @@ function findPolygonAttribute(
   return attribute;
 }
 
-export { controllerGet, controllerPost, controllerUrl, expectOk, findPolygonAttribute };
+export {
+  controllerGet,
+  controllerPost,
+  controllerUrl,
+  expectOk,
+  expectTokenRequired,
+  findPolygonAttribute,
+};
 export type { AttributeSummary, ControllerResponse, DataSummary };
