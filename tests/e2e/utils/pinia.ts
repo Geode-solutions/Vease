@@ -1,7 +1,8 @@
 // Third party imports
-import type { Page } from "@playwright/test";
+import type { JSHandle, Page } from "@playwright/test";
 
 // Vue gives the root element its app, in production builds too
+const NUXT_PATH = ["__vue_app__", "config", "globalProperties", "$nuxt"];
 const PINIA_PATH = ["__vue_app__", "config", "globalProperties", "$pinia"];
 
 interface Found {
@@ -13,8 +14,8 @@ interface Found {
 
 // Follows the path from the root element of the app, in the page: the Pinia itself cannot leave it.
 // A key of a Map is read as an entry of the Map, and so is the id of a store in the stores of Pinia.
-async function findInPage(window: Page, path: string[]): Promise<Found | undefined> {
-  const found = await window.evaluate((keys) => {
+async function handleInPage(window: Page, path: string[]): Promise<JSHandle<unknown>> {
+  const handle = await window.evaluateHandle((keys) => {
     let current: unknown = document.querySelector("#__nuxt");
     for (const key of keys) {
       if (typeof current !== "object" || current === null) {
@@ -26,6 +27,14 @@ async function findInPage(window: Page, path: string[]): Promise<Found | undefin
         current = Reflect.get(current, key);
       }
     }
+    return current;
+  }, path);
+  return handle;
+}
+
+async function findInPage(window: Page, path: string[]): Promise<Found | undefined> {
+  const handle = await handleInPage(window, path);
+  const found = await handle.evaluate((current) => {
     if (typeof current === "string") {
       return { keys: [], text: current };
     }
@@ -33,7 +42,7 @@ async function findInPage(window: Page, path: string[]): Promise<Found | undefin
       return { keys: Object.keys(current), text: undefined };
     }
     return undefined;
-  }, path);
+  });
   return found;
 }
 
@@ -65,4 +74,20 @@ async function apiStoreBaseUrl(window: Page): Promise<string> {
   return found.text;
 }
 
-export { apiStoreBaseUrl, appStoreBaseUrl, hostStoreIds };
+// A store of the app, to read or change it in the page
+async function storeInPage<Store>(window: Page, id: string): Promise<JSHandle<Store>> {
+  const store = await handleInPage(window, [...PINIA_PATH, "_s", id]);
+  // oxlint-disable-next-line no-unsafe-type-assertion -- the caller says what it uses of its store
+  return store as JSHandle<Store>;
+}
+
+// The texts of the app, in the language of the interface
+async function translateInPage(window: Page, keys: string[]): Promise<string[]> {
+  const i18n = await handleInPage(window, [...NUXT_PATH, "$i18n"]);
+  // oxlint-disable-next-line no-unsafe-type-assertion -- the i18n of Nuxt
+  const messages = i18n as JSHandle<Record<"t", (key: string) => string>>;
+  const texts = await messages.evaluate((inPage, all) => all.map((key) => inPage.t(key)), keys);
+  return texts;
+}
+
+export { apiStoreBaseUrl, appStoreBaseUrl, hostStoreIds, storeInPage, translateInPage };
