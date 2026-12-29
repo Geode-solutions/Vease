@@ -1,7 +1,7 @@
 import { READING_MS, RESULT_MS, prepareModel } from "@vease_demos/scene";
 import { closeAllMenus } from "#ogw_e2e/app_interaction.js";
 import { demo } from "@vease_demos/demo";
-import { openSceneMenuItem } from "@vease_tests/utils/scene_tools";
+import { openSceneMenuItem } from "#ogw_e2e/scene_interaction.js";
 
 demo("view.compass", {
   prepare: async (window) => {
