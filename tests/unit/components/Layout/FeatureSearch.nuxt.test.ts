@@ -47,6 +47,9 @@ describe("the search of the features", () => {
     ["open a file", "import.files"],
     ["épaisseur", "dataStyle.width"],
     ["make it transparent", "dataStyle.opacity"],
+    ["how do I cut the model", "viewerTools.clippingPlanes"],
+    ["model", "objectTree.components"],
+    ["modèle ?", "objectTree.components"],
   ])("%s finds %s first", async (query, expected) => {
     const wrapper = await mountSearch();
 
@@ -147,6 +150,16 @@ describe("the search of the features", () => {
 
     expect(useUserInterfaceStore().showStepper).toBe(false);
     expect(wrapper.text()).toContain("Available once Vease has started");
+
+    wrapper.unmount();
+  });
+
+  test("the words that say nothing are ignored next to the others", async () => {
+    const wrapper = await mountSearch();
+
+    await searchFor(wrapper, "inversion of the model");
+
+    expect(resultIds(wrapper)).toStrictEqual([]);
 
     wrapper.unmount();
   });

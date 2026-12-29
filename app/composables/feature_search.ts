@@ -23,9 +23,19 @@ function withoutAccents(text: SearchQuery): SearchQuery {
   return text.normalize("NFD").replaceAll(/\p{Diacritic}/gu, "");
 }
 
+function plainWord(word: Word): Word {
+  return withoutAccents(word.toLowerCase());
+}
+
 function searchedWord(word: Word): Word | undefined {
-  const searched = withoutAccents(word.toLowerCase());
+  const searched = plainWord(word);
   return IGNORED_WORDS.has(searched) ? undefined : searched;
+}
+
+// "model" says little in a question, but it may be all the user looks for
+function hasOnlyIgnoredWords(query: SearchQuery): boolean {
+  const words = query.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  return words.every((word) => IGNORED_WORDS.has(plainWord(word)));
 }
 
 function typosAllowed(word: Word): number | boolean {
@@ -51,7 +61,7 @@ function useFeatureSearch(): FeatureSearch {
   const index = computed(() => {
     const miniSearch = new MiniSearch<{ id: FeatureId; name: string; keywords: string }>({
       fields: ["name", "keywords"],
-      processTerm: searchedWord,
+      processTerm: plainWord,
       searchOptions: {
         prefix: true,
         fuzzy: typosAllowed,
@@ -72,8 +82,9 @@ function useFeatureSearch(): FeatureSearch {
   });
 
   function search(query: SearchQuery): Feature[] {
+    const processTerm = hasOnlyIgnoredWords(query) ? plainWord : searchedWord;
     return index.value
-      .search(query)
+      .search(query, { processTerm })
       .map(({ id }) => featuresStore.getFeature(String(id)))
       .filter((feature) => feature !== undefined);
   }
