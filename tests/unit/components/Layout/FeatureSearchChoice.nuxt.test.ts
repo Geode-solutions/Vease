@@ -84,6 +84,30 @@ describe("the feature chosen in the search", () => {
     wrapper.unmount();
   });
 
+  test.each(["viewerTools.ruler", "viewerTools"])(
+    "shows the button of every viewer without clicking one: %s",
+    async (target) => {
+      const wrapper = await mountSearch();
+      const featuresStore = useFeaturesStore();
+      const onClick = vi.fn<() => void>();
+      for (const button of [document.createElement("button"), document.createElement("button")]) {
+        button.addEventListener("click", onClick);
+        featuresStore.addButton(target, button);
+      }
+
+      await searchFor(wrapper, "ruler");
+      await wrapper.find(`[data-testid='${RESULT_PREFIX}viewerTools.ruler']`).trigger("click");
+      await vi.waitFor(() => {
+        expect(featuresStore.highlighted).toBe("viewerTools.ruler");
+      });
+
+      expect(onClick).not.toHaveBeenCalled();
+      expect(useFeedbackStore().feedbacks).toStrictEqual([]);
+
+      wrapper.unmount();
+    },
+  );
+
   test("a new feature does not stop the way to the chosen one", async () => {
     const wrapper = await mountSearch();
     const featuresStore = useFeaturesStore();

@@ -51,16 +51,14 @@ function useReachFeature(): (id: FeatureId) => Promise<boolean> {
 }
 
 interface FeatureButton {
-  // Once on its page, in the menu it is in
-  reachedButton: (id: FeatureId) => Promise<HTMLElement | undefined>;
+  // In the menu it is in
+  buttonInMenu: (id: FeatureId) => Promise<HTMLElement | undefined>;
   // In its panel, that the button of the panel would close when it is already open
   panelButton: (id: FeatureId) => Promise<HTMLElement | undefined>;
 }
 
 function useFeatureButton(): FeatureButton {
   const featuresStore = useFeaturesStore();
-  const viewersStore = useViewersStore();
-  const reachFeature = useReachFeature();
   const showPlace = useShowPlace();
 
   async function shownButton(id: FeatureId): Promise<HTMLElement | undefined> {
@@ -76,10 +74,7 @@ function useFeatureButton(): FeatureButton {
     return button;
   }
 
-  async function reachedButton(id: FeatureId): Promise<HTMLElement | undefined> {
-    if (!(await reachFeature(id)) || isLayoutOf(id, viewersStore.viewers.length)) {
-      return undefined;
-    }
+  async function buttonInMenu(id: FeatureId): Promise<HTMLElement | undefined> {
     // The first click only stops the highlight that is on: the second one opens its menu
     return featuresStore.buttonOf(id) ?? (await inMenu(id)) ?? (await inMenu(id));
   }
@@ -90,17 +85,33 @@ function useFeatureButton(): FeatureButton {
     return button;
   }
 
-  return { reachedButton, panelButton };
+  return { buttonInMenu, panelButton };
 }
 
-// Opens a feature as its own button does
-function useOpenFeature(): (feature: Feature) => Promise<void> {
-  const { reachedButton, panelButton } = useFeatureButton();
-  const userInterfaceStore = useUserInterfaceStore();
+// Says what to do first for a feature without its button on the page
+function useExplainMissing(): (feature: Feature) => void {
   const { featureText } = useFeatureTexts();
   const { missingButtonText } = useFeaturePlaceTexts();
   const featuresStore = useFeaturesStore();
   const feedbackStore = useFeedbackStore();
+
+  return (feature) => {
+    if (isInContextMenu(feature.id)) {
+      // The menu shows the way once open
+      featuresStore.guideTo(feature.id);
+    }
+    feedbackStore.add_warning(missingButtonText(feature.id, featureText(feature).name));
+  };
+}
+
+// Opens a feature as its own button does
+function useOpenFeature(): (feature: Feature) => Promise<void> {
+  const { buttonInMenu, panelButton } = useFeatureButton();
+  const reachFeature = useReachFeature();
+  const explainMissing = useExplainMissing();
+  const userInterfaceStore = useUserInterfaceStore();
+  const featuresStore = useFeaturesStore();
+  const viewersStore = useViewersStore();
   const router = useRouter();
 
   function use(feature: Feature, button: HTMLElement): void {
@@ -123,16 +134,21 @@ function useOpenFeature(): (feature: Feature) => Promise<void> {
   async function openOnPage(feature: Feature): Promise<void> {
     const { id } = feature;
     userInterfaceStore.closeAllDrawers();
-    const button = await reachedButton(id);
-    if (button) {
-      use(feature, button);
+    const isReached = await reachFeature(id);
+    if (!isReached || isLayoutOf(id, viewersStore.viewers.length)) {
+      explainMissing(feature);
       return;
     }
-    if (isInContextMenu(id)) {
-      // The menu shows the way once open
+    if (featuresStore.hasSeveralButtons(id)) {
       featuresStore.guideTo(id);
+      return;
     }
-    feedbackStore.add_warning(missingButtonText(id, featureText(feature).name));
+    const button = await buttonInMenu(id);
+    if (button) {
+      use(feature, button);
+    } else {
+      explainMissing(feature);
+    }
   }
 
   return async (feature) => {
