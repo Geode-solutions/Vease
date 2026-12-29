@@ -8175,7 +8175,7 @@
             },
             "backgroundColor": {
               "type": "string",
-              "description": "Background color, as #rrggbb. An alpha suffix (#rrggbbaa) is accepted and ignored.",
+              "description": "Background color, as #rrggbb. An alpha suffix (#rrggbbaa) is accepted and ignored. The text of the scene (grid scale, scalar bars, orientation marker) adapts its color to stay readable, unless the user or the project chose one.",
               "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
             },
             "axes": {
