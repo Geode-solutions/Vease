@@ -18,6 +18,7 @@ import { browserNeedsSession } from "@vease_tests/utils/navigate_session";
 import { deleteCloudProjects } from "@vease_tests/utils/cloud_api";
 import { getMainObjectTree } from "#ogw_e2e/object_trees/main_object_tree.js";
 import { loadVeaseTestDatas } from "@vease_tests/utils/load";
+import { moveMouseOutOfTheWay } from "#ogw_e2e/app_interaction.js";
 import { polygonalSurfaceGeodeObjectType } from "#ogw_e2e/constants.js";
 import { test } from "@vease_tests/utils/fixtures";
 
@@ -70,6 +71,8 @@ test("save, open and delete a cloud project", async ({ window, restartApp }, tes
     expect(new URL(newWindow.url()).searchParams.has("project")).toBe(false);
 
     await deleteFromCloud(newWindow, name);
+    // For the screenshot: the mouse is left on a button that shows a tooltip
+    await moveMouseOutOfTheWay(newWindow);
   } finally {
     // Nothing is left to delete when the interface did it
     await deleteCloudProjects(apiBaseUrl, name);

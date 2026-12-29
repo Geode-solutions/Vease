@@ -57,12 +57,12 @@ const refusal = computed(() => {
     ? undefined
     : `This project now belongs to ${project.value.ownerEmail}. Only its owner can change who has access.`;
 });
-// The only company a project can be shared with is the one of its owner
+// The only company a project can be shared with is the one of its owner, if the API gives one
 const companyToAdd = computed(() => {
   if (project.value?.members?.some(({ kind }) => kind === "company") === true) {
     return undefined;
   }
-  return project.value?.ownerEmail.split("@").at(-1);
+  return project.value?.shareableCompany;
 });
 
 function resetNewMember(): void {

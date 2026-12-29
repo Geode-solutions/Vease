@@ -160,6 +160,15 @@ describe("share dialog", () => {
     expect(() => button("Make owner: Everyone at example.com")).toThrow("No button");
   });
 
+  test("offers no company when the API gives none, as for a public email provider", async () => {
+    await openShareDialog(PAUL);
+    answerJson({ project: { ...sharedWith(), shareableCompany: undefined } });
+    await press(`Remove ${PAUL.id}`);
+
+    expect(shownNames()).toStrictEqual([]);
+    expect(find("cloudShareCompany")).toBeUndefined();
+  });
+
   test("a save after a share still sends the version that was opened", async () => {
     const store = useCloudProjectStore();
     await openShareDialog();

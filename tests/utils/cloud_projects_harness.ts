@@ -11,6 +11,7 @@ const PROJECT = {
   id: PROJECT_ID,
   name: "Model",
   ownerEmail: "owner@example.com",
+  shareableCompany: "example.com",
   version: 2,
   size: 4,
   updatedAt: "2026-12-28T10:00:00.000Z",

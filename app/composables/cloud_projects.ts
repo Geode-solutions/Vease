@@ -13,7 +13,6 @@ import { useInfraStore } from "@ogw_front/stores/infra";
 // Local imports
 import {
   DOWNLOAD_FAILED,
-  MAX_PROJECT_BYTES,
   downloadProjectFile,
   uploadProjectFile,
 } from "@vease/utils/cloud_project_files";
@@ -126,9 +125,6 @@ function useCloudProjects(): UseCloudProjectsReturn {
     const blob = await exportedProject();
     if (!isDataUnchanged()) {
       throw new Error(DATA_CHANGED);
-    }
-    if (blob.size > MAX_PROJECT_BYTES) {
-      throw new Error("This project is larger than 200 MB");
     }
     const { url, uploadId, contentLengthRange } = await call(projects.upload);
     await uploadProjectFile(url, blob, contentLengthRange);

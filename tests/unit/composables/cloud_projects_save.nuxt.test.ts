@@ -10,7 +10,6 @@ import {
   startCloudProjects,
 } from "@vease_tests/utils/cloud_projects_harness";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { MAX_PROJECT_BYTES } from "@vease/utils/cloud_project_files";
 import { appMode } from "@ogw_shared/app_mode";
 import { mockAuthComposable } from "@vease_tests/utils/auth_composable_mock";
 import { projectBlob } from "@vease/utils/project_blob";
@@ -100,18 +99,18 @@ describe("saving a project to the cloud", () => {
     ]);
   });
 
-  test("refuses a project over 200 MiB before any request", async () => {
-    vi.mocked(projectBlob).mockResolvedValue(blobOfSize(MAX_PROJECT_BYTES + 1));
+  test("refuses a project over the limit of the API before sending it", async () => {
+    vi.mocked(projectBlob).mockResolvedValue(blobOfSize(SIZE_LIMIT + 1));
+    answerJson(UPLOAD);
 
     await expect(useCloudProjects().create("Big", unchanged)).rejects.toThrow(
       "This project is larger than 200 MB",
     );
-    expect(MAX_PROJECT_BYTES).toBe(SIZE_LIMIT);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(requests().map(({ method }) => method)).toStrictEqual(["POST"]);
   });
 
   test("accepts a project of exactly 200 MiB", async () => {
-    vi.mocked(projectBlob).mockResolvedValue(blobOfSize(MAX_PROJECT_BYTES));
+    vi.mocked(projectBlob).mockResolvedValue(blobOfSize(SIZE_LIMIT));
     answerJson(UPLOAD);
     answer(new Response(""));
     answerJson({ project: PROJECT });
