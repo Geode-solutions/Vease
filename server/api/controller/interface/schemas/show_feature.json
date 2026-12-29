@@ -34,7 +34,7 @@
           },
           "place": {
             "type": "string",
-            "description": "Where its button is, in English."
+            "description": "Where its button is, in the language of the interface."
           },
           "isOnPage": {
             "type": "boolean",

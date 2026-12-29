@@ -125,11 +125,63 @@
     "askAI": "Ask the AI",
     "notReady": "Available once Vease has started.",
     "noViewer": "Open a viewer to use this feature: {name}",
-    "onObject": "Right-click an object, in the view or in the object tree: the way to “{name}” stands out in its menu.",
-    "onScene": "Right-click the background of the view: the way to “{name}” stands out in its menu.",
     "noObject": "Import an object to use this feature: {name}",
-    "singleViewer": "Show several viewers to use this feature: {name}",
-    "currentLayout": "The viewers are already laid out this way: {name}"
+    "singleViewer": "Show several viewers to use this feature: {name}"
+  },
+  "featurePlaces": {
+    "topBar": {
+      "place": "in the top bar"
+    },
+    "project": {
+      "place": "in the menu “Project”, in the top bar"
+    },
+    "import": {
+      "place": "behind the button “@:{'topBar.import'}”, in the top bar"
+    },
+    "create": {
+      "place": "behind the button “@:{'topBar.create'}”, in the top bar"
+    },
+    "sideBar": {
+      "place": "in the bar on the left of the window"
+    },
+    "viewerTools": {
+      "place": "in the toolbar on the right of the 3D view"
+    },
+    "highlight": {
+      "place": "behind the button “@:{'viewToolbar.highlight'}”, in the toolbar on the right of the 3D view"
+    },
+    "viewers": {
+      "place": "behind the button “@:{'viewToolbar.viewersLayout'}”, in the top bar",
+      "missing": "The viewers are already laid out this way: {name}",
+      "sync": {
+        "place": "in the top bar",
+        "missing": "@:{'featureSearch.singleViewer'}"
+      },
+      "link": {
+        "place": "between two viewers",
+        "missing": "@:{'featureSearch.singleViewer'}"
+      }
+    },
+    "dataStyle": {
+      "place": "in the menu opened by a right click on an object, in the 3D view or in the object tree, behind its button for the points, the edges or the style",
+      "missing": "Right-click an object, in the view or in the object tree: the way to “{name}” stands out in its menu."
+    },
+    "scene": {
+      "place": "in the menu opened by a right click on the background of the 3D view",
+      "missing": "Right-click the background of the view: the way to “{name}” stands out in its menu."
+    },
+    "objectTree": {
+      "place": "in the objects tree on the left of the 3D view: its toolbar, or the row of an object",
+      "missing": "@:{'featureSearch.noObject'}"
+    },
+    "view": {
+      "place": "in the bottom right corner of the 3D view",
+      "missing": "@:{'featureSearch.noObject'}"
+    },
+    "dataManager": {
+      "place": "in the page of the data manager, opened from the bar on the left of the window",
+      "missing": "@:{'featureSearch.noObject'}"
+    }
   },
   "preferences": {
     "title": "Preferences",

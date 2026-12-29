@@ -913,7 +913,7 @@ export interface ControllerInterfaceShowFeatureResponseResponse {
    */
   isOnPage: boolean;
   name: string; // Its name, in the language of the interface.
-  place: string; // Where its button is, in English.
+  place: string; // Where its button is, in the language of the interface.
 }
 
 /**

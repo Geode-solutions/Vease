@@ -37,10 +37,15 @@ hand, on any branch.
 
 1. Its button: `<FeatureTooltip feature="project.export" icon="ph-upload-simple" />`. The build lists every
    `FeatureTooltip` of OpenGeodeWeb-Front and Vease, for the search, the chat and the cards. Write the id in full: the
-   build fails when it is computed.
+   build fails when it is computed. It is `group.name`, and a feature behind the button of another one adds its name to
+   it: `dataStyle.coloring.vertex` is behind `dataStyle.coloring`. It says what the feature is, not where it is: the
+   build finds its page, its panel and its menu from `pages/` and `layouts/`. It also fails when a button of a bar or a
+   menu has no tooltip: one that is not a feature takes an `InfoTooltip`.
 2. Its texts in the `en.json` and `fr.json` of the repository of the button, under `features.project.export`: `name`,
    `summary`, `description` and `keywords`.
 3. Its demo, here.
+4. In a new place of the interface only: where it is in words, for the chat, under `featurePlaces` in the `en.json` and
+   `fr.json` of Vease.
 
 A feature without its texts or its demo is reported when the dev server starts, and fails
 `tests/unit/utils/app_features.nuxt.test.ts`.

@@ -11,6 +11,7 @@ import { mockInfraStore } from "@vease_tests/utils/top_bar_harness";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -115,6 +116,55 @@ describe("the feature chosen in the search", () => {
     });
 
     expect(onClick).not.toHaveBeenCalled();
+
+    wrapper.unmount();
+  });
+
+  test("opens the panel of a feature without closing it when it is already open", async () => {
+    const wrapper = await mountSearch();
+    const userInterfaceStore = useUserInterfaceStore();
+    const onClick = vi.fn<() => void>();
+    const opener = document.createElement("button");
+    opener.addEventListener("click", onClick);
+    useFeaturesStore().addButton("import", opener);
+
+    async function chooseImport(): Promise<void> {
+      await searchFor(wrapper, "import files");
+      await wrapper.find(`[data-testid='${RESULT_PREFIX}import.files']`).trigger("click");
+      await flushPromises();
+    }
+
+    await chooseImport();
+
+    expect(userInterfaceStore.showStepper).toBe(true);
+
+    await chooseImport();
+
+    expect(userInterfaceStore.showStepper).toBe(true);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(useFeedbackStore().feedbacks).toStrictEqual([]);
+
+    wrapper.unmount();
+  });
+
+  test("clicks the button that appears in the panel of its feature", async () => {
+    const wrapper = await mountSearch();
+    const onClick = vi.fn<() => void>();
+    const button = document.createElement("button");
+    button.addEventListener("click", onClick);
+    watch(
+      () => useUserInterfaceStore().showStepper,
+      () => {
+        useFeaturesStore().addButton("import.files", button);
+      },
+    );
+
+    await searchFor(wrapper, "import files");
+    await wrapper.find(`[data-testid='${RESULT_PREFIX}import.files']`).trigger("click");
+
+    await vi.waitFor(() => {
+      expect(onClick).toHaveBeenCalledWith(expect.any(Event));
+    });
 
     wrapper.unmount();
   });

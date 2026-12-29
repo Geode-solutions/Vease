@@ -125,11 +125,63 @@
     "askAI": "Demander à l'IA",
     "notReady": "Disponible une fois Vease démarré.",
     "noViewer": "Ouvrez une vue pour utiliser cette fonctionnalité : {name}",
-    "onObject": "Faites un clic droit sur un objet, dans la vue ou dans l’arbre : le chemin vers « {name} » ressort dans son menu.",
-    "onScene": "Faites un clic droit sur le fond de la vue : le chemin vers « {name} » ressort dans son menu.",
     "noObject": "Importez un objet pour utiliser cette fonctionnalité : {name}",
-    "singleViewer": "Affichez plusieurs vues pour utiliser cette fonctionnalité : {name}",
-    "currentLayout": "Les vues sont déjà affichées ainsi : {name}"
+    "singleViewer": "Affichez plusieurs vues pour utiliser cette fonctionnalité : {name}"
+  },
+  "featurePlaces": {
+    "topBar": {
+      "place": "dans la barre du haut"
+    },
+    "project": {
+      "place": "dans le menu « Project », dans la barre du haut"
+    },
+    "import": {
+      "place": "derrière le bouton « @:{'topBar.import'} », dans la barre du haut"
+    },
+    "create": {
+      "place": "derrière le bouton « @:{'topBar.create'} », dans la barre du haut"
+    },
+    "sideBar": {
+      "place": "dans la barre à gauche de la fenêtre"
+    },
+    "viewerTools": {
+      "place": "dans la barre d'outils à droite de la vue 3D"
+    },
+    "highlight": {
+      "place": "derrière le bouton « @:{'viewToolbar.highlight'} », dans la barre d'outils à droite de la vue 3D"
+    },
+    "viewers": {
+      "place": "derrière le bouton « @:{'viewToolbar.viewersLayout'} », dans la barre du haut",
+      "missing": "Les vues sont déjà affichées ainsi : {name}",
+      "sync": {
+        "place": "dans la barre du haut",
+        "missing": "@:{'featureSearch.singleViewer'}"
+      },
+      "link": {
+        "place": "entre deux vues",
+        "missing": "@:{'featureSearch.singleViewer'}"
+      }
+    },
+    "dataStyle": {
+      "place": "dans le menu ouvert par un clic droit sur un objet, dans la vue 3D ou dans l'arbre des objets, derrière son bouton pour les points, les arêtes ou le style",
+      "missing": "Faites un clic droit sur un objet, dans la vue ou dans l’arbre : le chemin vers « {name} » ressort dans son menu."
+    },
+    "scene": {
+      "place": "dans le menu ouvert par un clic droit sur le fond de la vue 3D",
+      "missing": "Faites un clic droit sur le fond de la vue : le chemin vers « {name} » ressort dans son menu."
+    },
+    "objectTree": {
+      "place": "dans l'arbre des objets à gauche de la vue 3D : sa barre d'outils, ou la ligne d'un objet",
+      "missing": "@:{'featureSearch.noObject'}"
+    },
+    "view": {
+      "place": "dans le coin en bas à droite de la vue 3D",
+      "missing": "@:{'featureSearch.noObject'}"
+    },
+    "dataManager": {
+      "place": "dans la page du gestionnaire de données, ouverte depuis la barre à gauche de la fenêtre",
+      "missing": "@:{'featureSearch.noObject'}"
+    }
   },
   "preferences": {
     "title": "Préférences",
