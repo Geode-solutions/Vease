@@ -11,6 +11,7 @@ import { mockInfraStore } from "@vease_tests/utils/top_bar_harness";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -95,6 +96,25 @@ describe("the feature chosen in the search", () => {
     await flushPromises();
 
     expect(featuresStore.highlighted).toBe("dataStyle.width");
+
+    wrapper.unmount();
+  });
+
+  test("says that a layout is the current one without opening the menu of the layouts", async () => {
+    const wrapper = await mountSearch();
+    const onClick = vi.fn<() => void>();
+    const opener = document.createElement("button");
+    opener.addEventListener("click", onClick);
+    useFeaturesStore().addButton("viewers", opener);
+    useViewersStore().viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "1" }];
+
+    await searchFor(wrapper, "one viewer");
+    await wrapper.find(`[data-testid='${RESULT_PREFIX}viewers.one']`).trigger("click");
+    await vi.waitFor(() => {
+      expect(useFeedbackStore().feedbacks[0]?.description).toContain("already laid out this way");
+    });
+
+    expect(onClick).not.toHaveBeenCalled();
 
     wrapper.unmount();
   });
