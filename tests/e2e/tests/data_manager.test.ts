@@ -99,3 +99,9 @@ test("delete object", async ({ window }) => {
 test("confirm delete object", async ({ window }) => {
   await confirmDelete(window);
 });
+
+test("delete all data", async ({ window }) => {
+  await window.locator("thead .v-selection-control input").first().click({ force: true });
+  await window.getByTestId("deleteAllSelectedButton").click();
+  await confirmDelete(window);
+});
