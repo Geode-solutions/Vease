@@ -39,6 +39,7 @@ import { deleteData } from "@vease/utils/controller/handlers/delete_data";
 import { importProjectFile } from "@vease/utils/controller/handlers/import_project";
 import { listData } from "@vease/utils/controller/handlers/list_data";
 import { renameData } from "@vease/utils/controller/handlers/rename_data";
+import { showFeature } from "@vease/utils/controller/handlers/show_feature";
 import { viewerState } from "@vease/utils/controller/handlers/viewer_state";
 
 // One command per controller route
@@ -75,6 +76,7 @@ const commandHandlers: Record<string, ControllerHandler> = {
   "apply-threshold": applyThreshold,
   "export-screenshot": exportScreenshot,
   "export-project": exportProject,
+  "show-feature": showFeature,
 };
 
 export { commandHandlers };

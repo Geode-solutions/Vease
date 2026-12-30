@@ -17,6 +17,31 @@
     "gatewayApiKey": {
       "type": "string",
       "minLength": 1
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          },
+          "hasVideo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "name", "description", "place", "hasVideo"],
+        "additionalProperties": false
+      }
     }
   },
   "required": ["messages", "gatewayApiKey"],

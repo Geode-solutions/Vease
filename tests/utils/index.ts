@@ -57,6 +57,8 @@ const GLASS_CARD_STUB = {
   template: "<div class='glass-card-stub'><slot /></div>",
 };
 
+const TRANSLATE = "$t";
+
 // Wraps @vue/test-utils' mount() with the Vuetify plugin every component
 // Test needs, so individual test files don't each repeat
 // `global: { plugins: [vuetify] }`.
@@ -68,6 +70,11 @@ function mountWithPlugins<TComponent>(
     ...options,
     global: {
       ...options.global,
+      // What vue-i18n adds to the templates
+      mocks: {
+        [TRANSLATE]: (key: string): string => useNuxtApp().$i18n.t(key),
+        ...options.global?.mocks,
+      },
       plugins: [vuetify, ...(options.global?.plugins ?? [])],
     },
   });

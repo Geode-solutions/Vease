@@ -3,6 +3,8 @@ import { markRaw, nextTick } from "vue";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import CreateTools from "@vease/components/CreateTools.vue";
 import type GlassCardComponent from "@ogw_front/components/GlassCard.vue";
+import { toolFeature } from "@vease/utils/app_features";
+import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -43,6 +45,7 @@ function registerOpeningTool(): void {
 
 describe("the CreateTools component", () => {
   beforeEach(() => {
+    localStorage.clear();
     setupActivePinia();
     const userInterfaceStore = useUserInterfaceStore();
     userInterfaceStore.toolsDefinitions = [
@@ -188,5 +191,20 @@ describe("the CreateTools component", () => {
     );
     expect(userInterfaceStore.openObject({ geode_object_type: "PhysicalProblem" })).toBe(false);
     expect(userInterfaceStore.openedObject).toBeUndefined();
+  });
+
+  test("an opened tool is viewed, and explained by its info button", async () => {
+    const featuresStore = useFeaturesStore();
+    const { toolsDefinitions } = useUserInterfaceStore();
+    featuresStore.register(toolsDefinitions.map((tool) => toolFeature(tool)));
+    const wrapper = mountWithPlugins(CreateTools);
+
+    expect(featuresStore.hasDot("create")).toBe(true);
+    expect(wrapper.find("[data-testid='featureInfoButton']").exists()).toBe(false);
+
+    await wrapper.find(`[data-testid="createToolCard-${TOOL_ID_ONE}"]`).trigger("click");
+
+    expect(featuresStore.hasDot("create")).toBe(false);
+    expect(wrapper.find("[data-testid='featureInfoButton']").exists()).toBe(true);
   });
 });

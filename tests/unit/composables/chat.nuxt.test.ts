@@ -91,7 +91,7 @@ describe("the useVeaseChat composable", () => {
       const { headers, body } = lastTransportOptions(transportOptions);
 
       await expect(headers()).resolves.toStrictEqual({});
-      await expect(body()).resolves.toStrictEqual({ gatewayApiKey: undefined });
+      await expect(body()).resolves.toStrictEqual({ features: [], gatewayApiKey: undefined });
     });
   });
 });

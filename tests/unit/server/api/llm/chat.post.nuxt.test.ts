@@ -107,6 +107,30 @@ describe("the POST /api/llm/chat endpoint", () => {
     /* oxlint-enable no-unsafe-assignment */
   });
 
+  test("tells the model the features of the interface", async () => {
+    const messages = [{ role: "user", parts: [{ type: "text", text: "hi" }] }];
+    const features = [
+      {
+        id: "viewerTools.ruler",
+        name: "Ruler",
+        description: "Measures.",
+        place: "in the toolbar",
+        hasVideo: true,
+      },
+    ];
+
+    await handler(eventWithBody({ messages, features, gatewayApiKey: "gateway-key" }));
+
+    expect(streamTextMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        // oxlint-disable-next-line no-unsafe-assignment -- expect asymmetric matchers are typed any
+        instructions: expect.stringContaining(
+          "- Ruler (in the toolbar): Measures. [id: viewerTools.ruler, with a video]",
+        ),
+      }),
+    );
+  });
+
   test("forwards the requested model and gateway key to the model factory", async () => {
     const messages = [{ role: "user", parts: [{ type: "text", text: "hi" }] }];
 
