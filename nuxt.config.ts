@@ -9,6 +9,7 @@ import { defaultClientConditions, searchForWorkspaceRoot } from "vite";
 
 // Local imports
 import { FIREBASE_PROJECT_ID } from "./shared/firebase";
+import { LANGUAGE_CODES } from "@geode/opengeodeweb-front/shared/languages.ts";
 import { sourceConditions } from "./utils/source_conditions";
 import package_json from "./package.json" with { type: "json" };
 
@@ -101,6 +102,11 @@ export default defineNuxtConfig({
 
   imports: {
     scan: false,
+  },
+
+  // The texts of the app, added to those of OpenGeodeWeb-Front
+  i18n: {
+    locales: LANGUAGE_CODES.map((code) => ({ code, file: `${code}.json` })),
   },
 
   modules: [

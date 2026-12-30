@@ -69,6 +69,16 @@ describe("the ChatPiP component", () => {
     expect(setShowChatPiPSpy).toHaveBeenCalledWith(false);
   });
 
+  test("writes the question of the search, for the user to send", async () => {
+    useUserInterfaceStore().askChat(INPUT_TEXT);
+    const wrapper = mountWithPlugins(ChatPiP);
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.find("input").element.value).toBe(INPUT_TEXT);
+    expect(chatPipMocks.sendMessage).not.toHaveBeenCalled();
+    expect(useUserInterfaceStore().chatDraft).toBe("");
+  });
+
   test("asks to sign in before using the chat", () => {
     mockAuth(false);
 

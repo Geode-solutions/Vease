@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
+import { APP_FEATURES } from "@vease/utils/app_features";
 import StepImport from "@vease/components/StepImport.vue";
 import type Stepper from "@ogw_front/components/Stepper.vue";
 import { flushPromises } from "@vue/test-utils";
+import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useStepperTree } from "@ogw_front/composables/stepper_tree.js";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
@@ -15,7 +17,7 @@ vi.mock(import("@ogw_front/components/Stepper.vue"), () => ({
     name: "Stepper",
     props: ["stepperTree"],
     template:
-      "<div class='stepper-stub'><button class='close-btn' @click='$emit(\"close\")'>Close</button><button class='reset-btn' @click='$emit(\"reset_values\")'>Reset</button></div>",
+      "<div class='stepper-stub'><slot name='titleActions' /><button class='close-btn' @click='$emit(\"close\")'>Close</button><button class='reset-btn' @click='$emit(\"reset_values\")'>Reset</button></div>",
   } as unknown as typeof Stepper,
 }));
 
@@ -43,6 +45,18 @@ describe("the StepImport component", () => {
     await flushPromises();
 
     expect(wrapper.find(".stepper-stub").exists()).toBe(true);
+  });
+
+  test("the import is not new anymore once its panel is open", () => {
+    localStorage.clear();
+    const featuresStore = useFeaturesStore();
+    featuresStore.register(APP_FEATURES);
+
+    expect(featuresStore.hasDot("import")).toBe(true);
+
+    mountWithPlugins(StepImport, { props: { files: [] } });
+
+    expect(featuresStore.hasDot("import")).toBe(false);
   });
 
   test("resets values and emits close when close event is triggered on Stepper", async () => {

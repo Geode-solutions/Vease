@@ -96,6 +96,7 @@ describe("the useVeaseChat composable with a logged in user", () => {
     expect(notEntitled.value).toBe(false);
     expect(requestedSchemaIds(apiSpy)).toStrictEqual([ENTITLEMENT_SCHEMA_ID, KEY_SCHEMA_ID]);
     await expect(lastTransportOptions(transportOptions).body()).resolves.toStrictEqual({
+      features: [],
       gatewayApiKey: "gateway-key",
     });
     expect(requestedSchemaIds(apiSpy)).toHaveLength(2);
@@ -117,6 +118,7 @@ describe("the useVeaseChat composable with a logged in user", () => {
 
     expect(notEntitled.value).toBe(false);
     await expect(lastTransportOptions(transportOptions).body()).resolves.toStrictEqual({
+      features: [],
       gatewayApiKey: "gateway-key",
     });
     expect(requestedSchemaIds(apiSpy)).toStrictEqual([
@@ -172,6 +174,7 @@ describe("the useVeaseChat composable with a logged in user", () => {
     await flushPromises();
 
     await expect(lastTransportOptions(transportOptions).body()).resolves.toStrictEqual({
+      features: [],
       gatewayApiKey: undefined,
     });
   });
