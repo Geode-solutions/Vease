@@ -5,6 +5,7 @@ import { VIEWERS_LAYOUTS } from "@ogw_front/utils/viewers_layouts";
 import { featureGroup } from "@ogw_front/utils/feature_ids";
 
 const MAIN_PAGE = "/";
+const SCENE_GROUP = "scene";
 
 interface FeaturePlace {
   page: string;
@@ -12,7 +13,7 @@ interface FeaturePlace {
   panel?: PanelState;
 }
 
-// The groups behind the buttons of the menu of an object or of the scene: only the user can open it
+// The groups behind the buttons of the menu of an object, that only the user can choose, or of the scene
 const CONTEXT_MENU_GROUPS: ReadonlySet<string> = new Set(
   Object.values(PANEL_FEATURES)
     .flat()
@@ -36,9 +37,13 @@ function isInContextMenu(id: FeatureId): boolean {
   return CONTEXT_MENU_GROUPS.has(featureGroup(id));
 }
 
+function isInSceneMenu(id: FeatureId): boolean {
+  return featureGroup(id) === SCENE_GROUP;
+}
+
 // The menu of the layouts only has the other ones
 function isLayoutOf(id: FeatureId, viewerCount: Count): boolean {
   return VIEWERS_LAYOUTS.some(({ viewers, feature }) => viewers === viewerCount && feature === id);
 }
 
-export { isInContextMenu, isLayoutOf, placeOf };
+export { isInContextMenu, isInSceneMenu, isLayoutOf, placeOf };

@@ -1,11 +1,12 @@
 import type { Feature, FeatureId } from "@ogw_front/types/features";
-import { isInContextMenu, isLayoutOf, placeOf } from "@vease/utils/feature_places";
+import { isInContextMenu, isInSceneMenu, isLayoutOf, placeOf } from "@vease/utils/feature_places";
 import { toolFeatureId } from "@vease/utils/app_features";
 import { until } from "@vueuse/core";
 import { useFeaturePlaceTexts } from "@vease/composables/feature_place_texts";
 import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
 import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useMenuStore } from "@ogw_front/stores/menu";
 import { useUserInterfaceStore } from "@vease/stores/user_interface";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
@@ -88,6 +89,28 @@ function useFeatureButton(): FeatureButton {
   return { buttonInMenu, panelButton };
 }
 
+// Opens the menu of the scene on a setting: whether it is there. Only the user can choose between several viewers
+function useOpenSceneSetting(): (id: FeatureId) => Promise<boolean> {
+  const featuresStore = useFeaturesStore();
+  const viewersStore = useViewersStore();
+  const menuStore = useMenuStore();
+  const showPlace = useShowPlace();
+
+  return async (id) => {
+    const [viewerId, ...others] = viewersStore.viewerIdList;
+    if (!isInSceneMenu(id) || viewerId === undefined || others.length > 0) {
+      return false;
+    }
+    await showPlace(id);
+    menuStore.scene_menu_request = { viewer_id: viewerId, feature: id };
+    const button = await until(() => featuresStore.buttonOf(id)).not.toBeUndefined({
+      timeout: VIEWER_TIMEOUT_MS,
+    });
+    menuStore.scene_menu_request = undefined;
+    return button !== undefined;
+  };
+}
+
 // Says what to do first for a feature without its button on the page
 function useExplainMissing(): (feature: Feature) => void {
   const { featureText } = useFeatureTexts();
@@ -108,6 +131,7 @@ function useExplainMissing(): (feature: Feature) => void {
 function useOpenFeature(): (feature: Feature) => Promise<void> {
   const { buttonInMenu, panelButton } = useFeatureButton();
   const reachFeature = useReachFeature();
+  const openSceneSetting = useOpenSceneSetting();
   const explainMissing = useExplainMissing();
   const userInterfaceStore = useUserInterfaceStore();
   const featuresStore = useFeaturesStore();
@@ -134,6 +158,10 @@ function useOpenFeature(): (feature: Feature) => Promise<void> {
   async function openOnPage(feature: Feature): Promise<void> {
     const { id } = feature;
     userInterfaceStore.closeAllDrawers();
+    if (await openSceneSetting(id)) {
+      featuresStore.guideTo(id);
+      return;
+    }
     const isReached = await reachFeature(id);
     if (!isReached || isLayoutOf(id, viewersStore.viewers.length)) {
       explainMissing(feature);
