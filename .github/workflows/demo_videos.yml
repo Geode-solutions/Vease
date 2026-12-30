@@ -93,7 +93,7 @@ jobs:
     needs: record
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     continue-on-error: true
     steps:
       # Only the personal token can commit to a protected branch
@@ -102,9 +102,14 @@ jobs:
         with:
           token: ${{ secrets.TOKEN }}
           branch: ${{ inputs.branch }}
-      - uses: actions/setup-node@v6
+      # The comparison takes the languages from OpenGeodeWeb-Front
+      - name: Install dependencies
+        uses: Geode-solutions/actions/install/node-dependencies@master
         with:
-          node-version: 24
+          repos: ${{ vars.REPOS }}
+          branch: ${{ inputs.branch }}
+          token: ${{ secrets.TOKEN }}
+          use_registry: false
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - uses: actions/download-artifact@v8
