@@ -1,10 +1,11 @@
 import path from "node:path";
 
 import { MODEL, READING_MS, RESULT_MS, clickToolbar } from "@vease_demos/scene";
+import { DATA } from "@vease_demos/data";
 import { demo } from "@vease_demos/demo";
 import { waitForImportDone } from "@vease_tests/utils/load";
 
-const FILE = path.resolve(import.meta.dirname, "../../e2e/tests/data", MODEL.file);
+const FILE = path.join(DATA, MODEL.file);
 const LOADING_MS = 1500;
 const LOAD_TIMEOUT_MS = 8000;
 

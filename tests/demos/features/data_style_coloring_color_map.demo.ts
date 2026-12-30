@@ -8,7 +8,7 @@ const COLOR_MAP = "vikO";
 demo("dataStyle.coloring.colorMap", {
   prepare: async (window) => {
     await prepareMesh(window, SOLID, async () => {
-      await setMeshPolyhedraPolyhedronAttribute(window, "test_polyhedron");
+      await setMeshPolyhedraPolyhedronAttribute(window, "depth");
     });
   },
   play: async (tools) => {

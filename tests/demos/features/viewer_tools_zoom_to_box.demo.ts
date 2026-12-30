@@ -1,9 +1,9 @@
 import { MODEL_AREA, RESULT_MS, clickToolbar, prepareModel } from "@vease_demos/scene";
 import { demo } from "@vease_demos/demo";
 
-// Around the fault
-const BOX_START = { x: 800, y: 500 };
-const BOX_END = { x: 1150, y: 700 };
+// Around a fault
+const BOX_START = { x: 950, y: 620 };
+const BOX_END = { x: 1300, y: 820 };
 
 demo("viewerTools.zoomToBox", {
   prepare: prepareModel,

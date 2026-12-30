@@ -1,44 +1,36 @@
-import { RESULT_MS, openSettings, sliderPoint } from "@vease_demos/scene";
+import { MODEL, RESULT_MS, openSettings, prepareModel, sliderPoint } from "@vease_demos/scene";
 import {
   closeModelComponentsTree,
-  expandMeshComponentType,
-  getModelComponentsObjectTree,
-  openModelComponentTypeContextMenu,
+  openModelComponentContextMenu,
   openModelComponentsTree,
 } from "#ogw_e2e/object_trees/model_components_object_tree.js";
-import { resetCamera, rotateCamera } from "#ogw_e2e/camera_interaction.js";
-import { CENTER } from "@vease_demos/coloring";
 import type { Page } from "@playwright/test";
 import { closeAllMenus } from "#ogw_e2e/app_interaction.js";
 import { demo } from "@vease_demos/demo";
-import { hideObjectInTree } from "#ogw_e2e/object_trees/common.js";
-import { loadOgwTestDatas } from "@vease_tests/utils/load";
-import { setModelPolygonsPolygonAttribute } from "#ogw_e2e/data/index.js";
+import { setModelPolyhedraVertexAttribute } from "#ogw_e2e/data/index.js";
 
-const MODEL = { file: "model_time_series.og_brep", type: "BRep", name: "model_time_series" };
-const VIEW_DRAG = { x: -190, y: -230 };
+// Away from the well, for the menu not to hide it
+const POINT = { x: 800, y: 480 };
+// In meters, less than next to the well: the drop is seen further from it
+const MAXIMUM = 5;
 const MIDDLE_RATIO = 0.5;
 const STEP_RATIOS = [MIDDLE_RATIO, 1];
 
-// Its surfaces colored by a temperature that changes over time
-async function prepareTimeSeries(window: Page): Promise<void> {
-  await loadOgwTestDatas(window, [MODEL.file]);
+// The model colored by the drop of the water level around a well, over twenty years of pumping
+async function prepareDrawdown(window: Page): Promise<void> {
+  await prepareModel(window);
   await openModelComponentsTree(window, MODEL.type, MODEL.name);
-  await hideObjectInTree(window, "Blocks", undefined, getModelComponentsObjectTree(window));
-  await expandMeshComponentType(window, "Surfaces");
-  await openModelComponentTypeContextMenu(window, "Surfaces");
-  await setModelPolygonsPolygonAttribute(window, "temperature");
+  await openModelComponentContextMenu(window, "Blocks");
+  await setModelPolyhedraVertexAttribute(window, "drawdown", { max: MAXIMUM });
   await closeAllMenus(window);
   await closeModelComponentsTree(window, MODEL.type, MODEL.name);
-  await resetCamera(window);
-  await rotateCamera(window, VIEW_DRAG.x, VIEW_DRAG.y);
 }
 
 demo("dataStyle.coloring.timeStep", {
-  prepare: prepareTimeSeries,
+  prepare: prepareDrawdown,
   play: async (tools) => {
     const { camera, hand } = tools;
-    const settings = await openSettings(tools, CENTER, "modelStyleMenu");
+    const settings = await openSettings(tools, POINT, "modelStyleMenu");
     await hand.click(settings.getByTestId("modelTab_type"));
     const slider = settings.getByTestId("timeStepSlider").filter({ visible: true });
     await slider.waitFor();

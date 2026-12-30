@@ -4,12 +4,12 @@ import { demo } from "@vease_demos/demo";
 import { setMeshPolyhedraPolyhedronAttribute } from "#ogw_e2e/data/index.js";
 
 const MINIMUM = "0";
-const MAXIMUM = "50";
+const MAXIMUM = "500";
 
 demo("dataStyle.coloring.range", {
   prepare: async (window) => {
     await prepareMesh(window, SOLID, async () => {
-      await setMeshPolyhedraPolyhedronAttribute(window, "test_polyhedron");
+      await setMeshPolyhedraPolyhedronAttribute(window, "depth");
     });
   },
   play: async (tools) => {

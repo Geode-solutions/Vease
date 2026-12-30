@@ -2,7 +2,7 @@ import { READING_MS, RESULT_MS, clickToolbar, prepareModel } from "@vease_demos/
 import { demo } from "@vease_demos/demo";
 import { waitForCrsDialog } from "#ogw_e2e/crs_list.js";
 
-const CRS = "Lambert-93";
+const CRS = "New Zealand Transverse Mercator";
 const LOADING_MS = 800;
 
 demo("view.projectCrs", {

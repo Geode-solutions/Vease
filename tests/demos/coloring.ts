@@ -2,11 +2,10 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { READING_MS, RESULT_MS, openSettings } from "./scene";
-import { resetCamera, rotateCamera } from "#ogw_e2e/camera_interaction.js";
+import { loadDemoData, showVolume } from "./data";
 import type { DemoTools } from "./demo";
 import type { Point } from "./hand";
 import { closeAllMenus } from "#ogw_e2e/app_interaction.js";
-import { loadVeaseTestDatas } from "@vease_tests/utils/load";
 import { openDataContextMenu } from "#ogw_e2e/object_trees/main_object_tree.js";
 
 interface Mesh {
@@ -18,15 +17,15 @@ interface Mesh {
 }
 
 const SURFACE: Mesh = {
-  file: "test.og_tsf3d",
+  file: "topography.og_tsf3d",
   type: "TriangulatedSurface3D",
-  name: "test",
+  name: "topography",
   menu: "meshPolygonsMenu",
 };
 const SOLID: Mesh = {
-  file: "test.og_tso3d",
+  file: "waipapa.og_tso3d",
   type: "TetrahedralSolid3D",
-  name: "test",
+  name: "waipapa",
   menu: "meshPolyhedraMenu",
 };
 const GRID: Mesh = {
@@ -36,33 +35,31 @@ const GRID: Mesh = {
   menu: "meshCellsMenu",
 };
 const CURVE: Mesh = {
-  file: "test.og_edc3d",
+  file: "faults.og_edc3d",
   type: "EdgedCurve3D",
-  name: "test",
+  name: "faults",
   menu: "meshEdgesMenu",
 };
 
 // Where a mesh is drawn once prepared
-const CENTER: Point = { x: 960, y: 590 };
+const CENTER: Point = { x: 1000, y: 590 };
 // In the square of a color picker
 const SATURATION_RATIO = 0.65;
 const LIGHTNESS_RATIO = 0.8;
-const VIEW_DRAG = { x: -190, y: -230 };
 
-// Loads a mesh and sets it up in its context menu, then turns around it to show its volume
+// Loads a mesh and sets it up in its context menu
 async function prepareMesh(
   window: Page,
   { file, type, name }: Mesh,
   setUp?: (window: Page) => Promise<void>,
 ): Promise<void> {
-  await loadVeaseTestDatas(window, [file]);
+  await loadDemoData(window, file);
   if (setUp) {
     await openDataContextMenu(window, type, name);
     await setUp(window);
     await closeAllMenus(window);
   }
-  await resetCamera(window);
-  await rotateCamera(window, VIEW_DRAG.x, VIEW_DRAG.y);
+  await showVolume(window);
 }
 
 // Chooses an item of a list of the settings

@@ -7,7 +7,7 @@ demo("dataStyle.coloring.cell", {
     await prepareMesh(window, GRID);
   },
   play: async (tools) => {
-    await playAttribute(tools, GRID, { style: "Cell attribute", attribute: "test_cell" });
+    await playAttribute(tools, GRID, { style: "Cell attribute", attribute: "depth" });
     // The grid is taller than the frame
     await tools.camera.wide();
     await tools.camera.hold(RESULT_MS);

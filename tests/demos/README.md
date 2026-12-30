@@ -23,8 +23,9 @@ CI=1 GEODE_USER_EMAIL=<email> GEODE_USER_PASSWORD=<password> npm run demos -- --
 
 The videos are public: use an account that only sees public extensions.
 
-The model is prepared once, by `model.setup.ts`, and saved as a project that every demo opens. Several demos are recorded
-at the same time: add `-- --workers=2` on a machine with little memory.
+The data are in `data/`, see [its README](data/README.md) for their source and license. The model is prepared once, by
+`model.setup.ts`, and saved as a project that every demo opens. Several demos are recorded at the same time: add
+`-- --workers=2` on a machine with little memory.
 
 The videos are written in `demo-results/`. To see them in the app, copy the `*.webm` without `.raw` in
 `public/features/`, which is committed.
