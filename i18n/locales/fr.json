@@ -173,7 +173,11 @@
     },
     "objectTree": {
       "place": "dans l'arbre des objets à gauche de la vue 3D : sa barre d'outils, ou la ligne d'un objet",
-      "missing": "Importez un objet, ou affichez-en un dans la vue, pour utiliser cette fonctionnalité : {name}"
+      "missing": "Importez un objet, ou affichez-en un dans la vue, pour utiliser cette fonctionnalité : {name}",
+      "physicalProperties": {
+        "place": "dans l'arbre d'un modèle, sous ses composants",
+        "missing": "Ouvrez l'arbre d'un modèle avec la loupe, sur sa ligne dans l'arbre des objets : ses propriétés physiques, s'il en a, sont sous ses composants."
+      }
     },
     "view": {
       "place": "dans le coin en bas à droite de la vue 3D",

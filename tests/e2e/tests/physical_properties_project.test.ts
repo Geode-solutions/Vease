@@ -5,10 +5,9 @@ import { expect } from "@playwright/test";
 import { beforeAllTimeout, brepGeodeObjectType } from "#ogw_e2e/constants.js";
 import {
   expandPhysicalProperties,
-  getPhysicalPropertiesObjectTree,
+  getModelTreeSection,
   getPhysicalPropertyColoringButton,
   getPhysicalValue,
-  openPhysicalPropertiesTree,
   togglePhysicalPropertyColoring,
 } from "#ogw_e2e/object_trees/physical_properties.js";
 import { exportProject, importProject } from "@vease_tests/utils/project_interaction";
@@ -40,11 +39,10 @@ test("load a brep with physical properties", async ({ window }) => {
   await resetCamera(window);
 });
 
-test("color the block by its porosity from the physical properties tree", async ({ window }) => {
+test("color the block by its porosity from the model tree", async ({ window }) => {
   await openModelComponentsTree(window, brepGeodeObjectType, dataName);
   // The Surfaces hide the Block
   await toggleModelTreeRow(window, "Surfaces");
-  await openPhysicalPropertiesTree(window, brepGeodeObjectType, dataName);
   await expandPhysicalProperties(window, ["porosity"]);
   await togglePhysicalPropertyColoring(window, "porosity");
 
@@ -56,7 +54,7 @@ test("export project", async ({ window, electronApp }, testInfo) => {
   await exportProject(window, exportedProjectPath, electronApp);
 });
 
-// The import runs in a freshly relaunched app: the physical properties tree, its opened property and the porosity
+// The import runs in a freshly relaunched app: the model tree, its opened property and the porosity
 // Coloring come from the project file, the physical properties are read again from the back
 test("import exported project", async ({ restartApp }) => {
   test.setTimeout(beforeAllTimeout);
@@ -65,7 +63,7 @@ test("import exported project", async ({ restartApp }) => {
   await importProject(window, exportedProjectPath);
   await moveMouseOutOfTheWay(window);
 
-  await expect(getPhysicalPropertiesObjectTree(window)).toBeVisible();
+  await expect(getModelTreeSection(window, "physicalProperties")).toBeVisible();
   await expect(getPhysicalValue(window, blockId)).toHaveText("0.1 – 0.3");
   await expect(
     getPhysicalPropertyColoringButton(window, "porosity").locator(".ph-fill"),

@@ -1,6 +1,6 @@
 import { READING_MS, RESULT_MS } from "@vease_demos/scene";
 import {
-  getPhysicalPropertiesObjectTree,
+  getModelTreeSection,
   getPhysicalPropertyColoringButton,
 } from "#ogw_e2e/object_trees/physical_properties.js";
 import { resetCamera, rotateCamera } from "#ogw_e2e/camera_interaction.js";
@@ -26,8 +26,8 @@ demo("objectTree.physicalProperties", {
     const row = await objectRow(window, { type: TYPE, name: "test" });
     await camera.hold(READING_MS);
     await camera.focus(row);
-    await hand.click(row.getByTestId("physicalPropertiesButton"));
-    await getPhysicalPropertiesObjectTree(window).waitFor();
+    await hand.click(row.getByTestId("expandModelComponentsButton"));
+    await getModelTreeSection(window, "physicalProperties").waitFor();
     await camera.settle();
     await camera.wide();
     await camera.hold(READING_MS);
