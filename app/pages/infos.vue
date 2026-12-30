@@ -122,6 +122,23 @@ runFunctionWhenMicroservicesConnected(() => {
                 Copyright © 2019 - {{ new Date().getFullYear() }} — Geode-solutions SAS. All rights
                 reserved.
               </p>
+              <p class="mb-4">
+                The videos of the features show a model adapted from the
+                <a
+                  href="https://doi.org/10.21420/PDRP-WS09"
+                  target="_blank"
+                  rel="noopener"
+                  class="text-primary"
+                  >3D geological model of the Pukekohe area</a
+                >, © GNS Science 2022, under
+                <a
+                  href="https://creativecommons.org/licenses/by/4.0/"
+                  target="_blank"
+                  rel="noopener"
+                  class="text-primary text-no-wrap"
+                  >CC BY 4.0</a
+                >.
+              </p>
               <v-btn
                 href="https://github.com/Geode-solutions/Vease/issues/new"
                 target="_blank"
