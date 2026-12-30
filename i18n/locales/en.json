@@ -173,7 +173,11 @@
     },
     "objectTree": {
       "place": "in the objects tree on the left of the 3D view: its toolbar, or the row of an object",
-      "missing": "Import an object, or show one in the view, to use this feature: {name}"
+      "missing": "Import an object, or show one in the view, to use this feature: {name}",
+      "physicalProperties": {
+        "place": "in the tree of a model, under its components",
+        "missing": "Open the tree of a model with the magnifying glass on its row, in the objects tree: its physical properties, if it has any, are under its components."
+      }
     },
     "view": {
       "place": "in the bottom right corner of the 3D view",
