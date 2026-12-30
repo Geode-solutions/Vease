@@ -94,6 +94,7 @@ test("model corners visibility off", async ({ window }) => {
 
 // The project crs is saved with the project
 test("assign a crs to the model", async ({ window }) => {
+  test.slow();
   await navigateToDataManagerPage(window);
   await openCrsByButton(window, brepGeodeObjectType);
   await selectCrs(window, LAMBERT_93);

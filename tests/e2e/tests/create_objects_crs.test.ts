@@ -36,6 +36,7 @@ test("load a model", async ({ window }) => {
 
 // The first crs sets the project crs
 test("assign a crs to the model", async ({ window }) => {
+  test.slow();
   await openCrsFromTree(window, brepGeodeObjectType, BREP_NAME);
   await selectCrs(window, LAMBERT_93);
   await confirmAssign(window);

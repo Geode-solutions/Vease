@@ -9,7 +9,14 @@ import type { BrowserWindow } from "electron";
 import { consola } from "consola";
 
 // Local imports
-import { LOCALE, MILLISECONDS, PAGE_HEIGHT, PAGE_WIDTH, WAIT_TIMES } from "./navigate_config";
+import {
+  APP_READY_TIMEOUT_MS,
+  LOCALE,
+  MILLISECONDS,
+  PAGE_HEIGHT,
+  PAGE_WIDTH,
+  WAIT_TIMES,
+} from "./navigate_config";
 import { LOCAL_STATE_FILE, hasEncryptionKey } from "@vease_utils/desktop_local_state";
 import { desktopSessionPath, hasSavedDesktopSession } from "./navigate_desktop_session";
 import { findAppExecutable } from "./navigate_executable";
@@ -138,7 +145,7 @@ async function runDesktopBuild(options: { useSavedSession?: boolean } = {}): Pro
   await waitForAppReady(appUrl, WAIT_TIMES.desktop);
   // WaitForAppReady does not throw: fail here, not in a later test step, when the app never got ready
   await expect(firstWindow.getByTestId("layoutImportButton")).toBeEnabled({
-    timeout: WAIT_TIMES.desktop,
+    timeout: APP_READY_TIMEOUT_MS,
   });
 
   return { electronApp, firstWindow };

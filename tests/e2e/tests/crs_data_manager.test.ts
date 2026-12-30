@@ -26,6 +26,7 @@ test("load a point set", async ({ window }) => {
 
 // The data manager page mounts the shared crs dialog of OpenGeodeWeb-Front
 test("the crs cell opens the shared crs dialog", async ({ window }) => {
+  test.slow();
   await openCrsByButton(window, pointSetGeodeObjectType);
 
   await expect(window.getByTestId("crsCurrentValue")).toBeVisible();

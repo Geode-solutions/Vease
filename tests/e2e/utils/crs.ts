@@ -5,7 +5,7 @@ import { type Page, expect } from "@playwright/test";
 
 // Local imports
 import { getDataTableRow } from "./data_manager";
-import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";
+import { waitForCrsDialog } from "#ogw_e2e/crs_list.js";
 
 async function expectDataRows(window: Page, itemNames: string[]): Promise<void> {
   // oxlint-disable no-await-in-loop
@@ -17,7 +17,7 @@ async function expectDataRows(window: Page, itemNames: string[]): Promise<void> 
 
 async function openCrsByButton(window: Page, itemName: string): Promise<void> {
   await getDataTableRow(window, itemName).getByTestId("crsCell").click();
-  await waitForActionSettled(window);
+  await waitForCrsDialog(window);
 }
 
 async function expectRowCrs(window: Page, itemName: string, expected: string): Promise<void> {

@@ -6,7 +6,7 @@ import { consola } from "consola";
 import { runBrowser } from "@geode/opengeodeweb-front/server/utils/scripts.js";
 
 // Local imports
-import { MILLISECONDS, WAIT_TIMES } from "./navigate_config";
+import { APP_READY_TIMEOUT_MS, MILLISECONDS, WAIT_TIMES } from "./navigate_config";
 import { atOrigin, savedBrowserSession } from "./navigate_session";
 import { newBrowserPage } from "./navigate_page";
 import { openCloudApp } from "./navigate_cloud";
@@ -28,7 +28,7 @@ async function openBrowserApp(
     await page.waitForFunction(() => document.readyState === "complete");
     // The server answers before the microservices are up: on a cold Windows runner, Import stays disabled for a while
     await expect(page.getByTestId("layoutImportButton")).toBeEnabled({
-      timeout: WAIT_TIMES.browser,
+      timeout: APP_READY_TIMEOUT_MS,
     });
   } catch (error) {
     await page.close();
