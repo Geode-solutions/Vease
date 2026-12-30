@@ -13,10 +13,21 @@ const WAIT_TIMES = {
   desktop: (isWindows ? WINDOWS_WAIT_DESKTOP : LINUX_WAIT_DESKTOP) * MILLISECONDS,
 };
 
+// The back and viewer take over 20 seconds to start on a busy runner, and start again when another app takes their port
+const APP_READY_TIMEOUT_MS = 120_000;
+
 const PAGE_WIDTH = 1200;
 const PAGE_HEIGHT = 800;
 // Fixed so number/date formatting matches the shared baselines on every OS
 const LOCALE = "en-US";
 const TIMEZONE = "UTC";
 
-export { LOCALE, MILLISECONDS, PAGE_HEIGHT, PAGE_WIDTH, TIMEZONE, WAIT_TIMES };
+export {
+  APP_READY_TIMEOUT_MS,
+  LOCALE,
+  MILLISECONDS,
+  PAGE_HEIGHT,
+  PAGE_WIDTH,
+  TIMEZONE,
+  WAIT_TIMES,
+};
