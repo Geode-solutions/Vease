@@ -7,12 +7,16 @@ import {
   sliderPoint,
 } from "@vease_demos/scene";
 import { demo } from "@vease_demos/demo";
+import { setZScaling } from "#ogw_e2e/camera_interaction.js";
 
-// About twice the height
-const Z_RATIO = 0.11;
+// About five times the height
+const Z_RATIO = 0.445;
 
 demo("viewerTools.zScaling", {
-  prepare: prepareModel,
+  prepare: async (window) => {
+    await prepareModel(window);
+    await setZScaling(window, 1);
+  },
   play: async (tools) => {
     const { window, camera, hand } = tools;
     const [panel, button] = await openPanel(tools, "zScalingButton");

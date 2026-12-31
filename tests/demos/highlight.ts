@@ -2,10 +2,11 @@
 import { MODEL_AREA, READING_MS, RESULT_MS, clickToolbar, prepareModel } from "@vease_demos/scene";
 import type { DemoSteps } from "@vease_demos/demo";
 
+// On the front of the model, across its layers
 const PATH = [
-  { x: 1150, y: 560 },
-  { x: 950, y: 600 },
-  { x: 760, y: 720 },
+  { x: 1250, y: 800 },
+  { x: 1050, y: 770 },
+  { x: 760, y: 850 },
 ];
 const HOVER_MS = 3600;
 

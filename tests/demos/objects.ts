@@ -3,28 +3,23 @@ import type { Locator, Page } from "@playwright/test";
 
 import { READING_MS, RESULT_MS, clickToolbar } from "./scene";
 import { expandMainObjectTree, getMainObjectTree } from "#ogw_e2e/object_trees/main_object_tree.js";
-import { loadOgwTestDatas, loadVeaseTestDatas } from "@vease_tests/utils/load";
-import { resetCamera, rotateCamera } from "#ogw_e2e/camera_interaction.js";
+import { loadDemoData, showVolume } from "./data";
 import type { DemoTools } from "./demo";
 import { getDataTableRow } from "@vease_tests/utils/data_manager";
 import { getTreeRowByTextAndParent } from "#ogw_e2e/object_trees/common.js";
 
-// All of the same scale, to be seen together
+// Parts of the same area, to be seen together
 const GRID = { file: "grid.og_rgd3d", type: "RegularGrid3D", name: "grid" };
-const SURFACE = { file: "test.og_psf3d", type: "PolygonalSurface3D", name: "test" };
-const SOLID = { file: "test.og_hso3d", type: "HybridSolid3D", name: "test" };
-// Next to the other surface
-const MOVED_SURFACE_FILE = "test_translated.og_psf3d";
-const VIEW_DRAG = { x: -190, y: -230 };
+const SURFACE = { file: "topography.og_tsf3d", type: "TriangulatedSurface3D", name: "topography" };
+const SOLID = { file: "waipapa.og_tso3d", type: "TetrahedralSolid3D", name: "waipapa" };
+const FAULTS = { file: "faults.og_edc3d", type: "EdgedCurve3D", name: "faults" };
 
 async function prepareObjects(window: Page): Promise<void> {
-  for (const { file } of [GRID, SURFACE, SOLID]) {
+  for (const { file } of [GRID, SURFACE, SOLID, FAULTS]) {
     // oxlint-disable-next-line no-await-in-loop
-    await loadVeaseTestDatas(window, [file]);
+    await loadDemoData(window, file);
   }
-  await loadOgwTestDatas(window, [MOVED_SURFACE_FILE]);
-  await resetCamera(window);
-  await rotateCamera(window, VIEW_DRAG.x, VIEW_DRAG.y);
+  await showVolume(window);
   await expandMainObjectTree(window);
 }
 

@@ -5,45 +5,38 @@ import type { Locator, Page } from "@playwright/test";
 
 import {
   closeModelComponentsTree,
-  openModelComponentContextMenu,
   openModelComponentsTree,
   toggleModelTreeRow,
 } from "#ogw_e2e/object_trees/model_components_object_tree.js";
-import { resetCamera, rotateCamera } from "#ogw_e2e/camera_interaction.js";
+import { colorUnits, loadDemoData, showVolume } from "./data";
 import type { DemoTools } from "./demo";
 import type { Point } from "./hand";
 import { clickAway } from "./menus";
-import { closeAllMenus } from "#ogw_e2e/app_interaction.js";
 import { importProject } from "@vease_tests/utils/project_interaction";
-import { loadVeaseTestDatas } from "@vease_tests/utils/load";
-import { setModelColoringStyle } from "#ogw_e2e/data/model/color.js";
 import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";
 
 const MODEL_PROJECT = path.join(import.meta.dirname, "..", "..", "demo-results", "model.vease");
-const MODEL = { file: "test.og_strm", type: "StructuralModel", name: "test" };
+const MODEL = { file: "pukekohe.og_strm", type: "StructuralModel", name: "Pukekohe" };
 // Where the model is drawn once prepared
-const MODEL_AREA = { x: 525, y: 262, width: 825, height: 660 };
+const MODEL_AREA = { x: 525, y: 280, width: 885, height: 625 };
 // The graduations of the grid scale, once shown
 const SCALE_AREA = { x: 620, y: 600, width: 800, height: 450 };
-// From the top view to the layers and the fault
-const VIEW_DRAG = { x: -190, y: -330 };
+// On the left of a block of the front, which stays visible next to a menu
+const BLOCK: Point = { x: 760, y: 850 };
 // Next to the model, where a right click opens the menu of the scene
 const BACKGROUND: Point = { x: 620, y: 330 };
 const READING_MS = 900;
 const RESULT_MS = 1500;
 
-// The model with its blocks in color, without the surfaces that cover them. Made once by model.setup.ts
+// The model with its units in color, without the surfaces that cover them. Made once by model.setup.ts
 async function buildModel(window: Page): Promise<void> {
-  await loadVeaseTestDatas(window, [MODEL.file]);
+  await loadDemoData(window, MODEL.file);
   await openModelComponentsTree(window, MODEL.type, MODEL.name);
   await toggleModelTreeRow(window, "Surfaces");
   await toggleModelTreeRow(window, "Corners");
-  await openModelComponentContextMenu(window, "Blocks");
-  await setModelColoringStyle(window, "Random");
-  await closeAllMenus(window);
   await closeModelComponentsTree(window, MODEL.type, MODEL.name);
-  await resetCamera(window);
-  await rotateCamera(window, VIEW_DRAG.x, VIEW_DRAG.y);
+  await colorUnits(window, MODEL.name);
+  await showVolume(window);
 }
 
 // Every demo opens the project of the model: much faster than making it again
@@ -162,6 +155,7 @@ async function sliderPoint(slider: Locator, ratio: number): Promise<{ x: number;
 
 export {
   BACKGROUND,
+  BLOCK,
   MODEL,
   MODEL_AREA,
   MODEL_PROJECT,

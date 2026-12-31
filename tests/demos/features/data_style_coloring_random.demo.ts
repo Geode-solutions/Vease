@@ -1,4 +1,4 @@
-import { MODEL, RESULT_MS, openSettings, prepareModel } from "@vease_demos/scene";
+import { BLOCK, MODEL, RESULT_MS, openSettings, prepareModel } from "@vease_demos/scene";
 import {
   closeModelComponentsTree,
   openModelComponentContextMenu,
@@ -9,8 +9,6 @@ import { chooseStyle } from "@vease_demos/coloring";
 import { closeAllMenus } from "#ogw_e2e/app_interaction.js";
 import { demo } from "@vease_demos/demo";
 import { setModelColoringStyle } from "#ogw_e2e/data/model/color.js";
-
-const BLOCK = { x: 1000, y: 760 };
 
 // Its blocks start with the same color
 async function preparePlainModel(window: Page): Promise<void> {

@@ -8,7 +8,7 @@ demo("dataStyle.coloring.polyhedron", {
   play: async (tools) => {
     await playAttribute(tools, SOLID, {
       style: "Polyhedron attribute",
-      attribute: "test_polyhedron",
+      attribute: "depth",
     });
   },
 });

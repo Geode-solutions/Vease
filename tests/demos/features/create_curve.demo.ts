@@ -1,12 +1,13 @@
 import { createByPicking, prepareModel } from "@vease_demos/scene";
 import { demo } from "@vease_demos/demo";
 
+// On the plain, where the relief hides nothing
 const POINTS = [
-  { x: 640, y: 840 },
-  { x: 800, y: 740 },
-  { x: 960, y: 690 },
-  { x: 1120, y: 590 },
-  { x: 1250, y: 640 },
+  { x: 650, y: 610 },
+  { x: 770, y: 530 },
+  { x: 900, y: 480 },
+  { x: 1030, y: 430 },
+  { x: 1150, y: 370 },
 ];
 
 demo("create.curve", {

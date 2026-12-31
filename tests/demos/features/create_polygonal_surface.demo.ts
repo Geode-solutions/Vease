@@ -2,10 +2,10 @@ import { MODEL, MODEL_AREA, RESULT_MS, createByPicking, prepareModel } from "@ve
 import { demo } from "@vease_demos/demo";
 
 const POINTS = [
-  { x: 700, y: 790 },
-  { x: 860, y: 620 },
-  { x: 1130, y: 560 },
-  { x: 1080, y: 720 },
+  { x: 760, y: 660 },
+  { x: 860, y: 500 },
+  { x: 1150, y: 440 },
+  { x: 1180, y: 570 },
 ];
 
 demo("create.polygonalSurface", {

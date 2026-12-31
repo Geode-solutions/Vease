@@ -39,7 +39,7 @@ demo("viewerTools.thresholdFilter", {
       window.getByTestId("thresholdAttributeTypeSelect"),
       "Block polyhedron attribute",
     );
-    await choose(tools, window.getByTestId("thresholdAttributeSelect"), "test_polyhedron");
+    await choose(tools, window.getByTestId("thresholdAttributeSelect"), "depth");
     await camera.focus(panel, button, MODEL_AREA);
     const minimum = panel.getByTestId("attributeMinInput").locator("input");
     const maximum = panel.getByTestId("attributeMaxInput").locator("input");

@@ -20,7 +20,7 @@ demo("dataStyle.coloring", {
   play: async (tools) => {
     const settings = await openSettings(tools, CENTER, SOLID.menu);
     await chooseStyle(tools, settings, "Polyhedron attribute");
-    await chooseAttribute(tools, settings, "test_polyhedron");
+    await chooseAttribute(tools, settings, "depth");
     await tools.camera.hold(RESULT_MS);
     await chooseStyle(tools, settings, "Constant");
     const hue = settings.getByTestId("colorPicker").locator(".v-slider").first();

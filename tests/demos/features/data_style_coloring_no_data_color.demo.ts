@@ -9,7 +9,7 @@ const BLUE_RATIO = 0.6;
 demo("dataStyle.coloring.noDataColor", {
   prepare: async (window) => {
     await prepareMesh(window, SURFACE, async () => {
-      await setMeshPolygonsVertexAttribute(window, "test_vertex");
+      await setMeshPolygonsVertexAttribute(window, "volcanic_thickness");
     });
   },
   play: async (tools) => {

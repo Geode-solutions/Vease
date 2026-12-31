@@ -1,7 +1,5 @@
-import { openSettings, prepareModel, toggleVisibility } from "@vease_demos/scene";
+import { BLOCK, openSettings, prepareModel, toggleVisibility } from "@vease_demos/scene";
 import { demo } from "@vease_demos/demo";
-
-const BLOCK = { x: 1000, y: 760 };
 
 demo("dataStyle.visibility.component", {
   prepare: prepareModel,

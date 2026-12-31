@@ -1,14 +1,14 @@
 import { RESULT_MS, openCreateTool, prepareModel, submitCreateTool } from "@vease_demos/scene";
 import { demo } from "@vease_demos/demo";
 
-const HORIZONS = ["Top Jurassic", "Top Triassic"];
+const HORIZONS = ["Top Maui Supergroup", "Top Te Kuiti Group"];
 
 demo("create.horizonStack", {
   prepare: prepareModel,
   play: async (tools) => {
     const { window, camera, hand } = tools;
     await openCreateTool(tools, "HorizonStack");
-    await hand.type(window.getByTestId("horizonStackName").locator("input"), "Paris Basin");
+    await hand.type(window.getByTestId("horizonStackName").locator("input"), "Pukekohe");
     for (const [index, horizon] of HORIZONS.entries()) {
       // oxlint-disable no-await-in-loop
       if (index > 0) {

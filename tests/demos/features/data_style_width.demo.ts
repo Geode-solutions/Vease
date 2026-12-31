@@ -1,7 +1,6 @@
-import { RESULT_MS, openSettings, prepareModel, sliderPoint } from "@vease_demos/scene";
+import { BLOCK, RESULT_MS, openSettings, prepareModel, sliderPoint } from "@vease_demos/scene";
 import { demo } from "@vease_demos/demo";
 
-const BLOCK = { x: 1000, y: 760 };
 const FIRST_RATIO = 0.3;
 const LAST_RATIO = 0.12;
 const DRAG_MS = 3000;

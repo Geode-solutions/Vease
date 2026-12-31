@@ -12,13 +12,16 @@ import { expandMainObjectTree } from "#ogw_e2e/object_trees/main_object_tree.js"
 
 // The ids follow the order of creation: another one than the order of the names. The objects of the test files cannot
 // Show it, the copies of a file have the same id
+// On the model, in meters
+const WELL = { x: 1_755_000, y: 5_880_000 };
+const SPACING = 4000;
 const NAMES = ["Well D", "Well B", "Well E", "Well A", "Well C"];
 
 async function createPointSet(window: Page, name: string, index: number): Promise<void> {
   await openCreateToolsPanel(window);
   await selectCreateTool(window, "Point");
   await window.getByLabel("Point Set Name").fill(name);
-  await fillPointCoords(window, 0, { x: index, y: 0, z: 0 });
+  await fillPointCoords(window, 0, { x: WELL.x + index * SPACING, y: WELL.y, z: 0 });
   await submitCreateObject(window);
   await closeCreateToolsPanel(window);
 }

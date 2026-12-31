@@ -6,6 +6,6 @@ demo("dataStyle.coloring.polygon", {
     await prepareMesh(window, SURFACE);
   },
   play: async (tools) => {
-    await playAttribute(tools, SURFACE, { style: "Polygon attribute", attribute: "test_polygon" });
+    await playAttribute(tools, SURFACE, { style: "Polygon attribute", attribute: "depth" });
   },
 });
