@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { mountWithPlugins, setupActivePinia } from "@vease_tests/utils";
 import type { DataItem } from "@ogw_front/stores/data";
 import DataTable from "@vease/components/datamanager/DataTable.vue";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -66,6 +67,25 @@ describe("data table component", () => {
     expect(emitted).toBeDefined();
     expect(emitted?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(emitted?.[FIRST_EVENT_INDEX]).toStrictEqual([mockItem1]);
+  });
+
+  test("tells how many data the visibility button of the header is about", async () => {
+    const wrapper = mountWithPlugins(DataTable, {
+      props: { items: [mockItem1, mockItem2], search: "", compact: false },
+    });
+    const tooltip = wrapper
+      .get('[data-testid="toggleVisibilityHeaderButton"]')
+      .getComponent(FeatureTooltip);
+
+    expect(tooltip.props("detail")).toBeUndefined();
+
+    await wrapper.setProps({ selectedIds: [mockItem1] });
+
+    expect(tooltip.props("detail")).toBe("1 selected item");
+
+    await wrapper.setProps({ selectedIds: [mockItem1, mockItem2] });
+
+    expect(tooltip.props("detail")).toBe("2 selected items");
   });
 
   test("emits focus-camera event on focus camera button click", async () => {

@@ -16,3 +16,12 @@ jobs:
       repos: ${{ vars.REPOS }}
       branch: ${{ inputs.branch || 'next' }}
     secrets: inherit
+
+  # Only at night: the tests of master are dispatched too. A demo that fails never makes the schedule fail
+  demos:
+    needs: schedule
+    if: ${{ github.event_name == 'schedule' }}
+    uses: ./.github/workflows/demo_videos.yml
+    with:
+      branch: next
+    secrets: inherit

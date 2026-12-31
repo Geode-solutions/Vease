@@ -8,8 +8,9 @@ import {
   viewerStore,
 } from "@vease_tests/utils/view_fixtures";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { getDataStyleStore, type getHybridViewerStore } from "@vease/utils/external_stores";
+import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import { expectRouteResponse } from "@vease_tests/utils/route_response";
-import type { getHybridViewerStore } from "@vease/utils/external_stores";
 import { getTable } from "@ogw_internal/database/database.js";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
@@ -27,12 +28,19 @@ vi.mock(import("@ogw_front/stores/viewer"), () => ({
 }));
 
 vi.mock(import("@vease/utils/external_stores"), () => ({
+  getDataStyleStore: vi.fn<typeof getDataStyleStore>(),
   getHybridViewerStore: vi.fn<typeof getHybridViewerStore>(),
 }));
+
+const applySceneRemoteBackgroundColor = vi.fn<(color: ColorRGBA) => Promise<void>>();
 
 describe("the view controller handlers", () => {
   beforeEach(async () => {
     await setupViewStores();
+    vi.mocked(getDataStyleStore).mockReturnValue(
+      // oxlint-disable-next-line no-unsafe-type-assertion -- established pattern for mocking partial stores
+      { applySceneRemoteBackgroundColor } as unknown as ReturnType<typeof getDataStyleStore>,
+    );
   });
 
   test("save stores the current camera and returns the saved positions", async () => {
@@ -97,22 +105,18 @@ describe("the view controller handlers", () => {
     expect(hybridViewerStore.remoteRender).toHaveBeenCalledTimes(ONCE);
   });
 
-  test("scene sets the background of both renderers from hex", async () => {
-    await runControllerCommand("set-scene", { backgroundColor: "#ff8800" });
+  test("scene sets the background of the scene style from hex", async () => {
+    const result = await runControllerCommand("set-scene", { backgroundColor: "#ff8800" });
 
-    expect(hybridViewerStore.setBackgroundColor).toHaveBeenCalledWith(ORANGE);
-    expect(viewerStore.request).not.toHaveBeenCalled();
+    expect(result).toStrictEqual({ backgroundColor: "#ff8800" });
+    expect(getDataStyleStore).toHaveBeenCalledWith("viewer_1");
+    expect(applySceneRemoteBackgroundColor).toHaveBeenCalledWith({ ...ORANGE, alpha: 1 });
   });
 
-  test("scene sets the background through the viewer when there is no render window", async () => {
-    hybridViewerStore.genericRenderWindow.value = undefined;
+  test("scene ignores the alpha of the background, as its route says", async () => {
+    await runControllerCommand("set-scene", { backgroundColor: "#ff880080" });
 
-    await runControllerCommand("set-scene", { backgroundColor: "#ff8800" });
-
-    expect(hybridViewerStore.setBackgroundColor).not.toHaveBeenCalled();
-    expect(viewerStore.request).toHaveBeenCalledWith(
-      expect.objectContaining({ params: { viewer_id: "viewer_1", color: ORANGE } }),
-    );
+    expect(applySceneRemoteBackgroundColor).toHaveBeenCalledWith({ ...ORANGE, alpha: 1 });
   });
 
   test("scene toggles axes and grid", async () => {

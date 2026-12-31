@@ -95,7 +95,6 @@ const hybridViewerStore = {
   lookAt: vi.fn<(options: Record<string, unknown>) => Promise<void>>(),
   setCamera: vi.fn<() => void>(),
   setZScaling: vi.fn<() => Promise<void>>(),
-  setBackgroundColor: vi.fn<(color: typeof ORANGE) => Promise<void>>(),
   remoteRender: vi.fn<() => Promise<void>>(),
   remoteCameraSynced: vi.fn<() => Promise<void>>(),
   camera_options: CAMERA_OPTIONS,

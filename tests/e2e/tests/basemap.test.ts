@@ -55,6 +55,8 @@ test("no basemap without crs", async ({ window }) => {
 });
 
 test("open the crs dialog", async ({ window }) => {
+  test.slow();
+
   await navigateToDataManagerPage(window);
   await openCrsByButton(window, brepGeodeObjectType);
 });

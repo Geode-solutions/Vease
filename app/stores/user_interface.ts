@@ -18,6 +18,13 @@ const useUserInterfaceStore = defineStore("userInterface", () => {
     overlays.setShowCreateTools(true);
   });
 
+  // The panel is unmounted when it closes: it cannot forget the opened tool itself
+  watch(overlays.showCreateTools, (shown) => {
+    if (!shown) {
+      openedObjects.closeOpenedObject();
+    }
+  });
+
   function setShowDropZone(value: boolean): void {
     showDropZone.value = value;
   }

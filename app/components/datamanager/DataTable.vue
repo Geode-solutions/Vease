@@ -4,6 +4,7 @@ import BatchActionBanner from "@vease/components/datamanager/BatchActionBanner.v
 import type { CreationDate } from "@ogw_front/types/data";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_front/stores/data";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import type { SearchQuery } from "@ogw_front/types/ui";
 import { middleTruncate } from "@ogw_front/utils/string";
 
@@ -37,6 +38,16 @@ interface Emits {
   "toggle-visibility-selected": [];
 }
 const emit = defineEmits<Emits>();
+const { t: translate } = useNuxtApp().$i18n;
+
+// What the visibility button of the header is about
+const selectionDetail = computed(() => {
+  const count = selectedIds.value.length;
+  if (count === 0) {
+    return undefined;
+  }
+  return translate("dataManager.selectedCount", count);
+});
 
 const DATE_COLUMN = [
   {
@@ -176,13 +187,12 @@ function formatFullDate(dateStr: CreationDate | undefined): string {
             @click.stop="emit('toggle-visibility-selected')"
           >
             <v-icon size="16">{{ isAllVisible ? "ph-fill ph-eye" : "ph-eye-slash" }}</v-icon>
-            <v-tooltip activator="parent" location="top">
-              {{
-                selectedIds.length > 0
-                  ? `Toggle visibility for ${selectedIds.length} selected item(s)`
-                  : "Toggle visibility for all items"
-              }}
-            </v-tooltip>
+            <FeatureTooltip
+              feature="dataManager.visibility"
+              icon="ph-fill ph-eye"
+              :detail="selectionDetail"
+              location="top"
+            />
           </v-btn>
         </div>
       </template>
@@ -298,7 +308,7 @@ function formatFullDate(dateStr: CreationDate | undefined): string {
             @click.stop="emit('focus-camera', item)"
           >
             <v-icon size="18">ph-target</v-icon>
-            <v-tooltip activator="parent" location="top">Focus camera</v-tooltip>
+            <FeatureTooltip feature="dataManager.focus" icon="ph-target" repeated location="top" />
           </v-btn>
 
           <v-btn
@@ -310,7 +320,12 @@ function formatFullDate(dateStr: CreationDate | undefined): string {
             @click.stop="emit('isolate', item)"
           >
             <v-icon size="18">ph-funnel-simple</v-icon>
-            <v-tooltip activator="parent" location="top">Isolate item</v-tooltip>
+            <FeatureTooltip
+              feature="dataManager.isolate"
+              icon="ph-funnel-simple"
+              repeated
+              location="top"
+            />
           </v-btn>
 
           <v-btn

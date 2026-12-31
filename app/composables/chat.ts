@@ -3,6 +3,7 @@ import { DefaultChatTransport } from "ai";
 import { useChat } from "@ai-sdk/vue";
 
 // Local imports
+import { type GuideEntry, useFeatureGuide } from "@vease/composables/feature_guide";
 import { appServerHeaders, appServerUrl } from "@vease/utils/app_server_url";
 import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
 import cloud_api_schemas from "@geode/cloud-api/cloud_api_typed_schemas.js";
@@ -83,6 +84,7 @@ export function useVeaseChat(): VeaseChatReturn {
   const { user } = useAuth();
   const { isCheckingEntitlement, notEntitled, gatewayApiKey, ensureGatewayKey } =
     useCloudAiAccess(user);
+  const featureGuide = useFeatureGuide();
 
   const { messages, sendMessage, regenerate, status, error, stop, clearError } = useChat({
     transport: new DefaultChatTransport({
@@ -104,9 +106,9 @@ export function useVeaseChat(): VeaseChatReturn {
         return authorizationHeaders(await user.value?.getIdToken());
       },
       // The key is fetched when the chat opens, and again here if that first attempt failed
-      body: async (): Promise<{ gatewayApiKey: string | undefined }> => {
+      body: async (): Promise<{ gatewayApiKey: string | undefined; features: GuideEntry[] }> => {
         await ensureGatewayKey();
-        return { gatewayApiKey: gatewayApiKey.value };
+        return { gatewayApiKey: gatewayApiKey.value, features: featureGuide() };
       },
     }),
   });
