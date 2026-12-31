@@ -9,9 +9,9 @@ import requireUser from "@vease_server/middleware/require_user";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-// Stand-in for the remote key set, only passed through to the mocked jwtVerify
+// Stand-in for the remote key set, never called as jwtVerify is mocked
 const { FIREBASE_KEYS } = vi.hoisted(() => ({
-  // oxlint-disable-next-line no-unsafe-type-assertion -- never called, only compared by identity
+  // oxlint-disable-next-line no-unsafe-type-assertion -- never called
   FIREBASE_KEYS: { name: "firebase keys" } as unknown as ReturnType<typeof createRemoteJWKSet>,
 }));
 
@@ -126,7 +126,7 @@ describe("the require_user server middleware", () => {
     expect(vi.mocked(jwtVerify).mock.calls).toStrictEqual([
       [
         TOKEN,
-        FIREBASE_KEYS,
+        expect.any(Function),
         {
           issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
           audience: FIREBASE_PROJECT_ID,

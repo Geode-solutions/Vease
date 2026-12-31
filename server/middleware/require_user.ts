@@ -1,6 +1,6 @@
 // Third party imports
 import { type H3Event, defineEventHandler, getRequestHeader, setResponseStatus } from "h3";
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 import { consola } from "consola";
 
 // Local imports
@@ -9,6 +9,7 @@ import { FIREBASE_PROJECT_ID } from "#shared/firebase";
 import schemas from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
 
 const UNAUTHORIZED = 401;
+const SERVICE_UNAVAILABLE = 503;
 const BEARER_PREFIX = "Bearer ";
 
 const FIREBASE_KEYS_URL = new URL(
@@ -46,16 +47,58 @@ function bearerToken(event: H3Event): string | undefined {
   return token === "" ? undefined : token;
 }
 
-// A Firebase ID token signed by Google for this project, not expired, of a user whose email is verified
+// Google's keys could not be downloaded: nothing is known about the token
+class KeysUnavailableError extends Error {
+  public override name = "KeysUnavailableError";
+}
+
+// The key of a token. Its only failures that are about the token are those of a key Google does not have.
+async function firebaseKey(
+  ...tokenParts: Parameters<typeof firebaseKeys>
+): ReturnType<typeof firebaseKeys> {
+  try {
+    return await firebaseKeys(...tokenParts);
+  } catch (error) {
+    if (
+      error instanceof errors.JWKSNoMatchingKey ||
+      error instanceof errors.JWKSMultipleMatchingKeys
+    ) {
+      throw error;
+    }
+    throw new KeysUnavailableError("Google's signing keys are unavailable", { cause: error });
+  }
+}
+
+// The first download can time out while the app starts: a second one is often enough
+async function firebaseKeyWithRetry(
+  ...tokenParts: Parameters<typeof firebaseKeys>
+): ReturnType<typeof firebaseKeys> {
+  try {
+    return await firebaseKey(...tokenParts);
+  } catch (error) {
+    if (!(error instanceof KeysUnavailableError)) {
+      throw error;
+    }
+    consola.warn("[require_user] Trying again to download Google's signing keys:", error);
+    const key = await firebaseKey(...tokenParts);
+    return key;
+  }
+}
+
+// A Firebase ID token signed by Google for this project, not expired, of a user whose email is verified.
+// Throws a KeysUnavailableError when it cannot be checked.
 async function isVerifiedUserToken(token: string): Promise<boolean> {
   try {
-    const { payload } = await jwtVerify(token, firebaseKeys, {
+    const { payload } = await jwtVerify(token, firebaseKeyWithRetry, {
       issuer: FIREBASE_ISSUER,
       audience: FIREBASE_PROJECT_ID,
       algorithms: ["RS256"],
     });
     return payload.email_verified === true;
   } catch (error) {
+    if (error instanceof KeysUnavailableError) {
+      throw error;
+    }
     consola.warn("[require_user] Rejected token:", error);
     return false;
   }
@@ -64,6 +107,16 @@ async function isVerifiedUserToken(token: string): Promise<boolean> {
 function unauthorized(event: H3Event, description: string): ErrorResponse {
   setResponseStatus(event, UNAUTHORIZED, "Unauthorized");
   return { code: UNAUTHORIZED, name: "Unauthorized", description };
+}
+
+function loginNotChecked(event: H3Event): ErrorResponse {
+  setResponseStatus(event, SERVICE_UNAVAILABLE, "Service Unavailable");
+  return {
+    code: SERVICE_UNAVAILABLE,
+    name: "Service Unavailable",
+    description:
+      "Your login could not be checked because of a network problem. Check your internet connection, then try again",
+  };
 }
 
 // Same body as the typed routes' errors, so the client reads it the same way
@@ -75,8 +128,13 @@ export default defineEventHandler(async (event): Promise<ErrorResponse | undefin
   if (token === undefined) {
     return unauthorized(event, "Missing user token");
   }
-  if (!(await isVerifiedUserToken(token))) {
-    return unauthorized(event, "Invalid or expired user token, or unverified email");
+  try {
+    if (await isVerifiedUserToken(token)) {
+      return undefined;
+    }
+  } catch (error) {
+    consola.warn("[require_user] Token not checked:", error);
+    return loginNotChecked(event);
   }
-  return undefined;
+  return unauthorized(event, "Invalid or expired user token, or unverified email");
 });
