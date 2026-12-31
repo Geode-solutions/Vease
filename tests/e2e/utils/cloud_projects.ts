@@ -4,7 +4,9 @@
 import { type Locator, type Page, expect } from "@playwright/test";
 
 // Local imports
+import type { ProjectsInfoResponse } from "@geode/cloud-api/cloud_api_typed_schemas.js";
 import { closeFeedbackSnackbar } from "#ogw_e2e/app_interaction.js";
+import { storeInPage } from "./pinia";
 import { waitForActionSettled } from "#ogw_e2e/wait_for_action_settled.js";
 
 // An export, or an import, and its transfer to or from the storage
@@ -75,4 +77,39 @@ async function deleteFromCloud(window: Page, name: string): Promise<void> {
   await closeFeedbackSnackbar(window);
 }
 
-export { cloudProjectLink, deleteFromCloud, openCloudProjectLink, openFromCloud, saveToCloud };
+type CloudProject = ProjectsInfoResponse["project"];
+
+// What the tests use of the cloud project store
+interface CloudProjectStore {
+  setCurrent: (project: CloudProject) => void;
+}
+
+const OWNED_PROJECT: CloudProject = {
+  id: "00000000000000000000",
+  name: "Owned project",
+  ownerEmail: "owner@example.com",
+  version: 1,
+  size: 1,
+  updatedAt: "2026-01-01T00:00:00.000Z",
+  updatedByEmail: "owner@example.com",
+  level: "owner",
+  via: "owner",
+  members: [],
+};
+
+// As if the open project was one the user owns in the cloud, without creating it there
+async function linkOwnedCloudProject(window: Page): Promise<void> {
+  const store = await storeInPage<CloudProjectStore>(window, "cloudProject");
+  await store.evaluate((inPage, project) => {
+    inPage.setCurrent(project);
+  }, OWNED_PROJECT);
+}
+
+export {
+  linkOwnedCloudProject,
+  cloudProjectLink,
+  deleteFromCloud,
+  openCloudProjectLink,
+  openFromCloud,
+  saveToCloud,
+};
