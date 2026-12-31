@@ -7,7 +7,6 @@ import { VListItem } from "vuetify/components";
 // Local imports
 import type { CloudProject } from "@vease/composables/cloud_projects";
 import MenuItems from "@vease/components/CloudProjects/MenuItems.vue";
-import { mockAuthComposable } from "@vease_tests/utils/auth_composable_mock";
 import { mountWithPlugins } from "@vease_tests/utils";
 import { savedVersion } from "@vease_tests/utils/cloud_dialogs_harness";
 import { startCloudProjects } from "@vease_tests/utils/cloud_projects_harness";
@@ -38,13 +37,7 @@ describe("the cloud entries of the project menu", () => {
     startCloudProjects();
   });
 
-  test("are hidden when signed out", () => {
-    mockAuthComposable(false);
-
-    expect(entries(mountWithPlugins(MenuItems))).toStrictEqual([]);
-  });
-
-  test("open and save when signed in", () => {
+  test("open and save", () => {
     expect(entries(mountWithPlugins(MenuItems))).toStrictEqual([OPEN, SAVE]);
   });
 
@@ -80,6 +73,12 @@ describe("the cloud entries of the project menu", () => {
     await flushPromises();
 
     expect(isEntryDisabled(wrapper, entry)).toBe(true);
+
+    // As the feature search does
+    wrapper.get<HTMLElement>(`[data-testid='${entry}']`).element.click();
+
+    expect(useCloudProjectStore().dialog).toBeUndefined();
+    expect(wrapper.emitted("select")).toBeUndefined();
   });
 
   // The project is only read: saving it asks for a name

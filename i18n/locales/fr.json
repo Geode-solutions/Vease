@@ -54,6 +54,24 @@
         "summary": "Enregistre le projet dans un fichier.",
         "description": "Enregistre les objets, leurs styles et les vues dans un seul fichier .vease, pour continuer plus tard ou l'envoyer à quelqu'un.",
         "keywords": "enregistrer, sauvegarder, télécharger, fichier vease, partager"
+      },
+      "openFromCloud": {
+        "name": "Ouvrir depuis le cloud",
+        "summary": "Ouvre un projet enregistré dans le cloud.",
+        "description": "Choisissez un de vos projets, ou un projet partagé avec vous ou votre entreprise : vous obtenez votre propre copie complète. Vease propose d'abord d'enregistrer le projet en cours.",
+        "keywords": "charger, importer, en ligne, partagé avec moi, entreprise, restaurer, reprendre"
+      },
+      "saveToCloud": {
+        "name": "Enregistrer dans le cloud",
+        "summary": "Enregistre le projet dans le cloud.",
+        "description": "Enregistre les objets, leurs styles et les vues, pour continuer sur un autre ordinateur ou les partager. Seule la dernière version est conservée.",
+        "keywords": "sauvegarder, sauvegarde, en ligne, envoyer, stocker, exporter"
+      },
+      "share": {
+        "name": "Partager le projet",
+        "summary": "Choisit qui peut ouvrir le projet.",
+        "description": "Donnez accès à des personnes par e-mail, ou à toute votre entreprise, en lecture ou en modification. Copiez ensuite le lien et envoyez-le-leur.",
+        "keywords": "cloud, lien, envoyer, inviter, collaborer, droits, permissions, accès, e-mail, entreprise"
       }
     },
     "sideBar": {
@@ -134,7 +152,10 @@
       "place": "dans la barre du haut"
     },
     "project": {
-      "place": "dans le menu « Project », dans la barre du haut"
+      "place": "dans le menu « Project », dans la barre du haut",
+      "share": {
+        "missing": "Enregistrez le projet dans le cloud, ou ouvrez un de vos projets du cloud, pour utiliser cette fonctionnalité : {name}"
+      }
     },
     "import": {
       "place": "derrière le bouton « @:{'topBar.import'} », dans la barre du haut"

@@ -54,6 +54,24 @@
         "summary": "Saves the project in a file.",
         "description": "Saves the objects, their styles and the views in a single .vease file, to go on later or to send it to someone.",
         "keywords": "save, download, vease file, share, backup"
+      },
+      "openFromCloud": {
+        "name": "Open from the cloud",
+        "summary": "Opens a project saved in the cloud.",
+        "description": "Choose one of your projects, or one shared with you or your company: you get your own full copy. Vease first offers to save the current project.",
+        "keywords": "load, import, online, shared with me, company, restore, resume"
+      },
+      "saveToCloud": {
+        "name": "Save to the cloud",
+        "summary": "Saves the project in the cloud.",
+        "description": "Saves the objects, their styles and the views, to go on from another computer or to share them. Only the latest version is kept.",
+        "keywords": "backup, online, upload, store, export"
+      },
+      "share": {
+        "name": "Share the project",
+        "summary": "Chooses who can open the project.",
+        "description": "Give access to people by email, or to your whole company, as reader or editor. Then copy the link and send it to them.",
+        "keywords": "cloud, link, send, invite, collaborate, permissions, access, email, company"
       }
     },
     "sideBar": {
@@ -134,7 +152,10 @@
       "place": "in the top bar"
     },
     "project": {
-      "place": "in the menu “Project”, in the top bar"
+      "place": "in the menu “Project”, in the top bar",
+      "share": {
+        "missing": "Save the project to the cloud, or open one of your cloud projects, to use this feature: {name}"
+      }
     },
     "import": {
       "place": "behind the button “@:{'topBar.import'}”, in the top bar"
