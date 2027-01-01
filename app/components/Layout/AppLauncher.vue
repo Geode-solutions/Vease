@@ -9,8 +9,10 @@ import { runFunctionWhenMicroservicesConnected } from "@ogw_front/composables/ru
 import AuthWrapper from "@vease/components/Auth/Wrapper.vue";
 import { getInfraStore } from "@vease/utils/external_stores";
 import { useAuth } from "@vease/composables/auth";
+import { useCloudProjectStore } from "@vease/stores/cloud_project";
 import { useColorTheme } from "@vease/composables/color_theme";
 import { useExtensions } from "@vease/composables/extensions";
+import { useProjectLink } from "@vease/composables/project_link";
 import { verifiedIdToken } from "@vease/utils/verified_login";
 
 const infraStore = getInfraStore();
@@ -18,6 +20,8 @@ const { requireLogin } = useAppConfig().vease;
 const { updateExtensions } = useExtensions();
 const { isUserAuthenticated, isAutoLoginPending, user } = useAuth();
 const { isDark } = useColorTheme();
+const cloudProjectStore = useCloudProjectStore();
+const { openLinkedProject, askToSignIn } = useProjectLink();
 const logo = computed(() => (isDark.value ? markDarkUrl : markLightUrl));
 
 /* The app needs the infra, and a signed in user when the login is required. A `?cloud_url=` link
@@ -33,7 +37,12 @@ const authToken = ref<string>();
 // Watches the verification too: it can change without a new user object
 watch(
   [user, isUserAuthenticated],
-  async ([newUser, isVerified]) => {
+  async ([newUser, isVerified], [oldUser]) => {
+    /* The cloud project belongs to an account: unlinked on a sign out, or when another one signs in
+       without it. Before any await, so nothing runs with the project of the previous account */
+    if (!newUser || (oldUser && oldUser.uid !== newUser.uid)) {
+      cloudProjectStore.forgetAccount();
+    }
     const verifiedUser = isVerified ? newUser : undefined;
     if (!verifiedUser) {
       authToken.value = undefined;
@@ -41,9 +50,24 @@ watch(
     }
     authToken.value = await verifiedIdToken(verifiedUser);
     runFunctionWhenMicroservicesConnected(updateExtensions);
+    runFunctionWhenMicroservicesConnected(openLinkedProject);
   },
   { immediate: true },
 );
+
+// Without the login form, a project link would wait for a sign in nobody asks for. The restored session
+// Can still sign the user in
+if (!requireLogin) {
+  watch(
+    isAutoLoginPending,
+    (isPending) => {
+      if (!isPending) {
+        runFunctionWhenMicroservicesConnected(askToSignIn);
+      }
+    },
+    { immediate: true },
+  );
+}
 </script>
 <template>
   <!-- NuxtPage is always rendered (Nuxt warns otherwise): the page itself only mounts once

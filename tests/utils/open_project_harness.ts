@@ -1,10 +1,11 @@
 // Third party imports
+import { computed, ref } from "vue";
 import { flushPromises } from "@vue/test-utils";
-import { ref } from "vue";
 import { vi } from "vitest";
 
 // Local imports
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import type { CloudProject } from "@vease/composables/cloud_projects";
 import { useOpenProject } from "@vease/composables/open_project";
 
 const OPEN_ITEM: DataItem = {
@@ -28,9 +29,9 @@ function projectFile(): File {
 
 // Opens a project while data is open: resolves once the save choice is asked.
 // The opening is wrapped, as an async function would wait for a returned promise
-async function openOverData(): Promise<{ opening: Promise<void> }> {
+async function openOverData(cloudProject?: CloudProject): Promise<{ opening: Promise<boolean> }> {
   mockOpenData([OPEN_ITEM]);
-  const opening = useOpenProject().openProject(projectFile());
+  const opening = useOpenProject().openProject(projectFile(), cloudProject);
   await flushPromises();
   return { opening };
 }
@@ -43,6 +44,7 @@ function mockOpenProject(): ReturnType<typeof vi.fn<OpenProject>> {
   vi.mocked(useOpenProject).mockReturnValue({
     openProject,
     pendingChoice: ref(false),
+    isOpening: computed(() => false),
     choose: vi.fn<ReturnType<typeof useOpenProject>["choose"]>(),
   });
   return openProject;

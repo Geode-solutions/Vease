@@ -1,18 +1,14 @@
 // Third party imports
 import type { ViewerId } from "@ogw_front/stores/viewers";
-import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { fetchRaw } from "@ogw_shared/utils/fetch_raw";
-import { useAppStore } from "@ogw_front/stores/app";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-import { withInstanceToken } from "@ogw_internal/utils/instance_token";
 
 // Local imports
 import { ControllerError, FAILED } from "@vease/utils/controller/errors";
 import { appServerHeaders, appServerUrl } from "@vease/utils/app_server_url";
+import { isFileDownloadData, projectBlob } from "@vease/utils/project_blob";
 import { splitViewer, targetViewer } from "@vease/utils/controller/target_viewers";
 import type { Url } from "@ogw_front/types/files";
-import { getBackStore } from "@vease/utils/external_stores";
 
 type ScreenshotFormat = "png" | "jpg";
 
@@ -27,18 +23,6 @@ interface ExportProjectParams {
 }
 
 const SCREENSHOT_FILENAME = "controller_screenshot";
-const PROJECT_FILENAME = "project.vease";
-
-function isFileDownloadData(
-  value: unknown,
-): value is string | ArrayBuffer | ArrayBufferView<ArrayBuffer> | Blob {
-  return (
-    typeof value === "string" ||
-    value instanceof ArrayBuffer ||
-    ArrayBuffer.isView(value) ||
-    value instanceof Blob
-  );
-}
 
 async function screenshotBlob(
   viewerId: ViewerId,
@@ -63,23 +47,6 @@ async function screenshotBlob(
     throw new ControllerError("Unexpected take_screenshot response type", FAILED);
   }
   return new Blob([blob]);
-}
-
-async function projectBlob(): Promise<Blob> {
-  const snapshot = await useAppStore().exportStores();
-  const schema = back_schemas.opengeodeweb_back.export_project;
-  const backStore = getBackStore();
-  const result = await fetchRaw({
-    route: schema.$id,
-    params: { snapshot, filename: PROJECT_FILENAME },
-    method: schema.methods[0],
-    baseURL: backStore.base_url,
-    headers: withInstanceToken({ instance_token: true }),
-  });
-  if (!isFileDownloadData(result)) {
-    throw new ControllerError("Unexpected export_project response type", FAILED);
-  }
-  return new Blob([result]);
 }
 
 async function exportScreenshot(params: unknown): Promise<Record<string, never>> {

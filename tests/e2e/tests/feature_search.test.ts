@@ -14,6 +14,7 @@ import { brepGeodeObjectType, structuralModelGeodeObjectType } from "#ogw_e2e/co
 import { getViewerView, setViewersLayout } from "#ogw_e2e/viewers.js";
 import { loadOgwTestDatas, loadVeaseTestDatas } from "@vease_tests/utils/load";
 import { navigateToDataManagerPage, navigateToViewerPage } from "@vease_tests/utils/navigate";
+import { linkOwnedCloudProject } from "@vease_tests/utils/cloud_projects";
 import { openModelComponentsTree } from "#ogw_e2e/object_trees/model_components_object_tree.js";
 import { setSceneOrientationWidget } from "#ogw_e2e/scene_interaction.js";
 import { test } from "@vease_tests/utils/fixtures";
@@ -72,6 +73,8 @@ test("the other ones do with several viewers and models", async ({ window }) => 
     await openModelComponentsTree(window, type, MODEL_NAME);
   }
   await setViewersLayout(window, 2);
+  // To share it
+  await linkOwnedCloudProject(window);
   await showFeatureDots(window);
 
   missing = await deadEnds(window, missing);

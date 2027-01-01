@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BrandMark from "@vease/components/Layout/BrandMark.vue";
+import CloudMenuItems from "@vease/components/CloudProjects/MenuItems.vue";
 import ColorThemeToggle from "@vease/components/Layout/ColorThemeToggle.vue";
 import FeatureSearch from "@vease/components/Layout/FeatureSearch.vue";
 import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
@@ -102,6 +103,7 @@ function onImportFileSelected(event): void {
             >
               <FeatureTooltip feature="project.export" icon="ph-upload-simple" location="right" />
             </v-list-item>
+            <CloudMenuItems @select="showProjectMenu = false" />
           </v-list>
         </GlassCard>
       </v-menu>

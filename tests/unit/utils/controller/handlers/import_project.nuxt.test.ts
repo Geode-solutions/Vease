@@ -1,11 +1,13 @@
 import { HEADERS_BY_MODE, startInstance } from "@vease_tests/utils/instance_token_modes";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { cloudProject } from "@vease_tests/utils/cloud_project_fixtures";
 import { importProject } from "@ogw_front/composables/project_manager";
 import { importedFile } from "@vease_tests/utils/project_import_harness";
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { runControllerCommand } from "@vease_tests/utils/controller_command";
 import { setupActivePinia } from "@vease_tests/utils";
 import { useAppStore } from "@ogw_front/stores/app";
+import { useCloudProjectStore } from "@vease/stores/cloud_project";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -70,6 +72,26 @@ describe("the import-project controller handler", () => {
       });
     },
   );
+
+  test("unlinks the cloud project before importing, even when the import fails", async () => {
+    const store = useCloudProjectStore();
+    store.setCurrent(cloudProject("opened"));
+    const projectsWhileImporting: unknown[] = [];
+    vi.mocked(importProject).mockImplementationOnce(async () => {
+      projectsWhileImporting.push(store.current);
+      await Promise.resolve();
+      throw new Error("refused");
+    });
+
+    await expect(
+      runControllerCommand("import-project", {
+        downloadUrl: DOWNLOAD_URL,
+        filename: "scene.vease",
+      }),
+    ).rejects.toThrow("refused");
+    expect(projectsWhileImporting).toStrictEqual([undefined]);
+    expect(store.current).toBeUndefined();
+  });
 
   test("propagates an import failure", async () => {
     vi.mocked(importProject).mockRejectedValue(new Error("Uploaded file must be a .vease"));

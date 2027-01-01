@@ -30,8 +30,12 @@ async function handleDeleteAccount(): Promise<void> {
     <GlassCard variant="panel" padding="pa-8" rounded="xl" border="border-primary">
       <v-card-title class="text-h4 font-weight-bold mb-4 px-0"> Delete Account </v-card-title>
       <v-card-text class="text-body-1 text-medium-emphasis mb-8 px-0">
-        Are you sure you want to delete your account? This action is irreversible. Please enter your
-        password to confirm.
+        Are you sure you want to delete your account? This action is irreversible.
+        <p class="my-4">
+          Your cloud projects will be deleted too, for everyone they are shared with. First transfer
+          the ones others need.
+        </p>
+        Please enter your password to confirm.
       </v-card-text>
 
       <v-text-field

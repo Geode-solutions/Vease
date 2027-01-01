@@ -62,6 +62,7 @@ describe("the places of the features", () => {
     ["create.point", "behind the button “Create”, in the top bar"],
     ["viewers.two", "behind the button “Choose the number of viewers”, in the top bar"],
     ["viewers.sync", "in the top bar"],
+    ["project.share", "in the menu “Project”, in the top bar"],
   ])("says where the button of %s is", (id, place) => {
     expect(useFeaturePlaceTexts().placeText(id)).toBe(place);
   });
@@ -72,6 +73,7 @@ describe("the places of the features", () => {
     ["dataManager.focus", "Import an object to use this feature: Ruler"],
     ["objectTree.sort", "Import an object, or show one in the view, to use this feature: Ruler"],
     ["view.compass", "Right-click the background of the view and choose the compass"],
+    ["project.share", "Save the project to the cloud, or open one of your cloud projects"],
     ["viewerTools.ruler", "Open a viewer to use this feature: Ruler"],
   ])("says why the button of %s is missing", (id, message) => {
     expect(useFeaturePlaceTexts().missingButtonText(id, NAME)).toContain(message);

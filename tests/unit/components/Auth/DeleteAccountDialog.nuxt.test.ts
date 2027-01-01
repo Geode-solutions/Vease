@@ -50,6 +50,18 @@ describe("delete account dialog component", () => {
     expect(document.body.innerHTML).toContain("Are you sure you want to delete your account?");
   });
 
+  test("says what happens to the cloud projects", () => {
+    mountWithPlugins(DeleteAccountDialog, {
+      props: { modelValue: true },
+      attachTo: document.body,
+    });
+    const shown = document.body.textContent.replaceAll(/\s+/gu, " ");
+
+    expect(shown).toContain(
+      "Your cloud projects will be deleted too, for everyone they are shared with. First transfer the ones others need.",
+    );
+  });
+
   test("disables delete button when password input is empty", () => {
     mountWithPlugins(DeleteAccountDialog, {
       props: {

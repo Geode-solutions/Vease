@@ -4,6 +4,7 @@ import { importProject } from "@ogw_front/composables/project_manager";
 // Local imports
 import type { FileName, Url } from "@ogw_front/types/files";
 import { appServerHeaders, appServerUrl } from "@vease/utils/app_server_url";
+import { useCloudProjectStore } from "@vease/stores/cloud_project";
 
 interface ImportProjectParams {
   downloadUrl: Url;
@@ -17,7 +18,10 @@ async function importProjectFile(params: unknown): Promise<Record<string, never>
     responseType: "blob",
     headers: appServerHeaders(),
   });
-  await importProject(new File([blob], filename));
+  // The imported data is not a cloud project's: the open one is unlinked, even if the import fails
+  await useCloudProjectStore().trackLoad(async () => {
+    await importProject(new File([blob], filename));
+  });
   return {};
 }
 

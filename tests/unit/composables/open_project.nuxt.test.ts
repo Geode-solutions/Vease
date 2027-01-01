@@ -29,6 +29,7 @@ const PROJECT: CheckedProject = {
   stores: {},
   extensions: {},
   saved: {},
+  skipped: [],
   warnings: [],
 };
 const REFUSED = "This project was saved by a newer version of the app (project format 99)";
